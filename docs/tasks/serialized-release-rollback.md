@@ -17,7 +17,7 @@ operate the same host. The OS lock and authoritative stable history live there.
 Protect the checkout and state directory with operator-only filesystem access.
 
 Prepare the existing external inputs described in the
-[deployment foundation](containerized-demo.md):
+[deployment foundation](../../tools/deploy/compose.yaml):
 
 - `PRL_DB_ENV_FILE`, `PRL_RUNTIME_ENV_FILE`, `PRL_MIGRATION_ENV_FILE` and
   `PRL_SEED_ENV_FILE`: absolute paths to private files, even when no seed runs.

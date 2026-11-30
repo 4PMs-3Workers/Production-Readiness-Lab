@@ -8,7 +8,7 @@ secrets phải nằm trong external env, không đưa URL/mật khẩu vào argu
 
 ## 1. Chuẩn bị source và storage
 
-Hoàn tất [triển khai #34](containerized-demo.md), migrate bằng job riêng và apply
+Hoàn tất [triển khai Compose](../../tools/deploy/compose.yaml), migrate bằng job riêng và apply
 runtime grants. Không seed dữ liệu thật. Dùng cùng backend release cho operations,
 API và worker; giữ bản release/migration tree tương ứng với artifact để recovery.
 

@@ -49,7 +49,9 @@ def test_settings_reject_invalid_values(field, value):
         Settings.model_validate({**VALID, field: value})
 
 
-def test_missing_required_secret_is_rejected():
+def test_missing_required_secret_is_rejected(monkeypatch):
+    monkeypatch.delenv("COOKIE_SECRET", raising=False)
+    monkeypatch.setitem(Settings.model_config, "env_file", None)
     values = {name: value for name, value in VALID.items() if name != "COOKIE_SECRET"}
     with pytest.raises(ValueError):
         Settings.model_validate(values)

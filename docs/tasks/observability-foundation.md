@@ -35,7 +35,7 @@ Acceptance xác nhận:
 
 ## Kích hoạt và rollback
 
-Thiết lập host, secret và TLS theo [hướng dẫn containerized demo](containerized-demo.md). Khi manifest HTTPS đã cấu hình, kiểm tra và bật observability:
+Thiết lập host, secret và TLS theo [cấu hình HTTPS](../../tools/deploy/compose.https.yaml). Khi manifest HTTPS đã cấu hình, kiểm tra và bật observability:
 
 ```sh
 tools/deploy/demo.sh config --overlay https --observability

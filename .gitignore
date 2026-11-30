@@ -39,6 +39,9 @@ htmlcov/
 playwright-report/
 test-results/
 
+# Local temporary files
+/tmp/
+
 # Local Superpowers plans and execution artifacts
 /.superpowers/
 /docs/superpowers/

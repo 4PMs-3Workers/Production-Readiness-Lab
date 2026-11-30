@@ -68,7 +68,7 @@ jobs:
       - name: Check workflow and Compose formatting
         run: >-
           npx --no-install prettier --check --ignore-path .prettierignore
-          .github/workflows/containerized-demo.yml .github/workflows/mysql-recovery.yml tools/deploy/*.yaml
+          .github/workflows/containerized-demo.yml .github/workflows/mysql-recovery.yml tools/deploy/*.yaml compose*.yaml
 
       - name: Check generated gateway routes before container acceptance
         run: python tools/infra/generate_gateway_routes.py --check

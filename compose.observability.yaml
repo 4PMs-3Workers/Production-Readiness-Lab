@@ -1,0 +1,9 @@
+# Server HTTPS + monitoring, using the same root .env.
+name: prl-demo
+include:
+  - path:
+      - tools/deploy/compose.env.yaml
+      - tools/deploy/compose.https.yaml
+      - tools/deploy/compose.env.api.yaml
+      - tools/deploy/compose.env.https.yaml
+      - tools/deploy/compose.env.observability.yaml
