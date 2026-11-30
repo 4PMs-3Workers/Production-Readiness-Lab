@@ -156,7 +156,7 @@ và retention. Deployment/stable promotion/rollback thuộc issue #45.
 | [Đề nghị đổi lịch](docs/tasks/appointment-change-proposals.md)                  | API staff/student, replay/precondition, migration và shared expiry transition.     |
 | [Giao diện đề xuất đổi lịch](docs/tasks/change-proposal-ui.md) | Issue #32: lịch sử/context, tạo/thay, quyết định, phục hồi reload và E2E thật. |
 | [Worker hết hạn đề nghị](docs/tasks/change-proposal-expiry-worker.md) | Lệnh chạy process riêng, heartbeat/backlog, shutdown và phục hồi sau crash. |
-| [Demo Docker Compose](docs/tasks/containerized-demo.md) | Tạo secret/env ngoài repo, build, migrate, seed opt-in, vận hành gateway và giữ volume. |
+| [Demo Docker Compose](#chạy-demo-đầy-đủ-bằng-docker-compose) | Dùng `.env` hiện có, build, migrate, seed opt-in, vận hành gateway và giữ volume. |
 | [Reproducible booking load lab](docs/tasks/reproducible-booking-load.md) | Issue #53: fixture schema riêng, tải gateway xác thực, SLI, invariant, report và cleanup an toàn. |
 | [Lịch sử và quản lý lịch hẹn](docs/tasks/student-appointment-management.md)     | API lịch sử, ngữ cảnh ngày đặt, hủy lịch và hành vi retry.                         |
 | [Task frontend bootstrap](docs/tasks/frontend-bootstrap.md)                     | Nền tảng, routes, các mốc triển khai, cài đặt và kiểm chứng.                       |
@@ -186,23 +186,25 @@ Test API đầy đủ cần MySQL 8.4 riêng; xem [hướng dẫn quản trị t
 
 ### Chạy demo đầy đủ bằng Docker Compose
 
-Stack Compose chạy MySQL, API, frontend, worker và Nginx với cổng HTTP local tại
-`127.0.0.1:8080`. Trước tiên làm theo [hướng dẫn containerized demo](docs/tasks/containerized-demo.md)
-để tạo bốn env file ngoài repository và nạp `paths.env` vào shell. Từ checkout sạch,
-chạy migration một lần; seed accounts là tùy chọn:
+Stack Compose chạy MySQL, API, frontend, worker và Nginx tại `localhost:8080`, dùng
+**một file `.env` ở gốc repository**. Thêm bốn mật khẩu MySQL trong `.env.example`
+vào `.env` hiện có, rồi chạy từ gốc:
 
 ```sh
-tools/deploy/demo.sh config --overlay local
-tools/deploy/demo.sh build --overlay local
-tools/deploy/demo.sh migrate --overlay local
-tools/deploy/demo.sh seed --overlay local  # tùy chọn
-tools/deploy/demo.sh up --overlay local
-tools/deploy/demo.sh status --overlay local
+docker compose config --quiet
+docker compose build api frontend
+docker compose --profile operations run --rm migrate
+docker compose exec -T mysql bash /opt/prl/apply-grants.sh
+docker compose --profile seed run --rm seed  # tùy chọn tạo tài khoản demo
+docker compose up -d --wait
+docker compose ps -a
 ```
 
-Mở `http://localhost:8080/login`. `stop` và `down` giữ volume MySQL; không thêm `-v`.
-Các lệnh deploy cần source đã commit/sạch và ghi manifest vào `build/deploy/`. Đây là
-nền tảng smoke cho triển khai demo, chưa phải production hoặc SLO acceptance.
+Mở `http://localhost:8080/login`. `docker compose stop` và `docker compose down`
+giữ volume MySQL; không thêm `-v`. Server dùng `-f compose.deploy.yaml` với cùng
+`.env` và thêm HTTPS. Các entrypoint `compose.observability.yaml`, `compose.backup.yaml`
+và `compose.recovery.yaml` phục vụ giám sát, backup và recovery. Frontend `.env.local`
+không cần cho container. Luồng operator với manifest dùng `tools/deploy/demo.py`.
 
 ### Chạy frontend
 
