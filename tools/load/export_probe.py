@@ -55,28 +55,29 @@ def save_report(report, directory):
 
 @contextmanager
 def measure_pool(engine, sample, stage):
-    """Checkout occurs after acquisition; duration includes connect/pre-ping/scheduling."""
+    """Ignore unstaged per-stage metrics; acquisition includes connect/pre-ping/scheduling."""
     peak = {"checked_out": 0, "peak": 0, "invalidations": 0}
 
     def checkout(connection, record, proxy):
         peak["checked_out"] += 1
         peak["peak"] = max(peak["peak"], peak["checked_out"])
         current = sample.get()
+        label = stage.get()
         now = perf_counter()
-        record.info["nfr03_hold"] = (current, stage.get(), now)
+        record.info["nfr03_hold"] = (current, label, now)
         if current is not None:
-            label = stage.get()
             start = current.pop("_acquire_started", None)
-            if start is not None:
-                current[label + "_acquisition_seconds"] = now - start
-            current[label + "_checkouts"] = current.get(label + "_checkouts", 0) + 1
+            if label is not None:
+                if start is not None:
+                    current[label + "_acquisition_seconds"] = now - start
+                current[label + "_checkouts"] = current.get(label + "_checkouts", 0) + 1
 
     def checkin(connection, record):
         peak["checked_out"] = max(0, peak["checked_out"] - 1)
         retained = record.info.pop("nfr03_hold", None)
         if retained is not None:
             current, label, start = retained
-            if current is not None:
+            if current is not None and label is not None:
                 key = label + "_hold_seconds"
                 current[key] = current.get(key, 0) + perf_counter() - start
 

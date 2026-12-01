@@ -1,7 +1,38 @@
 import copy
+from contextvars import ContextVar
+from types import SimpleNamespace
 
 import pytest
-from tools.load.export_probe import PHASES, burst_verdict, save_report
+from sqlalchemy import create_engine, text
+from sqlalchemy.pool import QueuePool
+from tools.load.export_probe import PHASES, burst_verdict, measure_pool, save_report
+
+
+@pytest.fixture
+def pool_probe():
+    engine = create_engine("sqlite://", poolclass=QueuePool)
+    sample: ContextVar[dict | None] = ContextVar("sample", default=None)
+    stage: ContextVar[str | None] = ContextVar("stage", default=None)
+    try:
+        yield SimpleNamespace(sync_engine=engine, sample=sample, stage=stage)
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.parametrize("acquire_started", [None, 10.0])
+def test_unstaged_sample_allows_checkout_query_and_checkin(pool_probe, caplog, acquire_started):
+    sample = {} if acquire_started is None else {"_acquire_started": acquire_started}
+    pool_probe.sample.set(sample)
+    with measure_pool(pool_probe, pool_probe.sample, pool_probe.stage) as metrics:
+        with pool_probe.sync_engine.connect() as connection:
+            assert connection.scalar(text("SELECT 1")) == 1
+            info = connection.info
+            assert metrics["checked_out"] == 1
+        assert "nfr03_hold" not in info
+        assert metrics == {"checked_out": 0, "peak": 1, "invalidations": 0}
+        assert pool_probe.sync_engine.pool.checkedout() == 0
+    assert sample == {}
+    assert not caplog.records
 
 
 def report():
