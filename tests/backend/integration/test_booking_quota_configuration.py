@@ -178,6 +178,14 @@ async def test_admin_policy_change_controls_real_booking_outcome_and_atomic_effe
         assert fourth.json()["status"] == "UPCOMING"
         assert await row_count(env.factory, Appointment) == 4
 
+        async with env.factory() as db:
+            appointments_before = (
+                (await db.execute(select(Appointment.__table__).order_by(Appointment.id)))
+                .mappings()
+                .all()
+            )
+        audits_before = await row_count(env.factory, AuditEvent)
+        notifications_before = await row_count(env.factory, Notification)
         lowered_below_count = await admin.put(
             CONFIGURATION,
             json=policy_body(raised_to_four.json(), max_active_appointments=2),
@@ -185,6 +193,19 @@ async def test_admin_policy_change_controls_real_booking_outcome_and_atomic_effe
         )
         assert lowered_below_count.status_code == 200, lowered_below_count.json()
         assert lowered_below_count.json()["max_active_appointments"] == 2
+        assert (await admin.get(CONFIGURATION)).json() == lowered_below_count.json()
+        async with env.factory() as db:
+            persisted = await db.get(ServiceSetting, 1)
+            assert persisted is not None and persisted.max_active_appointments == 2
+            appointments_after = (
+                (await db.execute(select(Appointment.__table__).order_by(Appointment.id)))
+                .mappings()
+                .all()
+            )
+        # Compare every stored column, including identity, status, times and business data.
+        assert appointments_after == appointments_before
+        assert await row_count(env.factory, AuditEvent) == audits_before + 1
+        assert await row_count(env.factory, Notification) == notifications_before
         assert await row_count(env.factory, Appointment) == 4
         for key, status in (
             ("existing-quota-0", "UPCOMING"),
@@ -197,7 +218,10 @@ async def test_admin_policy_change_controls_real_booking_outcome_and_atomic_effe
                 assert existing is not None and existing.status == status
         denied_after_lowering = await student.post(
             BOOKINGS,
-            json=body,
+            json={
+                **body,
+                "starts_at": (starts_at + timedelta(minutes=90)).isoformat().replace("+00:00", "Z"),
+            },
             headers={
                 **write_headers(student),
                 "Idempotency-Key": "quota-still-enforced-after-lowering",
@@ -206,6 +230,37 @@ async def test_admin_policy_change_controls_real_booking_outcome_and_atomic_effe
         assert denied_after_lowering.status_code == 409
         assert denied_after_lowering.json()["error"]["code"] == "BOOKING_QUOTA_EXCEEDED"
         assert await row_count(env.factory, Appointment) == 4
+        assert await row_count(env.factory, AuditEvent) == audits_before + 1
+        assert await row_count(env.factory, Notification) == notifications_before
+
+        # Explicit student cancellations release quota; lowering it never does so implicitly.
+        for appointment in appointments_before:
+            if appointment["status"] == "UPCOMING":
+                cancelled = await student.post(
+                    f"{BOOKINGS}/{appointment['id']}/cancel",
+                    json={},
+                    headers=write_headers(student),
+                )
+                assert cancelled.status_code == 200, cancelled.json()
+        accepted_below_quota = await student.post(
+            BOOKINGS,
+            json={
+                **body,
+                "starts_at": (starts_at + timedelta(minutes=90)).isoformat().replace("+00:00", "Z"),
+            },
+            headers={
+                **write_headers(student),
+                "Idempotency-Key": "quota-accepted-after-cancellations",
+            },
+        )
+        assert accepted_below_quota.status_code == 201, accepted_below_quota.json()
+        assert await row_count(env.factory, Appointment) == 5
+        assert (
+            await row_count(
+                env.factory, Appointment, Appointment.status.in_(("UPCOMING", "CHANGE_PENDING"))
+            )
+            == 2
+        )
     finally:
         await admin.aclose()
 

@@ -16,6 +16,75 @@ import {
 
 test.beforeEach(() => harness('reset'));
 
+test('edits quota with full-state confirmation and preserves it after reload and hours-only edits', async ({
+  page,
+}) => {
+  await login(page);
+  await page.goto('/admin/booking-settings');
+  const before = await readConfiguration(page);
+  const quota = page.getByRole('spinbutton', { name: 'Số lịch hẹn đang hoạt động tối đa' });
+  await expect(quota).toHaveValue(String(before.max_active_appointments));
+  await quota.fill('5');
+  await page.getByRole('link', { name: 'Giờ phục vụ', exact: true }).click();
+  await expect(page.getByLabel('Mở cửa Thứ Hai, khoảng 1')).toBeVisible();
+  await page.getByRole('link', { name: 'Quy định đặt lịch', exact: true }).click();
+  await expect(quota).toHaveValue('5');
+  const requests: unknown[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'PUT' && request.url().endsWith('/admin/booking-configuration'))
+      requests.push(request.postDataJSON());
+  });
+  await page.getByRole('button', { name: 'Lưu cấu hình', exact: true }).click();
+  const review = page.getByRole('region', { name: 'Xác nhận cấu hình đặt lịch' });
+  const original = review
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'Bản gốc', exact: true }) });
+  const desired = review
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: 'Cấu hình sẽ lưu', exact: true }) });
+  await expect(original.locator('dd').filter({ hasText: /^3$/ })).toBeVisible();
+  await expect(desired.locator('dd').filter({ hasText: /^5$/ })).toBeVisible();
+  await expect(quota).toBeDisabled();
+  expect(requests).toHaveLength(0);
+  await page.getByRole('button', { name: 'Quay lại chỉnh sửa', exact: true }).click();
+  await expect(quota).toHaveValue('5');
+  const receipt = page.waitForResponse(
+    (r) => r.request().method() === 'PUT' && r.url().endsWith('/admin/booking-configuration'),
+  );
+  await saveConfiguration(page);
+  const response = await receipt;
+  expect(response.status()).toBe(200);
+  expect((await response.json()).max_active_appointments).toBe(5);
+  await confirmed(page);
+  expect(requests).toEqual([
+    {
+      timezone: before.timezone,
+      start_step_minutes: before.start_step_minutes,
+      booking_horizon_days: before.booking_horizon_days,
+      max_active_appointments: 5,
+      windows: before.windows,
+      expected_updated_at: before.updated_at,
+    },
+  ]);
+  await page.reload();
+  await expect(quota).toHaveValue('5');
+  expect((await readConfiguration(page)).max_active_appointments).toBe(5);
+  await page.getByRole('link', { name: 'Giờ phục vụ', exact: true }).click();
+  await page.getByLabel('Mở cửa Thứ Hai, khoảng 1').fill('08:00:15');
+  await saveConfiguration(page);
+  await confirmed(page);
+  await page.reload();
+  const persisted = await readConfiguration(page);
+  expect(persisted.max_active_appointments).toBe(5);
+  expect(persisted.windows.find((w) => w.weekday === 1)?.opens_at).toBe('08:00:15');
+  await page.getByRole('link', { name: 'Quy định đặt lịch', exact: true }).click();
+  await expect(quota).toHaveValue('5');
+  expect(inspectCatalog().audit_actions).toEqual([
+    'BOOKING_CONFIGURATION_UPDATED',
+    'BOOKING_CONFIGURATION_UPDATED',
+  ]);
+});
+
 test('one shared draft saves timezone/horizon/step and hours atomically and updates student availability', async ({
   page,
   context,
@@ -25,6 +94,7 @@ test('one shared draft saves timezone/horizon/step and hours atomically and upda
   await page.getByLabel('Múi giờ nghiệp vụ').fill('UTC');
   await page.getByLabel('Bước bắt đầu slot (phút)').fill('20');
   await page.getByLabel('Cửa sổ đặt lịch (ngày)').fill('10');
+  await page.getByLabel('Số lịch hẹn đang hoạt động tối đa').fill('7');
   await page.getByRole('link', { name: 'Giờ phục vụ', exact: true }).click();
   await page.getByLabel('Mở cửa Thứ Hai, khoảng 1').fill('08:00:05');
   await page.getByLabel('Đóng cửa Thứ Hai, khoảng 1').fill('12:00:05');
@@ -35,6 +105,7 @@ test('one shared draft saves timezone/horizon/step and hours atomically and upda
   expect(persisted.timezone).toBe('UTC');
   expect(persisted.start_step_minutes).toBe(20);
   expect(persisted.booking_horizon_days).toBe(10);
+  expect(persisted.max_active_appointments).toBe(7);
   expect(persisted.windows.find((w) => w.weekday === 1)).toEqual({
     weekday: 1,
     opens_at: '08:00:05',
@@ -128,6 +199,7 @@ test('a confirmed booking keeps its DB instants and duration when future policy 
     await page.getByRole('link', { name: 'Quy định đặt lịch', exact: true }).click();
     await page.getByLabel('Múi giờ nghiệp vụ').fill('UTC');
     await page.getByLabel('Bước bắt đầu slot (phút)').fill('20');
+    await page.getByLabel('Số lịch hẹn đang hoạt động tối đa').fill('7');
     await page.getByRole('link', { name: 'Giờ phục vụ', exact: true }).click();
     const opens = page.getByLabel(/^Mở cửa/),
       closes = page.getByLabel(/^Đóng cửa/);
@@ -163,6 +235,7 @@ test('hours and settings editors share one revision so a second ADMIN must revie
     await other.tab.goto('/admin/service-hours');
     await expect(other.tab.getByLabel('Mở cửa Thứ Hai, khoảng 1')).toBeVisible();
     await page.getByLabel('Bước bắt đầu slot (phút)').fill('20');
+    await page.getByLabel('Số lịch hẹn đang hoạt động tối đa').fill('7');
     await saveConfiguration(page);
     await confirmed(page);
     await other.tab.getByLabel('Mở cửa Thứ Hai, khoảng 1').fill('09:00:00');
@@ -171,6 +244,7 @@ test('hours and settings editors share one revision so a second ADMIN must revie
     const persisted = await readConfiguration(page);
     expect(persisted.windows).toEqual(original.windows);
     expect(persisted.start_step_minutes).toBe(20);
+    expect(persisted.max_active_appointments).toBe(7);
     await other.tab.getByRole('button', { name: 'Kiểm tra trạng thái hiện tại' }).click();
     await other.tab
       .getByRole('button', { name: 'Tôi đã xem kết quả, bắt đầu chỉnh sửa mới' })
@@ -225,6 +299,7 @@ test('lost configuration receipt is recovered by reading persisted full state wi
   await login(page);
   await page.goto('/admin/booking-settings');
   await page.getByLabel('Bước bắt đầu slot (phút)').fill('17');
+  await page.getByLabel('Số lịch hẹn đang hoạt động tối đa').fill('5');
   let puts = 0;
   page.on('request', (r) => {
     if (r.method() === 'PUT' && r.url().endsWith('/admin/booking-configuration')) puts++;
@@ -236,6 +311,7 @@ test('lost configuration receipt is recovered by reading persisted full state wi
   await page.getByRole('button', { name: 'Dùng trạng thái đã xác minh' }).click();
   await page.reload();
   expect((await readConfiguration(page)).start_step_minutes).toBe(17);
+  expect((await readConfiguration(page)).max_active_appointments).toBe(5);
   expect(puts).toBe(1);
   expect(inspectCatalog().audit_actions).toEqual(['BOOKING_CONFIGURATION_UPDATED']);
 });
@@ -248,6 +324,7 @@ test('unknown recovery stays locked after a failed read and reviews a subsequent
   await login(page);
   await page.goto('/admin/booking-settings');
   await page.getByLabel('Bước bắt đầu slot (phút)').fill('17');
+  await page.getByLabel('Số lịch hẹn đang hoạt động tối đa').fill('5');
   harness('arm-loss');
   await saveConfiguration(page);
   await expect(page.getByRole('heading', { name: 'Chưa xác định kết quả lưu' })).toBeVisible();
@@ -271,7 +348,7 @@ test('unknown recovery stays locked after a failed read and reviews a subsequent
       timezone: current.timezone,
       start_step_minutes: current.start_step_minutes,
       booking_horizon_days: 9,
-      max_active_appointments: current.max_active_appointments,
+      max_active_appointments: 7,
       windows: current.windows,
       expected_updated_at: current.updated_at,
     });
@@ -279,6 +356,7 @@ test('unknown recovery stays locked after a failed read and reviews a subsequent
     await page.getByRole('button', { name: 'Kiểm tra trạng thái hiện tại' }).click();
     await expect(page.getByRole('button', { name: 'Dùng trạng thái đã xác minh' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Tôi đã xem kết quả, bắt đầu chỉnh sửa mới' }).click();
+    await expect(page.getByLabel('Số lịch hẹn đang hoạt động tối đa')).toHaveValue('7');
     await expect(page.getByLabel('Cửa sổ đặt lịch (ngày)')).toHaveValue('9');
     expect(inspectCatalog().audit_actions).toHaveLength(2);
   } finally {
@@ -294,9 +372,19 @@ test('invalid local and backend values fail without effects and the form support
   await page.getByLabel('Múi giờ nghiệp vụ').focus();
   await page.keyboard.press('Tab');
   await expect(page.getByLabel('Bước bắt đầu slot (phút)')).toBeFocused();
+  const quota = page.getByLabel('Số lịch hẹn đang hoạt động tối đa');
+  await quota.fill('');
+  await page.getByRole('link', { name: 'Giờ phục vụ', exact: true }).click();
+  await page.getByRole('button', { name: 'Lưu cấu hình', exact: true }).click();
+  await page.getByRole('link', { name: 'Nhập số nguyên từ 1 đến 32767.', exact: true }).click();
+  await expect(quota).toHaveValue('');
+  await expect(quota).toBeFocused();
+  await quota.fill(String((await readConfiguration(page)).max_active_appointments));
   await page.getByLabel('Bước bắt đầu slot (phút)').fill('0');
   await page.getByRole('button', { name: 'Lưu cấu hình', exact: true }).click();
   await expect(page.getByText('Nhập số nguyên từ 1 đến 32767.')).toBeVisible();
+  await page.getByRole('link', { name: 'Nhập số nguyên từ 1 đến 32767.', exact: true }).click();
+  await expect(page.getByLabel('Bước bắt đầu slot (phút)')).toBeFocused();
   await page.getByLabel('Bước bắt đầu slot (phút)').fill('17');
   await page.getByLabel('Múi giờ nghiệp vụ').fill('Not/A_Zone');
   const rejection = page.waitForResponse(
