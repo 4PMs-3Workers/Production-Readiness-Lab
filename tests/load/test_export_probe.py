@@ -106,6 +106,40 @@ def test_unstaged_checkout_does_not_charge_later_stage(pool_probe, monkeypatch, 
     assert not caplog.records
 
 
+def test_pool_occupancy_and_invalidation_counters(pool_probe):
+    with measure_pool(pool_probe, pool_probe.sample, pool_probe.stage) as metrics:
+        with pool_probe.sync_engine.connect() as first:
+            with pool_probe.sync_engine.connect() as second:
+                assert first.scalar(text("SELECT 1")) == second.scalar(text("SELECT 1")) == 1
+                assert metrics == {"checked_out": 2, "peak": 2, "invalidations": 0}
+                second.invalidate()
+            assert metrics == {"checked_out": 1, "peak": 2, "invalidations": 1}
+        assert metrics == {"checked_out": 0, "peak": 2, "invalidations": 1}
+        assert pool_probe.sync_engine.pool.checkedout() == 0
+
+
+@pytest.mark.parametrize("abort", [False, True])
+def test_pool_listeners_are_removed_on_exit(pool_probe, abort):
+    dispatch = pool_probe.sync_engine.pool.dispatch
+    before = [list(getattr(dispatch, name)) for name in ("checkout", "checkin", "invalidate")]
+    metrics = {}
+    try:
+        with measure_pool(pool_probe, pool_probe.sample, pool_probe.stage) as metrics:
+            with pool_probe.sync_engine.connect() as connection:
+                assert connection.scalar(text("SELECT 1")) == 1
+            if abort:
+                raise RuntimeError("probe interrupted")
+    except RuntimeError as error:
+        assert abort
+        assert str(error) == "probe interrupted"
+    assert [
+        list(getattr(dispatch, name)) for name in ("checkout", "checkin", "invalidate")
+    ] == before
+    with pool_probe.sync_engine.connect() as connection:
+        assert connection.scalar(text("SELECT 1")) == 1
+    assert metrics == {"checked_out": 0, "peak": 1, "invalidations": 0}
+
+
 def report():
     return [
         {
