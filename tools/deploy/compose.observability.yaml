@@ -167,6 +167,8 @@ services:
   grafana:
     image: grafana/grafana:13.2.4@sha256:dbbc38ea21103cefb50396340cd88afec779c7e070b0a7bf5a75b4ce46651d3f
     environment:
+      # Collect before the 512 MiB cgroup cap, leaving room for non-Go allocations.
+      GOMEMLIMIT: 384MiB
       GF_SERVER_PROTOCOL: http
       GF_SERVER_HTTP_PORT: '3000'
       GF_SERVER_DOMAIN: ${PRL_OPS_HOST:?Set a distinct operations HTTPS hostname}
