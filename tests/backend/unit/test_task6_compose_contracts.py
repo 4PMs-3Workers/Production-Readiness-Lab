@@ -188,6 +188,7 @@ def test_retention_checkpoint_and_memory_contracts_are_visible_in_source_config(
     assert {
         name: int(overlay["services"][name]["mem_limit"].removesuffix("m")) for name in resources
     } == resources
+    assert overlay["services"]["grafana"]["environment"]["GOMEMLIMIT"] == "384MiB"
     collector = yaml.safe_load((INFRA / "otel-collector.yaml").read_text())
     assert collector["processors"]["memory_limiter"]["limit_mib"] == 384
     assert collector["processors"]["batch"]["send_batch_max_size"] == 64

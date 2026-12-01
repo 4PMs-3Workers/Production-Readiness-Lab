@@ -5771,6 +5771,8 @@ def test_full_observability_stack_runtime_acceptance(tmp_path: Path) -> None:
             not in grafana_env
         ):
             raise AcceptanceFailure("Grafana anonymous/signup/admin-file auth settings changed")
+        if "GOMEMLIMIT=384MiB" not in grafana_env:
+            raise AcceptanceFailure("Grafana Go memory budget must leave room below its cgroup cap")
         evidence["grafana"] = {
             "anonymous_org": positive["unauth_org"],
             "authenticated_admin_org": positive["admin_org"],
@@ -5781,7 +5783,29 @@ def test_full_observability_stack_runtime_acceptance(tmp_path: Path) -> None:
             "anonymous_auth_disabled": True,
             "signup_disabled": True,
         }
-        screenshot_evidence = capture_dashboard_screenshots(runtime, evidence_root=screenshot_root)
+        try:
+            screenshot_evidence = capture_dashboard_screenshots(
+                runtime, evidence_root=screenshot_root
+            )
+        finally:
+            grafana_after = runtime.inspect_service("grafana")
+            grafana_state = _object_mapping(grafana_after.get("State"))
+            screenshot_runtime = {
+                "running": grafana_state.get("Running") is True,
+                "oom_killed": grafana_state.get("OOMKilled") is True,
+                "restart_count_unchanged": (
+                    grafana_after.get("RestartCount") == grafana.get("RestartCount")
+                ),
+            }
+            print(
+                "TASK6_GRAFANA_SCREENSHOT_RUNTIME:" + json.dumps(screenshot_runtime, sort_keys=True)
+            )
+            if (
+                not screenshot_runtime["running"]
+                or screenshot_runtime["oom_killed"]
+                or not screenshot_runtime["restart_count_unchanged"]
+            ):
+                raise AcceptanceFailure("Grafana exited or restarted during dashboard screenshots")
         evidence["dashboard_screenshots"] = screenshot_evidence
 
         negative = runtime.run_probe("task6-ops-denied-probe", "task6_ops_denied_probe")
