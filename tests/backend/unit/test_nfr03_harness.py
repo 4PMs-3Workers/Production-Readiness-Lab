@@ -1,4 +1,8 @@
 import asyncio
+import csv
+import json
+import math
+from collections import Counter
 from pathlib import Path
 from time import perf_counter
 from types import SimpleNamespace
@@ -10,6 +14,8 @@ import pytest
 import yaml
 from tests.backend.integration import nfr03_native as native
 from tests.backend.integration import test_appointment_export_nfr03 as probe
+from tests.backend.integration.test_appointment_export import COLUMNS
+from tools.load.export_probe import save_report
 
 
 def fake_workload(
@@ -65,6 +71,63 @@ async def test_fast_burst_collects_multiple_lag_samples(monkeypatch):
     burst = args[2]["bursts"][0]
     assert burst["errors"] == 0
     assert burst["event_loop_lag_samples"] >= 2
+
+
+async def test_each_request_retains_one_duration_and_all_failures(monkeypatch, tmp_path):
+    client_class, decode = probe.httpx.AsyncClient, probe.rows
+    args = fake_workload(monkeypatch, phases=probe.PHASES)
+    header = ",".join(COLUMNS) + "\n"
+    valid = header + "\n".join(
+        str(UUID(int=100 + index)) + "," * (len(COLUMNS) - 1) for index in reversed(range(100))
+    )
+    malformed = header + "x" * (csv.field_size_limit() + 1)
+    calls = 0
+
+    async def respond(request):
+        nonlocal calls
+        calls += 1
+        outcome = (calls - 2) % 4 if calls > 1 else 0
+        if outcome == 2:
+            raise probe.httpx.ReadTimeout("test timeout", request=request)
+        return probe.httpx.Response(
+            503 if outcome == 3 else 200,
+            text=malformed if outcome == 1 else valid,
+            headers={
+                "Content-Type": "text/csv",
+                "Content-Disposition": 'attachment; filename="appointments.csv"',
+                "Cache-Control": "private, no-store",
+                "X-Request-ID": str(calls),
+            },
+        )
+
+    monkeypatch.setattr(probe, "rows", decode)
+    monkeypatch.setattr(
+        probe.httpx,
+        "AsyncClient",
+        lambda **kwargs: client_class(
+            transport=probe.httpx.MockTransport(respond), base_url="http://test", trust_env=False
+        ),
+    )
+    await probe.run_bursts(*args)
+    for burst in args[2]["bursts"]:
+        samples = burst["samples"]
+        assert len(samples) == len({sample["sample"] for sample in samples}) == 80
+        assert all(
+            math.isfinite(s["latency_seconds"]) and s["latency_seconds"] >= 0 for s in samples
+        )
+        assert burst["errors"] == 60
+        assert burst["status_counts"] == {"200": 40, "None": 20, "503": 20}
+        assert Counter(s.get("client_exception_type") for s in samples) == {
+            None: 20,
+            "Error": 20,
+            "ReadTimeout": 20,
+            "AssertionError": 20,
+        }
+    assert calls == 561  # One serial preflight, then seven bursts of 80 requests.
+    assert not probe.burst_verdict(args[2]["bursts"])
+    saved = json.loads(save_report(args[2], tmp_path).read_text(encoding="utf-8"))
+    assert sum(len(burst["samples"]) for burst in saved["bursts"]) == 560
+    assert sum(burst["errors"] for burst in saved["bursts"]) == 420
 
 
 async def test_asgi_snapshot_has_pool_occupancy(monkeypatch):
