@@ -9,7 +9,7 @@ reviewed #50 API. The shared session guard and account screens come from #51.
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `/admin/purposes`         | Server-filtered/paginated purposes, creation, full mutable-field replacement, deactivation and reactivation. Codes remain immutable. |
 | `/admin/service-hours`    | Seven-day editor with multiple local-time windows, seconds, overlap validation and closed-day display.                               |
-| `/admin/booking-settings` | Timezone, start step and booking horizon.                                                                                            |
+| `/admin/booking-settings` | Timezone, start step, booking horizon and active appointment quota (1–32767).                                                                                            |
 
 The hours and settings pages share one in-memory draft and base revision. Switching between
 them retains changes. Saving reviews the complete desired policy and week, then sends one
