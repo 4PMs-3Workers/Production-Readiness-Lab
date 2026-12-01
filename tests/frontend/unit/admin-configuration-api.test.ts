@@ -35,6 +35,7 @@ describe('ADMIN atomic booking configuration', () => {
     const provider = { ...configuration, max_active_appointments: 5 };
     const parsed = parseAdminConfiguration(provider);
     expect(parsed).toHaveProperty('max_active_appointments', 5);
+    expect(configurationDraft(parsed).max_active_appointments).toBe('5');
     const policy = draftPolicy(configurationDraft(parsed));
     expect(policy).toHaveProperty('max_active_appointments', 5);
     const { services, fetcher } = fixture();
@@ -143,16 +144,36 @@ describe('ADMIN atomic booking configuration', () => {
       ),
     ).rejects.toMatchObject({ unknownOutcome: true });
   });
-  it.each(['timezone', 'start_step_minutes', 'booking_horizon_days'] as const)(
-    'validates %s without changing other full-resource fields',
-    (field) => {
-      const draft = configurationDraft(configuration);
-      expect(
-        configurationErrors({ ...draft, [field]: field === 'timezone' ? '' : '0' }),
-      ).toHaveProperty(field);
-      expect(draftPolicy(draft).windows).toEqual(configuration.windows);
+  it.each(['', ' ', '\t', '-1', '0', '32768', '2.5', 'invalid', 'NaN', 'Infinity'])(
+    'rejects invalid editable quota %j without substituting a default',
+    (value) => {
+      const draft = { ...configurationDraft(configuration), max_active_appointments: value };
+      expect(configurationErrors(draft)).toHaveProperty('max_active_appointments');
+      expect(draft.max_active_appointments).toBe(value);
     },
   );
+  it.each([
+    ['1', 1],
+    ['3', 3],
+    ['5', 5],
+    ['32767', 32767],
+  ] as const)('accepts editable quota %s and produces a numeric policy', (value, expected) => {
+    const draft = { ...configurationDraft(configuration), max_active_appointments: value };
+    expect(configurationErrors(draft)).toEqual({});
+    expect(draftPolicy(draft).max_active_appointments).toBe(expected);
+  });
+  it.each([
+    'timezone',
+    'start_step_minutes',
+    'booking_horizon_days',
+    'max_active_appointments',
+  ] as const)('validates %s without changing other full-resource fields', (field) => {
+    const draft = configurationDraft(configuration);
+    expect(
+      configurationErrors({ ...draft, [field]: field === 'timezone' ? '' : '0' }),
+    ).toHaveProperty(field);
+    expect(draftPolicy(draft).windows).toEqual(configuration.windows);
+  });
   it('validates overlap but permits adjacent/seconds/empty windows and large duration-independent steps', () => {
     const draft = configurationDraft(configuration);
     expect(configurationErrors(draft)).toEqual({});

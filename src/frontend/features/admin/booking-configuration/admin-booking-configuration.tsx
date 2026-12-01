@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useApi } from '@/features/api/api-provider';
 import type { BookingConfigurationReplaceBody } from '@/services/admin-configuration-contracts';
 import { policyMatches } from '@/services/api/admin-configuration-mapping';
@@ -20,6 +20,9 @@ export function AdminBookingConfiguration({ section }: { section: 'settings' | '
   const [discard, setDiscard] = useState(false);
   const [message, setMessage] = useState('');
   const summary = useRef<HTMLDivElement>(null);
+  const focusQuota = useCallback((input: HTMLInputElement | null) => {
+    if (window.location.hash === '#configuration-max_active_appointments') input?.focus();
+  }, []);
   useEffect(() => {
     if (load === 'idle') void loadConfiguration();
   }, [load, loadConfiguration]);
@@ -94,8 +97,14 @@ export function AdminBookingConfiguration({ section }: { section: 'settings' | '
       {message && <p role="status">{message}</p>}
       <div ref={summary} tabIndex={-1} role={Object.keys(errors).length ? 'alert' : undefined}>
         {Object.entries(errors).map(([key, text]) => (
-          <p key={key} className={styles.error}>
-            <a href={`#configuration-${key}`}>{text}</a>
+          <p key={key} id={`configuration-error-${key}`} className={styles.error}>
+            {section === 'hours' && key === 'max_active_appointments' ? (
+              <Link href="/admin/booking-settings#configuration-max_active_appointments">
+                {text}
+              </Link>
+            ) : (
+              <a href={`#configuration-${key}`}>{text}</a>
+            )}
           </p>
         ))}
         {Object.keys(errors).length > 0 && (
@@ -167,6 +176,35 @@ export function AdminBookingConfiguration({ section }: { section: 'settings' | '
                 }}
               />
             </label>
+            <label>
+              Số lịch hẹn đang hoạt động tối đa
+              <input
+                id="configuration-max_active_appointments"
+                ref={focusQuota}
+                type="number"
+                min="1"
+                max="32767"
+                step="1"
+                value={draft.max_active_appointments}
+                aria-invalid={Boolean(errors.max_active_appointments)}
+                aria-describedby={
+                  errors.max_active_appointments
+                    ? 'configuration-quota-help configuration-error-max_active_appointments'
+                    : 'configuration-quota-help'
+                }
+                onChange={(e) => {
+                  workspace.setConfiguration({
+                    base,
+                    draft: { ...draft, max_active_appointments: e.target.value },
+                  });
+                  setErrors({});
+                }}
+              />
+            </label>
+            <p id="configuration-quota-help">
+              Hạn mức áp dụng cho mỗi sinh viên trên toàn bộ các ngày. Việc giảm hạn mức không hủy
+              các lịch hẹn đã tồn tại.
+            </p>
             <p>
               Sinh viên có thể đặt từ ngày kế tiếp đến hết số ngày cấu hình, theo ngày nghiệp vụ của
               backend. Danh sách múi giờ chỉ là gợi ý; backend xác minh giá trị cuối cùng.
