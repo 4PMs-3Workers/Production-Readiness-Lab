@@ -35,6 +35,77 @@ def test_unstaged_sample_allows_checkout_query_and_checkin(pool_probe, caplog, a
     assert not caplog.records
 
 
+@pytest.mark.parametrize("label", ["readiness", "auth", "export"])
+def test_valid_stage_records_checkout_acquisition_and_hold(pool_probe, monkeypatch, label):
+    ticks = iter([12.0, 15.0])
+    monkeypatch.setattr("tools.load.export_probe.perf_counter", lambda: next(ticks))
+    sample = {"_acquire_started": 10.0}
+    pool_probe.sample.set(sample)
+    pool_probe.stage.set(label)
+    with measure_pool(pool_probe, pool_probe.sample, pool_probe.stage) as metrics:
+        with pool_probe.sync_engine.connect() as connection:
+            assert connection.scalar(text("SELECT 1")) == 1
+        assert metrics == {"checked_out": 0, "peak": 1, "invalidations": 0}
+    assert sample == {
+        label + "_acquisition_seconds": 2.0,
+        label + "_checkouts": 1,
+        label + "_hold_seconds": 3.0,
+    }
+
+
+@pytest.mark.parametrize("label", [None, "readiness"])
+def test_missing_sample_only_updates_pool_counters(pool_probe, caplog, label):
+    pool_probe.stage.set(label)
+    with measure_pool(pool_probe, pool_probe.sample, pool_probe.stage) as metrics:
+        with pool_probe.sync_engine.connect() as connection:
+            assert connection.scalar(text("SELECT 1")) == 1
+            info = connection.info
+        assert "nfr03_hold" not in info
+        assert metrics == {"checked_out": 0, "peak": 1, "invalidations": 0}
+    assert pool_probe.sample.get() is None
+    assert not caplog.records
+
+
+@pytest.mark.parametrize("checkin_stage", [None, "export"])
+def test_hold_uses_checkout_sample_and_stage(pool_probe, monkeypatch, checkin_stage):
+    ticks = iter([12.0, 15.0])
+    monkeypatch.setattr("tools.load.export_probe.perf_counter", lambda: next(ticks))
+    original = {}
+    replacement = {}
+    pool_probe.sample.set(original)
+    pool_probe.stage.set("auth")
+    with measure_pool(pool_probe, pool_probe.sample, pool_probe.stage) as metrics:
+        with pool_probe.sync_engine.connect() as connection:
+            assert connection.scalar(text("SELECT 1")) == 1
+            pool_probe.sample.set(replacement)
+            pool_probe.stage.set(checkin_stage)
+        assert metrics == {"checked_out": 0, "peak": 1, "invalidations": 0}
+    assert original == {"auth_checkouts": 1, "auth_hold_seconds": 3.0}
+    assert replacement == {}
+
+
+def test_unstaged_checkout_does_not_charge_later_stage(pool_probe, monkeypatch, caplog):
+    ticks = iter([12.0, 13.0, 15.0, 17.0, 20.0])
+    monkeypatch.setattr("tools.load.export_probe.perf_counter", lambda: next(ticks))
+    sample = {"_acquire_started": 10.0}
+    pool_probe.sample.set(sample)
+    with measure_pool(pool_probe, pool_probe.sample, pool_probe.stage) as metrics:
+        with pool_probe.sync_engine.connect() as connection:
+            assert connection.scalar(text("SELECT 1")) == 1
+            info = connection.info
+            pool_probe.stage.set("auth")
+        assert sample == {}
+        assert "nfr03_hold" not in info
+        for _ in range(2):
+            with pool_probe.sync_engine.connect() as connection:
+                assert connection.scalar(text("SELECT 1")) == 1
+            assert "nfr03_hold" not in info
+        assert metrics == {"checked_out": 0, "peak": 1, "invalidations": 0}
+        assert pool_probe.sync_engine.pool.checkedout() == 0
+    assert sample == {"auth_checkouts": 2, "auth_hold_seconds": 5.0}
+    assert not caplog.records
+
+
 def report():
     return [
         {
