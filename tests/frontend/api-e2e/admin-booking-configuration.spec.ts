@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openPortalNavigation } from '../portal-navigation';
 import {
   apiWrite,
   confirmed,
@@ -25,8 +26,10 @@ test('edits quota with full-state confirmation and preserves it after reload and
   const quota = page.getByRole('spinbutton', { name: 'Số lịch hẹn đang hoạt động tối đa' });
   await expect(quota).toHaveValue(String(before.max_active_appointments));
   await quota.fill('5');
+  await openPortalNavigation(page);
   await page.getByRole('link', { name: 'Giờ phục vụ', exact: true }).click();
   await expect(page.getByLabel('Mở cửa Thứ Hai, khoảng 1')).toBeVisible();
+  await openPortalNavigation(page);
   await page.getByRole('link', { name: 'Quy định đặt lịch', exact: true }).click();
   await expect(quota).toHaveValue('5');
   const requests: unknown[] = [];
@@ -69,6 +72,7 @@ test('edits quota with full-state confirmation and preserves it after reload and
   await page.reload();
   await expect(quota).toHaveValue('5');
   expect((await readConfiguration(page)).max_active_appointments).toBe(5);
+  await openPortalNavigation(page);
   await page.getByRole('link', { name: 'Giờ phục vụ', exact: true }).click();
   await page.getByLabel('Mở cửa Thứ Hai, khoảng 1').fill('08:00:15');
   await saveConfiguration(page);
@@ -77,6 +81,7 @@ test('edits quota with full-state confirmation and preserves it after reload and
   const persisted = await readConfiguration(page);
   expect(persisted.max_active_appointments).toBe(5);
   expect(persisted.windows.find((w) => w.weekday === 1)?.opens_at).toBe('08:00:15');
+  await openPortalNavigation(page);
   await page.getByRole('link', { name: 'Quy định đặt lịch', exact: true }).click();
   await expect(quota).toHaveValue('5');
   expect(inspectCatalog().audit_actions).toEqual([
@@ -95,6 +100,7 @@ test('one shared draft saves timezone/horizon/step and hours atomically and upda
   await page.getByLabel('Bước bắt đầu slot (phút)').fill('20');
   await page.getByLabel('Cửa sổ đặt lịch (ngày)').fill('10');
   await page.getByLabel('Số lịch hẹn đang hoạt động tối đa').fill('7');
+  await openPortalNavigation(page);
   await page.getByRole('link', { name: 'Giờ phục vụ', exact: true }).click();
   await page.getByLabel('Mở cửa Thứ Hai, khoảng 1').fill('08:00:05');
   await page.getByLabel('Đóng cửa Thứ Hai, khoảng 1').fill('12:00:05');
@@ -196,10 +202,12 @@ test('a confirmed booking keeps its DB instants and duration when future policy 
     await page.getByLabel('Thời lượng (phút)').fill('60');
     await savePurpose(page);
     await confirmed(page);
+    await openPortalNavigation(page);
     await page.getByRole('link', { name: 'Quy định đặt lịch', exact: true }).click();
     await page.getByLabel('Múi giờ nghiệp vụ').fill('UTC');
     await page.getByLabel('Bước bắt đầu slot (phút)').fill('20');
     await page.getByLabel('Số lịch hẹn đang hoạt động tối đa').fill('7');
+    await openPortalNavigation(page);
     await page.getByRole('link', { name: 'Giờ phục vụ', exact: true }).click();
     const opens = page.getByLabel(/^Mở cửa/),
       closes = page.getByLabel(/^Đóng cửa/);
@@ -374,6 +382,7 @@ test('invalid local and backend values fail without effects and the form support
   await expect(page.getByLabel('Bước bắt đầu slot (phút)')).toBeFocused();
   const quota = page.getByLabel('Số lịch hẹn đang hoạt động tối đa');
   await quota.fill('');
+  await openPortalNavigation(page);
   await page.getByRole('link', { name: 'Giờ phục vụ', exact: true }).click();
   await page.getByRole('button', { name: 'Lưu cấu hình', exact: true }).click();
   await page.getByRole('link', { name: 'Nhập số nguyên từ 1 đến 32767.', exact: true }).click();

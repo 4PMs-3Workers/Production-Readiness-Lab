@@ -5,6 +5,7 @@ import { isMockMode } from '@/lib/application-mode';
 import { adminSections, type AdminSection } from '@/features/admin/admin-routes';
 
 import { PortalAccount, PortalProfile } from './portal-account';
+import { PortalNavigation } from './portal-navigation';
 import styles from './portal-shell.module.css';
 
 export function PortalShell({
@@ -102,140 +103,151 @@ export function PortalShell({
               ? 'KHÔNG GIAN NHÂN VIÊN'
               : 'KHÔNG GIAN SINH VIÊN'}
         </div>
-        {audience === 'admin' ? (
-          <nav aria-label="Điều hướng quản trị">
-            {Object.entries(adminSections).map(([key, item]) => (
-              <Link
-                key={key}
-                href={item.path}
-                className={`${styles.navLink} ${section === key ? styles.activeLink : ''}`}
-                aria-current={section === key ? 'page' : undefined}
-              >
-                {item.title}
-              </Link>
-            ))}
-          </nav>
-        ) : audience === 'staff' ? (
-          <nav aria-label="Điều hướng nhân viên">
-            <Link
-              className={`${styles.navLink} ${section === 'appointments' ? styles.activeLink : ''}`}
-              href="/staff/appointments"
-              aria-current={section === 'appointments' ? 'page' : undefined}
-            >
-              <span className={styles.calendarIcon} aria-hidden="true">
-                ☷
-              </span>
-              Lịch được giao
-              <span className={styles.chevron} aria-hidden="true">
-                ›
-              </span>
-            </Link>
-            <Link
-              className={`${styles.navLink} ${section === 'notifications' ? styles.activeLink : ''}`}
-              href="/staff/notifications"
-              aria-current={section === 'notifications' ? 'page' : undefined}
-            >
-              <span className={styles.calendarIcon} aria-hidden="true">
-                ♧
-              </span>
-              Thông báo
-              <span className={styles.chevron} aria-hidden="true">
-                ›
-              </span>
-            </Link>
-            <Link
-              className={`${styles.navLink} ${section === 'preferences' ? styles.activeLink : ''}`}
-              href="/staff/preferences"
-              aria-current={section === 'preferences' ? 'page' : undefined}
-            >
-              <span className={styles.calendarIcon} aria-hidden="true">
-                ◎
-              </span>
-              Nhu cầu tiếp nhận
-              <span className={styles.chevron} aria-hidden="true">
-                ›
-              </span>
-            </Link>
-            <Link
-              className={`${styles.navLink} ${section === 'unavailability' ? styles.activeLink : ''}`}
-              href="/staff/unavailability"
-              aria-current={section === 'unavailability' ? 'page' : undefined}
-            >
-              <span className={styles.calendarIcon} aria-hidden="true">
-                ◷
-              </span>
-              Thời gian không nhận
-              <span className={styles.chevron} aria-hidden="true">
-                ›
-              </span>
-            </Link>
-          </nav>
-        ) : (
-          <nav aria-label="Điều hướng chính">
-            <Link
-              className={`${styles.navLink} ${section === 'profile' ? styles.activeLink : ''}`}
-              href="/profile"
-              aria-current={section === 'profile' ? 'page' : undefined}
-            >
-              <span className={styles.calendarIcon} aria-hidden="true">
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
+        <PortalNavigation
+          title={sectionTitle}
+          label={
+            audience === 'admin'
+              ? 'Điều hướng quản trị'
+              : audience === 'staff'
+                ? 'Điều hướng nhân viên'
+                : 'Điều hướng chính'
+          }
+        >
+          {audience === 'admin' ? (
+            <>
+              {Object.entries(adminSections).map(([key, item]) => (
+                <Link
+                  key={key}
+                  href={item.path}
+                  className={`${styles.navLink} ${section === key ? styles.activeLink : ''}`}
+                  aria-current={section === key ? 'page' : undefined}
                 >
-                  <circle cx="12" cy="8" r="3.5" />
-                  <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
-                </svg>
-              </span>
-              Thông tin sinh viên
-              <span className={styles.chevron} aria-hidden="true">
-                ›
-              </span>
-            </Link>
-            <Link
-              className={`${styles.navLink} ${section === 'booking' ? styles.activeLink : ''}`}
-              href="/booking"
-              aria-current={section === 'booking' ? 'page' : undefined}
-            >
-              <span className={styles.calendarIcon} aria-hidden="true">
-                ▦
-              </span>
-              Đặt lịch tư vấn
-              <span className={styles.chevron} aria-hidden="true">
-                ›
-              </span>
-            </Link>
-            <Link
-              className={`${styles.navLink} ${section === 'history' ? styles.activeLink : ''}`}
-              href="/appointments"
-              aria-current={section === 'history' ? 'page' : undefined}
-            >
-              <span className={styles.calendarIcon} aria-hidden="true">
-                ☷
-              </span>
-              Lịch đã đặt
-              <span className={styles.chevron} aria-hidden="true">
-                ›
-              </span>
-            </Link>
-            <Link
-              className={`${styles.navLink} ${section === 'notifications' ? styles.activeLink : ''}`}
-              href="/notifications"
-              aria-current={section === 'notifications' ? 'page' : undefined}
-            >
-              <span className={styles.calendarIcon} aria-hidden="true">
-                ♧
-              </span>
-              Thông báo
-              <span className={styles.chevron} aria-hidden="true">
-                ›
-              </span>
-            </Link>
-          </nav>
-        )}
+                  {item.title}
+                </Link>
+              ))}
+            </>
+          ) : audience === 'staff' ? (
+            <>
+              <Link
+                className={`${styles.navLink} ${section === 'appointments' ? styles.activeLink : ''}`}
+                href="/staff/appointments"
+                aria-current={section === 'appointments' ? 'page' : undefined}
+              >
+                <span className={styles.calendarIcon} aria-hidden="true">
+                  ☷
+                </span>
+                Lịch được giao
+                <span className={styles.chevron} aria-hidden="true">
+                  ›
+                </span>
+              </Link>
+              <Link
+                className={`${styles.navLink} ${section === 'notifications' ? styles.activeLink : ''}`}
+                href="/staff/notifications"
+                aria-current={section === 'notifications' ? 'page' : undefined}
+              >
+                <span className={styles.calendarIcon} aria-hidden="true">
+                  ♧
+                </span>
+                Thông báo
+                <span className={styles.chevron} aria-hidden="true">
+                  ›
+                </span>
+              </Link>
+              <Link
+                className={`${styles.navLink} ${section === 'preferences' ? styles.activeLink : ''}`}
+                href="/staff/preferences"
+                aria-current={section === 'preferences' ? 'page' : undefined}
+              >
+                <span className={styles.calendarIcon} aria-hidden="true">
+                  ◎
+                </span>
+                Nhu cầu tiếp nhận
+                <span className={styles.chevron} aria-hidden="true">
+                  ›
+                </span>
+              </Link>
+              <Link
+                className={`${styles.navLink} ${section === 'unavailability' ? styles.activeLink : ''}`}
+                href="/staff/unavailability"
+                aria-current={section === 'unavailability' ? 'page' : undefined}
+              >
+                <span className={styles.calendarIcon} aria-hidden="true">
+                  ◷
+                </span>
+                Thời gian không nhận
+                <span className={styles.chevron} aria-hidden="true">
+                  ›
+                </span>
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link
+                className={`${styles.navLink} ${section === 'profile' ? styles.activeLink : ''}`}
+                href="/profile"
+                aria-current={section === 'profile' ? 'page' : undefined}
+              >
+                <span className={styles.calendarIcon} aria-hidden="true">
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                  >
+                    <circle cx="12" cy="8" r="3.5" />
+                    <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+                  </svg>
+                </span>
+                Thông tin sinh viên
+                <span className={styles.chevron} aria-hidden="true">
+                  ›
+                </span>
+              </Link>
+              <Link
+                className={`${styles.navLink} ${section === 'booking' ? styles.activeLink : ''}`}
+                href="/booking"
+                aria-current={section === 'booking' ? 'page' : undefined}
+              >
+                <span className={styles.calendarIcon} aria-hidden="true">
+                  ▦
+                </span>
+                Đặt lịch tư vấn
+                <span className={styles.chevron} aria-hidden="true">
+                  ›
+                </span>
+              </Link>
+              <Link
+                className={`${styles.navLink} ${section === 'history' ? styles.activeLink : ''}`}
+                href="/appointments"
+                aria-current={section === 'history' ? 'page' : undefined}
+              >
+                <span className={styles.calendarIcon} aria-hidden="true">
+                  ☷
+                </span>
+                Lịch đã đặt
+                <span className={styles.chevron} aria-hidden="true">
+                  ›
+                </span>
+              </Link>
+              <Link
+                className={`${styles.navLink} ${section === 'notifications' ? styles.activeLink : ''}`}
+                href="/notifications"
+                aria-current={section === 'notifications' ? 'page' : undefined}
+              >
+                <span className={styles.calendarIcon} aria-hidden="true">
+                  ♧
+                </span>
+                Thông báo
+                <span className={styles.chevron} aria-hidden="true">
+                  ›
+                </span>
+              </Link>
+            </>
+          )}
+        </PortalNavigation>
         <div className={styles.sidebarNote}>
           <span className={styles.noteIcon} aria-hidden="true">
             i

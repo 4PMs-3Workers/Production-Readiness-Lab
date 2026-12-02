@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures';
 
 import { chooseScenario, fillLogin, selectTime } from './helpers';
+import { openPortalNavigation } from '../portal-navigation';
 
 test('keeps every confirmed booking and opens each detail without replacing the latest result', async ({
   page,
@@ -10,6 +11,7 @@ test('keeps every confirmed booking and opens each detail without replacing the 
   await page.goto('/login');
   await fillLogin(page);
   await page.getByRole('button', { name: 'Đăng nhập demo' }).click();
+  await openPortalNavigation(page);
   await page.getByRole('navigation').getByRole('link', { name: 'Đặt lịch tư vấn' }).click();
   await selectTime(page);
   await page.getByRole('button', { name: 'Xác nhận đặt lịch' }).click();
@@ -26,6 +28,7 @@ test('keeps every confirmed booking and opens each detail without replacing the 
   await expect(history.getByRole('listitem')).toHaveCount(2);
   await expect(history.getByRole('listitem').nth(0)).toContainText('DEMO-0002');
   await expect(history.getByRole('listitem').nth(1)).toContainText('DEMO-0001');
+  await openPortalNavigation(page);
   await expect(
     page.getByRole('navigation').getByRole('link', { name: 'Lịch đã đặt' }),
   ).toHaveAttribute('aria-current', 'page');
@@ -50,6 +53,7 @@ test('keeps every confirmed booking and opens each detail without replacing the 
   await expect(page.getByText('Mã lịch hẹn: DEMO-0002')).toBeVisible();
   await page.getByRole('button', { name: 'Đăng xuất' }).click();
   await page.getByRole('navigation').getByRole('link', { name: 'Đặt lịch', exact: true }).click();
+  await openPortalNavigation(page);
   await page.getByRole('navigation').getByRole('link', { name: 'Lịch đã đặt' }).click();
   await expect(
     page.getByRole('heading', { name: 'Bạn chưa có lịch đã đặt trong phiên.' }),
@@ -90,6 +94,7 @@ for (const action of ['reset', 'scenario'] as const) {
     } else {
       await chooseScenario(page, 'slow');
     }
+    await openPortalNavigation(page);
     await page.getByRole('navigation').getByRole('link', { name: 'Lịch đã đặt' }).click();
     await expect(
       page.getByRole('heading', { name: 'Bạn chưa có lịch đã đặt trong phiên.' }),

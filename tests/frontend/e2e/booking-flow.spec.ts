@@ -1,11 +1,13 @@
 import { expect, test } from './fixtures';
 
 import { chooseScenario, selectTime } from './helpers';
+import { openPortalNavigation } from '../portal-navigation';
 
 test('books directly without login, renders the mock result, and handles refresh honestly', async ({
   page,
 }) => {
   await page.goto('/booking');
+  await openPortalNavigation(page);
   await expect(
     page
       .getByRole('navigation', { name: 'Điều hướng chính' })

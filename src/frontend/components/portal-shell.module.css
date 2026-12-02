@@ -100,6 +100,9 @@
   display: grid;
   gap: 6px;
 }
+.mobileNavigation {
+  display: none;
+}
 .activeLink,
 .navLink:hover {
   background: #eaf3fb;
@@ -264,6 +267,44 @@
   }
   .navLink {
     max-width: 100%;
+  }
+  .mobileNavigation {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    color: #185b8c;
+  }
+  .mobileNavigation strong {
+    min-width: 0;
+    font-size: 14px;
+  }
+  .mobileNavigation button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    gap: 8px;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 8px 12px;
+    border: 1px solid #cfdae5;
+    border-radius: 6px;
+    background: white;
+    color: #185b8c;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .mobileNavigation button:focus-visible {
+    outline: 3px solid #2475b3;
+    outline-offset: 3px;
+  }
+  .navigation[data-expanded='false'] nav {
+    display: none;
+  }
+  .navigation[data-expanded='true'] nav {
+    margin-top: 12px;
   }
   .breadcrumb {
     padding: 12px 20px;
