@@ -160,7 +160,7 @@ export function ApiLogin() {
         </p>
       </form>
       <details className={styles.bookingGuide}>
-        <summary>Cách đặt lịch tư vấn</summary>
+        <summary>Cách đặt lịch tư vấn dành cho sinh viên</summary>
         <ol>
           <li>Đăng nhập bằng tài khoản sinh viên.</li>
           <li>Chọn nhu cầu tư vấn và người tư vấn phù hợp.</li>

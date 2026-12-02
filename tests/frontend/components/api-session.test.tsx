@@ -614,7 +614,7 @@ describe('API session boundaries', () => {
     await screen.findByLabelText('Email');
     const instruction = screen.getByText('Chọn nhu cầu tư vấn và người tư vấn phù hợp.');
     expect(instruction).not.toBeVisible();
-    await userEvent.click(screen.getByText('Cách đặt lịch tư vấn'));
+    await userEvent.click(screen.getByText('Cách đặt lịch tư vấn dành cho sinh viên'));
     expect(instruction).toBeVisible();
     expect(screen.getByRole('form', { name: 'Đăng nhập' })).toBeVisible();
     expect(router.replace).not.toHaveBeenCalled();
