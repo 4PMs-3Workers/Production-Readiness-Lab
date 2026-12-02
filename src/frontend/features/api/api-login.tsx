@@ -116,7 +116,8 @@ export function ApiLogin() {
       <span className="card-kicker">01 / ĐĂNG NHẬP</span>
       <h2>Đăng nhập</h2>
       <p className={styles.description}>
-        Sử dụng tài khoản sinh viên để đặt và quản lý lịch tư vấn.
+        Sử dụng tài khoản được cấp để truy cập hệ thống dành cho sinh viên, nhân viên và quản trị
+        viên.
       </p>
       <form className={styles.form} onSubmit={submit} aria-label="Đăng nhập" aria-busy={busy}>
         {error && (
