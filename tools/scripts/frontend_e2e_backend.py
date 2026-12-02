@@ -24,7 +24,7 @@ from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from sqlalchemy.pool import NullPool
-from starlette.types import Message, Receive, Scope, Send
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.core.config import Settings
 from app.core.database import create_database_engine
@@ -222,6 +222,29 @@ async def cleanup(fixture):
         LOSS.unlink(missing_ok=True)
         HOLD.unlink(missing_ok=True)
         HELD.unlink(missing_ok=True)
+
+
+class CloseTestConnections:
+    """Avoid reusing idle proxy sockets across the harness's response probes."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        async def close_connection(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                message = {
+                    **message,
+                    "headers": [
+                        (key, value)
+                        for key, value in message.get("headers", [])
+                        if key.lower() != b"connection"
+                    ]
+                    + [(b"connection", b"close")],
+                }
+            await send(message)
+
+        await self.app(scope, receive, close_connection)
 
 
 class ProbeCommittedResponse:
@@ -1099,11 +1122,9 @@ def main():
     settings = settings_for(fixture)
     try:
         uvicorn.run(
-            ProbeCommittedResponse(create_app(settings)),
+            CloseTestConnections(ProbeCommittedResponse(create_app(settings))),
             host="127.0.0.1",
             port=8101,
-            # Longer than Node's idle socket window; avoid reusing a socket as
-            # the upstream closes it at Uvicorn's default five-second boundary.
             timeout_keep_alive=30,
             access_log=False,
             log_level="warning",
