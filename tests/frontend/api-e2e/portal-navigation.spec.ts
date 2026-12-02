@@ -161,3 +161,144 @@ test('resizing transfers focus out of hidden controls and preserves the booking 
   await expect(navigation).toBeHidden();
   await expect(description).toHaveValue('Bản nháp khi đổi kích thước.');
 });
+
+const portals = [
+  {
+    role: 'student',
+    label: 'Điều hướng chính',
+    entries: [
+      ['/profile', 'Thông tin sinh viên'],
+      ['/booking', 'Đặt lịch tư vấn'],
+      ['/appointments', 'Lịch đã đặt'],
+      ['/notifications', 'Thông báo'],
+    ],
+  },
+  {
+    role: 'staff',
+    label: 'Điều hướng nhân viên',
+    entries: [
+      ['/staff/appointments', 'Lịch được giao'],
+      ['/staff/notifications', 'Thông báo'],
+      ['/staff/preferences', 'Nhu cầu tiếp nhận'],
+      ['/staff/unavailability', 'Thời gian không nhận'],
+    ],
+  },
+  {
+    role: 'admin',
+    label: 'Điều hướng quản trị',
+    entries: [
+      ['/admin/accounts', 'Quản lý tài khoản'],
+      ['/admin/purposes', 'Danh mục tư vấn'],
+      ['/admin/service-hours', 'Giờ phục vụ'],
+      ['/admin/booking-settings', 'Quy định đặt lịch'],
+    ],
+  },
+];
+
+for (const { role, label, entries } of portals) {
+  test(`${role} navigation keeps every role-specific route and current page`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await login(page, role);
+    for (const [route, title] of entries) {
+      await openPortalNavigation(page);
+      const navigation = page.getByRole('navigation', { name: label });
+      await expect(navigation.getByRole('link')).toHaveCount(entries.length);
+      for (const [href, name] of entries)
+        await expect(navigation.getByRole('link', { name, exact: true })).toHaveAttribute(
+          'href',
+          href,
+        );
+      await navigation.getByRole('link', { name: title, exact: true }).click();
+      await expect(page).toHaveURL(route);
+      await expect(navigation).toBeHidden();
+      await expect(
+        page.getByRole('complementary').getByText(title, { exact: true }).first(),
+      ).toBeVisible();
+      await openPortalNavigation(page);
+      await expect(navigation.getByRole('link', { name: title, exact: true })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+      await page.getByRole('button', { name: 'Đóng menu điều hướng' }).click();
+    }
+  });
+
+  test(`${role} navigation remains usable across the responsive viewport matrix`, async ({
+    page,
+  }) => {
+    await login(page, role);
+    await page.goto(role === 'student' ? '/booking' : entries[0][0]);
+    for (const [width, height] of [
+      [320, 568],
+      [360, 800],
+      [390, 844],
+      [414, 896],
+      [760, 900],
+      [761, 900],
+      [768, 1024],
+      [1280, 800],
+      [1440, 900],
+    ]) {
+      await test.step(`${width} × ${height}`, async () => {
+        await page.setViewportSize({ width, height });
+        const toggle = page.getByRole('button', { name: /^(Mở|Đóng) menu điều hướng$/ });
+        const navigation = page.getByRole('navigation', { name: label });
+        if (width <= 760) {
+          await expect(toggle).toBeVisible();
+          await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+          await expect(navigation).toBeHidden();
+          const bounds = await toggle.boundingBox();
+          expect(bounds!.height).toBeGreaterThanOrEqual(44);
+          expect(bounds!.width).toBeGreaterThanOrEqual(44);
+          if (role === 'student' && width === 390) {
+            expect((await page.locator('#main-content').boundingBox())!.y).toBeLessThan(436);
+            expect((await page.getByRole('radio').first().boundingBox())!.y).toBeLessThan(height);
+          }
+          await toggle.click();
+        } else {
+          await expect(toggle).toBeHidden();
+        }
+        await expect(navigation).toBeVisible();
+        for (const [, name] of entries) {
+          const link = navigation.getByRole('link', { name, exact: true });
+          await expect(link).toBeVisible();
+          const bounds = await link.boundingBox();
+          expect(bounds!.x).toBeGreaterThanOrEqual(0);
+          expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(width);
+          expect(bounds!.height).toBeGreaterThanOrEqual(44);
+        }
+        expect(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+          ),
+        ).toBe(true);
+        if (width <= 760) await toggle.click();
+      });
+    }
+  });
+}
+
+test('admin configuration draft survives disclosure and navigation between configuration pages', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await login(page);
+  await page.goto('/admin/booking-settings');
+  const quota = page.getByRole('spinbutton', { name: 'Số lịch hẹn đang hoạt động tối đa' });
+  await quota.fill('5');
+  await openPortalNavigation(page);
+  await page.getByRole('button', { name: 'Đóng menu điều hướng' }).click();
+  await expect(quota).toHaveValue('5');
+  await openPortalNavigation(page);
+  await page
+    .getByRole('navigation')
+    .getByRole('link', { name: 'Giờ phục vụ', exact: true })
+    .click();
+  await expect(page.getByLabel('Mở cửa Thứ Hai, khoảng 1')).toBeVisible();
+  await openPortalNavigation(page);
+  await page
+    .getByRole('navigation')
+    .getByRole('link', { name: 'Quy định đặt lịch', exact: true })
+    .click();
+  await expect(quota).toHaveValue('5');
+});
