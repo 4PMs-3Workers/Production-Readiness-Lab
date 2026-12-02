@@ -2,6 +2,7 @@ import { expect, test, type Page, type BrowserContext } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { openPortalNavigation } from '../portal-navigation';
 import type { AdminAccount } from '../../../src/frontend/services/admin-contracts';
 
 const root = resolve(__dirname, '../../..');
@@ -189,6 +190,7 @@ test('real ADMIN shell, reload, server filtering, pagination and mobile keyboard
   harness('seed-admin');
   await login(page);
   await expect(page.getByRole('heading', { name: 'Quản lý tài khoản' })).toBeVisible();
+  await openPortalNavigation(page);
   await expect(page.getByRole('navigation', { name: 'Điều hướng quản trị' })).toBeVisible();
   await page.reload();
   await page.getByRole('button', { name: 'Trang sau' }).click();

@@ -1,6 +1,7 @@
 import { expect, test } from './fixtures';
 
 import { chooseScenario, fillLogin, selectTime } from './helpers';
+import { openPortalNavigation } from '../portal-navigation';
 
 test('logs in with the keyboard, books from Home, and clears the session on logout', async ({
   page,
@@ -17,6 +18,7 @@ test('logs in with the keyboard, books from Home, and clears the session on logo
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     'Chào mừng, Sinh viên Demo HUS.',
   );
+  await openPortalNavigation(page);
   await expect(
     page
       .getByRole('navigation', { name: 'Điều hướng chính' })
@@ -29,6 +31,7 @@ test('logs in with the keyboard, books from Home, and clears the session on logo
   await expect(page).toHaveURL('/profile');
   await expect(page.getByText('student@example.test', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await openPortalNavigation(page);
   await page.getByRole('navigation').getByRole('link', { name: 'Đặt lịch tư vấn' }).click();
   await chooseScenario(page, 'success');
   await expect(page.getByRole('button', { name: 'Đăng xuất' })).toBeVisible();

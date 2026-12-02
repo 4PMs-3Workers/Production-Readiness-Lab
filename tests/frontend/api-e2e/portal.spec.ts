@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { openPortalNavigation } from '../portal-navigation';
 
 const root = resolve(__dirname, '../../..');
 const python = process.env.FRONTEND_E2E_PYTHON ?? 'python';
@@ -404,9 +405,11 @@ test('student profile has a sidebar route, survives reload and changes with the 
   await expect(page).toHaveURL(/\/login\?returnTo=%2Fprofile/);
   await login(page);
   const navigation = page.getByRole('navigation', { name: 'Điều hướng chính' });
+  await openPortalNavigation(page);
   await navigation.getByRole('link', { name: 'Thông tin sinh viên' }).click();
   await expect(page).toHaveURL('/profile');
   await expect(page.getByRole('heading', { name: 'Thông tin sinh viên', level: 1 })).toBeVisible();
+  await openPortalNavigation(page);
   await expect(navigation.getByRole('link', { name: 'Thông tin sinh viên' })).toHaveAttribute(
     'aria-current',
     'page',
@@ -422,6 +425,7 @@ test('student profile has a sidebar route, survives reload and changes with the 
   await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
   await expect(page).toHaveURL(/\/login/);
   await login(page, 'other');
+  await openPortalNavigation(page);
   await page
     .getByRole('navigation', { name: 'Điều hướng chính' })
     .getByRole('link', { name: 'Thông tin sinh viên' })
