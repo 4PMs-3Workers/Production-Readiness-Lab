@@ -116,7 +116,8 @@ export function ApiLogin() {
       <span className="card-kicker">01 / ĐĂNG NHẬP</span>
       <h2>Đăng nhập</h2>
       <p className={styles.description}>
-        Sử dụng tài khoản sinh viên để đặt và quản lý lịch tư vấn.
+        Sử dụng tài khoản được cấp để truy cập hệ thống dành cho sinh viên, nhân viên và quản trị
+        viên.
       </p>
       <form className={styles.form} onSubmit={submit} aria-label="Đăng nhập" aria-busy={busy}>
         {error && (
@@ -159,7 +160,7 @@ export function ApiLogin() {
         </p>
       </form>
       <details className={styles.bookingGuide}>
-        <summary>Cách đặt lịch tư vấn</summary>
+        <summary>Cách đặt lịch tư vấn dành cho sinh viên</summary>
         <ol>
           <li>Đăng nhập bằng tài khoản sinh viên.</li>
           <li>Chọn nhu cầu tư vấn và người tư vấn phù hợp.</li>
