@@ -78,6 +78,26 @@ function PrivateView() {
 }
 
 describe('API session boundaries', () => {
+  it('shows shared sign-in guidance for students, staff and administrators', async () => {
+    const services = new ApiServices(
+      vi.fn<typeof fetch>(async () => error('INVALID_SESSION', 401)),
+    );
+    render(
+      <ApiProvider services={services}>
+        <ApiLogin />
+      </ApiProvider>,
+    );
+    expect(
+      await screen.findByText(
+        'Sử dụng tài khoản được cấp để truy cập hệ thống dành cho sinh viên, nhân viên và quản trị viên.',
+      ),
+    ).toBeVisible();
+    expect(screen.getByRole('form', { name: 'Đăng nhập' })).toBeVisible();
+    expect(screen.getByLabelText('Email')).toBeEnabled();
+    expect(screen.getByLabelText('Mật khẩu')).toHaveAttribute('type', 'password');
+    expect(screen.getByRole('button', { name: 'Đăng nhập' })).toBeEnabled();
+  });
+
   it.each(
     (['pending', 'unknown'] as const).flatMap((phase) =>
       (['CANCELLED', 'COMPLETED', 'NO_SHOW'] as const).map((status) => ({ phase, status })),
