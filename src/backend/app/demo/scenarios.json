@@ -1,0 +1,58 @@
+{
+  "contract_version": 1,
+  "version": "core-v1",
+  "extension_phases": ["BIZ-03.5", "BIZ-04.8"],
+  "personas": {
+    "new": "nhien.nguyen@demo.example.invalid",
+    "history": "linh.tran@demo.example.invalid",
+    "quota": "minh.le@demo.example.invalid",
+    "other_owner": "vy.pham@demo.example.invalid"
+  },
+  "quota": {"student": "minh.le@demo.example.invalid", "staff": "ha.le@demo.example.invalid", "purpose": "CAREER_INTERNSHIP"},
+  "occupied_window": {
+    "staff": "huy.pham@demo.example.invalid",
+    "purpose": "CAREER_INTERNSHIP",
+    "students": [
+      "huong.duong@demo.example.invalid", "an.ho@demo.example.invalid", "nghia.ngo@demo.example.invalid",
+      "my.dinh@demo.example.invalid", "long.vu@demo.example.invalid", "uyen.mai@demo.example.invalid",
+      "an.ly@demo.example.invalid", "quan.phan@demo.example.invalid", "diep.trinh@demo.example.invalid",
+      "dung.ta@demo.example.invalid", "duong.cao@demo.example.invalid", "duy.ha@demo.example.invalid",
+      "ngan.lam@demo.example.invalid", "chau.doan@demo.example.invalid", "hoang.chu@demo.example.invalid",
+      "phuong.to@demo.example.invalid", "viet.kieu@demo.example.invalid", "tam.dao@demo.example.invalid",
+      "han.tang@demo.example.invalid", "son.quach@demo.example.invalid", "yen.la@demo.example.invalid"
+    ]
+  },
+  "unavailability": {"staff": "anh.do@demo.example.invalid", "purpose": "GENERAL_ADVICE"},
+  "stopped_purpose": {"staff": "lan.vo@demo.example.invalid", "purpose": "GENERAL_ADVICE"},
+  "description": "Nội dung hư cấu của kịch bản demo, dùng để kiểm tra luồng tư vấn.",
+  "appointments": [
+    {"key":"history-career","student":"linh.tran@demo.example.invalid","staff":"ha.le@demo.example.invalid","purpose":"CAREER_INTERNSHIP","status":"COMPLETED","proposals":[]},
+    {"key":"history-research","student":"linh.tran@demo.example.invalid","staff":"lan.vo@demo.example.invalid","purpose":"THESIS_RESEARCH","status":"COMPLETED","proposals":["ACCEPTED"]},
+    {"key":"history-cancelled","student":"linh.tran@demo.example.invalid","staff":"truc.bui@demo.example.invalid","purpose":"ACADEMIC_ADVISOR","status":"CANCELLED","proposals":[]},
+    {"key":"history-no-show","student":"linh.tran@demo.example.invalid","staff":"ngoc.ho@demo.example.invalid","purpose":"GENERAL_ADVICE","status":"NO_SHOW","proposals":[]},
+    {"key":"research-completed","student":"hung.vo@demo.example.invalid","staff":"nam.dang@demo.example.invalid","purpose":"THESIS_RESEARCH","status":"COMPLETED","proposals":[]},
+    {"key":"study-completed","student":"huong.duong@demo.example.invalid","staff":"khanh.hoang@demo.example.invalid","purpose":"ACADEMIC_ADVISOR","status":"COMPLETED","proposals":[]},
+    {"key":"support-completed","student":"an.ho@demo.example.invalid","staff":"anh.do@demo.example.invalid","purpose":"GENERAL_ADVICE","status":"COMPLETED","proposals":["DECLINED"]},
+    {"key":"career-completed","student":"nghia.ngo@demo.example.invalid","staff":"huy.pham@demo.example.invalid","purpose":"CAREER_INTERNSHIP","status":"COMPLETED","proposals":[]},
+    {"key":"thesis-completed","student":"my.dinh@demo.example.invalid","staff":"kiet.duong@demo.example.invalid","purpose":"THESIS_RESEARCH","status":"COMPLETED","proposals":[]},
+    {"key":"general-completed","student":"long.vu@demo.example.invalid","staff":"ha.le@demo.example.invalid","purpose":"GENERAL_ADVICE","status":"COMPLETED","proposals":[]},
+    {"key":"other-completed","student":"uyen.mai@demo.example.invalid","staff":"dang.ngo@demo.example.invalid","purpose":"OTHER","status":"COMPLETED","proposals":[]},
+    {"key":"advice-completed","student":"an.ly@demo.example.invalid","staff":"truc.bui@demo.example.invalid","purpose":"ACADEMIC_ADVISOR","status":"COMPLETED","proposals":[]},
+    {"key":"internship-completed","student":"quan.phan@demo.example.invalid","staff":"khanh.hoang@demo.example.invalid","purpose":"CAREER_INTERNSHIP","status":"COMPLETED","proposals":[]},
+    {"key":"student-cancelled","student":"diep.trinh@demo.example.invalid","staff":"lan.vo@demo.example.invalid","purpose":"THESIS_RESEARCH","status":"CANCELLED","proposals":["CANCELLED"]},
+    {"key":"proposal-expired","student":"dung.ta@demo.example.invalid","staff":"nam.dang@demo.example.invalid","purpose":"ACADEMIC_ADVISOR","status":"CANCELLED","proposals":["EXPIRED"]},
+    {"key":"support-cancelled","student":"duong.cao@demo.example.invalid","staff":"anh.do@demo.example.invalid","purpose":"GENERAL_ADVICE","status":"CANCELLED","proposals":[]},
+    {"key":"other-cancelled","student":"duy.ha@demo.example.invalid","staff":"ngoc.ho@demo.example.invalid","purpose":"OTHER","status":"CANCELLED","proposals":[]},
+    {"key":"career-no-show","student":"ngan.lam@demo.example.invalid","staff":"huy.pham@demo.example.invalid","purpose":"CAREER_INTERNSHIP","status":"NO_SHOW","proposals":[]},
+    {"key":"research-no-show","student":"chau.doan@demo.example.invalid","staff":"kiet.duong@demo.example.invalid","purpose":"THESIS_RESEARCH","status":"NO_SHOW","proposals":[]},
+    {"key":"study-no-show","student":"hoang.chu@demo.example.invalid","staff":"dang.ngo@demo.example.invalid","purpose":"ACADEMIC_ADVISOR","status":"NO_SHOW","proposals":[]},
+    {"key":"support-no-show","student":"phuong.to@demo.example.invalid","staff":"ha.le@demo.example.invalid","purpose":"GENERAL_ADVICE","status":"NO_SHOW","proposals":[]},
+    {"key":"other-no-show","student":"viet.kieu@demo.example.invalid","staff":"ngoc.ho@demo.example.invalid","purpose":"OTHER","status":"NO_SHOW","proposals":[]},
+    {"key":"history-upcoming","student":"linh.tran@demo.example.invalid","staff":"ha.le@demo.example.invalid","purpose":"CAREER_INTERNSHIP","status":"UPCOMING","proposals":[]},
+    {"key":"foreign-upcoming","student":"vy.pham@demo.example.invalid","staff":"truc.bui@demo.example.invalid","purpose":"ACADEMIC_ADVISOR","status":"UPCOMING","proposals":[]},
+    {"key":"pending-career","student":"chi.dang@demo.example.invalid","staff":"ha.le@demo.example.invalid","purpose":"CAREER_INTERNSHIP","status":"CHANGE_PENDING","proposals":["PENDING"]},
+    {"key":"pending-replacement","student":"phuoc.bui@demo.example.invalid","staff":"nam.dang@demo.example.invalid","purpose":"THESIS_RESEARCH","status":"CHANGE_PENDING","proposals":["SUPERSEDED","PENDING"]},
+    {"key":"accepted-upcoming","student":"nhi.hoang@demo.example.invalid","staff":"ngoc.ho@demo.example.invalid","purpose":"GENERAL_ADVICE","status":"UPCOMING","proposals":["ACCEPTED"]},
+    {"key":"declined-upcoming","student":"dat.do@demo.example.invalid","staff":"kiet.duong@demo.example.invalid","purpose":"THESIS_RESEARCH","status":"UPCOMING","proposals":["DECLINED"]}
+  ]
+}
