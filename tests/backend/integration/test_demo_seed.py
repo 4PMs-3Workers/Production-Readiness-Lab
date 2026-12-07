@@ -205,6 +205,44 @@ async def test_reseeding_preserves_nondefault_runtime_quota(mysql_engine, quota)
     assert await snapshot(mysql_engine) == before
 
 
+@pytest.mark.parametrize("state", ["legacy", "admin-managed", "soft-deleted"])
+async def test_reseeding_preserves_existing_student_profile_and_lifecycle(mysql_engine, state):
+    config = config_for(mysql_engine)
+    data = load_dataset()
+    await load_into_engine(mysql_engine, config, data)
+    student_id = seed_id("users", data.accounts[12].email)
+    factory = async_sessionmaker(mysql_engine, expire_on_commit=False)
+    async with factory.begin() as db:
+        student = await db.get(User, student_id)
+        setting = await db.get(ServiceSetting, 1)
+        assert student is not None and setting is not None
+        setting.max_active_appointments = 7
+        student.student_code = None if state == "legacy" else "ADMIN-ASSIGNED-CODE"
+        student.faculty = None if state == "legacy" else "Khoa do admin cập nhật"
+        student.major = None if state == "legacy" else "Ngành do admin cập nhật"
+        student.gender = None if state == "legacy" else "UNDISCLOSED"
+        student.is_active = False
+        if state == "soft-deleted":
+            student.deleted_at = datetime.now(UTC)
+            student.is_active_before_delete = True
+    before = await snapshot(mysql_engine)
+    writes = []
+
+    def record_writes(connection, cursor, statement, parameters, context, executemany):
+        if statement.lstrip().upper().startswith(("INSERT", "UPDATE", "DELETE")):
+            writes.append(statement)
+
+    event.listen(mysql_engine.sync_engine, "before_cursor_execute", record_writes)
+    try:
+        # Different initial passwords must not rotate credentials on existing users.
+        result = await load_into_engine(mysql_engine, config_for(mysql_engine), data)
+    finally:
+        event.remove(mysql_engine.sync_engine, "before_cursor_execute", record_writes)
+    assert writes == []
+    assert all(count["inserted"] == 0 for count in result.values())
+    assert await snapshot(mysql_engine) == before
+
+
 @pytest.mark.parametrize(
     "conflict", ["email", "identifier", "role", "name", "purpose", "setting", "window", "pair"]
 )
