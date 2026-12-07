@@ -228,3 +228,26 @@ async def test_profile_database_failure_is_private_and_sanitized(auth_env, monke
     assert_private(response, 503)
     assert response.json()["error"]["code"] == "SERVICE_UNAVAILABLE"
     assert "secret-" not in response.text
+
+
+@pytest.mark.parametrize("method", ["POST", "PUT", "PATCH", "DELETE"])
+async def test_student_profile_cannot_be_modified_by_student(auth_env, method):
+    client, _, identifier, _ = auth_env
+    await sign_in(client)
+    before = (await client.get(PATH)).json()
+    csrf = (await client.get("/api/v1/auth/csrf")).json()["csrf_token"]
+    response = await client.request(
+        method,
+        PATH,
+        json={"student_code": "SELF-EDIT", "faculty": "Self-edited faculty"},
+        headers={"Origin": "http://localhost:3000", "X-CSRF-Token": csrf},
+    )
+    assert response.status_code == 405
+    # The admin endpoint must also reject a student's attempt to edit their own account.
+    response = await client.patch(
+        f"/api/v1/admin/accounts/{identifier}",
+        json={"expected_updated_at": "2026-12-07T00:00:00Z", "student_code": "SELF-EDIT"},
+        headers={"Origin": "http://localhost:3000", "X-CSRF-Token": csrf},
+    )
+    assert response.status_code == 403
+    assert (await client.get(PATH)).json() == before
