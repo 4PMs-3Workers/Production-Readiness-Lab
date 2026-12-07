@@ -156,7 +156,12 @@ async def prepare(db: AsyncSession, data: Dataset) -> tuple[dict[str, list[Any]]
             )
     setting = await db.get(ServiceSetting, 1)
     if setting is not None:
-        require_match(setting, data.settings.model_dump(), "service_settings")
+        # Quota is managed by administrators after the singleton is inserted.
+        require_match(
+            setting,
+            data.settings.model_dump(exclude={"max_active_appointments"}),
+            "service_settings",
+        )
         existing["service_settings"] += 1
     else:
         pending["service_settings"].append(ServiceSetting(**data.settings.model_dump()))

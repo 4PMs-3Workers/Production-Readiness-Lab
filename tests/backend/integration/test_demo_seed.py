@@ -174,6 +174,25 @@ async def test_seed_contents_repeatability_preservation_and_login(mysql_engine, 
             assert response.json()["role"] == "STUDENT"
 
 
+@pytest.mark.parametrize("quota", [1, 7, 32767])
+async def test_reseeding_preserves_nondefault_runtime_quota(mysql_engine, quota):
+    config = config_for(mysql_engine)
+    data = load_dataset()
+    await load_into_engine(mysql_engine, config, data)
+    factory = async_sessionmaker(mysql_engine, expire_on_commit=False)
+    async with factory.begin() as db:
+        setting = await db.get(ServiceSetting, 1)
+        assert setting is not None and setting.max_active_appointments == 3
+        setting.max_active_appointments = quota
+    before = await snapshot(mysql_engine)
+
+    result = await run_seed(config)
+
+    assert all(count["inserted"] == 0 for count in result.values())
+    assert result["service_settings"] == {"inserted": 0, "existing": 1}
+    assert await snapshot(mysql_engine) == before
+
+
 @pytest.mark.parametrize(
     "conflict", ["email", "identifier", "role", "name", "purpose", "setting", "window", "pair"]
 )
