@@ -177,6 +177,7 @@ const portals = [
     role: 'staff',
     label: 'Điều hướng nhân viên',
     entries: [
+      ['/staff/profile', 'Hồ sơ cá nhân'],
       ['/staff/appointments', 'Lịch được giao'],
       ['/staff/notifications', 'Thông báo'],
       ['/staff/preferences', 'Nhu cầu tiếp nhận'],

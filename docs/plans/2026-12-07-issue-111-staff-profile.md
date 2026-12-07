@@ -44,3 +44,14 @@ using equivalent design, plan, test-first, debugging and verification steps.
 Main CodeGraph reflects an older checkout; compared changed files and read worktree source
 for the newer compact menu. No index created. Actual initial Node is 26.13.1/npm 11.20.0;
 use isolated pinned Node 24.19.0/npm 12.2.0 for project checks.
+
+## Plan adjustment and review
+
+Fresh audit found GHSA-3924-r96c-gp9w in the base minimatch 11.0.8 pin.
+A separate logical commit patches only minimatch to 11.0.10; npm and all Python
+lock-root reports then pass the existing gate with zero findings/exceptions.
+This adds a dependency repair commit between feature implementation and E2E handoff.
+
+Review is an AI self-review using the actual base diff, session/provider call paths,
+tests, browser screenshots and Git staging checks. No independent human review or
+Superpowers reviewer tool is claimed. PR remains draft for team review and merge.
