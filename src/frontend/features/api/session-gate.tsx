@@ -25,7 +25,12 @@ export function safeReturnPath(value: string | null): string {
     '/notifications',
   ].includes(path) ||
     /^\/appointments\/[a-zA-Z0-9-]+$/.test(path) ||
-    ['/staff/appointments', '/staff/preferences', '/staff/unavailability'].includes(path) ||
+    [
+      '/staff/profile',
+      '/staff/appointments',
+      '/staff/preferences',
+      '/staff/unavailability',
+    ].includes(path) ||
     /^\/staff\/appointments\/[a-zA-Z0-9-]+$/.test(path)
     ? value
     : '/home';

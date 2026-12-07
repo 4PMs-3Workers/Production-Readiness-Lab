@@ -39,12 +39,14 @@ export function PortalShell({
         ? 'CỔNG NHÂN VIÊN'
         : 'CỔNG THÔNG TIN SINH VIÊN';
   const staffSections = {
+    profile: 'Hồ sơ cá nhân',
     appointments: 'Lịch được giao',
     preferences: 'Nhu cầu tiếp nhận',
     unavailability: 'Thời gian không nhận',
     notifications: 'Thông báo',
   } as const;
   const staffActive =
+    section === 'profile' ||
     section === 'appointments' ||
     section === 'preferences' ||
     section === 'unavailability' ||
@@ -128,6 +130,19 @@ export function PortalShell({
             </>
           ) : audience === 'staff' ? (
             <>
+              <Link
+                className={`${styles.navLink} ${section === 'profile' ? styles.activeLink : ''}`}
+                href="/staff/profile"
+                aria-current={section === 'profile' ? 'page' : undefined}
+              >
+                <span className={styles.calendarIcon} aria-hidden="true">
+                  ♙
+                </span>
+                Hồ sơ cá nhân
+                <span className={styles.chevron} aria-hidden="true">
+                  ›
+                </span>
+              </Link>
               <Link
                 className={`${styles.navLink} ${section === 'appointments' ? styles.activeLink : ''}`}
                 href="/staff/appointments"

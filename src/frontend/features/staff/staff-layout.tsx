@@ -7,7 +7,7 @@ import { isMockMode } from '@/lib/application-mode';
 import { StaffSessionGate } from './staff-session-gate';
 
 export type StaffPortalSection =
-  'appointments' | 'preferences' | 'unavailability' | 'notifications';
+  'appointments' | 'preferences' | 'unavailability' | 'notifications' | 'profile';
 
 export function StaffPortalLayout({
   children,
@@ -26,13 +26,15 @@ export function StaffPortalLayout({
     );
   const activeSection =
     section ??
-    (pathname === '/staff/preferences'
-      ? 'preferences'
-      : pathname === '/staff/unavailability'
-        ? 'unavailability'
-        : pathname === '/staff/notifications'
-          ? 'notifications'
-          : 'appointments');
+    (pathname === '/staff/profile'
+      ? 'profile'
+      : pathname === '/staff/preferences'
+        ? 'preferences'
+        : pathname === '/staff/unavailability'
+          ? 'unavailability'
+          : pathname === '/staff/notifications'
+            ? 'notifications'
+            : 'appointments');
   return (
     <StaffSessionGate>
       <PortalShell audience="staff" section={activeSection}>
