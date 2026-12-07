@@ -732,6 +732,12 @@
   border: 1px solid #e0e7ee;
   border-radius: 6px;
 }
+.statusFilter {
+  display: block;
+  min-height: 44px;
+  margin: 6px 0;
+}
+.statusFilter,
 .demoControls select {
   border: 1px solid #dce5ed;
   padding: 8px;
