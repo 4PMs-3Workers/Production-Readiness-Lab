@@ -6,16 +6,19 @@ Prepared on 19 October 2026 from `develop` at `f5fed91`.
 Migration PR [#9](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/9)
 and authentication PR [#12](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/12)
 were merged into `develop`; their backend CI checks passed before implementation began.
-The loader requires the exact reviewed Alembic head `20261113_1200_booking_quota`,
-which includes the initial migration and subsequent audit/profile/proposal migrations.
+The loader requires the exact reviewed Alembic head `20261127_1200_quota_acct_merge`,
+which includes the initial schema, profile/proposal, account lifecycle and quota migrations.
 Changing this allowlist requires schema compatibility review.
 
 The agent individually authored all identities, consultation values, associations,
 and service windows in `src/backend/app/demo/dataset.json`. No Faker, random identity
 generator, name-combination template, numbered profiles, or runtime content synthesis
 was used. Names describe fictional Vietnamese people; no real personal data was copied.
-Emails use the reserved `.invalid` domain. Optional student profile fields remain NULL;
-gender and personal details are not inferred from names.
+Emails use the reserved `.invalid` domain. All 30 student personas include an explicitly
+authored fictional student code, faculty, major and gender. Codes use the `DEMO-SV-`
+prefix to distinguish them from institutional identifiers; these values describe demo
+personas and do not represent actual students or university records. Student profiles
+are read-only to students; corrections are made by an administrator.
 
 Review covered every record: 42 distinct names/emails, normalized email spelling,
 2 ADMIN / 10 STAFF / 30 STUDENT accounts, all initially active; five distinct purpose
@@ -24,6 +27,16 @@ covered; 16 unique associations; correct singleton settings; ten non-overlapping
 weekday windows and no weekend service. Machine validation supplements this content
 review. Dataset changes require a new review and explicit data migration if needed;
 rerunning this command neither resets accounts nor applies configuration changes.
+
+Profile enrichment reviewed on 7 December 2026: every student has all four profile
+fields and a distinct student code. New inserts include these values. Existing accounts
+remain unchanged by the insert-only loader, including admin-managed profile values.
+For an existing demo, an administrator can fill missing fields through account management;
+no reset or schema migration is required.
+
+Issue #112 integrates the original seven-file local patch onto `develop e4da7fa`.
+The default manifest retains `settings.max_active_appointments=3`. When the singleton
+already exists, its configured quota is preserved, including nondefault values.
 
 ## Full account manifest
 
@@ -106,7 +119,8 @@ These fictional specialties explain the deliberate choices, not additional datab
 ## Booking settings and weekly schedule
 
 `service_settings`: `id=1`, `timezone=Asia/Ho_Chi_Minh`, `start_step_minutes=15`,
-`booking_horizon_days=7`. This is demo configuration, not production policy.
+`booking_horizon_days=7`, `max_active_appointments=3`. These are initial demo values.
+Administrators manage the quota after insertion.
 Times are local wall-clock values; timestamps are stored in UTC through the shared engine.
 
 | ISO weekday | Morning | Afternoon |
@@ -186,7 +200,7 @@ Staff-purpose identity is the pair of these user/purpose UUIDs. Settings use ID 
 | users | Both deterministic ID and email, exact name and role | Existing password hash, active/disabled state, optional profile fields, timestamps, ID |
 | purposes | Both deterministic ID and code, name, duration, free-text and active flags | All fields and timestamps |
 | staff_purposes | Staff/purpose pair and accepting flag | All fields and timestamps |
-| service_settings | ID 1 and all three booking values | All fields and updated_at |
+| service_settings | ID 1, timezone, step and horizon | Configured max_active_appointments and all existing fields/timestamps |
 | service_hours | Both deterministic ID and exact interval | All fields and timestamps |
 
 Email lookup uses MySQL's `utf8mb4_0900_as_ci` column comparison rather than Python
@@ -200,8 +214,10 @@ ID/key matches also fail. Matching singleton configuration can be reused since i
 global rather than an account-owned record. Missing seed records are inserted; matching
 ones are reused. Unrelated records and business history are untouched. Extra service
 windows are preserved only when they do not overlap any reviewed interval.
-Disabled seed users stay disabled. Changed roles/names or configuration require manual
-review and cause failure; changed hashes and student profile fields are preserved.
+Disabled and soft-deleted seed users retain their lifecycle state. Changed roles/names
+or timezone/step/horizon require manual review and cause failure. Changed hashes,
+student profile fields and configured quota are preserved. Existing incomplete student
+profiles stay incomplete until an administrator explicitly enriches them.
 
 The loader validates the whole dataset, database selection, MySQL version, exact migration
 revision, InnoDB tables and all existing-data conflicts before insertion. It writes the
@@ -224,7 +240,7 @@ tokens or credential-bearing connection URLs when investigating a failure.
 - Configuration failure: check variable names, placeholder replacement, database spelling,
   driver and explicit environment. System schemas and missing database names are rejected.
 - Schema failure: ask the migration operator to verify `alembic current` reports
-  `20261113_1200_booking_quota`; missing/old/unknown states fail closed.
+  `20261127_1200_quota_acct_merge`; missing/old/unknown states fail closed.
 - Conflict: inspect the reported table/field with an authorized database operator.
   The command does not overwrite existing configuration, adopt users, or repair roles.
 - Generic database failure: check connectivity and DML/metadata permissions using a
