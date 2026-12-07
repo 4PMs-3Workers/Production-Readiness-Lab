@@ -500,6 +500,11 @@ mật khẩu, trạng thái và timestamp; xung đột bị từ chối và lỗ
 Không cần API server; không tạo database hay chạy migration tự động.
 Xem [manifest đầy đủ, phân quyền DML và hướng dẫn xử lý lỗi](docs/tasks/demo-seed.md).
 
+Bộ lịch hẹn và lịch sử thao tác demo dùng lệnh riêng, sau seed nền, trên database cô lập
+đã xác nhận rõ tên: `python tools/scripts/seed_demo_scenarios.py --database <target>`.
+Xem [scenario DEMO-02](docs/tasks/demo-scenarios.md) để chọn target, persona và đọc
+quy tắc chạy lại theo cấu hình quota/giờ phục vụ hiện tại.
+
 ## Vận hành và bảo mật
 
 - Quản lý secret theo môi trường; giữ mật khẩu, token và tệp `.env` ngoài Git.

@@ -1,5 +1,9 @@
 # Demo seed — issue #8
 
+For the separate opt-in appointment/history fixture, see
+[workflow scenarios (DEMO-02/#122)](demo-scenarios.md). It requires a dedicated target
+after this base command; rerunning `seed_demo.py` never initializes or resets scenarios.
+
 ## Dependencies and authorship review
 
 Prepared on 19 October 2026 from `develop` at `f5fed91`.
