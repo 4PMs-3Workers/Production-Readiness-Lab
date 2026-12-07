@@ -32,7 +32,7 @@
     {"key":"history-no-show","student":"linh.tran@demo.example.invalid","staff":"ngoc.ho@demo.example.invalid","purpose":"GENERAL_ADVICE","status":"NO_SHOW","proposals":[]},
     {"key":"research-completed","student":"hung.vo@demo.example.invalid","staff":"nam.dang@demo.example.invalid","purpose":"THESIS_RESEARCH","status":"COMPLETED","proposals":[]},
     {"key":"study-completed","student":"huong.duong@demo.example.invalid","staff":"khanh.hoang@demo.example.invalid","purpose":"ACADEMIC_ADVISOR","status":"COMPLETED","proposals":[]},
-    {"key":"support-completed","student":"an.ho@demo.example.invalid","staff":"anh.do@demo.example.invalid","purpose":"GENERAL_ADVICE","status":"COMPLETED","proposals":["DECLINED"]},
+    {"key":"support-declined","student":"an.ho@demo.example.invalid","staff":"anh.do@demo.example.invalid","purpose":"GENERAL_ADVICE","status":"CANCELLED","proposals":["DECLINED"]},
     {"key":"career-completed","student":"nghia.ngo@demo.example.invalid","staff":"huy.pham@demo.example.invalid","purpose":"CAREER_INTERNSHIP","status":"COMPLETED","proposals":[]},
     {"key":"thesis-completed","student":"my.dinh@demo.example.invalid","staff":"kiet.duong@demo.example.invalid","purpose":"THESIS_RESEARCH","status":"COMPLETED","proposals":[]},
     {"key":"general-completed","student":"long.vu@demo.example.invalid","staff":"ha.le@demo.example.invalid","purpose":"GENERAL_ADVICE","status":"COMPLETED","proposals":[]},
@@ -53,6 +53,6 @@
     {"key":"pending-career","student":"chi.dang@demo.example.invalid","staff":"ha.le@demo.example.invalid","purpose":"CAREER_INTERNSHIP","status":"CHANGE_PENDING","proposals":["PENDING"]},
     {"key":"pending-replacement","student":"phuoc.bui@demo.example.invalid","staff":"nam.dang@demo.example.invalid","purpose":"THESIS_RESEARCH","status":"CHANGE_PENDING","proposals":["SUPERSEDED","PENDING"]},
     {"key":"accepted-upcoming","student":"nhi.hoang@demo.example.invalid","staff":"ngoc.ho@demo.example.invalid","purpose":"GENERAL_ADVICE","status":"UPCOMING","proposals":["ACCEPTED"]},
-    {"key":"declined-upcoming","student":"dat.do@demo.example.invalid","staff":"kiet.duong@demo.example.invalid","purpose":"THESIS_RESEARCH","status":"UPCOMING","proposals":["DECLINED"]}
+    {"key":"proposal-declined","student":"dat.do@demo.example.invalid","staff":"kiet.duong@demo.example.invalid","purpose":"THESIS_RESEARCH","status":"CANCELLED","proposals":["DECLINED"]}
   ]
 }

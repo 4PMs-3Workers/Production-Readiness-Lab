@@ -7,6 +7,7 @@ from app.demo.data import SeedError, load_dataset
 from app.demo.scenario_data import load_scenario_manifest
 from app.demo.scenario_schedule import ScenarioContext, build_schedule
 from app.domain.availability import AvailabilityPolicy, ServiceWindow
+from app.services.availability_rules import generate_slots, validate_policy
 
 
 def context(anchor=datetime(2026, 12, 7, 8, tzinfo=UTC), *, zone="Asia/Ho_Chi_Minh", quota=3):
@@ -57,6 +58,35 @@ def test_current_calendar_quota_and_relative_history_are_respected(anchor, zone,
                 or other.current.ends_at <= item.current.starts_at
             )
     assert all(a.current.ends_at < anchor for a in result.appointments if a not in active)
+    current = context(anchor, zone=zone, quota=quota)
+    business_zone = validate_policy(current.policy)
+    for item in result.appointments:
+        for interval in (item.booked, item.current, *item.proposals):
+            day = interval.starts_at.astimezone(business_zone).date()
+            assert interval in generate_slots(
+                selected_date=day,
+                now=item.created_at,
+                policy=current.policy,
+                duration_minutes=current.purposes[item.scenario.purpose].duration_minutes,
+                windows=current.windows[day.isoweekday()],
+                busy=(),
+            )
+    occupied_day = result.occupied_window.starts_at.astimezone(business_zone).date()
+    assert not generate_slots(
+        selected_date=occupied_day,
+        now=anchor,
+        policy=current.policy,
+        duration_minutes=current.purposes[manifest.occupied_window.purpose].duration_minutes,
+        windows=(
+            ServiceWindow(
+                result.occupied_window.starts_at.astimezone(business_zone).time(),
+                result.occupied_window.ends_at.astimezone(business_zone).time(),
+            ),
+        ),
+        busy=tuple(
+            item.current for item in active if item.scenario.staff == manifest.occupied_window.staff
+        ),
+    )
     assert result == build_schedule(manifest, context(anchor, zone=zone, quota=quota))
 
 

@@ -257,6 +257,7 @@ def _appointment(
             expires_at=expiry,
         )
         bundle.proposals.append(proposal)
+        appointment.updated_at = created
         bundle.effect(
             appointment,
             "CHANGE_PROPOSAL_REPLACED" if previous else "CHANGE_PROPOSAL_CREATED",
@@ -295,6 +296,7 @@ def _appointment(
         bundle.effect(appointment, "APPOINTMENT_OUTCOME_RECORDED", staff, outcome_at)
     elif spec.status == "CANCELLED":
         expired = "EXPIRED" in spec.proposals
+        declined = "DECLINED" in spec.proposals
         cancelled_at = (
             bundle.proposals[-1].resolved_at
             if spec.proposals
@@ -304,10 +306,12 @@ def _appointment(
         appointment.cancelled_at = cancelled_at
         appointment.cancelled_by = None if expired else student
         appointment.cancel_reason = (
-            "CHANGE_PROPOSAL_EXPIRED" if expired else "Hủy lịch tư vấn mô phỏng"
+            "CHANGE_PROPOSAL_EXPIRED"
+            if expired
+            else "CHANGE_PROPOSAL_DECLINED" if declined else "Hủy lịch tư vấn mô phỏng"
         )
         appointment.updated_at = cancelled_at
-        if not expired:
+        if not expired and not declined:
             bundle.effect(appointment, "APPOINTMENT_CANCELLED", student, cancelled_at)
 
 

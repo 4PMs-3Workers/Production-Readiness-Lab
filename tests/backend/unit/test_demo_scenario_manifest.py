@@ -25,7 +25,9 @@ def test_core_manifest_covers_current_states_and_reserved_personas():
     assert manifest.sha256 == load_scenario_manifest().sha256
 
 
-@pytest.mark.parametrize("defect", ["duplicate", "new-student", "quota", "pending", "expiry"])
+@pytest.mark.parametrize(
+    "defect", ["duplicate", "new-student", "quota", "pending", "expiry", "decline", "sequence"]
+)
 def test_inconsistent_authored_manifest_is_rejected(defect):
     data = load_scenario_manifest().model_dump(mode="json")
     if defect == "duplicate":
@@ -36,6 +38,10 @@ def test_inconsistent_authored_manifest_is_rejected(defect):
         data["quota"]["student"] = data["personas"]["new"]
     elif defect == "pending":
         data["appointments"][0]["proposals"] = ["PENDING"]
+    elif defect == "decline":
+        data["appointments"][0]["proposals"] = ["DECLINED"]
+    elif defect == "sequence":
+        data["appointments"][0]["proposals"] = ["ACCEPTED", "ACCEPTED"]
     else:
         data["appointments"][0]["proposals"] = ["EXPIRED"]
     with pytest.raises(SeedError):

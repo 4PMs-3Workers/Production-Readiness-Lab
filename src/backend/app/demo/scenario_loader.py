@@ -5,7 +5,7 @@ import hashlib
 import re
 from datetime import UTC, datetime
 
-from sqlalchemy import func, select, text
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
@@ -33,6 +33,7 @@ from app.repositories.users import utc_now
 from app.services.availability_rules import validate_policy
 
 BUSINESS_MODELS = (Appointment, ChangeProposal, Notification, StaffUnavailability)
+BUSINESS_AUDIT_TYPES = ("APPOINTMENT", "CHANGE_PROPOSAL", "STAFF_UNAVAILABILITY")
 RECEIPT_ID = scenario_id("receipt", "initialization")
 
 
@@ -144,7 +145,10 @@ async def _verify_batch(db: AsyncSession, expected: list[Base]) -> None:
     statement = select(model)
     if model is AuditEvent:
         statement = statement.where(
-            AuditEvent.id.in_([row.id for row in expected if isinstance(row, AuditEvent)])
+            or_(
+                AuditEvent.id.in_([row.id for row in expected if isinstance(row, AuditEvent)]),
+                AuditEvent.entity_type.in_(BUSINESS_AUDIT_TYPES),
+            )
         )
     elif model is StaffPurpose:
         row = expected[0]
@@ -233,6 +237,12 @@ async def _initialize(db: AsyncSession, target: str) -> dict[str, object]:
         for batch in bundle.batches:
             await _verify_batch(db, batch)
     else:
+        if await db.scalar(
+            select(func.count())
+            .select_from(AuditEvent)
+            .where(AuditEvent.entity_type.in_(BUSINESS_AUDIT_TYPES))
+        ):
+            raise SeedError("Scenario target: unrelated business audit history already exists")
         for model in BUSINESS_MODELS:
             if await db.scalar(select(func.count()).select_from(model)):
                 raise SeedError("Scenario target: unrelated business history already exists")

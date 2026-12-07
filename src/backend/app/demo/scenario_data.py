@@ -85,8 +85,16 @@ class ScenarioManifest(Record):
                 pending and item.proposals[-1] != "PENDING"
             ):
                 raise SeedError("Scenario manifest: inconsistent pending proposal")
-            if "EXPIRED" in item.proposals and item.status != "CANCELLED":
-                raise SeedError("Scenario manifest: expiry must cancel the appointment")
+            if item.proposals and (
+                item.proposals[-1] == "SUPERSEDED"
+                or any(state != "SUPERSEDED" for state in item.proposals[:-1])
+            ):
+                raise SeedError("Scenario manifest: invalid proposal lifecycle sequence")
+            if (
+                set(item.proposals) & {"DECLINED", "EXPIRED", "CANCELLED"}
+                and item.status != "CANCELLED"
+            ):
+                raise SeedError("Scenario manifest: resolved proposal must cancel the appointment")
 
     @property
     def sha256(self) -> str:

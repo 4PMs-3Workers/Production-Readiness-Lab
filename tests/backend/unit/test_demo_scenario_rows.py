@@ -37,6 +37,11 @@ def test_scenario_rows_have_coherent_receipts_lifecycle_and_paired_effects():
                 assert appointment.cancelled_at == proposal.resolved_at
                 assert appointment.cancel_reason == "CHANGE_PROPOSAL_EXPIRED"
                 assert proposal.resolved_by is appointment.cancelled_by is None
+            if proposal.status == "DECLINED":
+                assert appointment.status == "CANCELLED"
+                assert appointment.cancel_reason == "CHANGE_PROPOSAL_DECLINED"
+                assert appointment.cancelled_at == proposal.resolved_at
+                assert proposal.resolved_by == appointment.cancelled_by == appointment.student_id
         notices = [n for n in bundle.notifications if n.appointment_id == appointment.id]
         counts = Counter((n.event_type, n.recipient_id) for n in notices)
         for event_type in {n.event_type for n in notices}:
