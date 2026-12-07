@@ -37,6 +37,30 @@ def test_reviewed_dataset():
     assert {w.weekday for w in data.hours} == {1, 2, 3, 4, 5}
     assert seed_id("users", data.accounts[0].email) == seed_id("users", data.accounts[0].email)
     assert len({seed_id("users", a.email) for a in data.accounts}) == 42
+    students = [account for account in data.accounts if account.role == "STUDENT"]
+    assert len({account.student_code for account in students}) == 30
+    assert all(
+        account.student_code and account.faculty and account.major and account.gender
+        for account in students
+    )
+
+
+@pytest.mark.parametrize("field", ["student_code", "faculty", "major", "gender"])
+@pytest.mark.parametrize("value", [None, "", " "])
+def test_incomplete_student_profiles_rejected(field, value):
+    raw = load_dataset().model_dump(mode="json")
+    student = next(account for account in raw["accounts"] if account["role"] == "STUDENT")
+    student[field] = value
+    with pytest.raises((SeedError, ValidationError)):
+        Dataset.model_validate(raw).review()
+
+
+def test_duplicate_student_codes_rejected():
+    raw = load_dataset().model_dump(mode="json")
+    students = [account for account in raw["accounts"] if account["role"] == "STUDENT"]
+    students[1]["student_code"] = students[0]["student_code"]
+    with pytest.raises(SeedError, match="duplicate student code"):
+        Dataset.model_validate(raw).review()
 
 
 @pytest.mark.parametrize(
