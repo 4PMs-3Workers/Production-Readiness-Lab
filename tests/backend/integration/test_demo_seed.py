@@ -92,6 +92,10 @@ async def test_seed_contents_repeatability_preservation_and_login(mysql_engine, 
         seeded = [a for a in accounts if a.email != "unrelated@example.invalid"]
         assert Counter(a.role for a in seeded) == {"ADMIN": 2, "STAFF": 10, "STUDENT": 30}
         assert all(a.is_active for a in seeded)
+        expected_accounts = {account.email: account for account in data.accounts}
+        for account in seeded:
+            for field in ("student_code", "faculty", "major", "gender"):
+                assert getattr(account, field) == getattr(expected_accounts[account.email], field)
         assert all(
             [await passwords.verify(config.passwords[a.role], a.password_hash) for a in seeded]
         )
@@ -172,6 +176,14 @@ async def test_seed_contents_repeatability_preservation_and_login(mysql_engine, 
             )
             assert response.status_code == 200
             assert response.json()["role"] == "STUDENT"
+            profile = await client.get("/api/v1/students/me")
+            assert profile.status_code == 200
+            assert profile.headers["Cache-Control"] == "private, no-store"
+            student = data.accounts[12]
+            assert profile.json() == {
+                "id": str(seed_id("users", student.email)),
+                **student.model_dump(exclude={"is_active"}),
+            }
 
 
 @pytest.mark.parametrize("quota", [1, 7, 32767])
