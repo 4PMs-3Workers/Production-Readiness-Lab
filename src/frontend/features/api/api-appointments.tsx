@@ -110,6 +110,7 @@ export function ApiHistory() {
       <label htmlFor="appointment-status">Trạng thái lịch hẹn </label>
       <select
         id="appointment-status"
+        className={styles.statusFilter}
         value={filter}
         onChange={(event) => {
           setFilter(event.target.value as AppointmentStatus | '');

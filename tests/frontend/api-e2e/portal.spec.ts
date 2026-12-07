@@ -562,6 +562,50 @@ for (const role of ['admin']) {
   });
 }
 
+test('appointment status filter supports touch targets and keyboard selection at narrow widths', async ({
+  page,
+}) => {
+  harness('history');
+  await login(page);
+  await page.goto('/appointments');
+  const filter = page.getByRole('combobox', { name: 'Trạng thái lịch hẹn' });
+  for (const viewport of [
+    { width: 320, height: 760 },
+    { width: 390, height: 844 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    const box = await filter.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    await page.locator('label[for="appointment-status"]').click();
+    await expect(filter).toBeFocused();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    await expect(filter).toBeFocused();
+    expect(
+      await filter.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return (
+          element.matches(':focus-visible') &&
+          style.outlineStyle !== 'none' &&
+          parseFloat(style.outlineWidth) > 0
+        );
+      }),
+    ).toBe(true);
+    await filter.press('ArrowDown');
+    await expect(filter).toHaveValue('UPCOMING');
+    await expect(page.getByRole('heading', { name: 'Chưa có lịch hẹn phù hợp.' })).toBeVisible();
+    await filter.selectOption('');
+    await expect(page.getByText('Trang 1 · 24 kết quả')).toBeVisible();
+  }
+});
+
 test('real pagination, all-state filters, empty result and deep links', async ({ page }) => {
   harness('history');
   await login(page);
@@ -571,6 +615,7 @@ test('real pagination, all-state filters, empty result and deep links', async ({
   await page.getByRole('button', { name: 'Trang sau' }).click();
   await expect(page.getByRole('link', { name: /Xem chi tiết/ })).toHaveCount(4);
   await page.getByLabel('Trạng thái lịch hẹn').selectOption('UPCOMING');
+  await expect(page.getByText('Trang 1 · 0 kết quả')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Chưa có lịch hẹn phù hợp.' })).toBeVisible();
   await page.getByLabel('Trạng thái lịch hẹn').selectOption('CANCELLED');
   await expect(page.getByRole('link', { name: /Xem chi tiết/ })).toHaveCount(20);
