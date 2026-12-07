@@ -35,6 +35,10 @@ class Account(Record):
     email: str = Field(min_length=1, max_length=254)
     role: Literal["ADMIN", "STAFF", "STUDENT"]
     is_active: Literal[True]
+    student_code: str | None = Field(default=None, min_length=1, max_length=50)
+    faculty: str | None = Field(default=None, min_length=1, max_length=150)
+    major: str | None = Field(default=None, min_length=1, max_length=150)
+    gender: Literal["MALE", "FEMALE", "OTHER", "UNDISCLOSED"] | None = None
 
 
 class Consultation(Record):
@@ -94,6 +98,14 @@ class Dataset(Record):
                 or any(c.isspace() for c in account.email)
             ):
                 raise SeedError("Dataset: invalid account identity")
+            if account.role == "STUDENT" and any(
+                value is None or not value.strip() or value != value.strip()
+                for value in (account.student_code, account.faculty, account.major, account.gender)
+            ):
+                raise SeedError("Dataset: student profiles must be complete")
+        students = [account for account in self.accounts if account.role == "STUDENT"]
+        if len({account.student_code for account in students}) != len(students):
+            raise SeedError("Dataset: duplicate student code")
         codes = {purpose.code for purpose in self.purposes}
         if codes != PURPOSE_CODES or len(self.purposes) != 5:
             raise SeedError("Dataset: expected the five consultation codes")
