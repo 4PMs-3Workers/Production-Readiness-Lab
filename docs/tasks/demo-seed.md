@@ -34,9 +34,12 @@ remain unchanged by the insert-only loader, including admin-managed profile valu
 For an existing demo, an administrator can fill missing fields through account management;
 no reset or schema migration is required.
 
-Issue #112 integrates the original seven-file local patch onto `develop e4da7fa`.
+Issue #112 initially integrated the original seven-file local patch onto `develop e4da7fa`.
+The delivery branch includes the subsequent `develop 15514dd` dependency and review updates.
 The default manifest retains `settings.max_active_appointments=3`. When the singleton
 already exists, its configured quota is preserved, including nondefault values.
+Current source identities, sanitized results and desktop/mobile captures are in
+[the issue #112 handoff](../evidence/issue-112/README.md).
 
 ## Full account manifest
 

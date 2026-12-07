@@ -36,6 +36,8 @@ patch local của issue #112. Chạy lại seed giữ nguyên các trường h�
 Kiểm thử trên baseline hiện tại xác nhận cả hồ sơ đầy đủ và hồ sơ cũ thiếu dữ liệu
 đều từ chối sinh viên tự ghi qua route hồ sơ hoặc route admin. Bài kiểm thử admin
 kiểm tra CSRF, revision cũ bị từ chối và giá trị đã lưu đọc lại được bằng phiên sinh viên.
+Xem [bằng chứng tích hợp issue #112](../evidence/issue-112/README.md) để đối chiếu
+source, schema, lệnh kiểm chứng và ảnh desktop/mobile.
 
 Harness E2E nạp hồ sơ hư cấu với mã TEST-STUDENT/TEST-OTHER, khoa/ngành kiểm thử,
 giới tính Không cung cấp. Không dùng dữ liệu cá nhân thật. Bộ kiểm tra gồm API quyền
