@@ -11,7 +11,7 @@
     "npm": ">=11 <13"
   },
   "overrides": {
-    "minimatch": "11.0.8"
+    "minimatch": "11.0.10"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
