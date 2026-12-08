@@ -47,6 +47,24 @@ def test_create_request_requires_timezone_aware_timestamp():
         )
 
 
+@pytest.mark.parametrize(
+    "starts_at",
+    [
+        1792113000,
+        1792113000.0,
+        1792113000000,
+        "1792113000",
+        "1792113000.0",
+        "2026-10-16T01:10:00.1234567Z",
+    ],
+)
+def test_create_request_rejects_coerced_or_lossy_timestamps(starts_at):
+    with pytest.raises(ValidationError):
+        AppointmentCreateRequest.model_validate(
+            {"purpose_id": str(PURPOSE_ID), "staff_id": str(STAFF_ID), "starts_at": starts_at}
+        )
+
+
 def test_create_request_rejects_client_controlled_fields():
     with pytest.raises(ValidationError):
         AppointmentCreateRequest.model_validate(

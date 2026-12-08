@@ -14,7 +14,7 @@ from pydantic import (
     field_validator,
 )
 
-from app.schemas.common import PaginationParams, UtcTimestamp
+from app.schemas.common import OffsetTimestamp, PaginationParams, UtcTimestamp
 
 
 def _reject_blank_key(value: str) -> str:
@@ -32,11 +32,15 @@ AppointmentStatus = Literal["UPCOMING", "CHANGE_PENDING", "CANCELLED", "COMPLETE
 
 
 class AppointmentCreateRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", strict=True)
 
-    purpose_id: UUID
-    staff_id: UUID
-    starts_at: AwareDatetime
+    # JSON represents UUIDs and timestamps as strings; other input stays strict.
+    purpose_id: UUID = Field(strict=False)
+    staff_id: UUID = Field(strict=False)
+    starts_at: OffsetTimestamp = Field(
+        strict=False,
+        description="ISO 8601 timestamp with an explicit offset and at most six fractional digits.",
+    )
     description: str | None = Field(default=None, max_length=2000)
 
     @field_validator("starts_at")

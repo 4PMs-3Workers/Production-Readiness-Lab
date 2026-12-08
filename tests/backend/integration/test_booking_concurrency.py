@@ -241,6 +241,40 @@ async def test_fifty_sessions_for_one_student_serialize_quota_at_three(booking_e
         await _close_clients(clients)
 
 
+@pytest.mark.booking_stress
+async def test_concurrent_distinct_slots_cannot_exceed_default_quota(booking_env):
+    env, _, starts_at = booking_env
+    clients = await _clients(booking_env, [env.student_id] * 4)
+    barrier = asyncio.Barrier(4)
+
+    async def submit(index):
+        client, csrf = clients[index]
+        await barrier.wait()
+        return await client.post(
+            "/api/v1/appointments",
+            json=_payload(env, starts_at + timedelta(minutes=30 * index)),
+            headers=_booking_headers(csrf, f"distinct-slot-quota-{index}"),
+        )
+
+    try:
+        responses = await asyncio.gather(*(submit(index) for index in range(4)))
+        assert sorted(response.status_code for response in responses) == [201, 201, 201, 409]
+        denied = next(response for response in responses if response.status_code == 409)
+        assert denied.json()["error"]["code"] == "BOOKING_QUOTA_EXCEEDED"
+        for index, response in enumerate(responses):
+            await _assert_created_bundle(
+                env.factory,
+                starts_at=starts_at + timedelta(minutes=30 * index),
+                expected_count=int(response.status_code == 201),
+            )
+        async with env.factory() as db:
+            assert await db.scalar(select(func.count()).select_from(Appointment)) == 3
+            assert await db.scalar(select(func.count()).select_from(AuditEvent)) == 3
+            assert await db.scalar(select(func.count()).select_from(Notification)) == 6
+    finally:
+        await _close_clients(clients)
+
+
 async def test_same_student_overlapping_requests_with_different_staff_conflict(booking_env):
     env, _, starts_at = booking_env
     clients = await _clients(booking_env, [env.student_id, env.student_id])
@@ -307,6 +341,46 @@ async def test_slot_invalidated_after_preview_is_rejected(booking_env):
             assert await db.scalar(select(func.count()).select_from(Appointment)) == 0
             assert await db.scalar(select(func.count()).select_from(AuditEvent)) == 0
             assert await db.scalar(select(func.count()).select_from(Notification)) == 0
+    finally:
+        await _close_clients(clients)
+
+
+async def test_slot_booked_by_another_student_after_preview_is_rejected(booking_env):
+    env, selected_date, starts_at = booking_env
+    clients = await _clients(booking_env, [env.student_id, env.other_student_id])
+    reader, reader_csrf = clients[0]
+    competitor, competitor_csrf = clients[1]
+    payload = _payload(env, starts_at)
+    try:
+        preview = await reader.get(
+            "/api/v1/availability",
+            params={
+                "purpose_id": str(env.purpose_id),
+                "staff_id": str(env.staff_id),
+                "date": selected_date.isoformat(),
+            },
+        )
+        assert preview.status_code == 200
+        assert any(slot["starts_at"] == payload["starts_at"] for slot in preview.json()["slots"])
+        winner = await competitor.post(
+            "/api/v1/appointments",
+            json=payload,
+            headers=_booking_headers(competitor_csrf, "preview-slot-winner"),
+        )
+        assert winner.status_code == 201
+        stale_booking = await reader.post(
+            "/api/v1/appointments",
+            json=payload,
+            headers=_booking_headers(reader_csrf, "preview-slot-loser"),
+        )
+        assert stale_booking.status_code == 409
+        assert stale_booking.json()["error"]["code"] == "BOOKING_CONFLICT"
+        await _assert_created_bundle(env.factory, starts_at=starts_at)
+        async with env.factory() as db:
+            assert await db.scalar(select(func.count()).select_from(Appointment)) == 1
+            assert await db.scalar(select(Appointment.student_id)) == env.other_student_id
+            assert await db.scalar(select(func.count()).select_from(AuditEvent)) == 1
+            assert await db.scalar(select(func.count()).select_from(Notification)) == 2
     finally:
         await _close_clients(clients)
 

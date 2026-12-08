@@ -22,7 +22,7 @@ Content-Type: application/json
 }
 ```
 
-`purpose_id`, `staff_id` và `starts_at` là bắt buộc. `starts_at` phải có timezone; API quy đổi thời điểm sang UTC để xác thực và so sánh. `description` có thể bỏ qua hoặc gửi `null` nếu nhu cầu không bắt buộc nội dung. Khi nhu cầu yêu cầu mô tả, thiếu, `null` hoặc chuỗi chỉ có khoảng trắng bị từ chối. Mô tả được lưu nguyên văn; khoảng trắng chỉ bị loại khi kiểm tra nội dung bắt buộc. Thiếu và `null` được xem là tương đương; chuỗi rỗng khác `null` trong hợp đồng idempotency. Request không nhận `student_id`, `ends_at`, trạng thái hoặc trường phụ khác.
+`purpose_id`, `staff_id` và `starts_at` là bắt buộc. `starts_at` phải là chuỗi ISO 8601 có timezone (`Z` hoặc `±HH:MM`), giây và tối đa sáu chữ số thập phân; không nhận Unix timestamp dạng số/chuỗi số hoặc tự cắt phần lẻ vượt microseconds. API quy đổi thời điểm sang UTC để xác thực và so sánh. `description` có thể bỏ qua hoặc gửi `null` nếu nhu cầu không bắt buộc nội dung. Khi nhu cầu yêu cầu mô tả, thiếu, `null` hoặc chuỗi chỉ có khoảng trắng bị từ chối. Mô tả được lưu nguyên văn; khoảng trắng chỉ bị loại khi kiểm tra nội dung bắt buộc. Thiếu và `null` được xem là tương đương; chuỗi rỗng khác `null` trong hợp đồng idempotency. Request không nhận `student_id`, `ends_at`, trạng thái hoặc trường phụ khác.
 
 Tạo mới trả `201 Created`:
 
@@ -34,9 +34,19 @@ Tạo mới trả `201 Created`:
 }
 ```
 
+## Điều kiện nghiệp vụ
+
+- Student còn active/role `STUDENT`; staff còn active/role `STAFF`; purpose active và association của staff với purpose đang `is_accepting`. Không dùng identity/actor do client gửi.
+- Duration lấy từ purpose lúc tạo, lưu snapshot; backend tính `ends_at`. Thay đổi duration của purpose không sửa lịch sử.
+- Ngày đặt nằm trong D+1 đến D+`booking_horizon_days`, bao gồm hai biên, theo `service_settings.timezone` (default seed `Asia/Ho_Chi_Minh`), không theo timezone trình duyệt.
+- Bắt đầu theo `start_step_minutes`, lấy đầu **từng service window** làm mốc. Toàn bộ buổi gặp nằm trong một window, không đi qua giờ nghỉ; không overlap staff unavailability.
+- Chỉ `UPCOMING` và `CHANGE_PENDING` chiếm chỗ và quota, không phụ thuộc lịch ở tương lai hay quá khứ. Interval `[starts_at, ends_at)` cho phép hai lịch tiếp giáp, nhưng không cho phép student hoặc staff có lịch overlap.
+- Pending change proposal giữ interval gốc; proposed interval chưa được giữ chỗ. Các luồng proposal/cancellation/outcome hiện có không bị thay đổi bởi audit Issue #14.
+- Quota đọc từ `service_settings.max_active_appointments`; `3` chỉ là default của migration/seed. Thiếu, invalid hoặc không đọc được cấu hình trả `503`, **không fallback**. Hạ quota không hủy các lịch đã có.
+
 ## Idempotency và thử lại
 
-Key được giữ nguyên như client gửi và được scope theo sinh viên. Bản ghi appointment giữ key và hash; key không tự hết hạn khi appointment còn được lưu. Dùng key mới cho một ý định đặt lịch mới. Gửi lại cùng key với nội dung tương đương trả `200 OK` và receipt ban đầu. Cùng key với nội dung khác trả `409 IDEMPOTENCY_CONFLICT`.
+Key được giữ nguyên như client gửi và được scope theo sinh viên. Bản ghi appointment giữ key và hash; key không tự hết hạn khi appointment còn được lưu. Retention lịch sử phải giữ key/hash tối thiểu 24 giờ; audit này không thêm tác vụ xóa lịch sử. Dùng key mới cho một ý định đặt lịch mới. Gửi lại cùng key với nội dung tương đương trả `200 OK` và receipt ban đầu. Cùng key với nội dung khác trả `409 IDEMPOTENCY_CONFLICT`.
 
 Hash được tính từ đúng bốn trường nghiệp vụ: `purpose_id`, `staff_id`, `starts_at` và `description`. UUID dùng dạng chữ thường có dấu gạch nối; thời điểm được đổi sang UTC, có sáu chữ số phần thập phân và hậu tố `Z`. Các trường được serialize thành JSON UTF-8 với key đã sắp xếp, dấu phân cách gọn và Unicode không escape, rồi băm SHA-256. Key, request ID và dữ liệu kỹ thuật không tham gia hash. Hai timestamp biểu diễn cùng thời điểm UTC tạo cùng nội dung canonical; nội dung description được giữ nguyên, nên thay đổi khoảng trắng trong mô tả tạo hash khác.
 
@@ -52,14 +62,19 @@ POST replay luôn trả receipt bất biến của lần tạo đầu: `id`, `st
 {
   "id": "4c87b8bb-0b2a-4a97-89e5-d20e6f1f21c8",
   "purpose_id": "a20c5369-b321-4c20-948e-7a0053b3fa55",
+  "purpose_code": "ACADEMIC_ADVISOR",
+  "purpose_name": "Tư vấn học tập",
   "staff_id": "cefc186e-b6cd-4f74-9fc5-28ef27c02eb8",
+  "staff_name": "Cố vấn minh họa",
   "duration_minutes": 30,
   "starts_at": "2026-10-17T01:00:00Z",
   "ends_at": "2026-10-17T01:30:00Z",
   "description": "Tôi muốn trao đổi về kế hoạch học tập.",
   "location": null,
   "status": "UPCOMING",
-  "created_at": "2026-10-16T02:14:33.123456Z"
+  "created_at": "2026-10-16T02:14:33.123456Z",
+  "cancelled_at": null,
+  "cancel_reason": null
 }
 ```
 
@@ -106,7 +121,7 @@ Integration tests cần MySQL 8.4. URL test không chỉ định database mặc 
 
 ```powershell
 $env:MYSQL_TEST_URL = "mysql+asyncmy://test_user:test_password@127.0.0.1:3306"
-python -m pytest tests/backend/integration/test_booking_concurrency.py tests/backend/integration/test_booking_failures.py tests/backend/integration/test_booking_service.py tests/backend/integration/test_booking_timeouts.py -q
+python -m pytest tests/backend/integration/test_booking_concurrency.py tests/backend/integration/test_booking_failures.py tests/backend/integration/test_booking_service.py tests/backend/integration/test_booking_timeouts.py tests/backend/integration/test_booking_quota_configuration.py -q --require-mysql
 ```
 
 Để chạy migration smoke test, cấu hình `DATABASE_URL` trỏ tới database migration riêng rồi chạy:
@@ -125,9 +140,43 @@ python -m pip check
 python -m black --check src/backend tests/backend tools/scripts/export_openapi.py
 python -m ruff check src/backend tests/backend tools/scripts/export_openapi.py
 python -m pyright
-python -m pytest tests/backend -q --junitxml=build/backend-tests.xml
+python -m pytest tests/backend -q --require-mysql --junitxml=build/backend-tests.xml
 python tools/scripts/export_openapi.py
 git diff --exit-code -- docs/api/openapi.yaml
 ```
 
-CI dùng MySQL `8.4.11` và kiểm tra số test skip bằng 0. Race tests đồng bộ các request trước khi service lấy khóa, dùng session/cookie jar độc lập, và đọc invariant sau cùng bằng session mới.
+CI dùng MySQL `8.4.11` và kiểm tra số test skip bằng 0. `--require-mysql` biến việc thiếu prerequisite thành lỗi thay vì skip. Race tests đồng bộ các request trước khi service lấy khóa, dùng session/cookie jar độc lập, và đọc invariant sau cùng bằng session mới. Các test mang marker `booking_stress` dùng deadline correctness hữu hạn 20 giây đã có sẵn; không phải bằng chứng latency/SLO với deadline production.
+
+## Audit bổ sung ngày 08/12/2026 — Issue #14 đã đóng
+
+### Baseline và dependency thực tế
+
+Audit bắt đầu từ `origin/develop` tại `e788e318ed0f1b8bcbb1406c38592e014667bf27`, trong worktree riêng trên `feature/appointment-booking`; không sửa working tree khác đang có thay đổi chưa commit. Implementation gốc đã merge qua [PR17](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/17), merge SHA `6e5b2c4a421f40c2c9c776de005e9da980148318`. Không viết lại service/repository, không thêm schema migration và không thay đổi các API lifecycle được bổ sung sau Issue #14.
+
+Đã kiểm tra GitHub REST `merged=true`, `base.ref=develop` và chạy `git merge-base --is-ancestor <merge-sha> e788e31` (exit 0) cho từng dependency, thay vì suy luận từ trạng thái Closed:
+
+| Dependency | PR đã merge vào develop | Merge SHA |
+| --- | --- | --- |
+| #1 models | [PR2](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/2) | `cad8137cfde62c855f1e7d603b3d12d0c6709851` |
+| #3 migrations | [PR9](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/9) | `cce3e89baf3075c286b47e0f212404ae8ffe73fd` |
+| #4 FastAPI foundation | [PR11](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/11) | `e280f6e86a8d6f93ceb71243a5a5a69d1796f0e5` |
+| #5 auth/CSRF/RBAC | [PR12](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/12) | `f33023fa6907ce2e3573b48ddb2a112d288f560b` |
+| #13 catalog/availability | [PR16](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/16) | `4dd5a662c9b9cff619ffb12b3411ec561b41c33a` |
+| #8 demo seed (manual only) | [PR28](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/28) | `0725df8daa8626049d8e8d17ee3ed1614e1965d4` |
+
+Các handoff tương ứng có trong baseline. Metadata CI head cuối của các PR dependency và PR17 ghi success; đây không thay thế kết quả chạy mới bên dưới. REST reviews có approval cho PR2/9/11/12/28, nhưng **không có formal `APPROVED` cho PR16 hoặc PR17** (chỉ `COMMENTED`). Không tuyên bố điều kiện review lịch sử đã được chứng minh. Các ghi chú “chưa merge” trong handoff auth là dữ liệu lịch sử, không phải trạng thái develop hiện tại.
+
+### Phát hiện và phạm vi sửa
+
+Trust boundaries được kiểm tra: JSON/header/cookie không đáng tin từ client → shared session/role/CSRF/origin dependencies → service lấy student identity từ session → dữ liệu cấu hình/eligibility có thể đổi trong MySQL → DTO allowlist. Assets cần bảo vệ là quyền sở hữu lịch, consultation description, capacity/quota và audit/notification history. Các abuse case gồm truyền owner/actor, đọc foreign appointment, timestamp bị coercion, replay khác body và concurrent overbooking.
+
+Phát hiện có tái hiện: `AwareDatetime` mặc định nhận số Unix, chuỗi số và tự cắt fractional digits vượt sáu, khác contract `date-time` và có thể làm mất khác biệt nội dung trước khi hash. Sửa bằng cách tái sử dụng bộ kiểm tra timestamp có offset/microseconds của proposal trong shared schema; booking bật strict validation, vẫn parse UUID/timestamp dạng chuỗi JSON. Proposal giữ nguyên quy tắc trước đó; không thay đổi timestamp trong lịch sử hoặc canonicalization của request hợp lệ.
+
+Bổ sung coverage cho eligibility từng điều kiện độc lập (không để account check che purpose/acceptance), student role/active đã đổi so với auth context cũ, bốn request cạnh tranh ở bốn slot khác nhau với quota mặc định 3, và slot bị sinh viên khác đặt sau availability preview. Request timestamp lỗi phải trả private `422`, không ghi appointment/audit/notification và không chiếm idempotency key; request hợp lệ tiếp theo vẫn tạo/replay đúng một bundle.
+
+### Giới hạn vận hành
+
+- Locking bảo vệ invariant khi mọi writer dùng cùng thứ tự settings/account locks. Ghi SQL trực tiếp bỏ qua service không được bảo đảm chống overlap bởi unique constraint.
+- Không đo tải production, SLO, deploy hoặc diễn tập mất kết nối TCP thật trong audit này. Lost-response/commit-failure tests inject lỗi có kiểm soát trên transaction MySQL thật.
+- Không triển khai frontend, seed, telemetry hoặc API ngoài phạm vi; tests booking dùng fixtures độc lập, không dùng demo seed.
+- Approval của reviewer và required CI trên head PR mới là gate riêng trước merge; audit bằng AI và local tests không thay thế human approval.

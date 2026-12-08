@@ -307,7 +307,9 @@ theo timezone trong DB. Xem [bàn giao catalog và availability](docs/tasks/cata
 để biết quy tắc slot, lỗi, giới hạn và ma trận kiểm thử.
 
 `POST /api/v1/appointments` tạo lịch cho sinh viên đã đăng nhập; request cần same-origin,
-CSRF và `Idempotency-Key`. `GET /api/v1/appointments/{appointment_id}` chỉ trả chi tiết
+CSRF và `Idempotency-Key`. `starts_at` dùng ISO 8601 có timezone, tối đa microseconds;
+Unix timestamp/số dạng chuỗi không hợp lệ. Quota lấy từ `service_settings.max_active_appointments`
+(default 3, không hardcode); cấu hình thiếu/invalid trả `503`. `GET /api/v1/appointments/{appointment_id}` chỉ trả chi tiết
 lịch thuộc sinh viên hiện tại. Preview availability không giữ chỗ: backend kiểm tra lại
 slot trong transaction khi tạo. Nếu kết quả POST không đến được trình duyệt, frontend phải
 giữ nguyên cả key lẫn body và gửi lại đúng request để nhận receipt gốc. Xem
