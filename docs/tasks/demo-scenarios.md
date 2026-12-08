@@ -101,6 +101,13 @@ creation receipts use the existing canonical request hashes. Every business even
 has its corresponding audit and student/staff notification pair; staff configuration
 changes have audits without invented inbox events.
 
+Immediate simulated proposal creation/resolution events share the appointment's
+creation instant. Equal timestamps are intentional: `created_version`, the appointment
+proposal version and pending-ID preconditions define replacement order. No synthetic
+microsecond offset may push creation/resolution through business midnight into expiry.
+The existing expiry boundary and database `expires_at > created_at` CHECK remain intact;
+only an `EXPIRED` proposal resolves at or after expiry.
+
 The first served window for Huy/Career is fully occupied for that purpose's duration;
 residual gaps shorter than one appointment are not bookable. Anh/General has a whole
 unavailable window. Lan/General has a separate `is_accepting=false` association; the
@@ -139,6 +146,16 @@ After a walkthrough changes data, use another explicitly provisioned target for 
 new initial state. Automatic resetting, refreshing an old anchor and deleting the
 previous demo belong to DEMO-03/#123 and are not implemented here.
 
+The 8 December 2026 midnight correction preserves the `core-v1` manifest, scenario IDs
+and expiry policy, while changing generated event timestamps and therefore `plan_sha256`.
+Source and plan digests identify this generator correction. Receipts from the earlier
+generator are intentionally incompatible even on their original business date: replay
+refuses them without modifying any row or receipt. Provision a fresh dedicated target;
+do not edit timestamps/digests or loosen verification to adopt the earlier plan. The
+[dated follow-up evidence](../evidence/issue-122/midnight-followup/README.md) records the
+old/new plan comparison and new initialization/API results. The original evidence is
+preserved as historical proof.
+
 ## Extension interface: BIZ-03.5 and BIZ-04.8
 
 The core is runnable now. Future acceptance-phase PRs must follow this interface:
@@ -171,7 +188,7 @@ target on that isolated server and never seeds the supplied test database itself
 
 ```sh
 python -m pytest tests/backend/unit/test_demo_scenario_manifest.py tests/backend/unit/test_demo_scenario_schedule.py tests/backend/unit/test_demo_scenario_rows.py tests/backend/unit/test_demo_scenario_command.py -q
-python -m pytest tests/backend/integration/test_demo_seed.py tests/backend/integration/test_demo_scenarios.py tests/backend/integration/test_demo_scenario_api.py --require-mysql -q
+python -m pytest tests/backend/integration/test_demo_seed.py tests/backend/integration/test_demo_scenarios.py tests/backend/integration/test_demo_scenario_midnight.py tests/backend/integration/test_demo_scenario_api.py --require-mysql -q
 ```
 
 Coverage includes multiple anchors, weekends and DST timezones; quota 1/3/7/18;
@@ -180,6 +197,10 @@ schema/config/account conflicts; orphaned ownership; rollback after business ins
 concurrent initialization; stale anchors; authenticated persona reads, quota/ownership
 refusals, inbox read filters, staff availability/preferences and pending-proposal
 acceptance with persisted audit/notification checks.
+Midnight regressions cover the final two microseconds, midnight itself and the first
+microsecond after it in Ho Chi Minh City, UTC and New York. MySQL boundary tests verify
+initialization/replay with persisted proposal times; a published pre-correction receipt
+is refused without DML or snapshot changes.
 
 Fresh source identities, commands, results and sanitized fictional receipt are recorded
 in the [issue #122 evidence](../evidence/issue-122/README.md). Local evidence describes

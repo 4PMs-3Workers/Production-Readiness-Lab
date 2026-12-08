@@ -1,5 +1,9 @@
 # DEMO-02 / issue #122 verification
 
+The [8 December midnight follow-up](midnight-followup/README.md) records the corrected
+event timestamps, boundary regressions and plan-hash compatibility behavior. The
+receipt and results below remain unchanged historical observations from 7 December.
+
 Local observations recorded on **7 December 2026**. These are fresh local runs,
 not a claim about a GitHub workflow that has not completed. Review current CI on
 the final PR head separately.
