@@ -23,7 +23,6 @@ export function StudentProfileCard({ student }: { student: StudentProfile }) {
       <header className={styles.heading}>
         <p>HỒ SƠ CỦA BẠN</p>
         <h1>Thông tin sinh viên</h1>
-        <span>Thông tin cá nhân và học tập gắn với tài khoản của bạn.</span>
       </header>
       <section className={styles.card} aria-label="Thông tin cá nhân và học tập">
         <div className={styles.identity}>

@@ -16,10 +16,6 @@
   margin: 12px 0;
   letter-spacing: -0.8px;
 }
-.heading > span {
-  color: #61778a;
-  font-size: 14px;
-}
 .card {
   background: white;
   border: 1px solid #dfe7ee;

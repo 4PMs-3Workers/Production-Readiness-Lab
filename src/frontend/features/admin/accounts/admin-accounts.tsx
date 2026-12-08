@@ -113,7 +113,6 @@ export function AdminAccounts() {
         <div>
           <p className={styles.eyebrow}>QUẢN TRỊ</p>
           <h1>Quản lý tài khoản</h1>
-          <p>Quản lý tài khoản nội bộ và quyền truy cập.</p>
         </div>
         <button
           ref={createButton}

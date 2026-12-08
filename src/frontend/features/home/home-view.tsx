@@ -20,7 +20,6 @@ function MockHomeView() {
         <h1>
           {student ? `Chào mừng, ${student.displayName}.` : 'Chào mừng đến với cổng sinh viên.'}
         </h1>
-        <span>Một nơi để tìm sự hỗ trợ và chủ động sắp xếp cuộc hẹn của bạn.</span>
       </div>
       <div className={styles.notice}>
         <span>DEMO</span>

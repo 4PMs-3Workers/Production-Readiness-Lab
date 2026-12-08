@@ -87,7 +87,7 @@ async def test_unknown_commit_is_never_replayed_and_later_processing_reads_durab
 
 @pytest.mark.parametrize("code", [1205, 1213])
 async def test_known_aborted_lock_failures_retry_in_fresh_transactions(
-    worker_env, monkeypatch, code
+    worker_env, policy_settings, monkeypatch, code
 ):
     env = worker_env
     identifier, _ = await add_proposal(env)
@@ -107,8 +107,14 @@ async def test_known_aborted_lock_failures_retry_in_fresh_transactions(
         return await original(db, account_id)
 
     monkeypatch.setattr(users, "lock_by_id", transient)
-    result = await process_candidate(factory, identifier, env.settings, "worker.retry")
-    assert result.outcome == Outcome.EXPIRED and result.reason is None and result.attempts == 2
+    # Use functional SQL budgets for recovery; deadline cases below set explicit limits.
+    settings = policy_settings.model_copy(
+        update={"accepted_schema_revisions_raw": env.settings.accepted_schema_revisions_raw}
+    )
+    result = await process_candidate(factory, identifier, settings, "worker.retry")
+    assert (
+        result.outcome == Outcome.EXPIRED and result.reason is None and result.attempts == 2
+    ), result
     assert len(sessions) == 2 and all(not session.in_transaction() for session in sessions)
     assert await side_effect_counts(env) == (1, 2)
 

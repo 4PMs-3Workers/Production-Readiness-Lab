@@ -236,7 +236,6 @@ function ApiWizard({
         <div>
           <p className={styles.eyebrow}>TƯ VẤN & ĐỒNG HÀNH</p>
           <h1>Đặt lịch tư vấn</h1>
-          <p>Chọn một cuộc hẹn, cùng tìm hướng đi phù hợp với bạn.</p>
         </div>
         <span className={styles.serviceBadge}>Dịch vụ sinh viên</span>
       </div>
