@@ -1,0 +1,191 @@
+{
+  "phase": "after",
+  "mode": "mock",
+  "status": "PASS",
+  "results": [
+    {
+      "name": "mock-home",
+      "route": "/home",
+      "width": 1440,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 268,
+        "right": 1068,
+        "height": 46.796875
+      }
+    },
+    {
+      "name": "mock-home",
+      "route": "/home",
+      "width": 320,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 289,
+        "height": 67.59375
+      }
+    },
+    {
+      "name": "mock-home",
+      "route": "/home",
+      "width": 390,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 374,
+        "height": 67.59375
+      }
+    },
+    {
+      "name": "mock-home",
+      "zoomMethod": "Chromium chrome.tabs.setZoom(2); chrome.tabs.getZoom() === 2",
+      "zoomWidth": 720,
+      "keyboard": "PASS",
+      "focusRect": {
+        "left": 20,
+        "right": 295,
+        "top": 24,
+        "bottom": 65.1875,
+        "viewportHeight": 500
+      },
+      "width": 720,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 696.5,
+        "height": 33.796875
+      }
+    },
+    {
+      "name": "mock-booking",
+      "route": "/booking",
+      "width": 1440,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 268,
+        "right": 460.4921875,
+        "height": 40.59375
+      }
+    },
+    {
+      "name": "mock-booking",
+      "route": "/booking",
+      "width": 320,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 180.6953125,
+        "height": 35
+      }
+    },
+    {
+      "name": "mock-booking",
+      "route": "/booking",
+      "width": 390,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 180.6953125,
+        "height": 35
+      }
+    },
+    {
+      "name": "mock-booking",
+      "zoomMethod": "Chromium chrome.tabs.setZoom(2); chrome.tabs.getZoom() === 2",
+      "zoomWidth": 720,
+      "keyboard": "PASS",
+      "focusRect": {
+        "left": 16,
+        "right": 696.5,
+        "top": 382.21484375,
+        "bottom": 399.8125,
+        "viewportHeight": 500
+      },
+      "width": 720,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 208.48828125,
+        "height": 40.59765625
+      }
+    },
+    {
+      "name": "mock-profile",
+      "route": "/profile",
+      "width": 1440,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 268,
+        "right": 788,
+        "height": 42.4765625
+      }
+    },
+    {
+      "name": "mock-profile",
+      "route": "/profile",
+      "width": 320,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 289,
+        "height": 30.6796875
+      }
+    },
+    {
+      "name": "mock-profile",
+      "route": "/profile",
+      "width": 390,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 359,
+        "height": 30.6796875
+      }
+    },
+    {
+      "name": "mock-profile",
+      "zoomMethod": "Chromium chrome.tabs.setZoom(2); chrome.tabs.getZoom() === 2",
+      "zoomWidth": 720,
+      "keyboard": "PASS",
+      "focusRect": {
+        "left": 20,
+        "right": 295,
+        "top": 24,
+        "bottom": 65.1875,
+        "viewportHeight": 500
+      },
+      "width": 720,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 536,
+        "height": 30.6796875
+      }
+    }
+  ],
+  "pageErrors": []
+}

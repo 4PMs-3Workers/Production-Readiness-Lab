@@ -1,0 +1,42 @@
+npm notice run @prl/frontend@0.1.0 build
+npm notice run next build
+▲ Next.js 16.4.6 (Turbopack)
+✓ Running next.config.ts took 62ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 1147ms
+  Running TypeScript ...
+  Finished TypeScript in 4.5s ...
+  Collecting page data using 15 workers ...
+  Generating static pages using 15 workers (0/19) ...
+  Generating static pages using 15 workers (4/19)
+  Generating static pages using 15 workers (9/19)
+  Generating static pages using 15 workers (14/19)
+✓ Generating static pages using 15 workers (19/19) in 1300ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /admin
+├ ○ /admin/accounts
+├ ○ /admin/booking-settings
+├ ○ /admin/purposes
+├ ○ /admin/service-hours
+├ ○ /appointments
+├ ƒ /appointments/[id]
+├ ○ /booking
+├ ○ /booking/result
+├ ○ /home
+├ ○ /login
+├ ○ /notifications
+├ ○ /profile
+├ ○ /staff/appointments
+├ ƒ /staff/appointments/[id]
+├ ○ /staff/notifications
+├ ○ /staff/preferences
+└ ○ /staff/unavailability
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
