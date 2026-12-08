@@ -1,0 +1,57 @@
+{
+  "issue": 112,
+  "verified_on": "2026-12-07",
+  "integration_base": "15514dd2fded5c083664d8bd76678a3e619865a8",
+  "application_test_source": "83a4d14fd7b0e6d102fc190f74a52d4f525dad18",
+  "patch_sha256": "e0883b8128dfc99f9eb3abc2ed5f1aad7103af49fc09485a65380818fba6e611",
+  "schema_revision": "20261127_1200_quota_acct_merge",
+  "mysql": "8.4.11",
+  "initial_quota": 3,
+  "preserved_quota_cases": [
+    1,
+    7,
+    32767
+  ],
+  "account_counts": {
+    "ADMIN": 2,
+    "STAFF": 10,
+    "STUDENT": 30
+  },
+  "local_test_results": {
+    "manifest": {
+      "tests": 43,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "mysql_seed_profile": {
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "rollout_unit": {
+      "tests": 197,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "visual_desktop_mobile": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "git_blob_sha256": {
+    "src/backend/app/demo/dataset.json": "a7163b93516f46c1eab053065faa6ba27392ffaf11fbc2d531cd461dad3a9731",
+    "src/backend/app/demo/data.py": "a2e08ecea4bb989c37ba99bc00bed953cd8374a0a9a6c8fc68448614ab11fe4a",
+    "src/backend/app/demo/loader.py": "aa7fee89ddc8a665cbddbc7307b15b92c7615b810367404e8be248ac9d9b272d"
+  },
+  "screenshots_sha256": {
+    "desktop.png": "87fbfb1f8b4a451a62a575c84371532e875f482d08df620ced42d4b893c7d2c0",
+    "mobile.png": "9e1a79e20047adba7693cee4e162ddb53e98bf4acf974c4bc77bbeacd52e2601"
+  },
+  "local_validation_base": "e4da7fa6cab4d3cc44fdcf100d3c4f97dfaf9e03",
+  "integrated_source_before_evidence": "08957b8f13dd32b7d1960f340985f57215d285fa"
+}

@@ -63,6 +63,63 @@ function renderDetail(fetcher: typeof fetch) {
   );
 }
 
+describe('appointment status filter', () => {
+  it('filters saved appointments, resets page two and recovers from an empty result', async () => {
+    const items = Array.from({ length: 24 }, (_, index) => ({
+      ...appointment,
+      id: `appointment-${index}`,
+      status: index < 22 ? 'CANCELLED' : 'UPCOMING',
+    }));
+    const reads: { page: number; status: string | null }[] = [];
+    const fetcher = vi.fn<typeof fetch>(async (path) => {
+      const url = new URL(String(path), 'http://localhost');
+      if (url.pathname.endsWith('/auth/me')) return json(user);
+      if (url.pathname.endsWith('/booking-context')) return json(context);
+      if (url.pathname.endsWith('/appointments')) {
+        const currentPage = Number(url.searchParams.get('page'));
+        const status = url.searchParams.get('status');
+        reads.push({ page: currentPage, status });
+        const filtered = items.filter((item) => !status || item.status === status);
+        return json({
+          items: filtered.slice((currentPage - 1) * 20, currentPage * 20),
+          page: currentPage,
+          page_size: 20,
+          total: filtered.length,
+        });
+      }
+      throw new Error(`Unexpected request: ${url}`);
+    });
+    const controls = userEvent.setup();
+    renderHistory(fetcher);
+    const filter = screen.getByRole('combobox', { name: 'Trạng thái lịch hẹn' });
+
+    expect(await screen.findByText('Trang 1 · 24 kết quả')).toBeVisible();
+    await controls.click(screen.getByRole('button', { name: 'Trang sau' }));
+    expect(await screen.findByText('Trang 2 · 24 kết quả')).toBeVisible();
+    expect(screen.getAllByRole('link', { name: /Xem chi tiết/ })).toHaveLength(4);
+
+    await controls.selectOptions(filter, 'CANCELLED');
+    expect(await screen.findByText('Trang 1 · 22 kết quả')).toBeVisible();
+    expect(reads.at(-1)).toEqual({ page: 1, status: 'CANCELLED' });
+    expect(screen.getAllByText('Đã hủy', { selector: 'article span' })).toHaveLength(20);
+    await controls.click(screen.getByRole('button', { name: 'Trang sau' }));
+    expect(await screen.findByText('Trang 2 · 22 kết quả')).toBeVisible();
+
+    await controls.selectOptions(filter, 'UPCOMING');
+    expect(await screen.findByText('Trang 1 · 2 kết quả')).toBeVisible();
+    expect(reads.at(-1)).toEqual({ page: 1, status: 'UPCOMING' });
+    expect(screen.getAllByText('Sắp diễn ra', { selector: 'article span' })).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Trang trước' })).toBeDisabled();
+
+    await controls.selectOptions(filter, 'NO_SHOW');
+    expect(await screen.findByRole('heading', { name: 'Chưa có lịch hẹn phù hợp.' })).toBeVisible();
+    expect(screen.queryAllByRole('link', { name: /Xem chi tiết/ })).toHaveLength(0);
+    await controls.selectOptions(filter, '');
+    expect(await screen.findByText('Trang 1 · 24 kết quả')).toBeVisible();
+    expect(reads.at(-1)).toEqual({ page: 1, status: null });
+  });
+});
+
 describe('saved appointments and service timezone recovery', () => {
   it('keeps history visible in explicitly labeled UTC when context is unavailable, then refreshes only timezone', async () => {
     let contextAttempts = 0;

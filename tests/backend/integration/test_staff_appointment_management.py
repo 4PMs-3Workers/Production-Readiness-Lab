@@ -199,13 +199,16 @@ async def test_staff_date_filter_handles_repeated_midnight_in_mysql(availability
         assert setting is not None
         setting.timezone = "America/Havana"
 
+    # Use the real 2025 midnight fold; Havana cancelled the planned 2026 transition.
     starts = [
-        datetime(2026, 11, 1, 3, tzinfo=UTC),  # October 31, 23:00 local.
-        datetime(2026, 11, 1, 4, tzinfo=UTC),  # First November 1 midnight.
-        datetime(2026, 11, 1, 5, tzinfo=UTC),  # Repeated November 1 midnight.
-        datetime(2026, 11, 1, 15, tzinfo=UTC),  # November 1, 10:00 local.
-        datetime(2026, 11, 2, 5, tzinfo=UTC),  # November 2 midnight.
+        datetime(2025, 11, 2, 3, tzinfo=UTC),  # November 1, 23:00 local.
+        datetime(2025, 11, 2, 4, tzinfo=UTC),  # First November 2 midnight.
+        datetime(2025, 11, 2, 5, tzinfo=UTC),  # Repeated November 2 midnight.
+        datetime(2025, 11, 2, 15, tzinfo=UTC),  # November 2, 10:00 local.
+        datetime(2025, 11, 3, 5, tzinfo=UTC),  # November 3 midnight.
     ]
+    zone = ZoneInfo("America/Havana")
+    assert [instant.astimezone(zone).fold for instant in starts[1:3]] == [0, 1]
     ids = [UUID(int=value) for value in (210, 211, 212, 213, 214)]
     for appointment_id, starts_at in zip(ids, starts, strict=True):
         await _seed(env, appointment_id=appointment_id, staff_id=env.staff_id, starts_at=starts_at)
@@ -213,14 +216,14 @@ async def test_staff_date_filter_handles_repeated_midnight_in_mysql(availability
     async with env.factory() as db:
         previous = await staff_appointments.list_staff_appointments(
             db,
-            StaffAppointmentListQuery(date=date(2026, 10, 31)),
+            StaffAppointmentListQuery(date=date(2025, 11, 1)),
             staff_id=env.staff_id,
             settings=env.app.state.settings,
         )
     async with env.factory() as db:
         transition = await staff_appointments.list_staff_appointments(
             db,
-            StaffAppointmentListQuery(date=date(2026, 11, 1)),
+            StaffAppointmentListQuery(date=date(2025, 11, 2)),
             staff_id=env.staff_id,
             settings=env.app.state.settings,
         )

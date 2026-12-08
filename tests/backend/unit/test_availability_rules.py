@@ -396,28 +396,29 @@ def test_calendar_rollover_and_leap_day_bounds():
     assert date(2027, 1, 4).isoweekday() == 1
 
 
+# Havana cancelled its 2026 fall-back; historical transitions retain gap/fold coverage.
 @pytest.mark.parametrize(
     ("selected_date", "expected_start", "expected_end"),
     [
         (
-            date(2026, 3, 7),
-            datetime(2026, 3, 7, 5, tzinfo=UTC),
-            datetime(2026, 3, 8, 5, tzinfo=UTC),
+            date(2025, 3, 8),
+            datetime(2025, 3, 8, 5, tzinfo=UTC),
+            datetime(2025, 3, 9, 5, tzinfo=UTC),
         ),
         (
-            date(2026, 3, 8),
-            datetime(2026, 3, 8, 5, tzinfo=UTC),
-            datetime(2026, 3, 9, 4, tzinfo=UTC),
+            date(2025, 3, 9),
+            datetime(2025, 3, 9, 5, tzinfo=UTC),
+            datetime(2025, 3, 10, 4, tzinfo=UTC),
         ),
         (
-            date(2026, 10, 31),
-            datetime(2026, 10, 31, 4, tzinfo=UTC),
-            datetime(2026, 11, 1, 4, tzinfo=UTC),
+            date(2025, 11, 1),
+            datetime(2025, 11, 1, 4, tzinfo=UTC),
+            datetime(2025, 11, 2, 4, tzinfo=UTC),
         ),
         (
-            date(2026, 11, 1),
-            datetime(2026, 11, 1, 4, tzinfo=UTC),
-            datetime(2026, 11, 2, 5, tzinfo=UTC),
+            date(2025, 11, 2),
+            datetime(2025, 11, 2, 4, tzinfo=UTC),
+            datetime(2025, 11, 3, 5, tzinfo=UTC),
         ),
     ],
 )
