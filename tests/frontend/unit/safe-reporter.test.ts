@@ -138,3 +138,42 @@ it('identifies cases/projects independently of completion order and retries', ()
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+it('retains only assertion line numbers in the discovered source file', () => {
+  const directory = mkdtempSync(join(tmpdir(), 'safe-lines-'));
+  const outputFile = join(directory, 'summary.json');
+  const stdout = vi.spyOn(process.stdout, 'write').mockReturnValue(true);
+  try {
+    const reporter = new SafeReporter({ outputFile });
+    reporter.onTestEnd(
+      {
+        id: 'case',
+        location: { file: '/repo/staff-profile.spec.ts', line: 25, column: 5 },
+        parent: { project: () => ({ name: 'api-desktop' }) },
+      } as unknown as TestCase,
+      {
+        status: 'failed',
+        retry: 0,
+        errors: [
+          {
+            message: 'secret',
+            snippet: 'secret',
+            stack: 'secret',
+            location: { file: '/repo/staff-profile.spec.ts', line: 78, column: 1 },
+          },
+          { location: { file: '/private/secret.spec.ts', line: 90, column: 1 } },
+          { location: { file: '/repo/staff-profile.spec.ts', line: -1, column: 1 } },
+        ],
+      } as TestResult,
+    );
+    reporter.onEnd({ status: 'failed' } as FullResult);
+    const json = readFileSync(outputFile, 'utf8');
+    expect(JSON.parse(json).attempts[0].failureLines).toEqual([78]);
+    expect(json).not.toContain('secret');
+    expect(stdout.mock.calls.flat().join('')).toContain('failureLines=78');
+    expect(stdout.mock.calls.flat().join('')).not.toContain('secret');
+  } finally {
+    stdout.mockRestore();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
