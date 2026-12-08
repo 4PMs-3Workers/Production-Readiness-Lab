@@ -224,7 +224,7 @@ def _appointment(
     for ordinal, (status, interval) in enumerate(
         zip(spec.proposals, scheduled.proposals, strict=True)
     ):
-        created = scheduled.created_at + timedelta(microseconds=ordinal + 1)
+        created = scheduled.created_at
         zone = validate_policy(context.policy)
         expiry = business_day_bounds(
             selected_date=min(
@@ -267,11 +267,7 @@ def _appointment(
             superseded=previous,
         )
         if status != "PENDING":
-            resolved_at = (
-                expiry + timedelta(microseconds=1)
-                if status == "EXPIRED"
-                else created + timedelta(microseconds=1)
-            )
+            resolved_at = expiry + timedelta(microseconds=1) if status == "EXPIRED" else created
             proposal.resolved_at = resolved_at
             proposal.resolved_by = (
                 None if status == "EXPIRED" else staff if status == "SUPERSEDED" else student
