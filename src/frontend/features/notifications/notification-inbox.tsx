@@ -3,6 +3,10 @@
 import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApi } from '@/features/api/api-provider';
+import {
+  UTC_TIMEZONE_FALLBACK_MESSAGE,
+  useAppointmentTimezone,
+} from '@/features/api/use-appointment-timezone';
 import { errorMessage } from '@/services/api/errors';
 import type { NotificationPage } from '@/services/notification-contracts';
 import styles from './notification-inbox.module.css';
@@ -28,7 +32,7 @@ export function NotificationInbox() {
   const [storedState, setStoredState] = useState<StoredInboxState | null>(null);
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(() => new Set());
   const [readError, setReadError] = useState<string | null>(null);
-  const [timezone, setTimezone] = useState('Asia/Ho_Chi_Minh');
+  const { state: timezone, retry: retryTimezone } = useAppointmentTimezone(userKey);
   const activeUserKey = useRef<string | null>(null);
   const requestKey = `${userKey}:${page}:${unreadOnly}:${refreshCount}`;
   const state: InboxState =
@@ -73,27 +77,14 @@ export function NotificationInbox() {
     };
   }, [services, userKey, expectedUserId, role, page, unreadOnly, refreshCount, requestKey]);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    const request =
-      role === 'STAFF'
-        ? services.staffContext({ signal: controller.signal })
-        : services.context({ signal: controller.signal });
-    request.then(
-      (context) => setTimezone(context.timezone),
-      () => undefined,
-    );
-    return () => controller.abort();
-  }, [services, userKey, role]);
-
   const dateFormatter = useMemo(
     () =>
       new Intl.DateTimeFormat('vi-VN', {
         dateStyle: 'medium',
         timeStyle: 'short',
-        timeZone: timezone,
+        timeZone: timezone.timezone,
       }),
-    [timezone],
+    [timezone.timezone],
   );
 
   function refresh() {
@@ -159,6 +150,27 @@ export function NotificationInbox() {
         </button>
       </header>
 
+      {timezone.status === 'loading' && (
+        <p className={styles.feedback} role="status">
+          Đang tải múi giờ dịch vụ; tạm thời hiển thị UTC.
+        </p>
+      )}
+      {timezone.status === 'ready' && (
+        <p className={styles.intro} role="status">
+          Múi giờ dịch vụ đã xác nhận: {timezone.timezone}.
+        </p>
+      )}
+      {(timezone.status === 'fallback' || timezone.status === 'error') && (
+        <div className={styles.feedback} role="alert">
+          <p>
+            Không tải được múi giờ dịch vụ. {timezone.status === 'error' && `${timezone.message} `}
+            {UTC_TIMEZONE_FALLBACK_MESSAGE}
+          </p>
+          <button type="button" className={styles.secondaryButton} onClick={retryTimezone}>
+            Thử lại múi giờ
+          </button>
+        </div>
+      )}
       <div className={styles.controls}>
         <label>
           <input

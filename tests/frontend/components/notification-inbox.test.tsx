@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotificationInbox } from '@/features/notifications/notification-inbox';
+import { ApiError } from '@/services/api/errors';
 import type { NotificationPage } from '@/services/notification-contracts';
 
 const mockedApi = vi.hoisted(() => ({ value: null as unknown }));
@@ -39,7 +40,12 @@ describe('NotificationInbox', () => {
         id: 'notification-a',
         readAt: '2026-10-22T03:04:05Z',
       }),
-      context: vi.fn().mockResolvedValue({ timezone: 'Asia/Ho_Chi_Minh' }),
+      context: vi.fn().mockResolvedValue({
+        timezone: 'Asia/Ho_Chi_Minh',
+        businessDate: '2026-10-22',
+        minBookingDate: '2026-10-23',
+        maxBookingDate: '2026-11-22',
+      }),
       staffContext: vi.fn().mockResolvedValue({ timezone: 'Asia/Ho_Chi_Minh' }),
     };
     mockedApi.value = {
@@ -251,5 +257,210 @@ describe('NotificationInbox', () => {
     expect(await screen.findByText('Trang 1 / 1')).toBeVisible();
     expect(screen.getByText('Thông báo 0')).toBeVisible();
     expect(screen.queryByText('Trang 2 / 1')).not.toBeInTheDocument();
+  });
+
+  describe.each(['STUDENT', 'STAFF'] as const)('%s timezone state', (role) => {
+    const timestampPage: NotificationPage = {
+      ...page,
+      items: [
+        {
+          ...page.items[0],
+          createdAt: '2026-12-07T08:00:30Z',
+          appointmentStartsAt: '2026-12-08T08:00:30Z',
+        },
+      ],
+    };
+    const context = (timezone: string) => ({
+      timezone,
+      businessDate: '2026-12-07',
+      minBookingDate: '2026-12-08',
+      maxBookingDate: '2026-12-14',
+    });
+    const format = (timestamp: string, timezone: string) =>
+      new Intl.DateTimeFormat('vi-VN', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: timezone,
+      }).format(new Date(timestamp));
+    const expectTimes = (timezone: string) => {
+      const item = timestampPage.items[0];
+      const created = screen.getByText(format(item.createdAt, timezone), { selector: 'time' });
+      expect(created).toHaveAttribute('dateTime', item.createdAt);
+      expect(
+        screen.getByText(`Lịch hẹn: ${format(item.appointmentStartsAt!, timezone)}`),
+      ).toBeVisible();
+    };
+    const timezoneRequest = () => (role === 'STAFF' ? services.staffContext : services.context);
+
+    beforeEach(() => {
+      mockedApi.value = {
+        services,
+        revision: 0,
+        session: { status: 'authenticated', user: { id: 'account-a', role } },
+      };
+      services.notificationPage.mockResolvedValue(timestampPage);
+    });
+
+    it('labels temporary UTC while context is loading and keeps the inbox readable', async () => {
+      let resolveContext!: (value: ReturnType<typeof context>) => void;
+      timezoneRequest().mockImplementation(
+        () => new Promise((resolve) => (resolveContext = resolve)),
+      );
+      render(<NotificationInbox />);
+
+      expect(screen.getByText(/Đang tải múi giờ dịch vụ.*UTC/)).toBeVisible();
+      expect(screen.queryByText(/Múi giờ dịch vụ đã xác nhận/)).not.toBeInTheDocument();
+      await screen.findByText('Lịch hẹn đã được tạo');
+      expectTimes('UTC');
+      expect(screen.getByRole('button', { name: 'Đánh dấu đã đọc' })).toBeEnabled();
+
+      await act(async () => resolveContext(context('America/New_York')));
+      expectTimes('America/New_York');
+      expect(screen.getByText('Múi giờ dịch vụ đã xác nhận: America/New_York.')).toBeVisible();
+    });
+
+    it.each(['UTC', 'America/New_York'])(
+      'uses confirmed %s for appointment and creation times',
+      async (timezone) => {
+        timezoneRequest().mockResolvedValue(context(timezone));
+        render(<NotificationInbox />);
+
+        expect(await screen.findByText(`Múi giờ dịch vụ đã xác nhận: ${timezone}.`)).toBeVisible();
+        await screen.findByText('Lịch hẹn đã được tạo');
+        expectTimes(timezone);
+        expect(role === 'STAFF' ? services.context : services.staffContext).not.toHaveBeenCalled();
+        expect(screen.getByRole('link', { name: 'Xem lịch hẹn' })).toHaveAttribute(
+          'href',
+          role === 'STAFF' ? '/staff/appointments/appointment-a' : '/appointments/appointment-a',
+        );
+      },
+    );
+
+    it.each(['UTC', 'America/New_York'])(
+      'keeps UTC explicitly temporary on 503 and restores %s on retry without changing inbox state',
+      async (timezone) => {
+        const original = structuredClone(timestampPage);
+        let resolveRetry!: (value: ReturnType<typeof context>) => void;
+        timezoneRequest()
+          .mockRejectedValueOnce(new ApiError('SERVICE_UNAVAILABLE', 503))
+          .mockImplementationOnce(() => new Promise((resolve) => (resolveRetry = resolve)));
+        services.notificationPage.mockImplementation(async (query: { page: number }) => ({
+          ...timestampPage,
+          page: query.page,
+          total: 21,
+        }));
+        render(<NotificationInbox />);
+
+        expect(await screen.findByText(/Không tải được múi giờ dịch vụ/)).toBeVisible();
+        expect(
+          screen.getByText(/Đang hiển thị giờ UTC vì chưa lấy được múi giờ dịch vụ/),
+        ).toBeVisible();
+        expectTimes('UTC');
+        fireEvent.click(screen.getByRole('checkbox', { name: 'Chỉ xem thông báo chưa đọc' }));
+        await screen.findByText('Trang 1 / 2');
+        fireEvent.click(screen.getByRole('button', { name: 'Trang sau' }));
+        await screen.findByText('Trang 2 / 2');
+        const listCalls = services.notificationPage.mock.calls.length;
+        fireEvent.click(screen.getByRole('button', { name: 'Thử lại múi giờ' }));
+
+        expect(screen.getByText(/Đang tải múi giờ dịch vụ.*UTC/)).toBeVisible();
+        expectTimes('UTC');
+        await act(async () => resolveRetry(context(timezone)));
+
+        expect(screen.getByText(`Múi giờ dịch vụ đã xác nhận: ${timezone}.`)).toBeVisible();
+        expectTimes(timezone);
+        expect(screen.getByText('Trang 2 / 2')).toBeVisible();
+        expect(screen.getByRole('checkbox', { name: 'Chỉ xem thông báo chưa đọc' })).toBeChecked();
+        expect(screen.getByText('Chưa đọc')).toBeVisible();
+        expect(screen.queryByText(/Không tải được múi giờ dịch vụ/)).not.toBeInTheDocument();
+        expect(timezoneRequest()).toHaveBeenCalledTimes(2);
+        expect(services.notificationPage).toHaveBeenCalledTimes(listCalls);
+        expect(services.markNotificationRead).not.toHaveBeenCalled();
+        expect(timestampPage).toEqual(original);
+      },
+    );
+
+    it('keeps a repeated failure visible and allows read actions during the outage', async () => {
+      timezoneRequest().mockRejectedValue(new ApiError('SERVICE_UNAVAILABLE', 503));
+      services.notificationPage.mockResolvedValueOnce(timestampPage).mockResolvedValue({
+        ...timestampPage,
+        items: [{ ...timestampPage.items[0], readAt: '2026-12-07T09:00:00Z' }],
+      });
+      render(<NotificationInbox />);
+      fireEvent.click(await screen.findByRole('button', { name: 'Thử lại múi giờ' }));
+
+      expect(await screen.findByText(/Không tải được múi giờ dịch vụ/)).toBeVisible();
+      expectTimes('UTC');
+      expect(timezoneRequest()).toHaveBeenCalledTimes(2);
+      expect(services.notificationPage).toHaveBeenCalledTimes(1);
+      fireEvent.click(screen.getByRole('button', { name: 'Đánh dấu đã đọc' }));
+      expect(await screen.findByText('Đã đọc')).toBeVisible();
+      expect(services.markNotificationRead).toHaveBeenCalledWith('notification-a', {
+        expectedUserId: 'account-a',
+        expectedRole: role,
+      });
+    });
+
+    it.each(['account', 'revision'])(
+      'clears confirmed timezone and stale notifications on %s change',
+      async (change) => {
+        timezoneRequest()
+          .mockResolvedValueOnce(context('America/New_York'))
+          .mockImplementationOnce(() => new Promise(() => {}));
+        services.notificationPage
+          .mockResolvedValueOnce(timestampPage)
+          .mockImplementationOnce(() => new Promise(() => {}));
+        const view = render(<NotificationInbox />);
+        await screen.findByText('Múi giờ dịch vụ đã xác nhận: America/New_York.');
+        await screen.findByText('Lịch hẹn đã được tạo');
+
+        mockedApi.value = {
+          services,
+          revision: change === 'revision' ? 1 : 0,
+          session: {
+            status: 'authenticated',
+            user: { id: change === 'account' ? 'account-b' : 'account-a', role },
+          },
+        };
+        view.rerender(<NotificationInbox />);
+
+        expect(screen.getByText(/Đang tải múi giờ dịch vụ.*UTC/)).toBeVisible();
+        expect(screen.queryByText(/Múi giờ dịch vụ đã xác nhận/)).not.toBeInTheDocument();
+        expect(screen.queryByText('Lịch hẹn đã được tạo')).not.toBeInTheDocument();
+        expect(timezoneRequest().mock.calls[0][0].signal.aborted).toBe(true);
+      },
+    );
+
+    it('ignores old context and inbox responses after switching accounts', async () => {
+      let resolveOldContext!: (value: ReturnType<typeof context>) => void;
+      let resolveOldList!: (value: NotificationPage) => void;
+      timezoneRequest()
+        .mockImplementationOnce(() => new Promise((resolve) => (resolveOldContext = resolve)))
+        .mockResolvedValue(context('America/New_York'));
+      services.notificationPage
+        .mockImplementationOnce(() => new Promise((resolve) => (resolveOldList = resolve)))
+        .mockResolvedValue({
+          ...timestampPage,
+          items: [{ ...timestampPage.items[0], summary: 'Thông báo của B' }],
+        });
+      const view = render(<NotificationInbox />);
+      mockedApi.value = {
+        services,
+        revision: 1,
+        session: { status: 'authenticated', user: { id: 'account-b', role } },
+      };
+      view.rerender(<NotificationInbox />);
+      await screen.findByText('Thông báo của B');
+      await screen.findByText('Múi giờ dịch vụ đã xác nhận: America/New_York.');
+      await act(async () => {
+        resolveOldContext(context('Asia/Ho_Chi_Minh'));
+        resolveOldList(timestampPage);
+      });
+
+      expectTimes('America/New_York');
+      expect(screen.getByText('Thông báo của B')).toBeVisible();
+      expect(screen.queryByText('Lịch hẹn đã được tạo')).not.toBeInTheDocument();
+      expect(screen.queryByText(/Asia\/Ho_Chi_Minh/)).not.toBeInTheDocument();
+    });
   });
 });

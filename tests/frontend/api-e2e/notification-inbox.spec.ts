@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
+import { apiWrite, readConfiguration } from './admin-configuration-helpers';
 
 const root = resolve(__dirname, '../../..');
 const python = process.env.FRONTEND_E2E_PYTHON ?? 'python';
@@ -213,3 +214,96 @@ test('uncertain mark-read result is resolved from the persisted inbox state', as
   await expect(page.getByText('Đã đọc', { exact: true })).toBeVisible();
   await expect(page.getByText('Chưa thể xác nhận trạng thái đã đọc.')).toHaveCount(0);
 });
+
+for (const account of ['student', 'staff'] as const) {
+  test(`${account} inbox labels a context-only 503 and retries confirmed UTC without changing notifications`, async ({
+    page,
+  }) => {
+    await login(page, 'admin');
+    const configuration = await readConfiguration(page);
+    const configured = await apiWrite(page, 'PUT', '/admin/booking-configuration', {
+      timezone: 'UTC',
+      start_step_minutes: configuration.start_step_minutes,
+      booking_horizon_days: configuration.booking_horizon_days,
+      max_active_appointments: configuration.max_active_appointments,
+      windows: configuration.windows.map((window) => ({
+        ...window,
+        opens_at: '08:00:30',
+        closes_at: '17:00:30',
+      })),
+      expected_updated_at: configuration.updated_at,
+    });
+    expect(configured.status()).toBe(200);
+    expect((await configured.json()).timezone).toBe('UTC');
+    await logout(page);
+    await login(page, 'student');
+    await createBooking(page);
+    if (account === 'staff') {
+      await logout(page);
+      await login(page, 'staff');
+    }
+    const inboxPath = account === 'staff' ? '/staff/notifications' : '/notifications';
+    const contextPath = account === 'staff' ? '/staff/me/context' : '/booking-context';
+    await page.goto(inboxPath);
+    await expect(page.getByText('Múi giờ dịch vụ đã xác nhận: UTC.')).toBeVisible();
+    const beforeResponse = await page.request.get('/api/v1/notifications');
+    expect(beforeResponse.status()).toBe(200);
+    const before = await beforeResponse.json();
+    const item = before.items[0];
+    expect(item.appointment_starts_at).toMatch(/T08:00:30(?:\.0+)?(?:Z|\+00:00)$/);
+    const format = (instant: string) =>
+      new Intl.DateTimeFormat('vi-VN', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'UTC',
+      }).format(new Date(instant));
+    const inbox = page.getByRole('region', { name: 'Thông báo', exact: true });
+    const timezoneAlert = inbox.getByRole('alert');
+    const list = inbox.getByRole('list', { name: 'Danh sách thông báo' });
+    await expect(list.locator('time')).toHaveText(format(item.created_at));
+    await expect(list.getByText(`Lịch hẹn: ${format(item.appointment_starts_at)}`)).toBeVisible();
+
+    // Only this GET is simulated; appointments and notifications use the real API/database.
+    await page.route(`**/api/v1${contextPath}`, (route) =>
+      route.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: { code: 'SERVICE_UNAVAILABLE' } }),
+      }),
+    );
+    await page.reload();
+    await expect(timezoneAlert).toContainText('Không tải được múi giờ dịch vụ.');
+    await expect(timezoneAlert).toContainText('Đang hiển thị giờ UTC');
+    await expect(list.locator('time')).toHaveText(format(item.created_at));
+    await expect(list.getByText(`Lịch hẹn: ${format(item.appointment_starts_at)}`)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Đánh dấu đã đọc' })).toBeEnabled();
+    await expect(page.getByRole('link', { name: 'Xem lịch hẹn' })).toHaveAttribute(
+      'href',
+      `${account === 'staff' ? '/staff' : ''}/appointments/${item.appointment_id}`,
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
+      true,
+    );
+    await page.getByRole('button', { name: 'Thử lại múi giờ' }).click();
+    await expect(timezoneAlert).toContainText('Không tải được múi giờ dịch vụ.');
+
+    let inboxRequests = 0;
+    page.on('request', (request) => {
+      if (new URL(request.url()).pathname === '/api/v1/notifications') inboxRequests++;
+    });
+    await page.unroute(`**/api/v1${contextPath}`);
+    await page.getByRole('button', { name: 'Thử lại múi giờ' }).focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Múi giờ dịch vụ đã xác nhận: UTC.')).toBeVisible();
+    await expect(timezoneAlert).toHaveCount(0);
+    await expect(list.locator('time')).toHaveText(format(item.created_at));
+    await expect(list.locator('time')).toHaveAttribute('datetime', item.created_at);
+    await expect(list.getByText(`Lịch hẹn: ${format(item.appointment_starts_at)}`)).toBeVisible();
+    expect(inboxRequests).toBe(0);
+    const afterResponse = await page.request.get('/api/v1/notifications');
+    expect(afterResponse.status()).toBe(200);
+    expect(await afterResponse.json()).toEqual(before);
+    await page.getByRole('button', { name: 'Đánh dấu đã đọc' }).click();
+    await expect(page.getByText('Đã đọc', { exact: true })).toBeVisible();
+  });
+}
