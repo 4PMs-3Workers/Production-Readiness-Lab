@@ -70,6 +70,8 @@ describe('NotificationInbox', () => {
         businessDate: '2026-10-22',
         minBookingDate: '2026-10-23',
         maxBookingDate: '2026-11-22',
+        serviceWeekdays: [1, 2, 3, 4, 5, 6, 7],
+        configurationRevision: '2026-10-22T09:08:07.123456Z',
       });
       services.notificationPage.mockResolvedValue({
         ...page,
