@@ -41,6 +41,19 @@
 
 ## Điều kiện hoàn thành và giới hạn
 
+### Bổ sung kế hoạch sau khi kiểm chứng local
+
+- Cổng E2E mặc định 3101/8101 bị một công việc khác sử dụng. Launcher/config riêng
+  ngoài repository dùng 3118/8118, cùng fixture và Settings đã validate origin mới;
+  giữ nguyên timeout/assertions và không dùng lại server của công việc khác.
+- Hai suite proposal/notification hard-code origin, cả browser context phụ. Tách
+  commit riêng `test(frontend): derive API origins from active test pages`.
+  Typography độc lập đã có 40 E2E pass nên được commit trước khi suite harness kết thúc.
+  Chỉ thay origin bằng URL trang hiện tại; không sửa expected
+  status/CSRF/authorization/business assertions. Chạy lại đủ hai suite ở hai project.
+- Probe cũ trong test card dùng ngưỡng 700px; sửa thành breakpoint thực tế 600px.
+  Bốn kích thước nghiệm thu và expected inset/cột giữ nguyên.
+
 - Đối chiếu đủ A/B/C và bằng chứng thực đo Windows Chromium; không suy rộng OS khác.
 - Kết quả local khác CI; chỉ ghi check đã chạy. Tải logs/artifact thật nếu CI lỗi.
 - Issue yêu cầu review và merge trước đóng. PR dùng `Refs #118`, không đóng Issue

@@ -5,7 +5,6 @@ import { resolve } from 'node:path';
 const root = resolve(__dirname, '../../..');
 const python = process.env.FRONTEND_E2E_PYTHON ?? 'python';
 const password = process.env.FRONTEND_E2E_PASSWORD ?? 'Fictional-e2e-password!42';
-const origin = 'http://127.0.0.1:3101';
 const harness = (action: string, ...args: string[]) =>
   execFileSync(python, ['tools/scripts/frontend_e2e_backend.py', action, ...args], {
     cwd: root,
@@ -107,7 +106,11 @@ async function createViaApi(page: Page, fixture: Fixture, location: string) {
   expect(csrf.status()).toBe(200);
   const { csrf_token: token } = (await csrf.json()) as { csrf_token: string };
   const response = await page.request.post(path, {
-    headers: { Origin: origin, 'X-CSRF-Token': token, 'Idempotency-Key': crypto.randomUUID() },
+    headers: {
+      Origin: new URL(page.url()).origin,
+      'X-CSRF-Token': token,
+      'Idempotency-Key': crypto.randomUUID(),
+    },
     data: {
       expected_proposal_version: context.proposal_version,
       expected_pending_proposal_id: context.pending_proposal_id,
@@ -168,7 +171,7 @@ test('staff creates and replaces proposals, then student accepts persisted chang
   await screenshot(page, info, 'staff-replaced');
 
   const studentContext = await browser.newContext({
-    baseURL: origin,
+    baseURL: new URL(page.url()).origin,
     timezoneId: 'America/Los_Angeles',
     viewport: page.viewportSize()!,
   });
@@ -243,7 +246,7 @@ test('declining a proposal explicitly cancels the appointment and survives reloa
   await openStaff(page, fixture);
   await submitProposal(page, fixture, '11:30', 'Phòng kiểm thử B305');
   const studentContext = await browser.newContext({
-    baseURL: origin,
+    baseURL: new URL(page.url()).origin,
     timezoneId: 'America/Los_Angeles',
     viewport: page.viewportSize()!,
   });
@@ -319,7 +322,7 @@ test('unknown create survives reload and replay returns its old receipt without 
   await expect(
     page.getByRole('button', { name: 'Thử lại thao tác đã gửi', exact: true }),
   ).toBeVisible();
-  const secondContext = await browser.newContext({ baseURL: origin });
+  const secondContext = await browser.newContext({ baseURL: new URL(page.url()).origin });
   try {
     const second = await secondContext.newPage();
     await login(second, 'staff');
@@ -351,7 +354,7 @@ test('two browsers reject a stale confirmed intention instead of silently replac
   await login(page, 'staff');
   await openStaff(page, fixture);
   await reviewProposal(page, fixture, '11:00', 'Ý định từ tab cũ');
-  const secondContext = await browser.newContext({ baseURL: origin });
+  const secondContext = await browser.newContext({ baseURL: new URL(page.url()).origin });
   try {
     const second = await secondContext.newPage();
     await login(second, 'staff');
@@ -384,7 +387,7 @@ test('acceptance failure keeps the server pending proposal and original reservat
   await openStaff(page, fixture);
   const pending = await submitProposal(page, fixture);
   harness('block-proposed-slot', '--id', pending.proposals[0].id);
-  const studentContext = await browser.newContext({ baseURL: origin });
+  const studentContext = await browser.newContext({ baseURL: new URL(page.url()).origin });
   try {
     const student = await studentContext.newPage();
     await login(student, 'student');
@@ -419,7 +422,7 @@ test('worker restart consumes persisted overdue proposal while an open student p
   harness('worker-once');
   expect(inspect(fixture.id)).toEqual(pending);
   const studentContext = await browser.newContext({
-    baseURL: origin,
+    baseURL: new URL(page.url()).origin,
     viewport: page.viewportSize()!,
   });
   try {
@@ -463,7 +466,7 @@ test('proposal history and mutations reject unrelated participants and unsupport
   await openStaff(page, fixture);
   const pending = await submitProposal(page, fixture);
   for (const account of ['other', 'otherstaff', 'admin'] as const) {
-    const isolated = await browser.newContext({ baseURL: origin });
+    const isolated = await browser.newContext({ baseURL: new URL(page.url()).origin });
     try {
       const outsider = await isolated.newPage();
       await login(outsider, account);
@@ -479,7 +482,7 @@ test('proposal history and mutations reject unrelated participants and unsupport
       const decision = await outsider.request.post(
         `${studentPath}/${pending.proposals[0].id}/accept`,
         {
-          headers: { Origin: origin, 'X-CSRF-Token': token },
+          headers: { Origin: new URL(page.url()).origin, 'X-CSRF-Token': token },
           data: {},
         },
       );
