@@ -264,10 +264,13 @@ async def inspect_inventory(
     settings = rows[ServiceSetting]
     refuse(len(settings) != 1 or settings[0].id != 1, "singleton booking configuration required")
     setting = settings[0]
-    windows = [
-        Window(weekday=h.weekday, opens_at=h.opens_at, closes_at=h.closes_at)
-        for h in rows[ServiceHour]
-    ]
+    windows = sorted(
+        [
+            Window(weekday=h.weekday, opens_at=h.opens_at, closes_at=h.closes_at)
+            for h in rows[ServiceHour]
+        ],
+        key=lambda w: (w.weekday, w.opens_at, w.closes_at),
+    )
     refuse(
         not windows
         or any(overlaps(w, other) for i, w in enumerate(windows) for other in windows[i + 1 :]),
