@@ -246,7 +246,7 @@ async def test_availability_returns_public_sorted_utc_slots_without_csrf_or_orig
         slot["starts_at"].endswith("Z") and slot["ends_at"].endswith("Z")
         for slot in response.json()["slots"]
     )
-    assert set(response.json()) == {"date", "timezone", "slots"}
+    assert set(response.json()) == {"date", "timezone", "configuration_revision", "slots"}
     assert all(set(slot) == {"starts_at", "ends_at"} for slot in response.json()["slots"])
 
 
