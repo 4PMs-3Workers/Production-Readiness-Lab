@@ -8,6 +8,7 @@ import {
   harness,
   inspectCatalog,
   login,
+  openStudentDateSelection,
   readConfiguration,
   saveConfiguration,
   savePurpose,
@@ -159,9 +160,11 @@ test('closing the whole week and reopening one day changes real student slots', 
   try {
     const tab = await student.newPage();
     await login(tab, 'student');
-    await selectStudentSlot(tab);
+    await openStudentDateSelection(tab);
     await expect(
-      tab.getByText('Ngày này chưa có giờ trống phù hợp. Vui lòng chọn một ngày khác.'),
+      tab.getByText(
+        'Hiện không có ngày phục vụ trong khoảng được phép đặt. Hãy cập nhật lịch phục vụ để kiểm tra thông tin mới nhất.',
+      ),
     ).toBeVisible();
     const bookingContext = await (await tab.request.get('/api/v1/booking-context')).json();
     const weekday = new Date(`${bookingContext.min_booking_date}T12:00:00Z`).getUTCDay() || 7;

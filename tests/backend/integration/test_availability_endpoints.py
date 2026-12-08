@@ -217,6 +217,8 @@ async def test_availability_returns_public_sorted_utc_slots_without_csrf_or_orig
     env = availability_env
     freeze_clock(env.app)
     assert (await sign_in(env.client)).status_code == 200
+    context_response = await env.client.get("/api/v1/booking-context")
+    assert context_response.status_code == 200
     env.client.cookies.delete("prl_csrf")
 
     response = await env.client.get(availability_url(env), headers={})
@@ -226,6 +228,7 @@ async def test_availability_returns_public_sorted_utc_slots_without_csrf_or_orig
     assert response.json() == {
         "date": DAY,
         "timezone": "Asia/Ho_Chi_Minh",
+        "configuration_revision": context_response.json()["configuration_revision"],
         "slots": [
             {"starts_at": "2026-10-16T01:10:00Z", "ends_at": "2026-10-16T01:40:00Z"},
             {"starts_at": "2026-10-16T01:25:00Z", "ends_at": "2026-10-16T01:55:00Z"},
