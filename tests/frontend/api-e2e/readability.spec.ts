@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { expectReadableText } from '../readability';
 
 const root = resolve(__dirname, '../../..');
+const password = process.env.FRONTEND_E2E_PASSWORD ?? 'Fictional-e2e-password!42';
 function harness(action: string, ...args: string[]) {
   return execFileSync(
     process.env.FRONTEND_E2E_PYTHON ?? 'python',
@@ -18,7 +19,7 @@ test('booking helper text stays readable across selected states and narrow layou
   harness('reset');
   await page.goto('/login');
   await page.getByLabel('Email', { exact: true }).fill('student@frontend.example.invalid');
-  await page.getByLabel('Mật khẩu', { exact: true }).fill('Fictional-e2e-password!42');
+  await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await expect(page).toHaveURL('/home');
   await page.goto('/booking');
@@ -62,7 +63,7 @@ test('notification eyebrow uses consistent Vietnamese glyphs and readable metada
   harness('seed-notification-history', '--id', cancelId);
   await page.goto('/login');
   await page.getByLabel('Email', { exact: true }).fill('student@frontend.example.invalid');
-  await page.getByLabel('Mật khẩu', { exact: true }).fill('Fictional-e2e-password!42');
+  await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await expect(page).toHaveURL('/home');
   await page.goto('/notifications');

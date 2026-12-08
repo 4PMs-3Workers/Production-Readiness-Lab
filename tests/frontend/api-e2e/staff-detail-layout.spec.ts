@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 
 const root = resolve(__dirname, '../../..');
+const password = process.env.FRONTEND_E2E_PASSWORD ?? 'Fictional-e2e-password!42';
 function harness(action: string) {
   return execFileSync(
     process.env.FRONTEND_E2E_PYTHON ?? 'python',
@@ -18,7 +19,7 @@ test('staff appointment detail fills its parent with responsive inset and column
   const { cancelId } = JSON.parse(harness('seed-staff-appointments')) as { cancelId: string };
   await page.goto('/login');
   await page.getByLabel('Email', { exact: true }).fill('staff@frontend.example.invalid');
-  await page.getByLabel('Mật khẩu', { exact: true }).fill('Fictional-e2e-password!42');
+  await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await expect(page).toHaveURL('/staff/appointments');
   await page.goto(`/staff/appointments/${cancelId}`);
