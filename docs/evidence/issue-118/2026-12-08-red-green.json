@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-08",
+  "proof_kind": "local-regression-log-identities",
+  "logs": [
+    {
+      "name": "red-card.log",
+      "sha256": "82a1de3a13270f0d455579bc1c332f26b3b4a635c99f6dc8a420c8c2613c393c",
+      "location": "outside repository"
+    },
+    {
+      "name": "red-typography.log",
+      "sha256": "b808c9202ca583bf60b128ef15572b24d2d19c4d232a3d5039e6ac9e13886b04",
+      "location": "outside repository"
+    },
+    {
+      "name": "green-card.log",
+      "sha256": "8a88b76088b067e9d5766e836c6773eddbce60f233a754fa6fa24026f5911284",
+      "location": "outside repository"
+    },
+    {
+      "name": "green-typography.log",
+      "sha256": "11abccfb41e1a93472ecd43af6e4a579ac9e40d29669490a33986072ee8e1ee5",
+      "location": "outside repository"
+    }
+  ],
+  "observations": [
+    {
+      "case": "staff detail",
+      "phase": "RED",
+      "expected_parent_width": 1232,
+      "observed_card_width": 720
+    },
+    {
+      "case": "notification eyebrow",
+      "phase": "RED",
+      "expected_font_weight": 700,
+      "observed_font_weight": 800
+    },
+    {
+      "case": "staff/proposal components",
+      "phase": "GREEN",
+      "passed": 39
+    },
+    {
+      "case": "initial card browser regression",
+      "phase": "GREEN",
+      "passed": 2
+    },
+    {
+      "case": "initial typography/card browser regression",
+      "phase": "GREEN",
+      "passed": 6
+    }
+  ]
+}

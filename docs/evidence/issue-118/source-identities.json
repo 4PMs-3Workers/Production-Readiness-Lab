@@ -1,0 +1,197 @@
+{
+  "base": "e788e318ed0f1b8bcbb1406c38592e014667bf27",
+  "implementation_head": "546dfbf4e4d038affd0eb01a5673bec9409ca718",
+  "encoding": "Exact Git blob bytes; no working-tree newline normalization",
+  "schema_revision": "20261127_1200_quota_acct_merge",
+  "files": [
+    {
+      "path": "src/frontend/features/staff/appointments/staff-appointments.tsx",
+      "base": {
+        "git_blob": "c43ee0e6cc1775f5263b14a38174175a6a6f5c8e",
+        "sha256": "b0ffa3d83f8d3ddf01e43040ad5c7d1065e1d90c7819ecad84535b79b6147849"
+      },
+      "implementation": {
+        "git_blob": "5e36d39821f461696eed255ce7e08a8eb6f57e37",
+        "sha256": "ec039e30b3e05b968441773f5c8d7d0a3550779884d82324c926c204ac7433af"
+      }
+    },
+    {
+      "path": "src/frontend/components/portal-shell.module.css",
+      "base": {
+        "git_blob": "bd1f8b8b1ff7a4858593ca580df2ac7f4243057d",
+        "sha256": "7b5ff0e2a3c142d922f50ee1ff2ae1895a2796af84df9c8876d55a81caa38cc2"
+      },
+      "implementation": {
+        "git_blob": "2d005e86fdc6a46c748d09582cc372f812c7e5e1",
+        "sha256": "823f7730e09fcf3938865787c84d620a082b2ede152a8aa29be28c306b21810f"
+      }
+    },
+    {
+      "path": "src/frontend/features/booking/booking.module.css",
+      "base": {
+        "git_blob": "e39b30cb2117493ce6762a37609dfe97eb9cba89",
+        "sha256": "96d1aa0c52a52b6fcb8c95550519f5e42e7e9967344605f846c012ecd4e0d375"
+      },
+      "implementation": {
+        "git_blob": "b5b1eaa0525dab303992c948e9270a26e29e4ff7",
+        "sha256": "e8730016a9b2ccb8e63661075072bb52830d98236a97b2681cff7cc586571c39"
+      }
+    },
+    {
+      "path": "src/frontend/features/notifications/notification-inbox.module.css",
+      "base": {
+        "git_blob": "2b12c67c758f58764807dc05bca160e8632c02d7",
+        "sha256": "2e79b87979891d16a972befcf15d204321d0408d16e60ebf684250cf68f4678b"
+      },
+      "implementation": {
+        "git_blob": "b448c97f5a03888db45f5485d6e423b189e3288c",
+        "sha256": "c46a501ebbfbf3717ee089adc90c9f93d98c5065dde105a5598a699a3cc35da3"
+      }
+    },
+    {
+      "path": "src/frontend/app/globals.css",
+      "base": {
+        "git_blob": "aac459070ceb439afa5c8198d922d1d7a4e855f2",
+        "sha256": "2d00126e4afabf6c5e0e96e70defd04e83b73e45ecb92f8352d4c10cbb367ae5"
+      },
+      "implementation": {
+        "git_blob": "aac459070ceb439afa5c8198d922d1d7a4e855f2",
+        "sha256": "2d00126e4afabf6c5e0e96e70defd04e83b73e45ecb92f8352d4c10cbb367ae5"
+      }
+    },
+    {
+      "path": "src/frontend/next.config.ts",
+      "base": {
+        "git_blob": "217cb60d971c2a650515e95256c5af57b08a964b",
+        "sha256": "d0eaa3b66d4c783a94180e67f539cbdcd0079a6f148de17454657db360135183"
+      },
+      "implementation": {
+        "git_blob": "217cb60d971c2a650515e95256c5af57b08a964b",
+        "sha256": "d0eaa3b66d4c783a94180e67f539cbdcd0079a6f148de17454657db360135183"
+      }
+    },
+    {
+      "path": "src/frontend/playwright.api.config.ts",
+      "base": {
+        "git_blob": "859979d1240bd4bf8b39fe66d6a784b00169b7f5",
+        "sha256": "2e5db701406369553560ce286b443f0bddb632cc5e681b28ff3b201f150fcdae"
+      },
+      "implementation": {
+        "git_blob": "859979d1240bd4bf8b39fe66d6a784b00169b7f5",
+        "sha256": "2e5db701406369553560ce286b443f0bddb632cc5e681b28ff3b201f150fcdae"
+      }
+    },
+    {
+      "path": "package.json",
+      "base": {
+        "git_blob": "4efc090da383941adc3105663ae1203d94d59585",
+        "sha256": "ac353ea0918a209cebaa2d229837c72e019b18e821cd92f9f80770c3b1853991"
+      },
+      "implementation": {
+        "git_blob": "4efc090da383941adc3105663ae1203d94d59585",
+        "sha256": "ac353ea0918a209cebaa2d229837c72e019b18e821cd92f9f80770c3b1853991"
+      }
+    },
+    {
+      "path": "package-lock.json",
+      "base": {
+        "git_blob": "04ee4a03a83f9524d6e820749359e7b90008e23a",
+        "sha256": "9076143d78886f373c4763af9c8c3d546203d704aaa54184fe3ed89967d3271c"
+      },
+      "implementation": {
+        "git_blob": "04ee4a03a83f9524d6e820749359e7b90008e23a",
+        "sha256": "9076143d78886f373c4763af9c8c3d546203d704aaa54184fe3ed89967d3271c"
+      }
+    },
+    {
+      "path": "requirements.txt",
+      "base": {
+        "git_blob": "4c5f58c223ff0d7d3afdb19c35fa240d3f293ab7",
+        "sha256": "ac34461c82e24a227c4a85efdf331bb5a69a442a78b4faf530faaf88708988bf"
+      },
+      "implementation": {
+        "git_blob": "4c5f58c223ff0d7d3afdb19c35fa240d3f293ab7",
+        "sha256": "ac34461c82e24a227c4a85efdf331bb5a69a442a78b4faf530faaf88708988bf"
+      }
+    },
+    {
+      "path": "requirements-dev.txt",
+      "base": {
+        "git_blob": "a51192fb1040ca2412047a5037e0160ab7edc4e0",
+        "sha256": "f972314e2ed9dbee1d77b5f97fecb6ab41546fabbe589b1d458f3582630e6524"
+      },
+      "implementation": {
+        "git_blob": "a51192fb1040ca2412047a5037e0160ab7edc4e0",
+        "sha256": "f972314e2ed9dbee1d77b5f97fecb6ab41546fabbe589b1d458f3582630e6524"
+      }
+    },
+    {
+      "path": "requirements-offhost.txt",
+      "base": {
+        "git_blob": "bf002e7b0dc51bfbf804e096c08d6ad0d65206cf",
+        "sha256": "9f044f2b160f0711c4f0b5166d025707ceb4f650756c3c1c13d696b976610eb0"
+      },
+      "implementation": {
+        "git_blob": "bf002e7b0dc51bfbf804e096c08d6ad0d65206cf",
+        "sha256": "9f044f2b160f0711c4f0b5166d025707ceb4f650756c3c1c13d696b976610eb0"
+      }
+    },
+    {
+      "path": "tools/scripts/frontend_e2e_backend.py",
+      "base": {
+        "git_blob": "149eb4e1bd637862bcc2f2157b21e8b05123a11d",
+        "sha256": "5613be52caece470947fe1c4421fd6af5d3a2f976a0c7335b1f0449ff6541598"
+      },
+      "implementation": {
+        "git_blob": "149eb4e1bd637862bcc2f2157b21e8b05123a11d",
+        "sha256": "5613be52caece470947fe1c4421fd6af5d3a2f976a0c7335b1f0449ff6541598"
+      }
+    },
+    {
+      "path": "tests/frontend/api-e2e/change-proposals.spec.ts",
+      "base": {
+        "git_blob": "e05556da268d2214644aee2825c2f2403de52f21",
+        "sha256": "a64e7894b7dc5041e6a56e392525432d04420d120c318867d1caf0da59f19f8a"
+      },
+      "implementation": {
+        "git_blob": "33374849d6cc0008bd1ade87093ca1d843c33bd3",
+        "sha256": "78ac5cab57fe063fe62014d72c2af4b4717aee343646b5a1221c4e06a35c025d"
+      }
+    },
+    {
+      "path": "tests/frontend/api-e2e/notification-inbox.spec.ts",
+      "base": {
+        "git_blob": "646eab29b2b3bbcd40c3f10f3fc95da0f3486140",
+        "sha256": "47dd0c0631465aabf93cbee9bd4908c9c217b652e94aa2f2c8a39fe20eadcee5"
+      },
+      "implementation": {
+        "git_blob": "d1f124311a028374d35ebecf1fe9dbfaa10fa5cd",
+        "sha256": "3da0eec14f430d1e7779cba50783053f218ca7c23e525b1c7222e0a06654600d"
+      }
+    },
+    {
+      "path": "tests/frontend/api-e2e/staff-detail-layout.spec.ts",
+      "base": null,
+      "implementation": {
+        "git_blob": "ff22ad93262650b6e8fd79e77ed56e6f6442459f",
+        "sha256": "84defa6602a609bd98fb1d5dbbeac7fa5271ed3352364b8fefb6d50517246eac"
+      }
+    },
+    {
+      "path": "tests/frontend/api-e2e/readability.spec.ts",
+      "base": null,
+      "implementation": {
+        "git_blob": "3a8cda1c59d0ccba8646c91b234e61d22c718188",
+        "sha256": "b3c7577f537ed9cf7a95c07389ab3c4c44a690ee35db04842730e358e3bcc82b"
+      }
+    },
+    {
+      "path": "tests/frontend/readability.ts",
+      "base": null,
+      "implementation": {
+        "git_blob": "fd0a9a9a3b81958e57b5fbc2d264a79e1272b36d",
+        "sha256": "823a81d909eec419b205746697cf24b1adebdfb0a903faaae8f44ada8d6697fd"
+      }
+    }
+  ]
+}
