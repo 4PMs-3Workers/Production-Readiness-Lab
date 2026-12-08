@@ -28,7 +28,7 @@ async def worker_reports():
 
 
 @pytest_asyncio.fixture
-async def worker_env(mysql_engine, auth_settings):
+async def worker_env(mysql_engine, policy_settings):
     """No demo seed, API lifespan, interactive session or password hashing dependency."""
     factory = async_sessionmaker(mysql_engine, expire_on_commit=False)
     student_id, staff_id, purpose_id = uuid4(), uuid4(), uuid4()
@@ -63,7 +63,8 @@ async def worker_env(mysql_engine, auth_settings):
         )
         await db.flush()
         db.add(StaffPurpose(staff_id=staff_id, purpose_id=purpose_id))
-    settings = auth_settings.model_copy(
+    # Correctness tests use the shared SQL budgets; deadline tests set their own limits.
+    settings = policy_settings.model_copy(
         update={"accepted_schema_revisions_raw": "20261127_1200_quota_acct_merge"}
     )
     return WorkerEnv(mysql_engine, factory, settings, student_id, staff_id, purpose_id, now, start)

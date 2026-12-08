@@ -117,3 +117,67 @@ Git blob của implementation đã kiểm chứng:
 Các số đo trên thuộc harness cục bộ; không phải bằng chứng hiệu năng/availability
 của deployment. Không merge hoặc deploy trong công việc này. Trạng thái workflow
 phải xem trên SHA cuối của PR; kết quả local và lịch sử không thay thế CI mới.
+
+## Bổ sung sửa CI PR #137 ngày 08/12/2026
+
+Đã tải log thật của [Backend models — pull request](https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48076973847/job/147514433235)
+trên head `1e30314c789f7085f1165f12b152d9e7dd975ad8`. Lệnh thất bại:
+`python -m pytest tests/backend tests/load -m "not load" -q --require-mysql --junitxml=build/backend-tests.xml`.
+Kết quả: 1 failed, 2837 passed, 7 deselected. Ca lỗi là
+`test_system_expiry_does_not_need_active_participants_or_an_interactive_session`:
+nhận `Outcome.FAILED` thay vì `Outcome.EXPIRED`. Cả 7 workflow push và 7 workflow
+pull request còn lại trên head đó đều thành công. Assertion cũ chỉ in outcome;
+log CI không quan sát được reason, nên chưa xác nhận nguyên nhân trực tiếp của
+lượt CI đó là timeout.
+
+Regression cục bộ thêm hai ca SQL trễ 0 và 1,25 giây bằng `SELECT SLEEP(:delay)`
+trong giao dịch MySQL thật, sau khi tạo fixture và vô hiệu hóa hai tài khoản.
+Trước sửa: 1 passed, 1 failed; ca 1,25 giây trả
+`FAILED / DEADLINE_EXCEEDED` sau khoảng 1,015 giây. Sau sửa: 2 passed.
+Đây là bằng chứng tái hiện cơ chế lỗi cục bộ, không phải log reason của CI gốc.
+
+Fixture `worker_env` dùng lại `policy_settings` hiện có cho kiểm thử correctness:
+query 10 giây, lock 5 giây, request 20 giây; giữ schema pin riêng. Các giới hạn
+production, fixture toàn cục và workflow không đổi. Các ca deadline tự chọn đủ
+ba giới hạn và đặt 0,1 giây cho giới hạn đang kiểm tra; ca cancellation giữ ba
+ngân sách tường minh. Regression
+xác minh dữ liệu đã lưu: proposal `EXPIRED`, appointment `CANCELLED`, actor hệ
+thống, đúng 1 audit/2 thông báo; xử lý lại cùng ID trả `NOOP` và không nhân đôi
+side effects. Assertion mới kèm toàn bộ `CandidateResult` để lần lỗi sau hiện
+reason và thời lượng.
+
+Hai lượt backend tổng quát local chưa hoàn tất và đã được ngắt; không tính là
+kết quả đạt. Lượt đầu dùng storage Docker thông thường, lượt sau dùng MySQL
+`8.4.11` riêng với `/var/lib/mysql` trên tmpfs để giảm I/O. Kiểm tra cuối chạy
+trọn `tests/backend/unit`, `tests/load` (trừ marker `load` theo CI) và toàn bộ
+`tests/backend/integration/worker` với `--require-mysql`, gồm đầy đủ rollout
+unit family và 71 test MySQL worker bị ảnh hưởng. Trong các lượt kiểm chứng sau
+khi sửa fixture, giữ nguyên assertions và ngân sách đã chọn; cấu hình production
+không đổi. Log của mọi lượt nằm trong `tmp/pr137-ci/` (ignored).
+Node `24.17.0`, npm `12.2.0`, Python `3.12.2` trong môi trường `.venv` cô lập;
+khác runner CI Ubuntu/Python 3.11 nên kết quả local không thay thế kết quả CI mới.
+
+Kết quả phạm vi cuối trên Windows: **1921 passed, 3 failed, 1 skipped**; trong đó
+**71/71 MySQL worker** và **197/197 rollout unit** đều đạt, không skip. Frontend
+**585/585 tests, 46 files**; format, lint, typecheck, Black, Ruff, Pyright đều đạt.
+Audit root npm lock và đủ ba root Python: approved, 0 findings, 0 exceptions.
+
+Ba lỗi ngoài phần sửa được giữ nguyên và ghi đủ trong JSON: hai ca
+`test_compose_env_roundtrip_under_non_utf8_default[NFC/NFD]` thất bại trước writer
+vì Windows vẫn dùng `cp65001` (UTF-8); ca
+`test_process_exits_while_the_otlp_http_export_is_blocked` hết cutoff 2 giây trong
+bước import (đo riêng import khoảng 2,18 giây), chưa tạo runtime/close. Một skip
+có sẵn là `test_operator_attestation_tree_is_traversable_under_restrictive_umask`
+vì Windows không có POSIX umask. Không thêm skip hoặc nới bất kỳ assertion nào.
+
+Kiểm tra bổ sung dùng Python Linux `3.12.13`, pytest `9.0.3` và thư viện test
+Python thuần đã pin sẵn: hai ca Compose đạt trên Linux; OTLP còn lỗi khi đọc qua
+bind mount Windows, sau đó đạt **1 passed / 1,23 giây** khi dùng storage trong
+container. Test và runtime copy giữ nguyên từng byte, vẫn cutoff 2 giây và
+assertion close dưới 0,2 giây. Không gọi lượt Windows tổng thể là xanh. Một lượt
+cài dependency cho harness Linux bị dừng do tải chậm; không tính là test đạt.
+AI review độc lập của bản sửa không có finding cần sửa; đây không phải human
+review. [Bằng chứng bổ sung](../evidence/issue-116/ci-followup-2026-12-08.json)
+lưu kết quả mới và hash log cục bộ. Giữ nguyên toàn bộ bằng chứng/ảnh trước đó.
+Theo yêu cầu của người dùng, sau push dừng ngay và không chờ CI chạy; trạng thái
+CI của commit mới chưa được xác minh.
