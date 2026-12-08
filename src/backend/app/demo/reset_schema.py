@@ -9,14 +9,19 @@ from app.models import Base
 
 
 async def schema_catalog(db: AsyncSession, target: str) -> dict[str, object]:
-    await check_database(db, target)
     grants = (await db.execute(text("SHOW GRANTS FOR CURRENT_USER"))).scalars().all()
     privileges: set[str] = set()
     for grant in grants:
         if " ON *.* TO " in grant and grant.startswith("GRANT "):
             privileges.update(grant[6:].split(" ON *.* TO ")[0].split(", "))
-    if not ({"SELECT", "PROCESS"} <= privileges or "ALL PRIVILEGES" in privileges):
-        raise SeedError("Demo schema: direct global SELECT and PROCESS visibility is required")
+    if any(grant.startswith("REVOKE ") for grant in grants) or not (
+        {"SELECT", "PROCESS", "TRIGGER", "EVENT"} <= privileges or "ALL PRIVILEGES" in privileges
+    ):
+        # SELECT exposes cross-schema FK/routine metadata; TRIGGER/EVENT have separate
+        # visibility rules. Partial revokes could hide an incoming foreign reference.
+        raise SeedError(
+            "Demo schema: direct global SELECT/PROCESS/TRIGGER/EVENT visibility required"
+        )
     tables = (
         await db.execute(
             text(
@@ -79,6 +84,9 @@ async def schema_catalog(db: AsyncSession, target: str) -> dict[str, object]:
         catalog[name] = [
             list(row) for row in (await db.execute(text(query), {"target": target})).all()
         ]
+    # First prove that every expected name is an ordinary base table. Reading
+    # alembic_version before this could evaluate an unreviewed replacement view.
+    await check_database(db, target)
     return catalog
 
 

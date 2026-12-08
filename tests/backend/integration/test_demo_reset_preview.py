@@ -60,6 +60,9 @@ async def test_preview_is_read_only_exact_and_contains_no_credentials(owned_demo
         "extra-table",
         "schema-column",
         "component",
+        "trigger",
+        "routine",
+        "event",
     ],
 )
 async def test_unverified_and_foreign_inventory_is_never_mutated(owned_demo, tmp_path, conflict):
@@ -101,6 +104,22 @@ async def test_unverified_and_foreign_inventory_is_never_mutated(owned_demo, tmp
             )
         elif conflict == "schema-column":
             await db.execute(text("ALTER TABLE users ADD COLUMN unreviewed_note VARCHAR(20) NULL"))
+        elif conflict == "trigger":
+            await db.execute(
+                text(
+                    "CREATE TRIGGER unknown_trigger BEFORE UPDATE ON users "
+                    "FOR EACH ROW SET NEW.name = OLD.name"
+                )
+            )
+        elif conflict == "routine":
+            await db.execute(text("CREATE PROCEDURE unknown_routine() SELECT 1"))
+        elif conflict == "event":
+            await db.execute(
+                text(
+                    "CREATE EVENT unknown_event ON SCHEDULE AT CURRENT_TIMESTAMP "
+                    "+ INTERVAL 1 DAY DO SELECT 1"
+                )
+            )
     if conflict in {"server", "component"}:
         update = (
             {"target": proof.target.model_copy(update={"server_uuid": uuid4()})}
