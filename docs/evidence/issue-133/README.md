@@ -65,3 +65,7 @@ Representative screenshots were visually inspected for affected headings, wrappi
 AC1–AC6 are implemented and locally verified, including the explicit follow-up request to remove the optional booking advice section. Required input help, constraints, page labels, timezone/business-date context, permission rules, action consequences, unsaved changes and all state/retry feedback remain. No backend/API/database/business-rule/notification-state/account-lifecycle change, typography redesign, contrast change, dependency upgrade or unrelated module edit is included. PR #132 is not imported or implemented here. The original user's working tree is preserved.
 
 Human PR review and merge remain pending. This evidence does not claim review approval or close Issue #133. Backend tests and a full unrelated-module API E2E run were not added or run for this presentation-only change; the scoped real-API cases above ran instead. CI at the final PR head is reported in the PR.
+
+## User-requested backend CI follow-up
+
+The later backend CI failures and the two test-only resource fixes are recorded in [the dated follow-up](2026-12-08-backend-ci-follow-up.md), including fresh real-MySQL verification. Application and frontend source remain unchanged.

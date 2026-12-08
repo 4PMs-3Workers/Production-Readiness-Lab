@@ -1,0 +1,26 @@
+{
+  "baseline": "c61239e203ef38bb54ec36f87ee8b5c02fbc3dc0",
+  "affectedFamilies": {
+    "tests": 170,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "faultProbes": {
+    "workerBefore": {
+      "failed": 2,
+      "reason": "DEADLINE_EXCEEDED"
+    },
+    "workerAfter": {
+      "passed": 2
+    },
+    "loadBefore": {
+      "failed": 1,
+      "reason": "pool-acquisition 503; no successful proposals"
+    },
+    "loadAfter": {
+      "passed": 1
+    }
+  },
+  "applicationAndRuntimeFilesChanged": false
+}

@@ -89,6 +89,9 @@ async def test_mysql_load_schema_prepare_verify_and_cleanup(request):
                 "ENVIRONMENT": "test",
                 "LOGIN_IP_ATTEMPTS": 100,
                 "LOGIN_EMAIL_ATTEMPTS": 100,
+                # Provision one connection per concurrent fixture session.
+                "DB_POOL_SIZE": config.sessions,
+                "DB_MAX_OVERFLOW": 0,
             }
         )
         app = create_app(settings)
@@ -112,7 +115,7 @@ async def test_mysql_load_schema_prepare_verify_and_cleanup(request):
             invariants = await verify_post_run_invariants(
                 config.database_url, workload, expected_release_sha=source_sha
             )
-            assert invariants["passed"] is True
+            assert invariants["passed"] is True, invariants
     finally:
         await drop_owned_schema(config, run_id=run_id)
 
