@@ -3,7 +3,7 @@
 import asyncio
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
-from time import monotonic
+from time import monotonic, sleep
 from types import SimpleNamespace
 from typing import cast
 from uuid import UUID, uuid4
@@ -446,6 +446,58 @@ async def test_appointment_repository_scopes_detail_query_by_id_and_student():
     assert "appointments.id =" in sql
     assert "appointments.student_id =" in sql
     assert set(compiled.params.values()) == {APPOINTMENT_ID, STAFF_ID}
+
+
+@pytest.mark.parametrize("prefix", ["", "/gateway"])
+@pytest.mark.parametrize(
+    "request_timeout_seconds,expected_status",
+    [pytest.param(2.0, 201, id="remaining-budget"), pytest.param(0.05, 503, id="expired-budget")],
+)
+async def test_booking_deadline_includes_synchronous_route_resolution(
+    auth_settings, monkeypatch, prefix, request_timeout_seconds, expected_status
+):
+    from app import factory
+
+    app = create_app(
+        auth_settings.model_copy(update={"request_timeout_seconds": request_timeout_seconds})
+    )
+    context = student_context()
+    install_overrides(app, context)
+    resolver_started = []
+    service_deadlines = []
+    original_resolve = factory.resolve_route
+
+    def slow_resolve(*args, **kwargs):
+        resolver_started.append(asyncio.get_running_loop().time())
+        sleep(0.1)
+        return original_resolve(*args, **kwargs)
+
+    async def create(_db, _payload, **kwargs):
+        service_deadlines.append(kwargs["deadline"])
+        return (
+            AppointmentCreateResponse(id=APPOINTMENT_ID, status="UPCOMING", created_at=CREATED_AT),
+            False,
+        )
+
+    monkeypatch.setattr(factory, "resolve_route", slow_resolve)
+    monkeypatch.setattr(booking_service, "create_appointment", create)
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app, root_path=prefix), base_url=ORIGIN
+    ) as client:
+        response = await client.post(
+            prefix + "/api/v1/appointments", json=PAYLOAD, headers=valid_write_headers(context)
+        )
+
+    assert response.status_code == expected_status
+    assert len(resolver_started) == 1
+    if expected_status == 201:
+        assert len(service_deadlines) == 1
+        assert service_deadlines[0] <= resolver_started[0] + request_timeout_seconds
+        assert_private(response)
+    else:
+        assert service_deadlines == []
+        assert response.json()["error"]["code"] == "SERVICE_UNAVAILABLE"
+        assert_private(response, error_class="service")
 
 
 @pytest.mark.parametrize("method", ["POST", "GET"])
