@@ -123,6 +123,7 @@ async def test_route_uses_authenticated_identity_and_injected_clock_under_root_p
     result = AvailabilityResponse(
         date=date.fromisoformat(DAY),
         timezone="Asia/Ho_Chi_Minh",
+        configuration_revision=UtcTimestamp(NOW),
         slots=[
             AvailableSlot(
                 starts_at=UtcTimestamp(datetime(2026, 10, 16, 1, 10, 0, 123456, tzinfo=UTC)),

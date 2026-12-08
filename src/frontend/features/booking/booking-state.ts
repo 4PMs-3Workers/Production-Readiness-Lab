@@ -1,4 +1,5 @@
 import { isBusinessDate } from '@/lib/business-time';
+import { isServiceDate, sameCalendarContext } from '@/lib/service-calendar';
 import type { BookingContext } from '@/types/api';
 import type { AvailableSlot, Purpose, Staff } from '@/types/booking';
 
@@ -120,17 +121,8 @@ export function bookingReducer(state: BookingState, action: BookingAction): Book
         selection: { ...selection, slot: null },
       };
     case 'contextChanged': {
-      const changed =
-        action.previous.timezone !== action.next.timezone ||
-        action.previous.minBookingDate !== action.next.minBookingDate ||
-        action.previous.maxBookingDate !== action.next.maxBookingDate;
-      if (!changed) return state;
-      const date =
-        isBusinessDate(selection.date) &&
-        selection.date >= action.next.minBookingDate &&
-        selection.date <= action.next.maxBookingDate
-          ? selection.date
-          : '';
+      if (sameCalendarContext(action.previous, action.next)) return state;
+      const date = isServiceDate(selection.date, action.next) ? selection.date : '';
       return {
         step: selection.staff ? 2 : selection.purpose ? 1 : 0,
         selection: { ...selection, date, slot: null },

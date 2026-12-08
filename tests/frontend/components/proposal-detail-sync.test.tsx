@@ -90,6 +90,8 @@ function mount(role: 'STUDENT' | 'STAFF', refreshedDetail: () => Promise<Respons
         business_date: '2026-10-24',
         min_booking_date: '2026-10-25',
         max_booking_date: '2026-10-31',
+        service_weekdays: [1, 2, 3, 4, 5, 6, 7],
+        configuration_revision: '2026-10-24T09:08:07.123456Z',
       });
     if (url.includes('/change-proposals?')) {
       historyReads += 1;

@@ -10,6 +10,7 @@ import { ApiPurposeStep, ApiStaffStep, ApiDateStep } from './api-booking-fields'
 import { useBookingContext } from './use-booking-context';
 import { ApiError, errorMessage } from '@/services/api/errors';
 import { formatTimeZoneLabel } from '@/lib/business-time';
+import { sameCalendarContext } from '@/lib/service-calendar';
 import {
   bookingReducer,
   initialBookingState,
@@ -31,19 +32,12 @@ interface OwnedDraft {
   readonly state: BookingState;
   readonly context?: BookingContext;
   readonly slotRefresh: number;
+  readonly dateSelectionRequired: boolean;
 }
 
 type OwnedEvent =
   | { readonly owner: string; readonly action: BookingAction }
   | { readonly owner: string; readonly context: BookingContext };
-
-function sameContextBounds(left: BookingContext, right: BookingContext): boolean {
-  return (
-    left.timezone === right.timezone &&
-    left.minBookingDate === right.minBookingDate &&
-    left.maxBookingDate === right.maxBookingDate
-  );
-}
 
 function reduceOwnedDraft(current: OwnedDraft | null, event: OwnedEvent): OwnedDraft {
   const sameOwner = current?.owner === event.owner;
@@ -56,24 +50,37 @@ function reduceOwnedDraft(current: OwnedDraft | null, event: OwnedEvent): OwnedD
       ...(sameOwner && current.context ? { context: current.context } : {}),
       slotRefresh:
         (sameOwner ? current.slotRefresh : 0) + (event.action.type === 'bookingConflict' ? 1 : 0),
+      dateSelectionRequired:
+        event.action.type === 'dateSelected' ||
+        event.action.type === 'staffSelected' ||
+        event.action.type === 'purposeSelected' ||
+        event.action.type === 'reset'
+          ? false
+          : sameOwner && current.dateSelectionRequired,
     };
   }
 
   const previousContext = sameOwner ? current.context : undefined;
   const contextChanged =
-    previousContext !== undefined && !sameContextBounds(previousContext, event.context);
+    previousContext !== undefined && !sameCalendarContext(previousContext, event.context);
+  const nextState =
+    contextChanged && previousContext
+      ? bookingReducer(currentState, {
+          type: 'contextChanged',
+          previous: previousContext,
+          next: event.context,
+        })
+      : currentState;
+  const selectedDateClosed =
+    contextChanged && Boolean(currentState.selection.date) && !nextState.selection.date;
   return {
     owner: event.owner,
-    state:
-      contextChanged && previousContext
-        ? bookingReducer(currentState, {
-            type: 'contextChanged',
-            previous: previousContext,
-            next: event.context,
-          })
-        : currentState,
+    state: nextState,
     context: event.context,
-    slotRefresh: (sameOwner ? current.slotRefresh : 0) + (contextChanged ? 1 : 0),
+    slotRefresh:
+      (sameOwner ? current.slotRefresh : 0) +
+      (previousContext !== undefined && previousContext !== event.context ? 1 : 0),
+    dateSelectionRequired: (sameOwner && current.dateSelectionRequired) || selectedDateClosed,
   };
 }
 
@@ -99,6 +106,8 @@ export function ApiBookingFlow() {
   }>({ owner: '', value: null });
   const selectionState = ownedDraft?.owner === owner ? ownedDraft.state : initialBookingState;
   const slotRefresh = ownedDraft?.owner === owner ? ownedDraft.slotRefresh : 0;
+  const dateSelectionRequired =
+    ownedDraft?.owner === owner ? ownedDraft.dateSelectionRequired : false;
   const currentError = errorOwner === owner ? flowError : null;
   const dispatch = useCallback(
     (action: BookingAction) => dispatchOwned({ owner, action }),
@@ -110,7 +119,7 @@ export function ApiBookingFlow() {
     contextState.status === 'success' &&
     ownedDraft?.owner === owner &&
     ownedDraft.context !== undefined &&
-    sameContextBounds(ownedDraft.context, contextState.data);
+    sameCalendarContext(ownedDraft.context, contextState.data);
   const activeIntent: BookingIntent | null = intent?.userId === userId ? intent : null;
 
   useEffect(() => {
@@ -194,6 +203,7 @@ export function ApiBookingFlow() {
         error={currentError}
         setError={setError}
         slotRefresh={slotRefresh}
+        dateSelectionRequired={dateSelectionRequired}
         onContextRefresh={retryContext}
         onSubmit={() => void submit()}
       />
@@ -210,6 +220,7 @@ function ApiWizard({
   error,
   setError,
   slotRefresh,
+  dateSelectionRequired,
   onContextRefresh,
   onSubmit,
 }: {
@@ -221,6 +232,7 @@ function ApiWizard({
   error: unknown;
   setError: (value: unknown) => void;
   slotRefresh: number;
+  dateSelectionRequired: boolean;
   onContextRefresh: () => void;
   onSubmit: () => void;
 }) {
@@ -304,6 +316,7 @@ function ApiWizard({
                 selection={{ ...selection, purpose: selection.purpose, staff: selection.staff }}
                 context={context}
                 refresh={slotRefresh}
+                dateSelectionRequired={dateSelectionRequired}
                 onDate={(date) =>
                   dispatch({
                     type: 'dateSelected',

@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from sqlalchemy import event
 
-from app.domain.availability import TimeInterval
+from app.domain.availability import ServiceWindow, TimeInterval
 from app.models import Appointment, ServiceSetting, StaffUnavailability
 from app.repositories import availability
 
@@ -168,6 +168,30 @@ async def test_settings_and_windows_are_read_without_creating_fallback_rows(avai
             (time(8, 10), time(9, 10))
         ]
         await db.rollback()
+
+
+async def test_weekly_windows_are_read_with_one_narrow_ordered_projection(availability_env):
+    env = availability_env
+    statements: list[str] = []
+
+    def capture(conn, cursor, statement, parameters, context, executemany):
+        if statement.lstrip().upper().startswith("SELECT"):
+            statements.append(statement)
+
+    engine = env.factory.kw["bind"].sync_engine
+    event.listen(engine, "before_cursor_execute", capture)
+    try:
+        async with env.factory() as db:
+            windows = await availability.read_weekly_windows(db)
+            await db.rollback()
+    finally:
+        event.remove(engine, "before_cursor_execute", capture)
+
+    assert windows == {5: (ServiceWindow(time(8, 10), time(9, 10)),)}
+    assert len(statements) == 1
+    sql = statements[0].lower()
+    assert "select service_hours.weekday, service_hours.opens_at, service_hours.closes_at" in sql
+    assert "order by service_hours.weekday" in sql
     async with env.factory.begin() as db:
         await db.delete(await db.get(ServiceSetting, 1))
     async with env.factory() as db:

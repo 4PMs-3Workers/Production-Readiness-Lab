@@ -31,7 +31,8 @@ giữ nguyên metadata và trả `items: []`.
 |---|---|---|
 | `GET /purposes` | `page` mặc định 1; `page_size` mặc định 20, từ 1 đến 100 | `PageResponse[PurposeItem]`; item có `id`, `code`, `name`, `duration_minutes`, `requires_free_text`. Chỉ purpose hoạt động, sắp theo `(code, id)`. |
 | `GET /staff` | `purpose_id` bắt buộc, cùng `page`, `page_size` | Cùng envelope phân trang; item chỉ có `id`, `name`. Chỉ staff hoạt động, đang nhận đúng purpose, sắp theo `(name, id)`. |
-| `GET /availability` | `purpose_id`, `staff_id`, `date` bắt buộc (`YYYY-MM-DD`) | `{date, timezone, slots}`; mỗi slot chỉ có `starts_at`, `ends_at`. |
+| `GET /availability` | `purpose_id`, `staff_id`, `date` bắt buộc (`YYYY-MM-DD`) | `{date, timezone, configuration_revision, slots}`; mỗi slot chỉ có `starts_at`, `ends_at`. Revision UTC là phiên bản cấu hình đã dùng để tính slots. |
+| `GET /booking-context` | Không nhận query | `{timezone, business_date, min_booking_date, max_booking_date, service_weekdays, configuration_revision}`. `service_weekdays` là ISO weekday 1–7 có ít nhất một service window; mảng rỗng nghĩa là hiện không có ngày phục vụ. |
 
 Query thừa hoặc lặp, UUID sai và ngày không đúng chuỗi ASCII `YYYY-MM-DD` trả
 `422 VALIDATION_ERROR`. Catalog trả `404 NOT_FOUND` cho purpose không hoạt động/không tồn tại
@@ -68,6 +69,9 @@ mật khẩu và nội dung tư vấn không được đưa vào response/log.
   hạn mức `max_active_appointments` trong GET availability.
 - Catalog và availability dùng một snapshot đọc `REPEATABLE READ` cho mỗi request để các
   truy vấn cùng thấy một phiên bản dữ liệu khi admin cập nhật đồng thời.
+- Booking context đọc policy và toàn bộ lịch tuần trong cùng snapshot. `configuration_revision`
+  lấy từ phiên bản `service_settings`, được tăng cả khi admin thay giờ phục vụ; availability
+  trả cùng revision để frontend loại kết quả được tính từ cấu hình cũ.
 - Availability chạy một transaction đọc với deadline, tối đa 7 SELECT nghiệp vụ (settings,
   purpose, staff eligibility, windows, unavailability, lịch staff, lịch sinh viên). Lịch chỉ
   chiếu hai cột thời gian cần thiết; không query theo từng slot, không DML, không locking read.

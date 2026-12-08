@@ -7,6 +7,8 @@ const valid = {
   businessDate: '2026-10-18',
   minBookingDate: '2026-10-19',
   maxBookingDate: '2026-10-25',
+  serviceWeekdays: [1, 6],
+  configurationRevision: '2026-10-18T09:08:07.123456Z',
 };
 
 describe('parseBookingContext', () => {
@@ -14,11 +16,33 @@ describe('parseBookingContext', () => {
     expect(parseBookingContext(valid)).toEqual(valid);
   });
 
+  it('preserves the weekly calendar and revision from the snake-case API contract', () => {
+    expect(
+      parseBookingContext({
+        timezone: 'Asia/Ho_Chi_Minh',
+        business_date: '2026-10-18',
+        min_booking_date: '2026-10-19',
+        max_booking_date: '2026-10-25',
+        service_weekdays: [1, 6],
+        configuration_revision: '2026-10-18T09:08:07.123456Z',
+      }),
+    ).toEqual(valid);
+  });
+
   it.each([
     ['invalid timezone', { ...valid, timezone: 'Mars/Olympus' }],
     ['invalid business date', { ...valid, businessDate: '2026-02-30' }],
     ['invalid lower bound', { ...valid, minBookingDate: 'tomorrow' }],
     ['reversed bounds', { ...valid, minBookingDate: '2026-10-26' }],
+    ['missing weekly configuration', { ...valid, serviceWeekdays: undefined }],
+    ['unsorted weekdays', { ...valid, serviceWeekdays: [6, 1] }],
+    ['duplicate weekdays', { ...valid, serviceWeekdays: [1, 1] }],
+    ['out of range weekday', { ...valid, serviceWeekdays: [0] }],
+    ['boolean weekday', { ...valid, serviceWeekdays: [true] }],
+    ['missing revision', { ...valid, configurationRevision: undefined }],
+    ['malformed revision', { ...valid, configurationRevision: 'not-a-revision' }],
+    ['impossible revision date', { ...valid, configurationRevision: '2026-02-30T00:00:00Z' }],
+    ['invalid revision time', { ...valid, configurationRevision: '2026-10-18T24:00:00Z' }],
     ['missing fields', { timezone: 'UTC' }],
   ])('rejects %s as a service outage', (_reason, value) => {
     try {

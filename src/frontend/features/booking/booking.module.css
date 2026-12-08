@@ -257,6 +257,20 @@
   border-color: #94b6d1;
   background: #f8fbfe;
 }
+.date.closedDate {
+  color: #98a5b1;
+  background: #f7f9fb;
+  border-color: #e8edf2;
+  cursor: default;
+}
+.date.closedDate:hover {
+  background: #f7f9fb;
+  border-color: #e8edf2;
+}
+.date.closedDate strong,
+.date.closedDate small {
+  color: #98a5b1;
+}
 .choice input,
 .date input,
 .slot input {
@@ -268,6 +282,9 @@
   margin: 0;
   z-index: 1;
   cursor: pointer;
+}
+.date:has(input:disabled) input {
+  cursor: default;
 }
 .choice:has(input:focus-visible),
 .date:has(input:focus-visible),

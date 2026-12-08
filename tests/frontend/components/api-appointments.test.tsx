@@ -22,6 +22,8 @@ const context = {
   business_date: '2026-10-19',
   min_booking_date: '2026-10-20',
   max_booking_date: '2026-10-26',
+  service_weekdays: [1, 2, 3, 4, 5, 6, 7],
+  configuration_revision: '2026-10-19T09:08:07.123456Z',
 };
 const appointment = {
   id: 'appointment-a',

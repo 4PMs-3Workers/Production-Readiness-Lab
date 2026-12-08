@@ -25,6 +25,8 @@ const context = {
   business_date: '2026-10-18',
   min_booking_date: '2026-10-19',
   max_booking_date: '2026-10-25',
+  service_weekdays: [1, 2, 3, 4, 5, 6, 7],
+  configuration_revision: '2026-10-18T09:08:07.123456Z',
 };
 const body = { purpose_id: 'p', staff_id: 's', starts_at: '2026-10-19T01:00:00Z' };
 const receipt = { id: 'receipt', status: 'UPCOMING', created_at: '2026-10-18T01:00:00Z' };
@@ -101,6 +103,7 @@ describe('booking recovery boundaries', () => {
     await act(async () => fixture.api().login({ email: user.email, password: 'fictional' }));
 
     await waitFor(() => expect(contextReads).toBe(2));
+    await screen.findByRole('radio', { name: /Purpose/ });
     expect(screen.getByRole('radio', { name: /Purpose/ })).not.toBeChecked();
     expect(screen.queryByLabelText('Bạn muốn trao đổi về điều gì? *')).not.toBeInTheDocument();
   });
@@ -189,6 +192,7 @@ describe('booking recovery boundaries', () => {
             : json({
                 date: '2026-10-19',
                 timezone: context.timezone,
+                configuration_revision: context.configuration_revision,
                 slots: [
                   {
                     starts_at: body.starts_at,
@@ -230,6 +234,8 @@ describe('booking recovery boundaries', () => {
         business_date: '2026-10-19',
         min_booking_date: '2026-10-20',
         max_booking_date: '2026-10-26',
+        service_weekdays: [1, 2, 3, 4, 5, 6, 7],
+        configuration_revision: '2026-10-19T09:08:07.123456Z',
       },
       availableDate: '26/10/2026',
     },
@@ -240,6 +246,16 @@ describe('booking recovery boundaries', () => {
       availableDate: '21/10/2026',
     },
     {
+      scenario: 'a weekly service change closes the selected date',
+      rejectedDate: '19/10/2026',
+      nextContext: {
+        ...context,
+        service_weekdays: [2],
+        configuration_revision: '2026-10-19T09:08:07.123457Z',
+      },
+      availableDate: '20/10/2026',
+    },
+    {
       scenario: 'unchanged context',
       rejectedDate: '19/10/2026',
       nextContext: context,
@@ -247,7 +263,7 @@ describe('booking recovery boundaries', () => {
     },
   ])(
     'recovers availability validation errors after $scenario without losing the draft',
-    async ({ rejectedDate, nextContext, availableDate }) => {
+    async ({ scenario, rejectedDate, nextContext, availableDate }) => {
       let contextReads = 0;
       let availabilityReads = 0;
       setup(
@@ -292,6 +308,7 @@ describe('booking recovery boundaries', () => {
             return json({
               date,
               timezone: nextContext.timezone,
+              configuration_revision: nextContext.configuration_revision,
               slots: [{ starts_at: `${date}T01:00:00Z`, ends_at: `${date}T01:30:00Z` }],
             });
           }
@@ -312,10 +329,20 @@ describe('booking recovery boundaries', () => {
       await waitFor(() => expect(contextReads).toBe(2));
       expect(screen.getByText('BƯỚC 03')).toBeInTheDocument();
       if (rejectedDate !== availableDate) {
-        await waitFor(() =>
-          expect(screen.queryByRole('radio', { name: rejectedDate })).not.toBeInTheDocument(),
-        );
-        expect(screen.getByRole('button', { name: /Tiếp tục/ })).toBeDisabled();
+        if (scenario === 'a weekly service change closes the selected date') {
+          await waitFor(() =>
+            expect(
+              screen.getByText('Lịch phục vụ đã thay đổi. Vui lòng chọn lại ngày hẹn.'),
+            ).toBeInTheDocument(),
+          );
+          expect(screen.getByRole('radio', { name: /19\/10\/2026.*Không phục vụ/ })).toBeDisabled();
+          expect(screen.getByRole('button', { name: /Tiếp tục/ })).toBeDisabled();
+        } else {
+          await waitFor(() =>
+            expect(screen.queryByRole('radio', { name: rejectedDate })).not.toBeInTheDocument(),
+          );
+          expect(screen.getByRole('button', { name: /Tiếp tục/ })).toBeDisabled();
+        }
         await controls.click(screen.getByRole('radio', { name: availableDate }));
       } else {
         expect(screen.getByRole('radio', { name: rejectedDate })).toBeChecked();
@@ -364,6 +391,7 @@ describe('booking recovery boundaries', () => {
           return json({
             date: '2026-10-19',
             timezone: context.timezone,
+            configuration_revision: context.configuration_revision,
             slots: [{ starts_at: body.starts_at, ends_at: '2026-10-19T01:30:00Z' }],
           });
         if (init?.method === 'POST') return json({ error: { code: 'VALIDATION_ERROR' } }, 422);
@@ -408,7 +436,15 @@ describe('booking recovery boundaries', () => {
         if (url.endsWith('/auth/csrf')) return json({ csrf_token: 'csrf', user_id: user.id });
         if (url.endsWith('/booking-context')) {
           contextReads += 1;
-          return json(contextReads === 1 ? context : { ...context, timezone: 'UTC' });
+          return json(
+            contextReads === 1
+              ? context
+              : {
+                  ...context,
+                  timezone: 'UTC',
+                  configuration_revision: '2026-10-20T09:08:07.123456Z',
+                },
+          );
         }
         if (url.includes('/purposes?'))
           return json({
@@ -433,6 +469,10 @@ describe('booking recovery boundaries', () => {
           return json({
             date: '2026-10-19',
             timezone: availabilityReads === 1 ? context.timezone : 'UTC',
+            configuration_revision:
+              availabilityReads === 1
+                ? context.configuration_revision
+                : '2026-10-20T09:08:07.123456Z',
             slots: [
               {
                 starts_at: startsAt,
@@ -582,6 +622,7 @@ describe('booking recovery boundaries', () => {
             return json({
               date: '2026-10-19',
               timezone: context.timezone,
+              configuration_revision: context.configuration_revision,
               slots:
                 availabilityReads === 1
                   ? [{ starts_at: body.starts_at, ends_at: '2026-10-19T01:30:00Z' }]

@@ -511,6 +511,8 @@ components:
       type: object
     AvailabilityResponse:
       properties:
+        configuration_revision:
+          $ref: '#/components/schemas/UtcTimestamp'
         date:
           format: date
           title: Date
@@ -526,6 +528,7 @@ components:
       required:
       - date
       - timezone
+      - configuration_revision
       - slots
       title: AvailabilityResponse
       type: object
@@ -619,6 +622,8 @@ components:
           format: date
           title: Business Date
           type: string
+        configuration_revision:
+          $ref: '#/components/schemas/UtcTimestamp'
         max_booking_date:
           format: date
           title: Max Booking Date
@@ -627,6 +632,13 @@ components:
           format: date
           title: Min Booking Date
           type: string
+        service_weekdays:
+          items:
+            maximum: 7.0
+            minimum: 1.0
+            type: integer
+          title: Service Weekdays
+          type: array
         timezone:
           title: Timezone
           type: string
@@ -635,6 +647,8 @@ components:
       - business_date
       - min_booking_date
       - max_booking_date
+      - service_weekdays
+      - configuration_revision
       title: BookingContextResponse
       type: object
     CsrfResponse:
