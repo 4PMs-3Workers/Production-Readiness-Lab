@@ -117,7 +117,6 @@ function BookingWizard() {
         <div>
           <p className={styles.eyebrow}>TƯ VẤN & ĐỒNG HÀNH</p>
           <h1>Đặt lịch tư vấn</h1>
-          <p>Chọn một cuộc hẹn, cùng tìm hướng đi phù hợp với bạn.</p>
         </div>
         <span className={styles.serviceBadge}>
           <span aria-hidden="true">▦</span>Dịch vụ sinh viên
@@ -271,16 +270,6 @@ function BookingWizard() {
             <SelectionSummary selection={selection} />
             <div className={styles.summaryFootnote}>
               <span aria-hidden="true">◷</span>Thời gian hiển thị theo giờ Việt Nam
-            </div>
-          </section>
-          <section className={styles.tips}>
-            <strong>Một cuộc hẹn hữu ích bắt đầu từ sự chuẩn bị.</strong>
-            <p>Ghi lại những điều bạn muốn hỏi để thời gian trao đổi cùng cố vấn trọn vẹn hơn.</p>
-            <div>
-              <span aria-hidden="true">✓</span> Chọn đúng nhu cầu cần hỗ trợ
-            </div>
-            <div>
-              <span aria-hidden="true">✓</span> Kiểm tra ngày và giờ trước khi đặt
             </div>
           </section>
         </aside>

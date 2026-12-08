@@ -598,29 +598,6 @@
 .summaryFootnote > span {
   font-size: 16px;
 }
-.tips {
-  margin: 22px 4px 0;
-  padding: 0 12px;
-  color: #8999a8;
-  font-size: 11px;
-}
-.tips strong {
-  color: #6c8396;
-  font-size: 12px;
-  font-weight: 600;
-}
-.tips p {
-  margin: 9px 0 16px;
-  line-height: 1.8;
-}
-.tips div {
-  margin: 8px 0;
-  font-size: 10px;
-}
-.tips div span {
-  color: #76a09a;
-  margin-right: 5px;
-}
 .freeText {
   white-space: pre-wrap;
 }
@@ -947,11 +924,8 @@
   }
   .summaryColumn {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 10px;
-  }
-  .tips {
-    margin-top: 10px;
   }
   .choiceGrid {
     grid-template-columns: 1fr 1fr;
@@ -1059,9 +1033,6 @@
   }
   .summaryColumn {
     display: block;
-  }
-  .tips {
-    margin-top: 24px;
   }
   .dateGrid {
     grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -12,7 +12,6 @@ export function ApiHome() {
       <div className={styles.heading}>
         <p>KHÔNG GIAN SINH VIÊN</p>
         <h1>Chào mừng, {session.user.displayName}.</h1>
-        <span>Chủ động sắp xếp cuộc hẹn và tìm sự hỗ trợ phù hợp.</span>
       </div>
       <div className={styles.grid}>
         <section className={styles.service}>

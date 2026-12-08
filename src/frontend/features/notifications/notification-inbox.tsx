@@ -148,7 +148,6 @@ export function NotificationInbox() {
         <div>
           <p className={styles.eyebrow}>HỘP THƯ CÁ NHÂN</p>
           <h1 id="notification-title">Thông báo</h1>
-          <p className={styles.intro}>Các cập nhật về lịch hẹn và đề xuất thay đổi của bạn.</p>
         </div>
         <button
           type="button"
