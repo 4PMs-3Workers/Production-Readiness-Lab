@@ -31,7 +31,7 @@ async function logout(page: Page) {
   await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
 }
 
-async function createBooking(page: Page) {
+async function createBooking(page: Page, slotLabel: RegExp = /08:00 – 08:30/) {
   await page.goto('/booking');
   await page.getByRole('radio', { name: /Tư vấn học tập kiểm thử/ }).check();
   await page
@@ -44,7 +44,7 @@ async function createBooking(page: Page) {
     .getByRole('radio', { name: /^\d{2}\/\d{2}\/\d{4}$/ })
     .first()
     .check();
-  await page.getByRole('radio', { name: /08:00 – 08:30/ }).check();
+  await page.getByRole('radio', { name: slotLabel }).check();
   await page.getByRole('button', { name: 'Tiếp tục' }).click();
   await page.getByRole('button', { name: 'Xác nhận đặt lịch' }).click();
   await expect(page.getByRole('heading', { name: 'Chi tiết lịch hẹn' })).toBeVisible();
@@ -237,7 +237,7 @@ for (const account of ['student', 'staff'] as const) {
     expect((await configured.json()).timezone).toBe('UTC');
     await logout(page);
     await login(page, 'student');
-    await createBooking(page);
+    await createBooking(page, /08:00:30 – 08:30:30/);
     if (account === 'staff') {
       await logout(page);
       await login(page, 'staff');
@@ -254,7 +254,7 @@ for (const account of ['student', 'staff'] as const) {
     const format = (instant: string) =>
       new Intl.DateTimeFormat('vi-VN', {
         dateStyle: 'medium',
-        timeStyle: 'short',
+        timeStyle: new Date(instant).getUTCSeconds() === 0 ? 'short' : 'medium',
         timeZone: 'UTC',
       }).format(new Date(instant));
     const inbox = page.getByRole('region', { name: 'Thông báo', exact: true });

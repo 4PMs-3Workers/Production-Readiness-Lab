@@ -97,7 +97,13 @@ export function ProposalForm({
             </label>
             <label>
               Giờ đề xuất
-              <input type="time" required value={time} onChange={(e) => setTime(e.target.value)} />
+              <input
+                type="time"
+                step={1}
+                required
+                value={time}
+                onChange={(e) => setTime(e.target.value)}
+              />
             </label>
             <label>
               Thay đổi địa điểm

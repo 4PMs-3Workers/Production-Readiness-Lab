@@ -51,13 +51,14 @@ function offsetLabel(offsetMinutes: number) {
 
 /** Convert an HTML local date-time to a unique instant using server business time. */
 export function localDateTimeToOffset(value: string, timezone: string): string {
-  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})$/.exec(value);
+  const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(value);
   if (!match || !isBusinessDate(match[1]))
     throw new RangeError('Ngày giờ không hợp lệ. Hãy nhập lại thời điểm.');
 
   const hour = Number(match[2]);
   const minute = Number(match[3]);
-  if (hour > 23 || minute > 59)
+  const second = match[4] ?? '00';
+  if (hour > 23 || minute > 59 || Number(second) > 59)
     throw new RangeError('Ngày giờ không hợp lệ. Hãy nhập lại thời điểm.');
 
   const [year, month, day] = match[1].split('-').map(Number);
@@ -93,5 +94,5 @@ export function localDateTimeToOffset(value: string, timezone: string): string {
 
   const instant = [...candidates][0];
   const offset = Math.round((localAsUtc - instant) / 60_000);
-  return `${match[1]}T${match[2]}:${match[3]}:00${offsetLabel(offset)}`;
+  return `${match[1]}T${match[2]}:${match[3]}:${second}${offsetLabel(offset)}`;
 }

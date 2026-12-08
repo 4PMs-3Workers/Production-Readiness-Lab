@@ -59,6 +59,42 @@ describe('NotificationInbox', () => {
     };
   });
 
+  it.each([
+    ['UTC', '17:00:30 22 thg 10, 2026', '17:45:45 22 thg 10, 2026'],
+    ['Asia/Ho_Chi_Minh', '00:00:30 23 thg 10, 2026', '00:45:45 23 thg 10, 2026'],
+  ])(
+    'keeps creation and appointment seconds at day boundaries in %s',
+    async (timezone, created, appointment) => {
+      services.context.mockResolvedValue({
+        timezone,
+        businessDate: '2026-10-22',
+        minBookingDate: '2026-10-23',
+        maxBookingDate: '2026-11-22',
+      });
+      services.notificationPage.mockResolvedValue({
+        ...page,
+        items: [
+          {
+            ...page.items[0],
+            createdAt: '2026-10-22T17:00:30Z',
+            appointmentStartsAt: '2026-10-22T17:45:45Z',
+          },
+        ],
+      });
+      render(<NotificationInbox />);
+      await screen.findByText(`Múi giờ dịch vụ đã xác nhận: ${timezone}.`);
+      expect(await screen.findByText(created, { selector: 'time' })).toHaveAttribute(
+        'dateTime',
+        '2026-10-22T17:00:30Z',
+      );
+      expect(screen.getByText(`Lịch hẹn: ${appointment}`)).toBeVisible();
+      expect(screen.getByRole('link', { name: 'Xem lịch hẹn' })).toHaveAttribute(
+        'href',
+        '/appointments/appointment-a',
+      );
+    },
+  );
+
   it('shows the notification, authorized appointment link, and persists read state', async () => {
     services.notificationPage.mockResolvedValueOnce(page).mockResolvedValue({
       ...page,
@@ -283,7 +319,7 @@ describe('NotificationInbox', () => {
     const format = (timestamp: string, timezone: string) =>
       new Intl.DateTimeFormat('vi-VN', {
         dateStyle: 'medium',
-        timeStyle: 'short',
+        timeStyle: 'medium',
         timeZone: timezone,
       }).format(new Date(timestamp));
     const expectTimes = (timezone: string) => {

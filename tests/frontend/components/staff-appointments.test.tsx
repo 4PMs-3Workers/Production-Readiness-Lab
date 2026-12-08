@@ -55,6 +55,25 @@ const detail: StaffAppointmentDetail = {
   outcomeBy: null,
 };
 
+it.each(['list', 'detail'])('preserves start/end seconds in staff %s', async (view) => {
+  const precise = { ...detail, startsAt: '2026-10-20T01:00:30Z', endsAt: '2026-10-20T01:45:45Z' };
+  services.staffAppointments.mockResolvedValue({
+    items: [precise],
+    page: 1,
+    pageSize: 20,
+    total: 1,
+  });
+  services.staffAppointment.mockResolvedValue(precise);
+  render(
+    view === 'list' ? (
+      <StaffAppointmentList />
+    ) : (
+      <StaffAppointmentDetailView appointmentId={precise.id} />
+    ),
+  );
+  expect(await screen.findByText(/08:00:30–08:45:45/)).toBeVisible();
+});
+
 beforeEach(() => {
   vi.clearAllMocks();
   staffChanges.clearAll();
