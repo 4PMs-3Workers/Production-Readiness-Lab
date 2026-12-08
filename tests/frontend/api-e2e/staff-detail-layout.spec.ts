@@ -41,8 +41,8 @@ test('staff appointment detail fills its parent with responsive inset and column
         };
       });
     expect(geometry.width).toBeCloseTo(geometry.parent, 0);
-    expect(geometry.inset).toBe(width <= 700 ? 21 : 25);
-    expect(geometry.columns).toBe(width <= 700 ? 1 : 2);
+    expect(geometry.inset).toBe(width <= 600 ? 21 : 25);
+    expect(geometry.columns).toBe(width <= 600 ? 1 : 2);
     expect(geometry.overflow).toBe(0);
   }
 });
