@@ -1,11 +1,12 @@
 """Real MySQL rollback, lock deadline, and ambiguous cancellation recovery."""
 
 import asyncio
+import time
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import func, select, text
-from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import OperationalError, SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSessionTransaction
 from tests.backend.integration.test_booking_service import ZONE
 from tests.backend.integration.test_cancellation_concurrency import (
@@ -16,8 +17,10 @@ from tests.backend.integration.test_cancellation_concurrency import (
 from tests.backend.integration.test_student_cancellation import cancel, seed
 
 from app.api.errors import AppError
+from app.core.transactions import mysql_error_code
 from app.models import Appointment, AuditEvent, ChangeProposal, Notification, ServiceSetting
 from app.repositories import users
+from app.services import cancellation
 
 
 async def pending(env, start):
@@ -167,8 +170,9 @@ async def test_query_timeout_after_flush_rolls_back_all_written_rows(
 
 
 @pytest.mark.parametrize("limiter", ["lock", "query", "cancel-task"])
+@pytest.mark.parametrize("recovery_delay", [0, 1.05])
 async def test_real_lock_wait_abort_cleans_session_and_releases_all_locks(
-    booking_env, auth_settings, monkeypatch, limiter
+    booking_env, auth_settings, policy_settings, monkeypatch, limiter, recovery_delay
 ):
     env, _, start = booking_env
     appointment_id = await pending(env, start)
@@ -215,7 +219,36 @@ async def test_real_lock_wait_abort_cleans_session_and_releases_all_locks(
                 await asyncio.gather(task, return_exceptions=True)
         await assert_locks_released(env, appointment_id)
         await assert_untouched(env, appointment_id)
-        assert (await cancel(env, appointment_id, auth_settings)).status == "CANCELLED"
+        # The fault has ended. This phase checks correctness, not the short deadline above.
+        # Model scheduler/connection latency exceeding the old one-second test query budget.
+        attempt = cancellation._attempt
+        diagnostic = {}
+
+        async def measured_attempt(*args, **kwargs):
+            started = time.monotonic()
+            try:
+                await asyncio.sleep(recovery_delay)
+                return await attempt(*args, **kwargs)
+            except BaseException as error:
+                diagnostic.update(
+                    error_type=type(error).__name__,
+                    errno=mysql_error_code(error) if isinstance(error, SQLAlchemyError) else None,
+                    elapsed=round(time.monotonic() - started, 3),
+                )
+                raise
+
+        monkeypatch.setattr(cancellation, "_attempt", measured_attempt)
+        try:
+            result = await cancel(
+                env,
+                appointment_id,
+                policy_settings,
+                request_budget=policy_settings.request_timeout_seconds,
+            )
+        except AppError:
+            pytest.fail(f"Healthy recovery failed at _attempt: {diagnostic}")
+        assert result.status == "CANCELLED"
+        await assert_cancel_bundle(env, appointment_id, None)
 
 
 @pytest.mark.parametrize("committed", [False, True])
