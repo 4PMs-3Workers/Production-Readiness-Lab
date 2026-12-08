@@ -15,13 +15,18 @@ export type AppointmentTimezoneState =
   | { status: 'fallback'; timezone: 'UTC' }
   | { status: 'error'; timezone: 'UTC'; message: string };
 
-export function useAppointmentTimezone() {
-  const { services } = useApi();
+export function useAppointmentTimezone(identityKey = '') {
+  const { services, session } = useApi();
+  const role =
+    session.status === 'authenticated' && session.user.role === 'STAFF' ? 'STAFF' : 'STUDENT';
   const load = useCallback(
-    async (signal: AbortSignal) => parseBookingContext(await services.context({ signal })),
-    [services],
+    async (signal: AbortSignal) =>
+      role === 'STAFF'
+        ? services.staffContext({ signal })
+        : parseBookingContext(await services.context({ signal })),
+    [services, role],
   );
-  const { state, retry } = useApiResource('appointment-timezone', load);
+  const { state, retry } = useApiResource(`appointment-timezone:${identityKey}`, load);
   let timezone: AppointmentTimezoneState;
   if (state.status === 'loading') timezone = { status: 'loading', timezone: 'UTC' };
   else if (state.status === 'success')

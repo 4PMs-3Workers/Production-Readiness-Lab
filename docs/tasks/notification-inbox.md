@@ -57,8 +57,16 @@ không đổi trạng thái lịch hay đề xuất.
 - Sinh viên mở `/notifications`; nhân viên mở `/staff/notifications`.
 - Cả hai dùng role shell/session hiện có, trang phân trang, lọc chưa đọc, làm mới thủ công,
   hiển thị loading/empty/error, trạng thái đọc và link do backend cấp quyền.
-- Lịch hiển thị theo timezone nghiệp vụ nhận từ booking/staff context. Nếu không tải được
-  context, giao diện giữ timezone mặc định `Asia/Ho_Chi_Minh`.
+- Cả giờ lịch hẹn và giờ tạo thông báo dùng chung trạng thái timezone từ booking context
+  (STUDENT) hoặc staff context (STAFF). Khi đang tải, giao diện ghi rõ UTC chỉ là giờ tạm thời;
+  khi thành công, hiển thị timezone nghiệp vụ đã xác nhận.
+- Khi context lỗi, hộp thư vẫn đọc được, phân trang/lọc chưa đọc/đánh dấu đã đọc và liên kết
+  vẫn sử dụng được. Giao diện báo không tải được múi giờ dịch vụ và ghi rõ đang dùng UTC
+  tạm thời, không coi UTC là business time đã xác nhận và không âm thầm dùng giờ Việt Nam.
+- Nút **Thử lại múi giờ** chỉ tải lại context, có trạng thái loading và giữ lỗi nếu tiếp tục
+  thất bại. Retry thành công cập nhật cả hai loại giờ theo timezone vừa xác nhận; không sửa
+  timestamp API, trạng thái đọc, trang hoặc bộ lọc. Timezone state gắn với identity/revision,
+  hủy request cũ và bỏ qua kết quả đến muộn khi đổi tài khoản; cơ chế clear-session giữ nguyên.
 - Request list bị hủy khi thay đổi trang/bộ lọc hoặc unmount. Logout, hết hạn session và đổi
   tài khoản/role dùng cơ chế clear-session hiện có để hủy request và bỏ private UI cũ. Trước và
   sau khi tải danh sách, client đối chiếu session hiện tại với ID/role đang hiển thị; thao tác
