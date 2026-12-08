@@ -17,6 +17,7 @@ export function safeStaffReturnPath(value: string | null): string {
     return '/staff/appointments';
   const path = value.split(/[?#]/)[0];
   return [
+    '/staff/profile',
     '/staff/appointments',
     '/staff/preferences',
     '/staff/unavailability',

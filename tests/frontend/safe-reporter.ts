@@ -37,6 +37,7 @@ export default class SafeReporter implements Reporter {
     project: string;
     status: TestResult['status'];
     retry: number;
+    failureLines?: number[];
   }[] = [];
   private globalErrors = 0;
   private expected: ReturnType<typeof reference>[] = [];
@@ -59,14 +60,30 @@ export default class SafeReporter implements Reporter {
   }
   onTestEnd(test: TestCase, result: TestResult) {
     const identity = reference(test);
+    // Source line numbers only. Never serialize messages, snippets, stacks or step values.
+    const failureLines = [
+      ...new Set(
+        (result.errors ?? []).flatMap((error) => {
+          const location = error.location;
+          return identity.project !== 'unknown' &&
+            !identity.caseId.startsWith('unknown:') &&
+            location?.file === test.location.file &&
+            Number.isSafeInteger(location.line) &&
+            location.line > 0
+            ? [location.line]
+            : [];
+        }),
+      ),
+    ];
     this.attempts.push({
       index: this.attempts.length + 1,
       ...identity,
       status: result.status,
       retry: result.retry,
+      ...(failureLines.length ? { failureLines } : {}),
     });
     process.stdout.write(
-      `E2E ${identity.caseId} project=${identity.project} retry=${result.retry}: ${result.status}\n`,
+      `E2E ${identity.caseId} project=${identity.project} retry=${result.retry}: ${result.status}${failureLines.length ? ` failureLines=${failureLines.join(',')}` : ''}\n`,
     );
   }
   async onEnd(result: FullResult) {
