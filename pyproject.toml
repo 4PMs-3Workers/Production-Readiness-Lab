@@ -36,7 +36,7 @@ where = ["src/backend"]
 include = ["app*"]
 
 [tool.setuptools.package-data]
-"app.demo" = ["dataset.json"]
+"app.demo" = ["dataset.json", "scenarios.json"]
 
 [tool.pyright]
 include = [
@@ -45,6 +45,7 @@ include = [
     "tools/scripts/export_openapi.py",
     "tools/scripts/check_dependency_advisories.py",
     "tools/scripts/seed_demo.py",
+    "tools/scripts/seed_demo_scenarios.py",
     "tools/backup",
     "tests/recovery",
     "tests/offhost",

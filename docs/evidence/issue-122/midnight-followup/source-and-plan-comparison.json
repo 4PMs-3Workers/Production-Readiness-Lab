@@ -1,0 +1,28 @@
+{
+  "files": {
+    "src/backend/app/demo/scenario_rows.py": {
+      "git_blob": "dc84b789c7ae194768a38c9e3fe5e0499e36ceb2",
+      "sha256": "64e62e1070e7a92e6cf8a99fa150bf68d9b53d92d98257f21bf0bab49aaa7479"
+    },
+    "tests/backend/integration/test_demo_scenario_midnight.py": {
+      "git_blob": "0454e559264a5926fc409b1cd356d6a39f6a523c",
+      "sha256": "87c99e84a7dd4e176ddc08d7fbe1671b55fbbc7c6734f0a16d94e32c70e373b6"
+    },
+    "tests/backend/unit/test_demo_scenario_rows.py": {
+      "git_blob": "e412f6a52d6d0b1b44b345dadb1bcfef1224a7d6",
+      "sha256": "5bba7b9379f8323049b2cfea1ce19047dd5eb0e0d384cdb32e2bdcaf2c93f6b9"
+    }
+  },
+  "fixed_source": "990474b13a71f53a34f4312f3c70ac8036237783",
+  "mysql": "8.4.11",
+  "reviewed_head": "1391d75d9583fb7ab2188c2634bfb57c89133c3b",
+  "same_anchor_comparison": {
+    "anchor": "2026-12-07T15:14:57.780785+00:00",
+    "configuration_sha256": "b7752567b9d55748760188df45c90bc940314487e19985a67aecd790a795bfa1",
+    "corrected_plan_sha256": "dbc980a390425520dda735d47f252c4a4eb7c22b52640a042bb5c6108b6697fb",
+    "manifest_sha256": "c74559f886f07669c39ef386eddb408a1d809ac0e14edec1d69a352ad109aebc",
+    "original_plan_sha256": "a32783b0f36c6977efa9cd99bc92f177ec2c660fd8e722661c861792f89cf701",
+    "version": "core-v1"
+  },
+  "schema": "20261127_1200_quota_acct_merge"
+}

@@ -248,3 +248,39 @@ async def booking_env(availability_env):
         purpose.duration_minutes = 30
     starts_at = datetime.combine(selected_date, time(8, 0), zone).astimezone(UTC)
     return env, selected_date, starts_at
+
+
+@pytest_asyncio.fixture
+async def scenario_env(request):
+    raw = os.getenv("MYSQL_TEST_URL")
+    if not raw:
+        if request.config.getoption("--require-mysql"):
+            pytest.fail("MYSQL_TEST_URL is required for scenario acceptance checks")
+        pytest.skip("Set MYSQL_TEST_URL to run tests against MySQL 8.4")
+    # The test fixture owns only this generated database, never the URL's database.
+    name = "prl_demo_scenarios_" + uuid4().hex
+    admin = create_database_engine(make_url(raw).set(database=None), poolclass=NullPool)
+    engine = create_database_engine(make_url(raw).set(database=name), poolclass=NullPool)
+    created = False
+    try:
+        async with admin.begin() as connection:
+            await connection.execute(
+                text(f"CREATE DATABASE `{name}` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci")
+            )
+            created = True
+        async with migration_connection(engine) as connection:
+            await connection.run_sync(_run_alembic_upgrade)
+        from tests.backend.integration.test_demo_seed import config_for
+
+        from app.demo.data import load_dataset
+        from app.demo.loader import load_into_engine
+
+        config = config_for(engine)
+        await load_into_engine(engine, config, load_dataset())
+        yield engine, config, name
+    finally:
+        await engine.dispose()
+        if created:
+            async with admin.begin() as connection:
+                await connection.execute(text(f"DROP DATABASE `{name}`"))
+        await admin.dispose()
