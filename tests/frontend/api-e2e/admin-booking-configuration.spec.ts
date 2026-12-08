@@ -123,13 +123,27 @@ test('one shared draft saves timezone/horizon/step and hours atomically and upda
     await login(tab, 'student');
     await selectStudentSlot(tab);
     await expect(tab.getByRole('button', { name: 'Tuần sau', exact: true })).toBeVisible();
-    await expect(tab.getByRole('radio', { name: /08:20 – 08:50/ })).toBeVisible();
     const bookingContext = await (await tab.request.get('/api/v1/booking-context')).json();
     expect(bookingContext.timezone).toBe('UTC');
+    // Only Monday was edited above; select it explicitly instead of depending on today's weekday.
+    const monday = new Date(`${bookingContext.min_booking_date}T12:00:00Z`);
+    while (monday.getUTCDay() !== 1) monday.setUTCDate(monday.getUTCDate() + 1);
+    const mondayLabel = new Intl.DateTimeFormat('vi-VN', {
+      timeZone: 'UTC',
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+    }).format(monday);
+    await tab.getByRole('radio', { name: mondayLabel, exact: true }).check();
+    await expect(tab.getByRole('radio', { name: /08:20:05 – 08:50:05/ })).toBeVisible();
     const f = fixture();
     const availability = await (
       await tab.request.get('/api/v1/availability', {
-        params: { purpose_id: f.purpose, staff_id: f.staff, date: bookingContext.min_booking_date },
+        params: {
+          purpose_id: f.purpose,
+          staff_id: f.staff,
+          date: monday.toISOString().slice(0, 10),
+        },
       })
     ).json();
     expect(

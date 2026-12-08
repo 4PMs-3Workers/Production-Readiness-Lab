@@ -1,0 +1,75 @@
+{
+  "status": "passed",
+  "globalErrors": 0,
+  "expected": [
+    {
+      "caseId": "admin-booking-configuration.spec.ts:93:5:d3a10edddaa999b0df363e61b86c264d54502d26dfff02ce58134b26dfde17a3",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:219:7:8dd6307573ea428284e8d28526f61ab223c0ebf0bab09001c367213067010ff2",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:219:7:aa78718358ba43b56966c909ac95c0f37e96754f3957de3d07641753f4ace09e",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-booking-configuration.spec.ts:93:5:4a343010b1ed19d65f5447e15d909a7256249f526395c5952679c1278a3a952f",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:219:7:8bbd840c7991027a55de01765bb940467e3b2fcaa11ac29c1c8e639bc5bd1cbb",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:219:7:31a1ea4d0ecd692fe91710fe01bcfb0eb6ee7667b9f18eb10fc66a511767765a",
+      "project": "api-mobile"
+    }
+  ],
+  "complete": true,
+  "attempts": [
+    {
+      "index": 1,
+      "caseId": "admin-booking-configuration.spec.ts:93:5:d3a10edddaa999b0df363e61b86c264d54502d26dfff02ce58134b26dfde17a3",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 2,
+      "caseId": "notification-inbox.spec.ts:219:7:8dd6307573ea428284e8d28526f61ab223c0ebf0bab09001c367213067010ff2",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 3,
+      "caseId": "notification-inbox.spec.ts:219:7:aa78718358ba43b56966c909ac95c0f37e96754f3957de3d07641753f4ace09e",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 4,
+      "caseId": "admin-booking-configuration.spec.ts:93:5:4a343010b1ed19d65f5447e15d909a7256249f526395c5952679c1278a3a952f",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 5,
+      "caseId": "notification-inbox.spec.ts:219:7:8bbd840c7991027a55de01765bb940467e3b2fcaa11ac29c1c8e639bc5bd1cbb",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 6,
+      "caseId": "notification-inbox.spec.ts:219:7:31a1ea4d0ecd692fe91710fe01bcfb0eb6ee7667b9f18eb10fc66a511767765a",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    }
+  ]
+}

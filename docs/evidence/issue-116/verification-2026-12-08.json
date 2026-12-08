@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Saigon",
+  "base": "e788e318ed0f1b8bcbb1406c38592e014667bf27",
+  "implementation_head": "9d248ae202dd164aa2ef928ffe25a3761e146878",
+  "node": "24.19.0",
+  "npm": "12.2.0",
+  "python": "3.11",
+  "mysql": "8.4.11",
+  "schema_revision": "20261127_1200_quota_acct_merge",
+  "frontend": {
+    "files_passed": 46,
+    "tests_passed": 585
+  },
+  "checks": {
+    "rollout": {
+      "tests": 197,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "mysql": {
+      "tests": 95,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "api-e2e-green.log": {
+      "passed": 4,
+      "retries": 0,
+      "global_errors": 0,
+      "log_sha256": "80a4057baf665199843707b8ba81efba73329a1c0ab9872b6aeb14104a380490"
+    },
+    "affected-api-e2e-final.log": {
+      "passed": 6,
+      "retries": 0,
+      "global_errors": 0,
+      "log_sha256": "8714d41b83d940c8852d744fa006eaebfb5935ef0e2e2dac1591ef99fe009af2"
+    }
+  },
+  "audit": {
+    "status": "approved",
+    "findings": 0,
+    "exceptions": 0
+  },
+  "screenshots": {
+    "api-desktop-booking-result.png": "9cb4319a3603d9af8d51c9bda14fc8d9c5d73cfe6716207a1999ba007590af2b",
+    "api-desktop-notification-inbox.png": "666fe29ac7faa43049029e53756ff7b803287e554973b74cf64f32905917bffc",
+    "api-desktop-proposal-confirmation.png": "667b8b4a05c9e822310adfde8223b947d96f2aa1b8d0776521fee0558f28c5cc",
+    "api-mobile-booking-result.png": "152ecd9acedccb2cd0c5e61c42717f8be02a78a9838325a92a4ade068656098d",
+    "api-mobile-notification-inbox.png": "86dcd8ff0a9b024752697fbe290d7fd76e515c7e848a7fea7008492a847facb8",
+    "api-mobile-proposal-confirmation.png": "739649e0fa65360289e61971079fc025d84fcbb6d75900c38f0317ceb9d4e609"
+  },
+  "review": {
+    "kind": "independent AI source review",
+    "critical": 0,
+    "important": 0,
+    "resolved": "Explicit Monday selection for Monday-only fixture"
+  },
+  "limitations": [
+    "Local harness evidence is not deployed performance evidence.",
+    "Remote CI must be checked on the final PR head; this file records local verification.",
+    "Fractional seconds are not displayed; original server instants retain their full precision."
+  ]
+}

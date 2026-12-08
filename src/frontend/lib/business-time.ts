@@ -67,11 +67,35 @@ export function formatBusinessDate(date: string): string {
   }).format(new Date(`${date}T00:00:00+07:00`));
 }
 
+function hasMeaningfulSeconds(date: Date, timezone: string): boolean {
+  const parts = new Intl.DateTimeFormat('vi-VN', {
+    timeZone: timezone,
+    second: '2-digit',
+  }).formatToParts(date);
+  return Number(parts.find((part) => part.type === 'second')!.value) !== 0;
+}
+
+/** Whole seconds are visible when nonzero; exact minutes keep the compact HH:mm label. */
 export function formatBusinessTime(instant: string, timezone: string = BUSINESS_TIME_ZONE): string {
+  const date = parseInstant(instant);
   return new Intl.DateTimeFormat('vi-VN', {
     timeZone: timezone,
     hour: '2-digit',
     minute: '2-digit',
+    second: hasMeaningfulSeconds(date, timezone) ? '2-digit' : undefined,
     hourCycle: 'h23',
-  }).format(parseInstant(instant));
+  }).format(date);
+}
+
+/** Preserve the inbox's medium date style with the shared whole-second precision rule. */
+export function formatBusinessDateTime(
+  instant: string,
+  timezone: string = BUSINESS_TIME_ZONE,
+): string {
+  const date = parseInstant(instant);
+  return new Intl.DateTimeFormat('vi-VN', {
+    timeZone: timezone,
+    dateStyle: 'medium',
+    timeStyle: hasMeaningfulSeconds(date, timezone) ? 'medium' : 'short',
+  }).format(date);
 }
