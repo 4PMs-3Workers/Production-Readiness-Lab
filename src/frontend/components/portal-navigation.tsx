@@ -19,6 +19,7 @@ export function PortalNavigation({ title, label, children }: PortalNavigationPro
   const toggle = useRef<HTMLButtonElement>(null);
   const navigation = useRef<HTMLElement>(null);
   const focusedElement = useRef<Element | null>(null);
+  const mobileBreakpoint = useRef(false);
 
   // Close before committing a new route without replacing the focused toggle.
   if (previousRoute !== route) {
@@ -41,12 +42,15 @@ export function PortalNavigation({ title, label, children }: PortalNavigationPro
 
   useEffect(() => {
     const mobile = window.matchMedia('(max-width: 760px)');
+    mobileBreakpoint.current = mobile.matches;
     // A browser can blur a hidden control before the breakpoint event arrives.
     focusedElement.current = document.activeElement;
     function rememberFocus() {
       focusedElement.current = document.activeElement;
     }
     function resize() {
+      if (mobileBreakpoint.current === mobile.matches) return;
+      mobileBreakpoint.current = mobile.matches;
       setExpanded(false);
       if (mobile.matches && navigation.current?.contains(focusedElement.current)) {
         toggle.current?.focus();
@@ -84,7 +88,11 @@ export function PortalNavigation({ title, label, children }: PortalNavigationPro
           aria-expanded={expanded}
           aria-controls={id}
           aria-label={expanded ? 'Đóng menu điều hướng' : 'Mở menu điều hướng'}
-          onClick={() => setExpanded((open) => !open)}
+          onClick={() => {
+            // The new layout can be interactive before its breakpoint event is delivered.
+            mobileBreakpoint.current = window.matchMedia('(max-width: 760px)').matches;
+            setExpanded((open) => !open);
+          }}
         >
           <span aria-hidden="true">{expanded ? '×' : '☰'}</span>
           {expanded ? 'Đóng menu' : 'Menu'}
