@@ -1,0 +1,51 @@
+{
+  "base_sha256": "8f1428c96ce7b186078b14c0a461bb7116f96a2f8b8f0d5cb3dd852443a8d706",
+  "components": [
+    {
+      "manifest_sha256": "c74559f886f07669c39ef386eddb408a1d809ac0e14edec1d69a352ad109aebc",
+      "name": "core",
+      "version": "core-v1"
+    }
+  ],
+  "generation": 1,
+  "inserted": {
+    "appointments": 39,
+    "audits": 76,
+    "notifications": 146,
+    "proposals": 9
+  },
+  "operation": "reset",
+  "operation_id": "214e51f6-9a20-49e5-8606-02f18848a624",
+  "owner_id": "2695188d-1708-4bf3-813b-889654717f0a",
+  "plan_sha256": "272cf41e15306752ccfea5469faf3e209a4f2ddbe13c2f6a5f377a3396337bcc",
+  "quota": 7,
+  "replayed": false,
+  "scenario": {
+    "anchor": "2026-12-08T14:54:04.196633+00:00",
+    "configuration_sha256": "2f4d69739249b5f6a3853dc20ebd6acb0245e8c1bdfb3f44de5ecad2e3cd01b3",
+    "manifest_sha256": "c74559f886f07669c39ef386eddb408a1d809ac0e14edec1d69a352ad109aebc",
+    "plan_sha256": "3e61234a3752af95da8e3291b2b15c431fb92104b3bab91eec1670bf99110f8b",
+    "version": "core-v1"
+  },
+  "schema_revision": "20261127_1200_quota_acct_merge",
+  "scope": {
+    "delete.appointments": 35,
+    "delete.audit_events": 72,
+    "delete.change_proposals": 9,
+    "delete.notifications": 138,
+    "delete.sessions": 3,
+    "delete.staff_purposes": 17,
+    "delete.staff_unavailability": 1,
+    "preserve.purposes": 5,
+    "preserve.service_hours": 10,
+    "preserve.service_settings": 1,
+    "restore.users": 42,
+    "retain.owner_markers": 1
+  },
+  "target": {
+    "database": "prl_demo_scenarios_2d6c951fd8f747bc9a9c0083b9def936",
+    "host": "127.0.0.1",
+    "port": 62404,
+    "server_uuid": "2926769f-f317-11f1-9d51-a6cb65296bdb"
+  }
+}
