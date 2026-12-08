@@ -152,3 +152,30 @@ for (const account of ['student', 'admin']) {
     await expect(page.getByRole('heading', { name: 'Hồ sơ cá nhân' })).toHaveCount(0);
   });
 }
+
+for (const change of ['expired', 'switched'] as const) {
+  test(`client navigation revalidates a ${change} session without reload or focus`, async ({
+    page,
+  }) => {
+    await page.goto('/login');
+    await login(page);
+    await expect(page).toHaveURL('/staff/appointments');
+    await expect(page.getByRole('heading', { name: 'Lịch được giao' })).toBeVisible();
+    if (change === 'expired') harness('expire', '--user', 'staff');
+    else {
+      const response = await page.request.post('/api/v1/auth/login', {
+        headers: { Origin: 'http://127.0.0.1:3101' },
+        data: { email: 'otherstaff@frontend.example.invalid', password },
+      });
+      expect(response.status()).toBe(200);
+    }
+    await openPortalNavigation(page);
+    await page
+      .getByRole('navigation', { name: 'Điều hướng nhân viên' })
+      .getByRole('link', { name: 'Hồ sơ cá nhân' })
+      .click();
+    if (change === 'expired') await expect(page).toHaveURL('/login?returnTo=%2Fstaff%2Fprofile');
+    else await expect(card(page).getByText('otherstaff@frontend.example.invalid')).toBeVisible();
+    await expect(page.getByText('staff@frontend.example.invalid', { exact: true })).toHaveCount(0);
+  });
+}

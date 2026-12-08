@@ -1,6 +1,7 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useApi } from '@/features/api/api-provider';
 import { usePathname } from 'next/navigation';
 import { PortalShell } from '@/components/portal-shell';
 import { isMockMode } from '@/lib/application-mode';
@@ -35,11 +36,31 @@ export function StaffPortalLayout({
           : pathname === '/staff/notifications'
             ? 'notifications'
             : 'appointments');
-  return (
+  const content = (
     <StaffSessionGate>
       <PortalShell audience="staff" section={activeSection}>
         {children}
       </PortalShell>
     </StaffSessionGate>
   );
+  return pathname === '/staff/profile' ? <ProfileEntry>{content}</ProfileEntry> : content;
+}
+
+// Keep refresh outside the gate's identity-keyed subtree to avoid a remount loop.
+function ProfileEntry({ children }: { children: ReactNode }) {
+  const { session, refreshSession } = useApi();
+  const [needsCheck] = useState(() => session.status === 'authenticated');
+  const [checked, setChecked] = useState(!needsCheck);
+  useEffect(() => {
+    if (!needsCheck) return;
+    let active = true;
+    void refreshSession().then(() => {
+      if (active) setChecked(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [needsCheck, refreshSession]);
+  if (!checked) return <p role="status">Đang kiểm tra phiên đăng nhập…</p>;
+  return children;
 }

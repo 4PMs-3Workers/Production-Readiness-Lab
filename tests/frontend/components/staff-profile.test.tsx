@@ -8,10 +8,10 @@ import StaffProfilePage from '@/app/staff/profile/page';
 import { safeStaffReturnPath } from '@/features/staff/staff-session-gate';
 import { safeReturnPath } from '@/features/api/session-gate';
 
-const router = vi.hoisted(() => ({ replace: vi.fn() }));
+const router = vi.hoisted(() => ({ replace: vi.fn(), path: '/staff/profile' }));
 vi.mock('@/lib/application-mode', () => ({ isMockMode: () => false }));
 vi.mock('next/navigation', () => ({
-  usePathname: () => '/staff/profile',
+  usePathname: () => router.path,
   useRouter: () => router,
   useSearchParams: () => new URLSearchParams(),
 }));
@@ -32,7 +32,10 @@ function mount(fetcher: typeof fetch) {
     </ApiProvider>,
   );
 }
-beforeEach(() => router.replace.mockClear());
+beforeEach(() => {
+  router.replace.mockClear();
+  router.path = '/staff/profile';
+});
 
 describe('current staff profile', () => {
   it('renders only verified session fields, read-only, with active menu and breadcrumb', async () => {
@@ -160,4 +163,57 @@ describe('current staff profile', () => {
     );
     expect(screen.queryByText(staff.email)).toBeNull();
   });
+});
+
+describe('warm profile entry', () => {
+  it.each(['expired', 'error', 'switched'])(
+    'validates before revealing identity: %s',
+    async (outcome) => {
+      router.path = '/staff/appointments';
+      let finish!: (response: Response) => void;
+      const fetcher = vi
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce(Response.json(staff))
+        .mockImplementationOnce(
+          () =>
+            new Promise((resolve) => {
+              finish = resolve;
+            }),
+        );
+      const services = new ApiServices(fetcher);
+      const content = () => (
+        <ApiProvider services={services}>
+          <StaffPortalLayout>
+            <StaffProfilePage />
+          </StaffPortalLayout>
+        </ApiProvider>
+      );
+      const view = render(content());
+      expect(await screen.findByText(staff.email)).toBeVisible();
+      router.path = '/staff/profile';
+      view.rerender(content());
+      expect(screen.queryByText(staff.email)).toBeNull();
+      await waitFor(() => expect(fetcher).toHaveBeenCalledTimes(2));
+      await act(async () =>
+        finish(
+          outcome === 'expired'
+            ? failure('INVALID_SESSION', 401)
+            : outcome === 'error'
+              ? failure('SERVICE_UNAVAILABLE', 503)
+              : Response.json({
+                  ...staff,
+                  id: '20000000-0000-4000-8000-000000000002',
+                  email: 'new@example.invalid',
+                }),
+        ),
+      );
+      if (outcome === 'expired')
+        await waitFor(() =>
+          expect(router.replace).toHaveBeenCalledWith('/login?returnTo=%2Fstaff%2Fprofile'),
+        );
+      else if (outcome === 'error') expect(await screen.findByRole('alert')).toBeVisible();
+      else expect(await screen.findByText('new@example.invalid')).toBeVisible();
+      expect(screen.queryByText(staff.email)).toBeNull();
+    },
+  );
 });
