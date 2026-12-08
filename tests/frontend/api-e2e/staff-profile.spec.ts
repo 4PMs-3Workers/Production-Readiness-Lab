@@ -55,7 +55,16 @@ test('current staff profile supports direct login, reload, keyboard menu and res
   await expect(card(page).getByText(identity.email, { exact: true })).toBeVisible();
 
   for (const width of [1280, 320, 390]) {
+    const expectedMobile = width <= 760;
+    const breakpointChanged = page.evaluate((matches) => {
+      const query = window.matchMedia('(max-width: 760px)');
+      if (query.matches === matches) return Promise.resolve(query.matches);
+      return new Promise<boolean>((resolve) => {
+        query.addEventListener('change', (event) => resolve(event.matches), { once: true });
+      });
+    }, expectedMobile);
     await page.setViewportSize({ width, height: width === 320 ? 700 : 900 });
+    expect(await breakpointChanged).toBe(expectedMobile);
     await expect(page.getByRole('heading', { name: 'Hồ sơ cá nhân' })).toBeVisible();
     const toggle = page.getByRole('button', { name: 'Mở menu điều hướng' });
     const navigation = page.getByRole('navigation', { name: 'Điều hướng nhân viên' });
