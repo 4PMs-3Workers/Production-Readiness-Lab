@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useApi } from '@/features/api/api-provider';
 import {
   UTC_TIMEZONE_FALLBACK_MESSAGE,
@@ -9,6 +9,7 @@ import {
 } from '@/features/api/use-appointment-timezone';
 import { errorMessage } from '@/services/api/errors';
 import type { NotificationPage } from '@/services/notification-contracts';
+import { formatBusinessDateTime } from '@/lib/business-time';
 import styles from './notification-inbox.module.css';
 
 type InboxState =
@@ -76,16 +77,6 @@ export function NotificationInbox() {
       controller.abort();
     };
   }, [services, userKey, expectedUserId, role, page, unreadOnly, refreshCount, requestKey]);
-
-  const dateFormatter = useMemo(
-    () =>
-      new Intl.DateTimeFormat('vi-VN', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-        timeZone: timezone.timezone,
-      }),
-    [timezone.timezone],
-  );
 
   function refresh() {
     setReadError(null);
@@ -222,13 +213,13 @@ export function NotificationInbox() {
                     {isUnread ? 'Chưa đọc' : 'Đã đọc'}
                   </span>
                   <time dateTime={item.createdAt}>
-                    {dateFormatter.format(new Date(item.createdAt))}
+                    {formatBusinessDateTime(item.createdAt, timezone.timezone)}
                   </time>
                 </div>
                 <p className={styles.summary}>{item.summary}</p>
                 {item.appointmentStartsAt && (
                   <p className={styles.appointmentTime}>
-                    Lịch hẹn: {dateFormatter.format(new Date(item.appointmentStartsAt))}
+                    Lịch hẹn: {formatBusinessDateTime(item.appointmentStartsAt, timezone.timezone)}
                   </p>
                 )}
                 <div className={styles.actions}>

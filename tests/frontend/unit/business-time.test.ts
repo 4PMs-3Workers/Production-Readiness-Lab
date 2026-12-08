@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addCalendarDays,
   formatBusinessDate,
+  formatBusinessDateTime,
   formatBusinessTime,
   getBookingDates,
   getBusinessDate,
@@ -12,6 +13,14 @@ import {
 } from '@/lib/business-time';
 
 describe('business time', () => {
+  it.each([
+    ['2026-10-13T17:00:30Z', 'UTC', '17:00:30 13 thg 10, 2026'],
+    ['2026-10-13T17:00:30Z', 'Asia/Ho_Chi_Minh', '00:00:30 14 thg 10, 2026'],
+    ['2026-10-13T17:00:00.123456Z', 'Asia/Ho_Chi_Minh', '00:00 14 thg 10, 2026'],
+  ])('uses shared date/time precision for %s in %s', (instant, timezone, expected) => {
+    expect(formatBusinessDateTime(instant, timezone)).toBe(expected);
+  });
+
   it.each([
     ['2026-10-13T01:00:30Z', 'UTC', '01:00:30', '2026-10-13'],
     ['2026-10-13T01:00:30Z', 'Asia/Ho_Chi_Minh', '08:00:30', '2026-10-13'],
