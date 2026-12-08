@@ -1,5 +1,6 @@
 """Required MySQL acceptance for isolated load fixture prepare/verify/cleanup."""
 
+import json
 import os
 import subprocess
 from uuid import uuid4
@@ -92,6 +93,10 @@ async def test_mysql_load_schema_prepare_verify_and_cleanup(request):
                 # Provision one connection per concurrent fixture session.
                 "DB_POOL_SIZE": config.sessions,
                 "DB_MAX_OVERFLOW": 0,
+                # Bounded functional SQL budgets for the concurrent acceptance workload.
+                "DB_QUERY_TIMEOUT_SECONDS": 10,
+                "DB_LOCK_TIMEOUT_SECONDS": 5,
+                "REQUEST_TIMEOUT_SECONDS": 20,
             }
         )
         app = create_app(settings)
@@ -115,7 +120,7 @@ async def test_mysql_load_schema_prepare_verify_and_cleanup(request):
             invariants = await verify_post_run_invariants(
                 config.database_url, workload, expected_release_sha=source_sha
             )
-            assert invariants["passed"] is True, invariants
+            assert invariants["passed"] is True, json.dumps(invariants, indent=2, sort_keys=True)
     finally:
         await drop_owned_schema(config, run_id=run_id)
 
