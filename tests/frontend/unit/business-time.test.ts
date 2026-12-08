@@ -12,6 +12,19 @@ import {
 } from '@/lib/business-time';
 
 describe('business time', () => {
+  it.each([
+    ['2026-10-13T01:00:30Z', 'UTC', '01:00:30', '2026-10-13'],
+    ['2026-10-13T01:00:30Z', 'Asia/Ho_Chi_Minh', '08:00:30', '2026-10-13'],
+    ['2026-10-13T16:59:59Z', 'Asia/Ho_Chi_Minh', '23:59:59', '2026-10-13'],
+    ['2026-10-13T17:00:30Z', 'Asia/Ho_Chi_Minh', '00:00:30', '2026-10-14'],
+    ['2026-10-14T00:00:30+07:00', 'UTC', '17:00:30', '2026-10-13'],
+    ['2026-10-13T17:00:00Z', 'Asia/Ho_Chi_Minh', '00:00', '2026-10-14'],
+    ['2026-10-13T01:00:30.123456Z', 'Asia/Kathmandu', '06:45:30', '2026-10-13'],
+  ])('preserves whole seconds for %s in %s', (instant, timezone, time, date) => {
+    expect(formatBusinessTime(instant, timezone)).toBe(time);
+    expect(getBusinessDate(instant, timezone)).toBe(date);
+  });
+
   it('renders microsecond backend timestamps in the server timezone', () => {
     expect(formatBusinessTime('2026-10-17T19:00:00.123456Z', 'Pacific/Auckland')).toBe('08:00');
     expect(getBusinessDate('2026-10-17T19:00:00.123456Z', 'Pacific/Auckland')).toBe('2026-10-18');

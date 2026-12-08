@@ -67,11 +67,18 @@ export function formatBusinessDate(date: string): string {
   }).format(new Date(`${date}T00:00:00+07:00`));
 }
 
+/** Whole seconds are visible when nonzero; exact minutes keep the compact HH:mm label. */
 export function formatBusinessTime(instant: string, timezone: string = BUSINESS_TIME_ZONE): string {
-  return new Intl.DateTimeFormat('vi-VN', {
+  const date = parseInstant(instant);
+  const options: Intl.DateTimeFormatOptions = {
     timeZone: timezone,
     hour: '2-digit',
     minute: '2-digit',
     hourCycle: 'h23',
-  }).format(parseInstant(instant));
+  };
+  const withSeconds = new Intl.DateTimeFormat('vi-VN', { ...options, second: '2-digit' });
+  const second = withSeconds.formatToParts(date).find((part) => part.type === 'second')!.value;
+  return second === '00'
+    ? new Intl.DateTimeFormat('vi-VN', options).format(date)
+    : withSeconds.format(date);
 }

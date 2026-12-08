@@ -2,6 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { proposalDateTime, proposalTimestamp } from '@/lib/proposal-time';
 
 describe('proposal business timestamps', () => {
+  it('keeps nonzero seconds and the exact server instant for location-only edits', () => {
+    const original = '2026-10-28T01:15:30.123456Z';
+    expect(proposalDateTime(original, 'Asia/Ho_Chi_Minh')).toEqual({
+      date: '2026-10-28',
+      time: '08:15:30',
+    });
+    expect(proposalTimestamp('2026-10-28', '08:15:30', 'Asia/Ho_Chi_Minh', original)).toBe(
+      original,
+    );
+    expect(proposalTimestamp('2026-10-29', '08:15:30', 'Asia/Ho_Chi_Minh', original)).toBe(
+      '2026-10-29T08:15:30+07:00',
+    );
+  });
+
   it('preserves unchanged start exactly for a location-only change', () => {
     const original = '2026-10-28T01:15:00.123456Z';
     expect(proposalDateTime(original, 'Asia/Ho_Chi_Minh')).toEqual({
@@ -48,7 +62,7 @@ describe('proposal business timestamps', () => {
   it.each([
     ['2026-02-30', '08:00', 'Asia/Ho_Chi_Minh'],
     ['2026-10-28', '25:00', 'Asia/Ho_Chi_Minh'],
-    ['2026-10-28', '08:00:30', 'Asia/Ho_Chi_Minh'],
+    ['2026-10-28', '08:00:60', 'Asia/Ho_Chi_Minh'],
     ['2026-10-28', '08:00', 'Invalid/Timezone'],
   ])('refuses invalid proposal clock inputs %s %s %s', (date, time, timezone) => {
     expect(() => proposalTimestamp(date, time, timezone)).toThrow();
