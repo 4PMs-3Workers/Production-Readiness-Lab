@@ -46,6 +46,8 @@ include = [
     "tools/scripts/check_dependency_advisories.py",
     "tools/scripts/seed_demo.py",
     "tools/scripts/seed_demo_scenarios.py",
+    "tools/scripts/provision_demo_target.py",
+    "tools/scripts/reset_demo.py",
     "tools/backup",
     "tests/recovery",
     "tests/offhost",
