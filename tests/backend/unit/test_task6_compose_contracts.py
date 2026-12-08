@@ -464,6 +464,9 @@ def test_compose_acceptance_writes_requested_tls_origin_into_runtime_env(
     runtime_env = Path(stack.env["PRL_RUNTIME_ENV_FILE"]).read_text(encoding="utf-8")
 
     assert "APPLICATION_ORIGIN=https://app.example.invalid:23456\n" in runtime_env
+    seed_env = Path(stack.env["PRL_SEED_ENV_FILE"]).read_bytes().decode("utf-8")
+    seed_values = dict(line.split("=", 1) for line in seed_env.splitlines())
+    assert seed_values["DEMO_ADMIN_PASSWORD"] == stack.seed_passwords["ADMIN"]
     assert Path(stack.env["PRL_DEPLOY_EVIDENCE_DIR"]) == tmp_path / "deploy"
 
 
