@@ -27,6 +27,7 @@ from sqlalchemy import Connection, delete, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.pool import NullPool
+from tests.backend.integration.demo_reset_fixtures import owned_demo as owned_demo
 
 from app.core.database import create_database_engine
 from app.core.passwords import PasswordPolicy, PasswordService

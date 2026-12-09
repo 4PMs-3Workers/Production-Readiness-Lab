@@ -144,7 +144,9 @@ partial inventory, modified scenario state or a later business date is refused.
 This deliberately avoids reporting a stale fixture as a fresh current-workflow demo.
 After a walkthrough changes data, use another explicitly provisioned target for a
 new initial state. Automatic resetting, refreshing an old anchor and deleting the
-previous demo belong to DEMO-03/#123 and are not implemented here.
+previous demo use the separate [guarded reset workflow (DEMO-03/#123)](demo-reset.md).
+It requires independent ownership established at fresh provisioning; this insert-only
+initializer does not enroll an existing target or authorize its reset.
 
 The 8 December 2026 midnight correction preserves the `core-v1` manifest, scenario IDs
 and expiry policy, while changing generated event timestamps and therefore `plan_sha256`.

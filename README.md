@@ -511,6 +511,10 @@ Bộ lịch hẹn và lịch sử thao tác demo dùng lệnh riêng, sau seed n
 Xem [scenario DEMO-02](docs/tasks/demo-scenarios.md) để chọn target, persona và đọc
 quy tắc chạy lại theo cấu hình quota/giờ phục vụ hiện tại.
 
+Để reset demo đã có bằng chứng sở hữu độc lập, dùng quy trình riêng
+[DEMO-03: provisioning, preview, xác nhận và recovery](docs/tasks/demo-reset.md).
+Lệnh seed không reset; phải dừng và drain toàn bộ API/worker trước khi thao tác.
+
 ## Vận hành và bảo mật
 
 - Quản lý secret theo môi trường; giữ mật khẩu, token và tệp `.env` ngoài Git.
