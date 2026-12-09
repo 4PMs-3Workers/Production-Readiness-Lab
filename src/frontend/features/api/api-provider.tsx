@@ -50,8 +50,19 @@ export function ApiProvider({
   const [proposalIntents] = useState(() => new ProposalIntentStore());
   const [session, setSession] = useState<Session>({ status: 'loading' });
   const [revision, setRevision] = useState(0);
-  const [logoutTrigger, setLogoutTrigger] = useState<HTMLButtonElement | null>(null);
+  const [logoutRequest, setLogoutRequest] = useState<{
+    trigger: HTMLButtonElement;
+    user: SessionUser;
+  } | null>(null);
   const previousUser = useRef<SessionUser | null>(null);
+  const focusAfterVerification = useRef(false);
+  useEffect(() => {
+    if (!focusAfterVerification.current) return;
+    if (session.status === 'authenticated' && session.verifying) return;
+    focusAfterVerification.current = false;
+    if (session.status === 'authenticated')
+      document.querySelector<HTMLButtonElement>('button[data-logout-trigger]')?.focus();
+  }, [session]);
   const clearPrivate = useCallback(
     (preserveUnknown = false, preserveStaffUserId?: string) => {
       previousUser.current = null;
@@ -76,7 +87,7 @@ export function ApiProvider({
             previous.sessionGeneration !== user.sessionGeneration)) ||
         (pending && (pending.userId !== user.id || user.role !== 'STUDENT'))
       ) {
-        setLogoutTrigger(null);
+        setLogoutRequest(null);
         clearPrivate(
           Boolean(
             previous &&
@@ -99,7 +110,7 @@ export function ApiProvider({
     [clearPrivate, intents, proposalIntents],
   );
   const refreshSession = useCallback(async () => {
-    setLogoutTrigger(null);
+    setLogoutRequest(null);
     services.clearSession();
     setSession({ status: 'loading' });
     try {
@@ -116,7 +127,7 @@ export function ApiProvider({
 
   useEffect(() => {
     services.setInvalidSessionHandler(() => {
-      setLogoutTrigger(null);
+      setLogoutRequest(null);
       clearPrivate(true);
       setSession({ status: 'anonymous' });
     });
@@ -153,7 +164,7 @@ export function ApiProvider({
         acceptUser(user);
       } catch (error) {
         if (error instanceof Error && error.name === 'AbortError') return;
-        setLogoutTrigger(null);
+        setLogoutRequest(null);
         services.clearSession();
         setSession(
           error instanceof ApiError && error.code === 'INVALID_SESSION'
@@ -167,17 +178,17 @@ export function ApiProvider({
   }, [session, services, acceptUser]);
 
   async function login(credentials: LoginCredentials, options?: ServiceRequestOptions) {
-    setLogoutTrigger(null);
+    setLogoutRequest(null);
     clearPrivate(true);
     const user = await services.login(credentials, options);
     acceptUser(user);
     return user;
   }
-  async function logout() {
+  async function logout(expectedUser?: SessionUser) {
     clearPrivate();
     setSession({ status: 'loading' });
     try {
-      await services.logout();
+      await services.logout(undefined, expectedUser);
       setSession({ status: 'anonymous' });
     } catch (error) {
       // Private UI stays cleared. A failure is never reported as successful revocation.
@@ -202,16 +213,22 @@ export function ApiProvider({
         login,
         logout,
         requestLogout: (trigger) => {
-          if (session.status === 'authenticated' && !session.verifying) setLogoutTrigger(trigger);
+          if (session.status === 'authenticated' && !session.verifying)
+            setLogoutRequest({ trigger, user: session.user });
         },
       }}
     >
       {children}
-      {logoutTrigger && (
+      {logoutRequest && (
         <LogoutConfirmation
-          trigger={logoutTrigger}
-          onConfirm={logout}
-          onClose={() => setLogoutTrigger(null)}
+          trigger={logoutRequest.trigger}
+          verifying={session.status === 'authenticated' && session.verifying}
+          onConfirm={() => logout(logoutRequest.user)}
+          onClose={() => {
+            focusAfterVerification.current =
+              session.status === 'authenticated' && Boolean(session.verifying);
+            setLogoutRequest(null);
+          }}
         />
       )}
     </ApiContext.Provider>

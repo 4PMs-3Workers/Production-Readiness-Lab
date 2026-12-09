@@ -1,3 +1,4 @@
+import { confirmLogout } from '../logout';
 import { expect, test } from '@playwright/test';
 import { openPortalNavigation } from '../portal-navigation';
 import {
@@ -453,7 +454,7 @@ test('a shared-cookie account change while CSRF preflight waits never dispatches
     await held;
     const tab = await context.newPage();
     await tab.goto('/admin/accounts');
-    await tab.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+    await confirmLogout(tab);
     await expect(tab).toHaveURL(/\/login/);
     await login(tab, 'student');
     await page.bringToFront();

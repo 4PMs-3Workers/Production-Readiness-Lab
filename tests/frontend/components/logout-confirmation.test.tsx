@@ -61,6 +61,121 @@ async function open() {
 }
 
 describe('intentional API logout', () => {
+  it.each(['account', 'role', 'generation'])(
+    'does not revoke a changed %s after opening confirmation',
+    async (change) => {
+      let active = { ...user };
+      const fetcher = vi.fn<typeof fetch>(async (path) => {
+        if (String(path).endsWith('/me')) return Response.json(active);
+        if (String(path).endsWith('/csrf'))
+          return Response.json({
+            csrf_token: 'csrf',
+            user_id: active.id,
+            session_generation: active.session_generation,
+          });
+        return new Response(null, { status: 204 });
+      });
+      const services = new ApiServices(fetcher);
+      render(
+        <ApiProvider services={services}>
+          <SessionGate>
+            <ApiAccount />
+          </SessionGate>
+        </ApiProvider>,
+      );
+      const { dialog } = await open();
+      active = {
+        ...user,
+        ...(change === 'account'
+          ? { id: '10000000-0000-4000-8000-000000000002' }
+          : change === 'role'
+            ? { role: 'STAFF' }
+            : { session_generation: 'b'.repeat(43) }),
+      };
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Đăng xuất' }));
+      expect(await screen.findByRole('alert')).toHaveTextContent('Tài khoản đã thay đổi');
+      expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith('/logout'))).toHaveLength(
+        0,
+      );
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(router.replace).not.toHaveBeenCalled();
+      expect(await services.me()).toMatchObject({
+        id: active.id,
+        role: active.role,
+        sessionGeneration: active.session_generation,
+      });
+    },
+  );
+
+  it('blocks confirmation during focus verification and permits it after the same session is verified', async () => {
+    let complete!: (value: Response) => void;
+    let reads = 0;
+    const fetcher = vi.fn<typeof fetch>(async (path) => {
+      if (String(path).endsWith('/me')) {
+        if (++reads === 2)
+          return new Promise((resolve) => {
+            complete = resolve;
+          });
+        return Response.json(user);
+      }
+      if (String(path).endsWith('/csrf'))
+        return Response.json({
+          csrf_token: 'csrf',
+          user_id: user.id,
+          session_generation: user.session_generation,
+        });
+      return new Response(null, { status: 204 });
+    });
+    render(
+      <ApiProvider services={new ApiServices(fetcher)}>
+        <SessionGate>
+          <ApiAccount />
+        </SessionGate>
+      </ApiProvider>,
+    );
+    const { dialog } = await open();
+    const confirm = within(dialog).getByRole('button', { name: 'Đăng xuất' });
+    act(() => window.dispatchEvent(new Event('focus')));
+    expect(confirm).toBeDisabled();
+    expect(within(dialog).getByRole('status')).toHaveTextContent('Đang kiểm tra phiên');
+    fireEvent.click(confirm);
+    expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith('/csrf'))).toHaveLength(0);
+    await act(async () => complete(Response.json(user)));
+    expect(confirm).toBeEnabled();
+    await userEvent.click(confirm);
+    await waitFor(() => expect(router.replace).toHaveBeenCalled());
+    expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith('/logout'))).toHaveLength(1);
+  });
+
+  it.each([false, true])(
+    'restores the login trigger after same-session verification (cancel while pending: %s)',
+    async (cancelWhilePending) => {
+      let finish!: (response: Response) => void;
+      let reads = 0;
+      const services = new ApiServices(
+        vi.fn<typeof fetch>(async () => {
+          if (++reads === 1) return Response.json(user);
+          return new Promise((resolve) => {
+            finish = resolve;
+          });
+        }),
+      );
+      render(
+        <ApiProvider services={services}>
+          <ApiLogin />
+        </ApiProvider>,
+      );
+      const { trigger } = await open();
+      act(() => window.dispatchEvent(new Event('focus')));
+      expect(trigger).not.toBeInTheDocument();
+      if (cancelWhilePending) await userEvent.keyboard('{Escape}');
+      await act(async () => finish(Response.json(user)));
+      if (!cancelWhilePending) await userEvent.keyboard('{Escape}');
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Đăng xuất' })).toHaveFocus();
+    },
+  );
+
   it.each(roles)('%s preserves session, route and focus on open/cancel/Escape', async (role) => {
     const { services, fetcher } = fixture(role);
     const clear = vi.spyOn(services, 'clearSession');
@@ -69,8 +184,8 @@ describe('intentional API logout', () => {
         <ApiAccount />
       </ApiProvider>,
     );
-    const { trigger, dialog } = await open();
     const initialClears = clear.mock.calls.length;
+    const { trigger, dialog } = await open();
     expect(within(dialog).getByRole('button', { name: 'Ở lại' })).toHaveFocus();
     expect(fetcher.mock.calls.map(([path]) => path)).toEqual(['/api/v1/auth/me']);
     expect(router.replace).not.toHaveBeenCalled();
@@ -147,6 +262,11 @@ describe('intentional API logout', () => {
   );
 
   it.each([
+    [
+      'unexpected success',
+      async () => Response.json({}, { status: 202 }),
+      'Chưa xác định được kết quả đăng xuất',
+    ],
     [
       'rejected',
       async () => Response.json({ error: { code: 'INVALID_CSRF' } }, { status: 403 }),

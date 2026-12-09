@@ -1,3 +1,4 @@
+import { confirmLogout } from '../logout';
 import { expect, test, type Page } from '@playwright/test';
 
 function required(name: string): string {
@@ -71,7 +72,7 @@ test('student creates, reloads, cancels a real appointment, and logs out', async
   await page.reload();
   await expect(page.getByRole('status').filter({ hasText: 'Đã hủy' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Đăng xuất' }).click();
+  await confirmLogout(page);
   await expect(page).toHaveURL(/\/login(?:\?|$)/);
   await expect(page.getByLabel('Email', { exact: true })).toHaveValue('');
   await expect(page.getByLabel('Mật khẩu', { exact: true })).toHaveValue('');
@@ -94,6 +95,6 @@ test('staff opens an assigned persisted appointment in the staff portal', async 
   ).toBeVisible();
   await expect(page.getByText('Chờ xác nhận đổi lịch', { exact: true })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Đăng xuất' }).click();
+  await confirmLogout(page);
   await expect(page).toHaveURL(/\/login(?:\?|$)/);
 });

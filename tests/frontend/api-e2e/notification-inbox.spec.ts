@@ -1,3 +1,4 @@
+import { confirmLogout } from '../logout';
 import { expect, test, type Page } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
@@ -26,7 +27,7 @@ async function login(page: Page, account: 'student' | 'staff' | 'other' | 'other
 }
 
 async function logout(page: Page) {
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await confirmLogout(page);
   await expect(page).toHaveURL(/\/login/);
   await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
 }

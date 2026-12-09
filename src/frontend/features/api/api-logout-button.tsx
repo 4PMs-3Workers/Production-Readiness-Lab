@@ -7,6 +7,7 @@ export function ApiLogoutButton({ className }: { className?: string }) {
   return (
     <button
       type="button"
+      data-logout-trigger
       className={className}
       disabled={session.status !== 'authenticated' || session.verifying}
       onClick={(event) => requestLogout(event.currentTarget)}

@@ -1,3 +1,4 @@
+import { confirmLogout } from '../logout';
 import { expect, test } from '@playwright/test';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -184,7 +185,7 @@ test('replacement sessions of the same ADMIN clear pending private UI and ignore
       .toBe(true);
     const tab = await context.newPage();
     await tab.goto('/admin/accounts');
-    await tab.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+    await confirmLogout(tab);
     await expect(tab).toHaveURL(/\/login/);
     await login(tab);
     await page.bringToFront();

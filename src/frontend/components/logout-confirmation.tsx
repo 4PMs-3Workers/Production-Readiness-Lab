@@ -9,10 +9,14 @@ export function LogoutConfirmation({
   onConfirm,
   onClose,
   trigger,
+  mode = 'api',
+  verifying = false,
 }: {
   onConfirm: () => void | Promise<void>;
   onClose: () => void;
   trigger: HTMLButtonElement;
+  mode?: 'api' | 'mock';
+  verifying?: boolean;
 }) {
   const title = useId();
   const description = useId();
@@ -29,17 +33,21 @@ export function LogoutConfirmation({
     stay.current?.focus();
     return () => {
       element.close();
-      if (trigger.isConnected) trigger.focus();
+      const target = trigger.isConnected
+        ? trigger
+        : document.querySelector<HTMLButtonElement>('button[data-logout-trigger]');
+      target?.focus();
     };
   }, [trigger]);
   useEffect(() => {
     if (pending) dialog.current?.focus();
     else if (failure) close.current?.focus();
-  }, [pending, failure]);
+    else if (verifying) stay.current?.focus();
+  }, [pending, failure, verifying]);
 
   async function confirm() {
     // Guard synchronously: a second click can arrive before React rerenders.
-    if (submitting.current) return;
+    if (submitting.current || verifying) return;
     submitting.current = true;
     setPending(true);
     try {
@@ -48,7 +56,9 @@ export function LogoutConfirmation({
     } catch (error) {
       const unknown = !(error instanceof ApiError) || error.unknownOutcome;
       setFailure(
-        `${unknown ? 'Chưa xác định được kết quả đăng xuất. Phiên trên máy chủ có thể vẫn còn hiệu lực.' : 'Chưa thể đăng xuất.'} ${errorMessage(error)} Đóng thông báo để kiểm tra lại phiên.`,
+        mode === 'mock'
+          ? 'Chưa thể đăng xuất demo. Đóng thông báo rồi thử lại.'
+          : `${unknown ? 'Chưa xác định được kết quả đăng xuất. Phiên trên máy chủ có thể vẫn còn hiệu lực.' : 'Chưa thể đăng xuất.'} ${errorMessage(error)} Đóng thông báo để kiểm tra lại phiên.`,
       );
     } finally {
       submitting.current = false;
@@ -88,7 +98,7 @@ export function LogoutConfirmation({
       className={styles.dialog}
       aria-labelledby={title}
       aria-describedby={description}
-      aria-busy={pending}
+      aria-busy={pending || verifying}
       tabIndex={-1}
       onKeyDown={handleKey}
       onCancel={(event) => {
@@ -108,6 +118,7 @@ export function LogoutConfirmation({
       ) : (
         <>
           {pending && <p role="status">Đang đăng xuất…</p>}
+          {!pending && verifying && <p role="status">Đang kiểm tra phiên đăng nhập…</p>}
           <div className={styles.actions}>
             <button ref={stay} type="button" disabled={pending} onClick={onClose}>
               Ở lại
@@ -115,7 +126,7 @@ export function LogoutConfirmation({
             <button
               className={styles.confirm}
               type="button"
-              disabled={pending}
+              disabled={pending || verifying}
               onClick={() => void confirm()}
             >
               Đăng xuất

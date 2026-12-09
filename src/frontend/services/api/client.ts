@@ -381,6 +381,7 @@ export class ApiServices {
     options: ServiceRequestOptions = {},
     init: RequestInit = {},
     onDispatch?: () => void,
+    expectedStatus?: number,
   ): Promise<T> {
     const deadline = new AbortController();
     const scopeSignal = this.scope.signal;
@@ -415,6 +416,8 @@ export class ApiServices {
           response.headers.get('Retry-After') ?? undefined,
         );
       }
+      if (expectedStatus !== undefined && response.status !== expectedStatus)
+        throw new ApiError('UNEXPECTED_RESPONSE');
       if (response.status === 204) return undefined as T;
       const data = (await response.json()) as T;
       signal.throwIfAborted();
@@ -439,6 +442,7 @@ export class ApiServices {
     method: 'POST' | 'PUT' | 'DELETE' | 'PATCH' = 'POST',
     expectedRole: SessionUser['role'] = 'STUDENT',
     expectedSessionGeneration?: string,
+    expectedStatus?: number,
   ): Promise<T> {
     const signal = AbortSignal.any([
       this.scope.signal,
@@ -488,6 +492,7 @@ export class ApiServices {
         },
       },
       onDispatch,
+      expectedStatus,
     );
   }
 
@@ -691,8 +696,19 @@ export class ApiServices {
       }),
     );
   }
-  logout(options?: ServiceRequestOptions) {
-    return this.write<void>('/auth/logout', {}, options);
+  logout(options?: ServiceRequestOptions, expectedUser?: SessionUser) {
+    return this.write<void>(
+      '/auth/logout',
+      {},
+      options,
+      {},
+      expectedUser?.id,
+      undefined,
+      'POST',
+      expectedUser?.role ?? 'STUDENT',
+      expectedUser?.sessionGeneration,
+      204,
+    );
   }
   async context(options?: ServiceRequestOptions): Promise<BookingContext> {
     return parseBookingContext(await this.request<unknown>('/booking-context', options));
