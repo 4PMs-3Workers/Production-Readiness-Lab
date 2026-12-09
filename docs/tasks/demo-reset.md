@@ -125,7 +125,8 @@ authorizes clearing these activities. Unknown data is never inferred to be owned
 | `preserve.purposes`, `preserve.service_settings`, `preserve.service_hours`                                                                          | Preserve current valid catalog attributes and every valid service window/policy field, including the configured `max_active_appointments`. Three is only the base default.                                              |
 | `retain.owner_markers`                                                                                                                              | Keep the one independent ownership identity and catalog commitment; atomically advance its generation and durable last-result receipt.                                                                                  |
 
-Core schedule capacity still applies. Inactive purposes, invalid policy, overlapping/absent
+For preview and an uncommitted reset, core schedule capacity still applies.
+Inactive purposes, invalid policy, overlapping/absent
 windows or a quota/window combination that cannot fit the reviewed fixture fail before
 writing. Reset does not silently repair business configuration or clamp quota. Fix the
 configuration through its existing authorized workflow, stop services again and review
@@ -160,10 +161,12 @@ argument misuse exits 2. Do not infer rollback from a lost connection/timeout/CO
 | Superseded plan or changed snapshot                                 | Refuse. Inspect the latest receipt/current state and review a new plan; do not replay an older plan to rewind a newer reset.                                                                                                                                                                                                                                                 |
 | Process cancellation or business midnight crossed before completion | Transaction rolls back; keep services stopped, inspect state and use the same recovery rules. The final date/age check occurs after writes but before COMMIT.                                                                                                                                                                                                                |
 
-After ownership, catalog and foreign-data validation, committed replay resolves the
+After ownership, catalog identity and foreign-data validation, committed replay resolves the
 receipt without building a replacement fixture. It preserves later valid quota changes,
-including a quota above the core fixture's capacity. A new preview still validates that
-the current policy can accommodate the fixture.
+including a quota above the core fixture's capacity, and purpose deactivation performed
+through the administration API. Reviewed purpose IDs and codes remain mandatory before
+replay. A new preview or uncommitted apply still requires active purposes and validates
+that the current policy can accommodate the fixture.
 
 The owner file is immutable across resets; the database receipt is the atomic authority
 for completion. There is no distributed DB/file state update or automatic compensating

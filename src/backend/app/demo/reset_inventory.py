@@ -16,6 +16,7 @@ from app.demo.reset_provision import OWNER_ACTION, OWNER_TYPE
 from app.demo.reset_schema import require_offline, schema_catalog
 from app.demo.scenario_data import VERSION
 from app.demo.scenario_loader import RECEIPT_ID
+from app.demo.scenario_rows import ScenarioBundle
 from app.demo.scenario_schedule import ScenarioContext
 from app.domain.availability import AvailabilityPolicy, ServiceWindow
 from app.models import (
@@ -81,6 +82,14 @@ class Inventory:
     rows: dict[type[Base], list[Any]]
     marker: AuditEvent
     context: ScenarioContext
+
+    def replacement_bundle(self, manifest: CoreManifest) -> ScenarioBundle:
+        # Activation is a prerequisite for rebuilding, not for recovering a receipt.
+        refuse(
+            any(not purpose.is_active for purpose in self.rows[Purpose]),
+            "inactive purposes cannot build a replacement fixture",
+        )
+        return manifest.bundle(self.context)
 
     def state(self) -> dict[str, object]:
         from app.demo.scenario_rows import row_values
@@ -177,8 +186,8 @@ async def inspect_inventory(
     purposes = {p.id: p for p in rows[Purpose]}
     refuse(
         set(purposes) != {seed_id("purposes", p.code) for p in manifest.base.purposes}
-        or any(p.id != seed_id("purposes", p.code) or not p.is_active for p in purposes.values()),
-        "unknown, missing, renamed or inactive purposes",
+        or any(p.id != seed_id("purposes", p.code) for p in purposes.values()),
+        "unknown, missing or renamed purposes",
     )
     refuse(
         any(p.staff_id not in staff or p.purpose_id not in purposes for p in rows[StaffPurpose]),

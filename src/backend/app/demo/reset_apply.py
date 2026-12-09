@@ -171,7 +171,7 @@ async def apply_reset(
                             # A committed retry must preserve subsequent demo activity.
                             return {**marker["last_result"], "replayed": True}
                         require_fresh(plan, inventory, await utc_now(db))
-                        bundle = manifest.bundle(inventory.context)
+                        bundle = inventory.replacement_bundle(manifest)
                         if (
                             not hmac.compare_digest(
                                 plan.state_sha256, proof.commitment(inventory.state())

@@ -27,7 +27,7 @@ async def preview_reset(engine: AsyncEngine, config: ResetConfig) -> ResetPlan:
                 async with AsyncSession(bind=connection, autoflush=False) as db:
                     anchor = await utc_now(db)
                     inventory = await inspect_inventory(db, proof, manifest, anchor)
-                    bundle = manifest.bundle(inventory.context)
+                    bundle = inventory.replacement_bundle(manifest)
                     return ResetPlan(
                         operation_id=uuid4(),
                         target=proof.target,

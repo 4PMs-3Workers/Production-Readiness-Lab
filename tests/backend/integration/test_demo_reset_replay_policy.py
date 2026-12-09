@@ -4,31 +4,37 @@ from uuid import uuid4
 
 import httpx
 import pytest
-from sqlalchemy import event
+from sqlalchemy import event, select
 from sqlalchemy.ext.asyncio import async_sessionmaker
+from tests.backend.integration.test_admin_booking_configuration import purpose_body
 from tests.backend.integration.test_booking_quota_configuration import policy_body
 from tests.backend.integration.test_demo_reset_apply import apply
 from tests.backend.integration.test_demo_seed import snapshot
 
-from app.demo.data import SeedError, load_dataset
+from app.demo.data import SeedError, load_dataset, seed_id
 from app.demo.loader import SCHEMA_REVISION
 from app.demo.reset_preview import preview_reset
 from app.factory import create_app
-from app.models import AuditEvent
+from app.models import AuditEvent, Purpose
 
 pytestmark = pytest.mark.mysql
 ORIGIN = "http://localhost:3000"
 CONFIGURATION = "/api/v1/admin/booking-configuration"
 
 
-async def test_committed_replay_preserves_authorized_quota_and_subsequent_sessions(
-    owned_demo, auth_settings
+@pytest.mark.parametrize("change", ["quota", "purpose"])
+async def test_committed_replay_preserves_authorized_configuration_and_subsequent_sessions(
+    owned_demo, auth_settings, change
 ):
     env = owned_demo
     plan = await preview_reset(env.engine, env.config)
     report = await apply(env, plan)
     assert report["replayed"] is False
-    accounts = load_dataset().accounts
+    assert await apply(env, plan) == {**report, "replayed": True}
+    uncommitted = await preview_reset(env.engine, env.config)
+    base = load_dataset()
+    accounts = base.accounts
+    purpose_id = seed_id("purposes", base.purposes[0].code)
     settings = auth_settings.model_copy(update={"accepted_schema_revisions_raw": SCHEMA_REVISION})
     app = create_app(settings, engine_factory=lambda *args, **kwargs: env.engine)
     async with app.router.lifespan_context(app):
@@ -42,15 +48,25 @@ async def test_committed_replay_preserves_authorized_quota_and_subsequent_sessio
                 json={"email": admin.email, "password": env.config.seed.passwords["ADMIN"]},
             )
             assert login.status_code == 200
-            current = await client.get(CONFIGURATION)
+            path = CONFIGURATION if change == "quota" else f"/api/v1/admin/purposes/{purpose_id}"
+            current = await client.get(path)
             assert current.status_code == 200
+            payload = (
+                policy_body(current.json(), max_active_appointments=22)
+                if change == "quota"
+                else purpose_body(current.json(), is_active=False)
+            )
             updated = await client.put(
-                CONFIGURATION,
+                path,
                 headers={"Origin": ORIGIN, "X-CSRF-Token": client.cookies["prl_csrf"]},
-                json=policy_body(current.json(), max_active_appointments=22),
+                json=payload,
             )
             assert updated.status_code == 200, updated.text
-            assert updated.json()["max_active_appointments"] == 22
+            if change == "quota":
+                assert updated.json()["max_active_appointments"] == 22
+            else:
+                assert updated.json()["is_active"] is False
+                assert updated.json()["code"] == base.purposes[0].code
             client.cookies.clear()
             student = next(a for a in accounts if a.role == "STUDENT")
             login = await client.post(
@@ -64,7 +80,13 @@ async def test_committed_replay_preserves_authorized_quota_and_subsequent_sessio
     writes = []
 
     def observe(conn, cursor, statement, parameters, context, executemany):
-        if statement.lstrip().upper().startswith(("INSERT", "UPDATE", "DELETE")):
+        if (
+            statement.lstrip()
+            .upper()
+            .startswith(
+                ("INSERT", "UPDATE", "DELETE", "CREATE", "ALTER", "DROP", "TRUNCATE", "RENAME")
+            )
+        ):
             writes.append(statement)
 
     event.listen(env.engine.sync_engine, "before_cursor_execute", observe)
@@ -75,10 +97,32 @@ async def test_committed_replay_preserves_authorized_quota_and_subsequent_sessio
     assert replay == {**report, "replayed": True}
     assert writes == []
     assert await snapshot(env.engine) == before and await snapshot(env.other) == other
-    # New previews still need a representable replacement fixture.
-    with pytest.raises(SeedError, match="Scenario capacity"):
-        await preview_reset(env.engine, env.config)
+    # Preview and uncommitted apply still enforce every replacement prerequisite.
+    failure = "Scenario capacity" if change == "quota" else "inactive purposes"
+    event.listen(env.engine.sync_engine, "before_cursor_execute", observe)
+    try:
+        with pytest.raises(SeedError, match=failure):
+            await preview_reset(env.engine, env.config)
+        with pytest.raises(SeedError, match=failure):
+            await apply(env, uncommitted)
+    finally:
+        event.remove(env.engine.sync_engine, "before_cursor_execute", observe)
+    assert writes == []
     assert await snapshot(env.engine) == before
+    if change == "purpose":
+        # Activation is mutable; reviewed ID/code ownership is still mandatory.
+        async with async_sessionmaker(env.engine).begin() as db:
+            purpose = await db.get(Purpose, purpose_id)
+            assert purpose is not None
+            purpose.code = "UNREVIEWED_CODE"
+        renamed = await snapshot(env.engine)
+        with pytest.raises(SeedError, match="unknown, missing.*renamed"):
+            await apply(env, plan)
+        assert await snapshot(env.engine) == renamed and await snapshot(env.other) == other
+        async with async_sessionmaker(env.engine).begin() as db:
+            purpose = await db.scalar(select(Purpose).where(Purpose.id == purpose_id))
+            assert purpose is not None
+            purpose.code = base.purposes[0].code
     # A committed receipt never bypasses foreign-data/ownership checks.
     async with async_sessionmaker(env.engine).begin() as db:
         db.add(
