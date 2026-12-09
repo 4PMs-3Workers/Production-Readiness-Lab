@@ -66,6 +66,7 @@ async def login(
     if not await passwords.verify(password, encoded_hash):
         raise auth_error("INVALID_CREDENTIALS")
     async with _transaction(db, settings):
+        await db.connection()
         user = await _lock(db, user_id, settings)
         if user is None or not user.is_active or user.password_hash != encoded_hash:
             raise auth_error("INVALID_CREDENTIALS")
