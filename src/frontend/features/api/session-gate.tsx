@@ -3,6 +3,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useApi } from './api-provider';
+import { ApiLogoutButton } from './api-logout-button';
 import { errorMessage } from '@/services/api/errors';
 import styles from '../booking/booking.module.css';
 
@@ -37,7 +38,7 @@ export function safeReturnPath(value: string | null): string {
 }
 
 export function SessionGate({ children }: { children: ReactNode }) {
-  const { session, refreshSession, logout, revision } = useApi();
+  const { session, refreshSession, revision } = useApi();
   const router = useRouter();
   const path = usePathname();
   const search = useSearchParams();
@@ -73,13 +74,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
         <p>
           Cổng này dành cho sinh viên. Tài khoản {session.user.role} không thể đặt lịch tại đây.
         </p>
-        <button
-          type="button"
-          className={styles.secondaryButton}
-          onClick={() => void logout().catch(() => {})}
-        >
-          Đăng xuất
-        </button>
+        <ApiLogoutButton className={styles.secondaryButton} />
       </section>
     );
   return (

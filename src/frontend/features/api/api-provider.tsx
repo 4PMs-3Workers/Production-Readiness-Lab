@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { ApiServices } from '@/services/api/client';
 import { ApiError } from '@/services/api/errors';
+import { LogoutConfirmation } from '@/components/logout-confirmation';
 import { BookingIntentStore } from '@/services/api/booking-intent';
 import { StaffChangeIntentStore } from '@/services/api/staff-change-intent';
 import { ProposalIntentStore } from '@/services/api/proposal-intent';
@@ -32,6 +33,7 @@ interface ApiContextValue {
   refreshSession: () => Promise<void>;
   login: (credentials: LoginCredentials, options?: ServiceRequestOptions) => Promise<SessionUser>;
   logout: () => Promise<void>;
+  requestLogout: (trigger: HTMLButtonElement) => void;
 }
 const ApiContext = createContext<ApiContextValue | null>(null);
 
@@ -48,6 +50,7 @@ export function ApiProvider({
   const [proposalIntents] = useState(() => new ProposalIntentStore());
   const [session, setSession] = useState<Session>({ status: 'loading' });
   const [revision, setRevision] = useState(0);
+  const [logoutTrigger, setLogoutTrigger] = useState<HTMLButtonElement | null>(null);
   const previousUser = useRef<SessionUser | null>(null);
   const clearPrivate = useCallback(
     (preserveUnknown = false, preserveStaffUserId?: string) => {
@@ -72,7 +75,8 @@ export function ApiProvider({
             previous.role !== user.role ||
             previous.sessionGeneration !== user.sessionGeneration)) ||
         (pending && (pending.userId !== user.id || user.role !== 'STUDENT'))
-      )
+      ) {
+        setLogoutTrigger(null);
         clearPrivate(
           Boolean(
             previous &&
@@ -85,6 +89,7 @@ export function ApiProvider({
             ? user.id
             : undefined,
         );
+      }
       previousUser.current = user;
       if (user.role === 'STUDENT' || user.role === 'STAFF')
         proposalIntents.bindAccount(user.id, user.role);
@@ -94,6 +99,7 @@ export function ApiProvider({
     [clearPrivate, intents, proposalIntents],
   );
   const refreshSession = useCallback(async () => {
+    setLogoutTrigger(null);
     services.clearSession();
     setSession({ status: 'loading' });
     try {
@@ -110,6 +116,7 @@ export function ApiProvider({
 
   useEffect(() => {
     services.setInvalidSessionHandler(() => {
+      setLogoutTrigger(null);
       clearPrivate(true);
       setSession({ status: 'anonymous' });
     });
@@ -146,6 +153,7 @@ export function ApiProvider({
         acceptUser(user);
       } catch (error) {
         if (error instanceof Error && error.name === 'AbortError') return;
+        setLogoutTrigger(null);
         services.clearSession();
         setSession(
           error instanceof ApiError && error.code === 'INVALID_SESSION'
@@ -159,6 +167,7 @@ export function ApiProvider({
   }, [session, services, acceptUser]);
 
   async function login(credentials: LoginCredentials, options?: ServiceRequestOptions) {
+    setLogoutTrigger(null);
     clearPrivate(true);
     const user = await services.login(credentials, options);
     acceptUser(user);
@@ -192,9 +201,19 @@ export function ApiProvider({
         refreshSession,
         login,
         logout,
+        requestLogout: (trigger) => {
+          if (session.status === 'authenticated' && !session.verifying) setLogoutTrigger(trigger);
+        },
       }}
     >
       {children}
+      {logoutTrigger && (
+        <LogoutConfirmation
+          trigger={logoutTrigger}
+          onConfirm={logout}
+          onClose={() => setLogoutTrigger(null)}
+        />
+      )}
     </ApiContext.Provider>
   );
 }

@@ -1,0 +1,129 @@
+'use client';
+
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { createPortal } from 'react-dom';
+import { ApiError, errorMessage } from '@/services/api/errors';
+import styles from './logout-confirmation.module.css';
+
+export function LogoutConfirmation({
+  onConfirm,
+  onClose,
+  trigger,
+}: {
+  onConfirm: () => void | Promise<void>;
+  onClose: () => void;
+  trigger: HTMLButtonElement;
+}) {
+  const title = useId();
+  const description = useId();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const stay = useRef<HTMLButtonElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
+  const submitting = useRef(false);
+  const [pending, setPending] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+
+  useEffect(() => {
+    const element = dialog.current!;
+    element.showModal();
+    stay.current?.focus();
+    return () => {
+      element.close();
+      if (trigger.isConnected) trigger.focus();
+    };
+  }, [trigger]);
+  useEffect(() => {
+    if (pending) dialog.current?.focus();
+    else if (failure) close.current?.focus();
+  }, [pending, failure]);
+
+  async function confirm() {
+    // Guard synchronously: a second click can arrive before React rerenders.
+    if (submitting.current) return;
+    submitting.current = true;
+    setPending(true);
+    try {
+      await onConfirm();
+      onClose();
+    } catch (error) {
+      const unknown = !(error instanceof ApiError) || error.unknownOutcome;
+      setFailure(
+        `${unknown ? 'Chưa xác định được kết quả đăng xuất. Phiên trên máy chủ có thể vẫn còn hiệu lực.' : 'Chưa thể đăng xuất.'} ${errorMessage(error)} Đóng thông báo để kiểm tra lại phiên.`,
+      );
+    } finally {
+      submitting.current = false;
+      setPending(false);
+    }
+  }
+
+  function handleKey(event: KeyboardEvent<HTMLDialogElement>) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      if (!submitting.current) onClose();
+    }
+    if (event.key !== 'Tab') return;
+    const controls = dialog.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
+    if (!controls?.length) {
+      event.preventDefault();
+      dialog.current?.focus();
+      return;
+    }
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (document.activeElement === dialog.current) {
+      event.preventDefault();
+      (event.shiftKey ? last : first).focus();
+    } else if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
+  return createPortal(
+    <dialog
+      ref={dialog}
+      className={styles.dialog}
+      aria-labelledby={title}
+      aria-describedby={description}
+      aria-busy={pending}
+      tabIndex={-1}
+      onKeyDown={handleKey}
+      onCancel={(event) => {
+        event.preventDefault();
+        if (!submitting.current) onClose();
+      }}
+    >
+      <h2 id={title}>Bạn có chắc muốn đăng xuất?</h2>
+      <p id={description}>Bạn cần đăng nhập lại để tiếp tục sử dụng tài khoản.</p>
+      {failure ? (
+        <>
+          <p role="alert">{failure}</p>
+          <button ref={close} type="button" onClick={onClose}>
+            Đóng
+          </button>
+        </>
+      ) : (
+        <>
+          {pending && <p role="status">Đang đăng xuất…</p>}
+          <div className={styles.actions}>
+            <button ref={stay} type="button" disabled={pending} onClick={onClose}>
+              Ở lại
+            </button>
+            <button
+              className={styles.confirm}
+              type="button"
+              disabled={pending}
+              onClick={() => void confirm()}
+            >
+              Đăng xuất
+            </button>
+          </div>
+        </>
+      )}
+    </dialog>,
+    document.body,
+  );
+}
