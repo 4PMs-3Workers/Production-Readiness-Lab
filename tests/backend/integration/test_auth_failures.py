@@ -1,4 +1,5 @@
 ﻿import asyncio
+import hashlib
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from types import SimpleNamespace
@@ -32,9 +33,61 @@ async def test_commit_failure_rolls_back_session_and_never_sets_cookie(auth_env)
         assert (await db.scalars(select(Session))).all() == []
 
 
+async def test_login_slow_write_connection_does_not_consume_account_lock_timeout(
+    auth_env, monkeypatch
+):
+    client, factory, user_id, app = auth_env
+    assert app.state.settings.db_lock_timeout_seconds == 0.5
+    assert app.state.settings.db_query_timeout_seconds == 1
+    assert app.state.settings.request_timeout_seconds == 3
+    dialect = factory.kw["bind"].sync_engine.dialect
+    original_connect = dialect.connect
+    original_verify = app.state.passwords.verify
+    verified = asyncio.Event()
+    entered_connect = asyncio.Event()
+    completed_delay = asyncio.Event()
+    write_connects = []
+
+    async def verify_then_arm_delay(password, encoded_hash):
+        valid = await original_verify(password, encoded_hash)
+        if valid:
+            verified.set()
+        return valid
+
+    def slow_write_connect(*args, **kwargs):
+        if verified.is_set():
+            write_connects.append(True)
+            entered_connect.set()
+            # No blocker transaction: delay opening the session-write connection only.
+            await_only(asyncio.sleep(0.55))
+            completed_delay.set()
+        return original_connect(*args, **kwargs)
+
+    with monkeypatch.context() as patcher:
+        patcher.setattr(app.state.passwords, "verify", verify_then_arm_delay)
+        patcher.setattr(dialect, "connect", slow_write_connect)
+        response = await sign_in(client)
+
+    assert verified.is_set()
+    assert entered_connect.is_set()
+    assert write_connects == [True]
+    async with factory() as db:
+        rows = (await db.scalars(select(Session))).all()
+    assert response.status_code == 200, (
+        f"write connection entered; delay_completed={completed_delay.is_set()}, "
+        f"persisted_sessions={len(rows)}: {response.text}"
+    )
+    assert completed_delay.is_set()
+    assert len(rows) == 1
+    assert rows[0].user_id == user_id
+    assert (
+        rows[0].token_hash == hashlib.sha256(client.cookies["prl_session"].encode("ascii")).digest()
+    )
+
+
 async def test_account_lock_timeout_is_service_error_and_cleans_transaction(auth_env):
     client, factory, user_id, app = auth_env
-    app.state.settings.db_lock_timeout_seconds = 0.05
+    assert app.state.settings.db_lock_timeout_seconds == 0.5
     async with factory.begin() as blocker:
         from app.repositories import users
 
@@ -43,7 +96,14 @@ async def test_account_lock_timeout_is_service_error_and_cleans_transaction(auth
         assert response.status_code == 503
         assert response.headers["X-Error-Class"] == "service"
         assert "Set-Cookie" not in response.headers
-    assert (await sign_in(client)).status_code == 200
+        async with factory() as db:
+            assert (await db.scalars(select(Session))).all() == []
+    response = await sign_in(client)
+    assert response.status_code == 200
+    assert "prl_session" in client.cookies
+    async with factory() as db:
+        row = (await db.scalars(select(Session))).one()
+        assert row.user_id == user_id
 
 
 async def test_email_throttle_identity_failure_is_service_error_without_raw_fallback(
