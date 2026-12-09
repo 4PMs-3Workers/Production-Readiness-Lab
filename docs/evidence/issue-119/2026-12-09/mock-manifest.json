@@ -1,0 +1,30 @@
+{
+  "mode": "explicit mock (STUDENT only; STAFF/ADMIN remain unsupported)",
+  "viewports": [
+    320,
+    390,
+    1280
+  ],
+  "height": 844,
+  "visual_inspection": "All three captures opened and inspected directly",
+  "source_kind": "Exact Git index blob bytes",
+  "source_blobs": {
+    "src/frontend/components/portal-account.tsx": {
+      "git_blob": "00310e3622c6f81ec46dc3adc993cf4ce96e552e",
+      "sha256": "b915d2f4393cee3ceb8810ef39ddcf8b462fbada79f40639dc83b4ef49ce17f6"
+    },
+    "src/frontend/features/demo/demo-provider.tsx": {
+      "git_blob": "c1562cebab69a9f7dedcefb3f462ef45a49f74e3",
+      "sha256": "779fa294e2cf3fdecdb57ec99937c6e519a0af344872e14020ab29c1886c1181"
+    },
+    "src/frontend/components/logout-confirmation.tsx": {
+      "git_blob": "37734f840825116185c6ba6aad38c2a79b3fcc7f",
+      "sha256": "81d54281d59eba097d3207c84c22ea525bd6e6c0a94d03a5e891963193d68db8"
+    }
+  },
+  "screenshots": {
+    "mock-1280.png": "dd39d2a63d9474a5f90d5c153d022c67051f3309e86013700cff200dd28ba950",
+    "mock-320.png": "f3cb76b057977fdd741d184770351d5ce4d185a990fbb2b3f286d0a752ef59e0",
+    "mock-390.png": "a50ad76242f4a6a5329fa1ab6f9af6d733bc02f1dfb1d0e9af7fcf548d625b34"
+  }
+}
