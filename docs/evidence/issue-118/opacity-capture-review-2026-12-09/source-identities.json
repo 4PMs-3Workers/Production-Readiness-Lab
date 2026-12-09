@@ -1,0 +1,91 @@
+{
+  "reviewedBaseline": "29082b28bd98a082e5c8c80a7b5a562f6bada3ff",
+  "baseCommit": "ead4c694ff3391b4a4789e5d0800093d2b3c88ee",
+  "mergeCommit": "6043eca62190970ca819b621bedecae3f23b2f28",
+  "codeCommit": "d51e740f6126761754e37aba57a3013a63c67c0f",
+  "basis": "Exact Git blob bytes; no Windows working-tree normalization",
+  "sources": [
+    {
+      "path": "tests/frontend/readability-measurement.ts",
+      "gitBlob": "d1b66506ba29e3fecde41e92a246c04d2660fc5c",
+      "sha256": "97c1371af02f5c9aec29a37853ed53688db0b12a9762ddf1b8fedc1c113bbc50"
+    },
+    {
+      "path": "tests/frontend/e2e/readability-probes.spec.ts",
+      "gitBlob": "5f6b124b80ff2a3bd022f92eaf258ff44357afb5",
+      "sha256": "c085445de0d48e68e7c1557d58fa776a3e8ff6f00b5114b26c9a353f5545dae7"
+    },
+    {
+      "path": "tests/frontend/unit/readability-capture-output.test.ts",
+      "gitBlob": "4038aa02809ebe2bc8e59030b8d070f1d7ac33c1",
+      "sha256": "3b96c9df7c0a4470a291a0d06fee6aa7324c1df4f81eaee03aa952deda18ec06"
+    },
+    {
+      "path": "docs/evidence/issue-118/capture.cjs",
+      "gitBlob": "b65d7f177b0fb06c4861f176885ceeeb886aa778",
+      "sha256": "ecbfad479de1e4ccd6da1a8d2c00465f613cba3f75c0eb7a20e008e44485db97"
+    },
+    {
+      "path": "docs/evidence/issue-118/capture-output.cjs",
+      "gitBlob": "1b0effe101a6dd1ee6f26238f7b0c3dfedcf5bf8",
+      "sha256": "e84401d2df87e6f3cf687430d7f80a68965e73e2a3b95320ebc0e7ecc80b0b14"
+    },
+    {
+      "path": "src/frontend/components/portal-shell.module.css",
+      "gitBlob": "2d005e86fdc6a46c748d09582cc372f812c7e5e1",
+      "sha256": "823f7730e09fcf3938865787c84d620a082b2ede152a8aa29be28c306b21810f"
+    },
+    {
+      "path": "src/frontend/features/booking/booking.module.css",
+      "gitBlob": "7b0e14a6617f78e9fdb621802898c352ad6f60a9",
+      "sha256": "f411459fc0a8c853c649ce99c83b961caa24bbcfe6636a394277728811a2bf47"
+    },
+    {
+      "path": "src/frontend/features/notifications/notification-inbox.module.css",
+      "gitBlob": "b448c97f5a03888db45f5485d6e423b189e3288c",
+      "sha256": "c46a501ebbfbf3717ee089adc90c9f93d98c5065dde105a5598a699a3cc35da3"
+    },
+    {
+      "path": "src/frontend/features/staff/appointments/staff-appointments.tsx",
+      "gitBlob": "5e36d39821f461696eed255ce7e08a8eb6f57e37",
+      "sha256": "ec039e30b3e05b968441773f5c8d7d0a3550779884d82324c926c204ac7433af"
+    },
+    {
+      "path": "src/backend/app/services/auth.py",
+      "gitBlob": "7bf516aff3c57903796fc38b779e5cf29b266409",
+      "sha256": "f004e79a208ff7738ddf141c2c2901b6e19a6fab741e58f10e28faad8ef11507"
+    }
+  ],
+  "preservedGuards": [
+    {
+      "path": "tests/backend/integration/test_cancellation_concurrency.py",
+      "unchangedFromReviewedBaseline": true,
+      "sha256": "699de8757b30de1aad4ee37019deac134a821234298063b3bbc4fa075e0af56a"
+    },
+    {
+      "path": "tests/backend/integration/test_change_proposal_http.py",
+      "unchangedFromReviewedBaseline": true,
+      "sha256": "1a8a7aa3dbe6dbdb3fc54e43fedd665bd9b999f95b4aa4dd5a6bc39c6c4a872d"
+    },
+    {
+      "path": "tests/backend/integration/test_student_cancellation.py",
+      "unchangedFromReviewedBaseline": true,
+      "sha256": "0bae5fce48e987998c809a146d2ef7ebe1acc0a0cc0afe7564ee9e7146941d79"
+    },
+    {
+      "path": "tests/frontend/api-e2e/staff-profile.spec.ts",
+      "unchangedFromReviewedBaseline": true,
+      "sha256": "cf6c638ab1c7691ba3799152cd0912976b593e44183f498968996c635ffd209d"
+    },
+    {
+      "path": "src/frontend/components/portal-navigation.tsx",
+      "unchangedFromReviewedBaseline": true,
+      "sha256": "53ba612121c64294578385f0dc06854bd0acba93affafbe70481bb89f8f96db7"
+    },
+    {
+      "path": "tests/frontend/components/portal-navigation.test.tsx",
+      "unchangedFromReviewedBaseline": true,
+      "sha256": "9a0ed6165c1c9989fc555bca1e5978295abbf489ec900555b59e07cc97218d10"
+    }
+  ]
+}
