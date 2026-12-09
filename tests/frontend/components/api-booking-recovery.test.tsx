@@ -364,6 +364,138 @@ describe('booking recovery boundaries', () => {
   });
 
   it.each([
+    { slotStillAvailable: true, startsAt: body.starts_at, label: /08:00 – 08:30/ },
+    { slotStillAvailable: false, startsAt: '2026-10-19T02:00:00Z', label: /09:00 – 09:30/ },
+  ])(
+    'blocks a stale slot through a same-legacy availability refresh failure (still available: $slotStillAvailable)',
+    async ({ slotStillAvailable, startsAt, label }) => {
+      const refreshedContext = Promise.withResolvers<Response>();
+      const refreshedAvailability = Promise.withResolvers<Response>();
+      const legacyContext = {
+        timezone: context.timezone,
+        business_date: context.business_date,
+        min_booking_date: context.min_booking_date,
+        max_booking_date: context.max_booking_date,
+      };
+      const legacyAvailability = {
+        date: '2026-10-19',
+        timezone: context.timezone,
+        slots: [{ starts_at: body.starts_at, ends_at: '2026-10-19T01:30:00Z' }],
+      };
+      const latestAvailability = {
+        date: '2026-10-19',
+        timezone: context.timezone,
+        slots: [
+          {
+            starts_at: startsAt,
+            ends_at: slotStillAvailable ? '2026-10-19T01:30:00Z' : '2026-10-19T02:30:00Z',
+          },
+        ],
+      };
+      let contextReads = 0;
+      let availabilityReads = 0;
+      const posted: RequestInit[] = [];
+      const fixture = setup(
+        vi.fn<typeof fetch>(async (path, init) => {
+          const url = String(path);
+          if (url.endsWith('/auth/me')) return json(user);
+          if (url.endsWith('/auth/csrf')) return json({ csrf_token: 'csrf', user_id: user.id });
+          if (url.endsWith('/booking-context')) {
+            contextReads += 1;
+            return contextReads === 1 ? json(legacyContext) : refreshedContext.promise;
+          }
+          if (url.includes('/purposes?'))
+            return json({
+              items: [
+                {
+                  id: 'p',
+                  code: 'CUSTOM',
+                  name: 'Purpose',
+                  duration_minutes: 30,
+                  requires_free_text: true,
+                },
+              ],
+              page: 1,
+              page_size: 20,
+              total: 1,
+            });
+          if (url.includes('/staff?'))
+            return json({
+              items: [{ id: 's', name: 'Advisor' }],
+              page: 1,
+              page_size: 20,
+              total: 1,
+            });
+          if (url.includes('/availability?')) {
+            availabilityReads += 1;
+            if (availabilityReads === 1) return json(legacyAvailability);
+            if (availabilityReads === 2) return refreshedAvailability.promise;
+            return json(latestAvailability);
+          }
+          if (init?.method === 'POST') {
+            posted.push(init);
+            return json(receipt, 201);
+          }
+          return json({ items: [], page: 1, page_size: 20, total: 0 });
+        }),
+      );
+      const controls = userEvent.setup();
+      await controls.click(await screen.findByRole('radio', { name: /Purpose/ }));
+      await controls.type(screen.getByLabelText('Bạn muốn trao đổi về điều gì? *'), 'Draft detail');
+      await controls.click(screen.getByRole('button', { name: /Tiếp tục/ }));
+      await controls.click(await screen.findByRole('radio', { name: /Advisor/ }));
+      await controls.click(screen.getByRole('button', { name: /Tiếp tục/ }));
+      await controls.click(await screen.findByRole('radio', { name: '19/10/2026' }));
+      await controls.click(await screen.findByRole('radio', { name: /08:00 – 08:30/ }));
+      expect(screen.getByRole('button', { name: /Tiếp tục/ })).toBeEnabled();
+
+      await controls.click(screen.getByRole('button', { name: 'Cập nhật cấu hình lịch' }));
+      await waitFor(() => expect(contextReads).toBe(2));
+      expect(screen.getByRole('button', { name: /Tiếp tục/ })).toBeDisabled();
+
+      await act(async () => refreshedContext.resolve(json(legacyContext)));
+      await waitFor(() => expect(availabilityReads).toBe(2));
+      expect(screen.getByRole('button', { name: /Tiếp tục/ })).toBeDisabled();
+      expect(screen.getByText('08:00 – 08:30')).toBeInTheDocument();
+      await controls.click(screen.getByRole('button', { name: /Tiếp tục/ }));
+      expect(screen.getByText('BƯỚC 03')).toBeInTheDocument();
+      expect(posted).toHaveLength(0);
+      expect(fixture.api().intents.snapshot()).toBeNull();
+
+      await act(async () =>
+        refreshedAvailability.resolve(json({ error: { code: 'SERVICE_UNAVAILABLE' } }, 503)),
+      );
+      expect(await screen.findByText(/Dịch vụ tạm thời chưa sẵn sàng/)).toBeVisible();
+      expect(screen.getByRole('button', { name: /Tiếp tục/ })).toBeDisabled();
+      expect(screen.getByText('Draft detail')).toBeInTheDocument();
+
+      await controls.click(screen.getByRole('button', { name: 'Thử lại' }));
+      await waitFor(() => expect(availabilityReads).toBe(3));
+      const latestSlot = await screen.findByRole('radio', { name: label });
+      if (slotStillAvailable) {
+        expect(latestSlot).toBeChecked();
+        expect(screen.getByRole('button', { name: /Tiếp tục/ })).toBeEnabled();
+      } else {
+        expect(screen.queryByRole('radio', { name: /08:00 – 08:30/ })).not.toBeInTheDocument();
+        expect(latestSlot).not.toBeChecked();
+        expect(screen.getByRole('button', { name: /Tiếp tục/ })).toBeDisabled();
+        expect(screen.getByText('Draft detail')).toBeInTheDocument();
+        await controls.click(latestSlot);
+        expect(screen.getByRole('button', { name: /Tiếp tục/ })).toBeEnabled();
+      }
+      await controls.click(screen.getByRole('button', { name: /Tiếp tục/ }));
+      await controls.click(screen.getByRole('button', { name: /Xác nhận đặt lịch/ }));
+      await waitFor(() => expect(router.push).toHaveBeenCalledWith('/booking/result?id=receipt'));
+      expect(posted).toHaveLength(1);
+      expect(JSON.parse(String(posted[0].body))).toEqual({
+        ...body,
+        starts_at: startsAt,
+        description: 'Draft detail',
+      });
+    },
+  );
+
+  it.each([
     {
       scenario: 'business midnight',
       rejectedDate: '19/10/2026',
@@ -499,6 +631,8 @@ describe('booking recovery boundaries', () => {
   it('keeps the review step and draft mounted during a same-context 422 refresh', async () => {
     const refreshedContext = Promise.withResolvers<Response>();
     let contextReads = 0;
+    let availabilityReads = 0;
+    const posted: RequestInit[] = [];
     const fixture = setup(
       vi.fn<typeof fetch>(async (path, init) => {
         const url = String(path);
@@ -525,14 +659,21 @@ describe('booking recovery boundaries', () => {
           });
         if (url.includes('/staff?'))
           return json({ items: [{ id: 's', name: 'Advisor' }], page: 1, page_size: 20, total: 1 });
-        if (url.includes('/availability?'))
+        if (url.includes('/availability?')) {
+          availabilityReads += 1;
           return json({
             date: '2026-10-19',
             timezone: context.timezone,
             configuration_revision: context.configuration_revision,
             slots: [{ starts_at: body.starts_at, ends_at: '2026-10-19T01:30:00Z' }],
           });
-        if (init?.method === 'POST') return json({ error: { code: 'VALIDATION_ERROR' } }, 422);
+        }
+        if (init?.method === 'POST') {
+          posted.push(init);
+          return posted.length === 1
+            ? json({ error: { code: 'VALIDATION_ERROR' } }, 422)
+            : json(receipt, 201);
+        }
         return json({ items: [], page: 1, page_size: 20, total: 0 });
       }),
     );
@@ -557,11 +698,15 @@ describe('booking recovery boundaries', () => {
       expect(screen.getByRole('button', { name: /Xác nhận đặt lịch/ })).toBeEnabled(),
     );
     expect(screen.getByText('BƯỚC 04')).toBeInTheDocument();
-    await controls.click(screen.getByRole('button', { name: '← Quay lại' }));
-    await controls.click(screen.getByRole('button', { name: '← Quay lại' }));
-    await controls.click(screen.getByRole('button', { name: '← Quay lại' }));
-    expect(screen.getByLabelText('Bạn muốn trao đổi về điều gì? *')).toHaveValue('Draft detail');
-    expect(fixture.api().intents.snapshot()).toBeNull();
+    await controls.click(screen.getByRole('button', { name: /Xác nhận đặt lịch/ }));
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith('/booking/result?id=receipt'));
+    expect(availabilityReads).toBe(1);
+    expect(posted).toHaveLength(2);
+    expect(posted.map((request) => JSON.parse(String(request.body)))).toEqual([
+      { ...body, description: 'Draft detail' },
+      { ...body, description: 'Draft detail' },
+    ]);
+    expect(fixture.api().intents.snapshot()).toMatchObject({ phase: 'confirmed', receipt });
   });
 
   it('reloads availability after timezone changes while retaining an in-range date', async () => {
