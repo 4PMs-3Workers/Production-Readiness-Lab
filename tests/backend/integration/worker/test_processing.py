@@ -3,7 +3,7 @@ from uuid import uuid4
 from zoneinfo import ZoneInfo
 
 import pytest
-from sqlalchemy import event, select
+from sqlalchemy import event, select, text
 from tests.backend.integration.worker.helpers import add_proposal, side_effect_counts
 
 from app.models import Appointment, AuditEvent, ChangeProposal, Notification, User
@@ -157,18 +157,44 @@ async def test_superseded_candidate_never_expires_its_new_pending_successor(work
         assert successor.status == "PENDING" and row.status == "CHANGE_PENDING"
 
 
+@pytest.mark.parametrize("query_delay", [0.0, 1.25])
 async def test_system_expiry_does_not_need_active_participants_or_an_interactive_session(
     worker_env,
+    monkeypatch,
+    query_delay,
 ):
     env = worker_env
-    identifier, _ = await add_proposal(env)
+    identifier, appointment_id = await add_proposal(env)
     async with env.factory.begin() as db:
         for account_id in (env.student_id, env.staff_id):
             row = await db.get(User, account_id)
             assert row
             row.is_active, row.role = False, "ADMIN"
-    assert (await process(env, identifier)).outcome == Outcome.EXPIRED
-    assert (await process(env, uuid4())).outcome == Outcome.NOOP
+    original_clock = users.utc_now
+
+    async def delayed_clock(db):
+        # Exercise real SQL latency; this correctness test does not enforce an SLO.
+        if query_delay:
+            await db.execute(text("SELECT SLEEP(:delay)"), {"delay": query_delay})
+        return await original_clock(db)
+
+    monkeypatch.setattr(users, "utc_now", delayed_clock)
+    result = await process(env, identifier)
+    assert result.outcome == Outcome.EXPIRED and result.reason is None, result
+    assert await side_effect_counts(env) == (1, 2)
+    async with env.factory() as db:
+        proposal = await db.get(ChangeProposal, identifier)
+        appointment = await db.get(Appointment, appointment_id)
+        assert proposal and appointment
+        assert proposal.status == "EXPIRED" and proposal.resolved_by is None
+        assert appointment.status == "CANCELLED" and appointment.cancelled_by is None
+        assert proposal.resolved_at == appointment.cancelled_at
+        assert appointment.cancel_reason == "CHANGE_PROPOSAL_EXPIRED"
+    repeated = await process(env, identifier)
+    assert repeated.outcome == Outcome.NOOP and repeated.reason is None, repeated
+    missing = await process(env, uuid4())
+    assert missing.outcome == Outcome.NOOP and missing.reason is None, missing
+    assert await side_effect_counts(env) == (1, 2)
 
 
 async def test_shared_lock_order_and_database_clock_after_all_business_locks(worker_env):

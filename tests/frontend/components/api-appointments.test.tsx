@@ -64,6 +64,30 @@ function renderDetail(fetcher: typeof fetch) {
 }
 
 describe('appointment status filter', () => {
+  it.each([renderHistory, renderDetail])(
+    'preserves nonzero seconds in saved student views',
+    async (renderView) => {
+      const precise = {
+        ...appointment,
+        starts_at: '2026-10-18T18:00:30Z',
+        ends_at: '2026-10-18T18:30:45Z',
+      };
+      renderView(
+        vi.fn<typeof fetch>(async (path) => {
+          const url = String(path);
+          if (url.endsWith('/auth/me')) return json(user);
+          if (url.endsWith('/booking-context')) return json(context);
+          if (url.endsWith('/appointments/appointment-a')) return json(precise);
+          if (url.includes('/appointments?'))
+            return json({ items: [precise], page: 1, page_size: 20, total: 1 });
+          throw new Error(`Unexpected request: ${url}`);
+        }),
+      );
+      expect(await screen.findByText(/01:00:30 – 01:30:45/)).toBeVisible();
+      expect(screen.getByText('19/10/2026')).toBeVisible();
+    },
+  );
+
   it('filters saved appointments, resets page two and recovers from an empty result', async () => {
     const items = Array.from({ length: 24 }, (_, index) => ({
       ...appointment,
