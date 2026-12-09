@@ -4,6 +4,7 @@ export interface ReadabilityRow {
   class: string;
   size: number;
   color: string;
+  foreground: number[];
   background: number[];
   ratio: number;
   clipped: boolean;
@@ -46,14 +47,40 @@ export function measureReadability(): ReadabilityMeasurements {
       return !screenReaderOnly && style.visibility !== 'hidden' && Number(style.opacity) !== 0;
     });
   };
-  const backgroundFor = (el: Element) => {
-    let background = [255, 255, 255];
-    for (const node of ancestors(el)) {
-      const color = rgb(getComputedStyle(node).backgroundColor);
-      const alpha = color[3] ?? 1;
-      background = background.map((channel, index) => channel * (1 - alpha) + color[index] * alpha);
+  const over = (foreground: number[], background: number[]) => {
+    const frontAlpha = foreground[3] ?? 1;
+    const backAlpha = background[3] ?? 1;
+    const alpha = frontAlpha + backAlpha * (1 - frontAlpha);
+    return [
+      ...[0, 1, 2].map((index) =>
+        alpha === 0
+          ? 0
+          : (foreground[index] * frontAlpha + background[index] * backAlpha * (1 - frontAlpha)) /
+            alpha,
+      ),
+      alpha,
+    ];
+  };
+  const colorsFor = (el: Element, color: number[], pseudoOpacity: number) => {
+    let foreground = [...color.slice(0, 3), (color[3] ?? 1) * pseudoOpacity];
+    let background = [0, 0, 0, 0];
+    // Paint two pixels: text and adjacent background. Each ancestor first paints
+    // its child onto its own background, then fades that entire group once.
+    // Multiplying text alpha alone misses faded backgrounds and nested groups.
+    for (const node of ancestors(el).reverse()) {
+      const style = getComputedStyle(node);
+      const paint = rgb(style.backgroundColor);
+      foreground = over(foreground, paint);
+      background = over(background, paint);
+      const opacity = Number(style.opacity);
+      foreground[3] *= opacity;
+      background[3] *= opacity;
     }
-    return background;
+    const canvas = [255, 255, 255, 1];
+    return {
+      foreground: over(foreground, canvas).slice(0, 3),
+      background: over(background, canvas).slice(0, 3),
+    };
   };
   const clippingFor = (el: Element, fragments: Box[], contentBox?: Box) => {
     const clipping = new Set<string>();
@@ -98,11 +125,10 @@ export function measureReadability(): ReadabilityMeasurements {
     kind: ReadabilityRow['kind'],
     contentBox?: Box,
   ) => {
-    const background = backgroundFor(el);
-    const color = rgb(style.color);
-    const alpha = (color[3] ?? 1) * Number(style.opacity);
-    const foreground = background.map(
-      (channel, index) => channel * (1 - alpha) + color[index] * alpha,
+    const { foreground, background } = colorsFor(
+      el,
+      rgb(style.color),
+      kind === 'placeholder' ? Number(style.opacity) : 1,
     );
     const lights = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
     const clipping = clippingFor(el, fragments, contentBox);
@@ -112,6 +138,7 @@ export function measureReadability(): ReadabilityMeasurements {
       class: el.getAttribute('class') ?? '',
       size: parseFloat(style.fontSize),
       color: style.color,
+      foreground,
       background,
       ratio: (lights[0] + 0.05) / (lights[1] + 0.05),
       clipped: clipping.length > 0,

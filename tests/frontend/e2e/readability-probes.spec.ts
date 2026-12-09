@@ -105,3 +105,109 @@ test('accepts readable wrapped placeholders and excludes hidden or inapplicable 
   ).toEqual(['Readable helper', 'A sufficiently long helper can wrap across multiple lines.']);
   expect(measurements.rows.some((row) => row.text === 'Accessible label')).toBe(false);
 });
+
+for (const scenario of [
+  { name: 'opaque positive control', content: '<div><span>Nested text</span></div>', ratio: 21 },
+  {
+    name: 'direct opacity control',
+    content: '<div><span style="opacity:0.3">Nested text</span></div>',
+    ratio: 2.1084827955159264,
+  },
+  {
+    name: 'parent group opacity',
+    content: '<div style="opacity:0.3"><span>Nested text</span></div>',
+    ratio: 2.1084827955159264,
+  },
+  {
+    name: 'two ancestor groups',
+    content:
+      '<div style="opacity:0.5"><div style="opacity:0.6"><span>Nested text</span></div></div>',
+    ratio: 2.1084827955159264,
+  },
+  {
+    name: 'element and ancestor opacity counted once each',
+    content: '<div style="opacity:0.5"><span style="opacity:0.6">Nested text</span></div>',
+    ratio: 2.1084827955159264,
+  },
+  {
+    name: 'alpha text color within an ancestor group',
+    content:
+      '<div style="opacity:0.6"><span style="color:rgba(0,0,0,0.5)">Nested text</span></div>',
+    ratio: 2.1084827955159264,
+  },
+  {
+    name: 'alpha background within an ancestor group',
+    content:
+      '<div style="opacity:0.6;background:rgba(0,0,0,0.5);color:white"><span>Nested text</span></div>',
+    ratio: 2.1084827955159264,
+    foreground: 255,
+    background: 178.5,
+  },
+  {
+    name: 'readable translucent white background on black',
+    content: '<div style="opacity:0.9;background:white"><span>Nested text</span></div>',
+    css: 'body { background:black; }',
+    ratio: 16.748245787912346,
+    foreground: 0,
+    background: 229.5,
+  },
+  {
+    name: 'faded white background on black',
+    content: '<div style="opacity:0.3;background:white"><span>Nested text</span></div>',
+    css: 'body { background:black; }',
+    ratio: 2.4647791175681086,
+    foreground: 0,
+    background: 76.5,
+  },
+  {
+    name: 'faded black background on white',
+    content: '<div style="opacity:0.3;background:black;color:white"><span>Nested text</span></div>',
+    ratio: 2.1084827955159264,
+    foreground: 255,
+    background: 178.5,
+  },
+  {
+    name: 'nested groups with different backgrounds',
+    content:
+      '<div style="opacity:0.5;background:black"><span style="opacity:0.6;background:white">Nested text</span></div>',
+    ratio: 2.4762328236471705,
+    foreground: 127.5,
+    background: 204,
+  },
+]) {
+  test(`composites ${scenario.name}`, async ({ page }) => {
+    await page.setContent(
+      documentWith(scenario.content, `body { color:black;font-size:16px; } ${scenario.css ?? ''}`),
+    );
+    const measurements = await page.evaluate(measureReadability);
+    const rows = measurements.rows.filter((row) => row.text === 'Nested text');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].ratio).toBeCloseTo(scenario.ratio, 4);
+    if (scenario.foreground !== undefined)
+      for (const channel of rows[0].foreground) expect(channel).toBeCloseTo(scenario.foreground, 6);
+    if (scenario.background !== undefined)
+      for (const channel of rows[0].background) expect(channel).toBeCloseTo(scenario.background, 6);
+    if (scenario.ratio < 4.5) await expect(expectReadableText(page)).rejects.toThrow();
+    else await expectReadableText(page);
+  });
+}
+
+for (const scenario of [
+  { name: 'ancestor opacity', parent: 0.3, control: 1, placeholder: 1 },
+  { name: 'pseudo-element and ancestor opacity', parent: 0.6, control: 1, placeholder: 0.5 },
+  { name: 'control and ancestor opacity', parent: 0.6, control: 0.5, placeholder: 1 },
+]) {
+  test(`composites placeholder ${scenario.name}`, async ({ page }) => {
+    await page.setContent(
+      documentWith(
+        `<div style="opacity:${scenario.parent}"><input style="opacity:${scenario.control}" placeholder="Nested placeholder"></div>`,
+        `input::placeholder { color:black;opacity:${scenario.placeholder}; }`,
+      ),
+    );
+    const measurements = await page.evaluate(measureReadability);
+    const rows = measurements.rows.filter((row) => row.kind === 'placeholder');
+    expect(rows).toHaveLength(1);
+    expect(rows[0].ratio).toBeCloseTo(2.1084827955159264, 4);
+    await expect(expectReadableText(page)).rejects.toThrow();
+  });
+}
