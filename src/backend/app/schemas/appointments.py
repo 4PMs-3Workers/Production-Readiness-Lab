@@ -1,6 +1,7 @@
 """Strict public appointment request and immutable creation receipt schemas."""
 
-from datetime import UTC
+import re
+from datetime import UTC, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -8,6 +9,7 @@ from pydantic import (
     AfterValidator,
     AwareDatetime,
     BaseModel,
+    BeforeValidator,
     ConfigDict,
     Field,
     StringConstraints,
@@ -15,6 +17,22 @@ from pydantic import (
 )
 
 from app.schemas.common import PaginationParams, UtcTimestamp
+
+_BOOKING_TIMESTAMP = re.compile(
+    r"\d{4}-\d{2}-\d{2}[Tt]\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:[Zz]|[+-]\d{2}:\d{2})"
+)
+
+
+def _require_booking_timestamp(value: object) -> object:
+    """Accept RFC 3339 letter case without numeric coercion or precision loss."""
+    if isinstance(value, datetime):
+        return value
+    if not isinstance(value, str) or not _BOOKING_TIMESTAMP.fullmatch(value):
+        raise ValueError("Expected an offset-bearing timestamp with microsecond precision")
+    return value
+
+
+BookingTimestamp = Annotated[AwareDatetime, BeforeValidator(_require_booking_timestamp)]
 
 
 def _reject_blank_key(value: str) -> str:
@@ -32,11 +50,15 @@ AppointmentStatus = Literal["UPCOMING", "CHANGE_PENDING", "CANCELLED", "COMPLETE
 
 
 class AppointmentCreateRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", strict=True)
 
-    purpose_id: UUID
-    staff_id: UUID
-    starts_at: AwareDatetime
+    # JSON represents UUIDs and timestamps as strings; other input stays strict.
+    purpose_id: UUID = Field(strict=False)
+    staff_id: UUID = Field(strict=False)
+    starts_at: BookingTimestamp = Field(
+        strict=False,
+        description="ISO 8601 timestamp with an explicit offset and at most six fractional digits.",
+    )
     description: str | None = Field(default=None, max_length=2000)
 
     @field_validator("starts_at")

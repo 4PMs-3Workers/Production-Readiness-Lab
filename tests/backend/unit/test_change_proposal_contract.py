@@ -1,5 +1,6 @@
 """Proposal wire validation and durable intent identity are independent of database time."""
 
+from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
@@ -34,13 +35,38 @@ BODY = {
         {"proposed_location": 12},
         {"proposed_location": "x" * 501},
         {"proposed_starts_at": 1792720800},
+        {"proposed_starts_at": 1792720800.0},
+        {"proposed_starts_at": 1792720800000},
+        {"proposed_starts_at": "1792720800"},
+        {"proposed_starts_at": "1792720800.0"},
+        {"proposed_starts_at": "2026-10-23t02:00:00Z"},
+        {"proposed_starts_at": "2026-10-23T02:00:00z"},
+        {"proposed_starts_at": "2026-10-23t02:00:00z"},
         {"proposed_starts_at": "2026-10-23T09:00:00"},
         {"proposed_starts_at": "2026-10-23T02:00:00.1234567Z"},
+        {"proposed_starts_at": "2026-10-23t02:00:00.1234567z"},
     ],
 )
 def test_strict_proposal_wire_contract(changes):
     with pytest.raises(ValidationError):
         ProposalCreateRequest.model_validate(BODY | changes)
+
+
+@pytest.mark.parametrize(
+    "starts_at,microsecond",
+    [
+        ("2026-10-23T02:00:00Z", 0),
+        ("2026-10-23T09:00:00+07:00", 0),
+        ("2026-10-23T02:00:00.123456Z", 123456),
+    ],
+)
+def test_proposal_accepts_uppercase_offset_timestamps_with_microsecond_precision(
+    starts_at, microsecond
+):
+    proposal = ProposalCreateRequest.model_validate(BODY | {"proposed_starts_at": starts_at})
+    assert proposal.proposed_starts_at == datetime(
+        2026, 10, 23, 2, 0, microsecond=microsecond, tzinfo=UTC
+    )
 
 
 @pytest.mark.parametrize("missing", list(BODY))

@@ -200,23 +200,40 @@ async def test_same_key_with_different_content_is_an_idempotency_conflict(
     assert await _row_count(env.factory, Notification) == 2
 
 
-async def test_inactive_purpose_staff_or_acceptance_is_rechecked_under_locks(
-    booking_env, booking_service_settings
+@pytest.mark.parametrize(
+    "ineligible",
+    ["purpose", "staff", "acceptance", "student", "student_role", "staff_role"],
+)
+async def test_each_eligibility_condition_is_rechecked_under_locks(
+    booking_env, booking_service_settings, ineligible
 ):
     env, _, start = booking_env
     async with env.factory.begin() as db:
         purpose = await db.get(Purpose, env.purpose_id)
         staff = await db.get(User, env.staff_id)
+        student = await db.get(User, env.student_id)
         association = await db.get(StaffPurpose, (env.staff_id, env.purpose_id))
         assert purpose is not None and staff is not None and association is not None
-        purpose.is_active = False
-        staff.is_active = False
-        association.is_accepting = False
+        assert student is not None
+        if ineligible == "purpose":
+            purpose.is_active = False
+        elif ineligible == "staff":
+            staff.is_active = False
+        elif ineligible == "acceptance":
+            association.is_accepting = False
+        elif ineligible == "student":
+            student.is_active = False
+        elif ineligible == "student_role":
+            student.role = "STAFF"
+        else:
+            staff.role = "STUDENT"
 
+    # The supplied auth context predates the account changes; DB state must win.
     with pytest.raises(AppError) as caught:
         await _create(env, _payload(env, start), booking_service_settings)
     assert (caught.value.status_code, caught.value.code) == (404, "NOT_FOUND")
-    assert await _row_count(env.factory, Appointment) == 0
+    for model in (Appointment, AuditEvent, Notification):
+        assert await _row_count(env.factory, model) == 0
 
 
 async def test_required_description_is_checked_against_current_purpose(

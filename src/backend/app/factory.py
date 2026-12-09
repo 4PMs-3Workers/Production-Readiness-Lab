@@ -24,6 +24,7 @@ from app.core.database import create_database_engine
 from app.core.login_throttle import LoginThrottle
 from app.core.passwords import PasswordPolicy, PasswordService
 from app.core.request_context import RequestIdMiddleware, TrustedGatewayMiddleware
+from app.core.response_policy import requires_request_deadline
 from app.observability.database import attach_database
 from app.observability.http import (
     new_trace_id,
@@ -55,8 +56,13 @@ class SanitizedFastAPI(FastAPI):
             await super().__call__(scope, receive, send)
             return
 
+        request_started_at = asyncio.get_running_loop().time()
         started_at = perf_counter()
         state = scope.setdefault("state", {})
+        if requires_request_deadline(scope):
+            # Synchronous route expansion spends the same budget as database work.
+            deadline = request_started_at + self.state.settings.request_timeout_seconds
+            state["request_deadline"] = min(state.get("request_deadline", deadline), deadline)
         route = resolve_route(
             scope,
             self.router.routes,
