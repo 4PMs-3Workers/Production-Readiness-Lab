@@ -33,6 +33,8 @@ const context: BookingContext = {
   businessDate: '2026-10-13',
   minBookingDate: '2026-10-14',
   maxBookingDate: '2026-10-20',
+  serviceWeekdays: [1, 2, 3, 4, 5, 6, 7],
+  configurationRevision: '2026-10-13T09:08:07.123456Z',
 };
 
 function completedDraft(selectedPurpose = purpose) {
@@ -192,6 +194,8 @@ describe('booking draft rules', () => {
       timezone: 'America/Los_Angeles',
       minBookingDate: '2026-10-15',
       maxBookingDate: '2026-10-25',
+      serviceWeekdays: [1, 2, 3, 4, 5, 6, 7],
+      configurationRevision: '2026-10-14T09:08:07.123456Z',
     };
     const state = bookingReducer(review, { type: 'contextChanged', previous: context, next });
     expect(state).toEqual({
@@ -209,6 +213,32 @@ describe('booking draft rules', () => {
     const next: BookingContext = { ...context, timezone: 'America/Los_Angeles' };
     const state = bookingReducer(review, { type: 'contextChanged', previous: context, next });
     expect(state).toEqual({
+      step: 2,
+      selection: { ...review.selection, slot: null },
+    });
+  });
+
+  it('requires the student to choose again when a refreshed weekly schedule closes their date', () => {
+    const review = completedDraft(other);
+    const next: BookingContext = {
+      ...context,
+      serviceWeekdays: [1, 2],
+      configurationRevision: '2026-10-14T09:08:07.123457Z',
+    };
+    const state = bookingReducer(review, { type: 'contextChanged', previous: context, next });
+    expect(state).toEqual({
+      step: 2,
+      selection: { ...review.selection, date: '', slot: null },
+    });
+  });
+
+  it('clears a previously loaded slot when the configuration revision changes', () => {
+    const review = completedDraft();
+    const next: BookingContext = {
+      ...context,
+      configurationRevision: '2026-10-14T09:08:07.123457Z',
+    };
+    expect(bookingReducer(review, { type: 'contextChanged', previous: context, next })).toEqual({
       step: 2,
       selection: { ...review.selection, slot: null },
     });

@@ -38,7 +38,12 @@ describe('appointment whole-second presentation', () => {
     ['UTC', '01:00:30 – 01:30:45'],
     ['Asia/Ho_Chi_Minh', '08:00:30 – 08:30:45'],
   ])('keeps slot accessible labels and confirmation seconds in %s', async (timezone, label) => {
-    api.slots.mockResolvedValue([slot]);
+    api.slots.mockResolvedValue({
+      date: slot.date,
+      timezone,
+      configurationRevision: '2026-10-27T09:08:07.123456Z',
+      slots: [slot],
+    });
     const onSlot = vi.fn();
     const controls = userEvent.setup();
     render(
@@ -51,6 +56,8 @@ describe('appointment whole-second presentation', () => {
             businessDate: '2026-10-27',
             minBookingDate: '2026-10-28',
             maxBookingDate: '2026-11-03',
+            serviceWeekdays: [1, 2, 3, 4, 5],
+            configurationRevision: '2026-10-27T09:08:07.123456Z',
           }}
           onDate={vi.fn()}
           onSlot={onSlot}

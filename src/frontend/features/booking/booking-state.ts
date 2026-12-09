@@ -1,4 +1,5 @@
 import { isBusinessDate } from '@/lib/business-time';
+import { isServiceDate, sameCalendarContext } from '@/lib/service-calendar';
 import type { BookingContext } from '@/types/api';
 import type { AvailableSlot, Purpose, Staff } from '@/types/booking';
 
@@ -22,6 +23,7 @@ export type BookingAction =
   | { type: 'staffSelected'; purposeId: string; staff: Staff }
   | { type: 'dateSelected'; purposeId: string; staffId: string; date: string }
   | { type: 'slotSelected'; slot: AvailableSlot }
+  | { type: 'slotInvalidated' }
   | { type: 'stepChanged'; step: number }
   | { type: 'bookingConflict' }
   | { type: 'contextChanged'; previous: BookingContext; next: BookingContext }
@@ -110,6 +112,8 @@ export function bookingReducer(state: BookingState, action: BookingAction): Book
             selection: { ...selection, slot: action.slot },
           }
         : state;
+    case 'slotInvalidated':
+      return selection.slot ? { ...state, selection: { ...selection, slot: null } } : state;
     case 'stepChanged':
       return action.step <= state.step + 1 && canVisitStep(selection, action.step)
         ? { ...state, step: action.step }
@@ -120,17 +124,8 @@ export function bookingReducer(state: BookingState, action: BookingAction): Book
         selection: { ...selection, slot: null },
       };
     case 'contextChanged': {
-      const changed =
-        action.previous.timezone !== action.next.timezone ||
-        action.previous.minBookingDate !== action.next.minBookingDate ||
-        action.previous.maxBookingDate !== action.next.maxBookingDate;
-      if (!changed) return state;
-      const date =
-        isBusinessDate(selection.date) &&
-        selection.date >= action.next.minBookingDate &&
-        selection.date <= action.next.maxBookingDate
-          ? selection.date
-          : '';
+      if (sameCalendarContext(action.previous, action.next)) return state;
+      const date = isServiceDate(selection.date, action.next) ? selection.date : '';
       return {
         step: selection.staff ? 2 : selection.purpose ? 1 : 0,
         selection: { ...selection, date, slot: null },

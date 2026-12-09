@@ -45,6 +45,15 @@ async def get_availability(
             setting = await availability.read_settings(db)
             if setting is None:
                 raise AvailabilityConfigurationError("Availability settings are missing")
+            configuration_revision = setting.updated_at
+            if (
+                configuration_revision is None
+                or configuration_revision.tzinfo is None
+                or configuration_revision.utcoffset() is None
+            ):
+                raise AvailabilityConfigurationError(
+                    "Availability configuration revision is invalid"
+                )
             policy = AvailabilityPolicy(
                 timezone=setting.timezone,
                 start_step_minutes=setting.start_step_minutes,
@@ -90,6 +99,7 @@ async def get_availability(
             response = AvailabilityResponse(
                 date=query.date,
                 timezone=policy.timezone,
+                configuration_revision=UtcTimestamp(configuration_revision),
                 slots=[
                     AvailableSlot(
                         starts_at=UtcTimestamp(slot.starts_at),

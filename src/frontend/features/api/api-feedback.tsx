@@ -7,10 +7,12 @@ export function ApiFeedback({
   loading,
   message,
   retry,
+  retryLabel,
 }: {
   loading?: boolean;
   message?: string;
   retry?: () => void;
+  retryLabel?: string;
 }) {
   const alert = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -26,7 +28,7 @@ export function ApiFeedback({
       <p>{loading ? 'Đang tải dữ liệu…' : (message ?? 'Hiện chưa có lựa chọn phù hợp.')}</p>
       {retry && (
         <button type="button" className={styles.secondaryButton} onClick={retry}>
-          Thử lại
+          {retryLabel ?? 'Thử lại'}
         </button>
       )}
     </div>

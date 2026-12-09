@@ -55,6 +55,8 @@ function renderInbox() {
         business_date: '2026-10-22',
         min_booking_date: '2026-10-23',
         max_booking_date: '2026-11-22',
+        service_weekdays: [1, 2, 3, 4, 5, 6, 7],
+        configuration_revision: '2026-10-22T09:08:07.123456Z',
       });
     if (url.includes('/notifications?')) {
       const ownerAtRequest = cookieOwner;

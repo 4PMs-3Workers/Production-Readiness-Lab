@@ -103,6 +103,8 @@ describe('API-dependent resources', () => {
             businessDate: '2026-10-17',
             minBookingDate: '2026-10-18',
             maxBookingDate: '2026-10-24',
+            serviceWeekdays: [1, 2, 3, 4, 5, 6, 7],
+            configurationRevision: '2026-10-17T08:07:06.123456Z',
           }}
           refresh={0}
           onDate={() => {}}
@@ -136,6 +138,8 @@ describe('API-dependent resources', () => {
             businessDate: '2026-10-17',
             minBookingDate: '2026-10-18',
             maxBookingDate: '2026-11-16',
+            serviceWeekdays: [1, 2, 3, 4, 5, 6, 7],
+            configurationRevision: '2026-10-17T08:07:06.123456Z',
           }}
           refresh={0}
           onDate={onDate}
@@ -173,6 +177,8 @@ describe('API-dependent resources', () => {
         businessDate: '2026-10-17',
         minBookingDate: '2026-10-18',
         maxBookingDate: '2026-11-16',
+        serviceWeekdays: [1, 2, 3, 4, 5, 6, 7],
+        configurationRevision: '2026-10-17T08:07:06.123456Z',
       },
       refresh: 0,
       onDate: () => {},
@@ -195,6 +201,8 @@ describe('API-dependent resources', () => {
             ...firstProps.context,
             minBookingDate: '2026-10-20',
             maxBookingDate: '2026-10-28',
+            serviceWeekdays: [1, 2, 3, 4, 5, 6, 7],
+            configurationRevision: '2026-10-19T08:07:06.123456Z',
             timezone: 'America/Los_Angeles',
           }}
         />
@@ -202,5 +210,131 @@ describe('API-dependent resources', () => {
     );
     expect(await screen.findByRole('radio', { name: '20/10/2026' })).toBeVisible();
     expect(screen.queryByRole('radio', { name: '10/11/2026' })).not.toBeInTheDocument();
+  });
+
+  it('disables closed weekdays and chooses the first configured service date', async () => {
+    const services = new ApiServices(vi.fn<typeof fetch>(async () => Response.json(user)));
+    const onDate = vi.fn();
+    render(
+      <ApiProvider services={services}>
+        <ApiDateStep
+          selection={{
+            purpose,
+            staff: { id: 's', displayName: 'Advisor' },
+            date: '',
+            slot: null,
+            description: '',
+          }}
+          context={{
+            timezone: 'Asia/Ho_Chi_Minh',
+            businessDate: '2026-10-17',
+            minBookingDate: '2026-10-18',
+            maxBookingDate: '2026-10-24',
+            serviceWeekdays: [2],
+            configurationRevision: '2026-10-17T08:07:06.123456Z',
+          }}
+          refresh={0}
+          onDate={onDate}
+          onSlot={() => {}}
+          onContextRefresh={() => {}}
+        />
+      </ApiProvider>,
+    );
+
+    expect(screen.getByRole('radio', { name: /18\/10\/2026.*Không phục vụ/ })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: '20/10/2026' })).toBeEnabled();
+    expect(screen.getAllByText('Không phục vụ', { exact: true })).toHaveLength(6);
+    expect(onDate).toHaveBeenCalledWith('2026-10-20');
+  });
+
+  it('does not request availability when no configured service date is in the horizon', async () => {
+    const fetcher = vi.fn<typeof fetch>(async () => Response.json(user));
+    const services = new ApiServices(fetcher);
+    const onContextRefresh = vi.fn();
+    const controls = userEvent.setup();
+    render(
+      <ApiProvider services={services}>
+        <ApiDateStep
+          selection={{
+            purpose,
+            staff: { id: 's', displayName: 'Advisor' },
+            date: '',
+            slot: null,
+            description: '',
+          }}
+          context={{
+            timezone: 'Asia/Ho_Chi_Minh',
+            businessDate: '2026-10-17',
+            minBookingDate: '2026-10-18',
+            maxBookingDate: '2026-10-24',
+            serviceWeekdays: [],
+            configurationRevision: '2026-10-17T08:07:06.123456Z',
+          }}
+          refresh={0}
+          onDate={() => {}}
+          onSlot={() => {}}
+          onContextRefresh={onContextRefresh}
+        />
+      </ApiProvider>,
+    );
+
+    expect(
+      await screen.findByText(
+        'Hiện không có ngày phục vụ trong khoảng được phép đặt. Hãy cập nhật lịch phục vụ để kiểm tra thông tin mới nhất.',
+      ),
+    ).toBeInTheDocument();
+    await controls.click(screen.getByRole('button', { name: 'Cập nhật lịch phục vụ' }));
+    expect(onContextRefresh).toHaveBeenCalledOnce();
+    expect(fetcher.mock.calls.some(([path]) => String(path).includes('/availability?'))).toBe(
+      false,
+    );
+  });
+
+  it('asks for a context refresh when the availability snapshot revision is stale', async () => {
+    const fetcher = vi.fn<typeof fetch>(async (path) => {
+      if (String(path).includes('/availability?'))
+        return Response.json({
+          date: '2026-10-20',
+          timezone: 'Asia/Ho_Chi_Minh',
+          configuration_revision: '2026-10-17T08:07:06.123455Z',
+          slots: [{ starts_at: '2026-10-20T01:00:00Z', ends_at: '2026-10-20T01:45:00Z' }],
+        });
+      return Response.json(user);
+    });
+    const services = new ApiServices(fetcher);
+    const onContextRefresh = vi.fn();
+    render(
+      <ApiProvider services={services}>
+        <ApiDateStep
+          selection={{
+            purpose,
+            staff: { id: 's', displayName: 'Advisor' },
+            date: '2026-10-20',
+            slot: null,
+            description: '',
+          }}
+          context={{
+            timezone: 'Asia/Ho_Chi_Minh',
+            businessDate: '2026-10-17',
+            minBookingDate: '2026-10-18',
+            maxBookingDate: '2026-10-24',
+            serviceWeekdays: [2],
+            configurationRevision: '2026-10-17T08:07:06.123456Z',
+          }}
+          refresh={0}
+          onDate={() => {}}
+          onSlot={() => {}}
+          onContextRefresh={onContextRefresh}
+        />
+      </ApiProvider>,
+    );
+
+    expect(
+      await screen.findByText(
+        'Lịch phục vụ đã thay đổi. Hãy cập nhật lịch phục vụ để xem giờ mới nhất.',
+      ),
+    ).toBeInTheDocument();
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Cập nhật lịch phục vụ' }));
+    expect(onContextRefresh).toHaveBeenCalledOnce();
   });
 });

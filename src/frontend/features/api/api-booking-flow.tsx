@@ -10,6 +10,7 @@ import { ApiPurposeStep, ApiStaffStep, ApiDateStep } from './api-booking-fields'
 import { useBookingContext } from './use-booking-context';
 import { ApiError, errorMessage } from '@/services/api/errors';
 import { formatTimeZoneLabel } from '@/lib/business-time';
+import { sameCalendarContext } from '@/lib/service-calendar';
 import {
   bookingReducer,
   initialBookingState,
@@ -31,19 +32,13 @@ interface OwnedDraft {
   readonly state: BookingState;
   readonly context?: BookingContext;
   readonly slotRefresh: number;
+  readonly contextEpoch: number;
+  readonly dateSelectionRequired: boolean;
 }
 
 type OwnedEvent =
   | { readonly owner: string; readonly action: BookingAction }
   | { readonly owner: string; readonly context: BookingContext };
-
-function sameContextBounds(left: BookingContext, right: BookingContext): boolean {
-  return (
-    left.timezone === right.timezone &&
-    left.minBookingDate === right.minBookingDate &&
-    left.maxBookingDate === right.maxBookingDate
-  );
-}
 
 function reduceOwnedDraft(current: OwnedDraft | null, event: OwnedEvent): OwnedDraft {
   const sameOwner = current?.owner === event.owner;
@@ -56,24 +51,39 @@ function reduceOwnedDraft(current: OwnedDraft | null, event: OwnedEvent): OwnedD
       ...(sameOwner && current.context ? { context: current.context } : {}),
       slotRefresh:
         (sameOwner ? current.slotRefresh : 0) + (event.action.type === 'bookingConflict' ? 1 : 0),
+      contextEpoch: sameOwner ? current.contextEpoch : 0,
+      dateSelectionRequired:
+        event.action.type === 'dateSelected' ||
+        event.action.type === 'staffSelected' ||
+        event.action.type === 'purposeSelected' ||
+        event.action.type === 'reset'
+          ? false
+          : sameOwner && current.dateSelectionRequired,
     };
   }
 
   const previousContext = sameOwner ? current.context : undefined;
   const contextChanged =
-    previousContext !== undefined && !sameContextBounds(previousContext, event.context);
+    previousContext !== undefined && !sameCalendarContext(previousContext, event.context);
+  const nextState =
+    contextChanged && previousContext
+      ? bookingReducer(currentState, {
+          type: 'contextChanged',
+          previous: previousContext,
+          next: event.context,
+        })
+      : currentState;
+  const selectedDateClosed =
+    contextChanged && Boolean(currentState.selection.date) && !nextState.selection.date;
   return {
     owner: event.owner,
-    state:
-      contextChanged && previousContext
-        ? bookingReducer(currentState, {
-            type: 'contextChanged',
-            previous: previousContext,
-            next: event.context,
-          })
-        : currentState,
+    state: nextState,
     context: event.context,
-    slotRefresh: (sameOwner ? current.slotRefresh : 0) + (contextChanged ? 1 : 0),
+    slotRefresh:
+      (sameOwner ? current.slotRefresh : 0) +
+      (previousContext !== undefined && previousContext !== event.context ? 1 : 0),
+    contextEpoch: (sameOwner ? current.contextEpoch : 0) + Number(contextChanged),
+    dateSelectionRequired: (sameOwner && current.dateSelectionRequired) || selectedDateClosed,
   };
 }
 
@@ -99,6 +109,9 @@ export function ApiBookingFlow() {
   }>({ owner: '', value: null });
   const selectionState = ownedDraft?.owner === owner ? ownedDraft.state : initialBookingState;
   const slotRefresh = ownedDraft?.owner === owner ? ownedDraft.slotRefresh : 0;
+  const dateSelectionRequired =
+    ownedDraft?.owner === owner ? ownedDraft.dateSelectionRequired : false;
+  const contextEpoch = ownedDraft?.owner === owner ? ownedDraft.contextEpoch : 0;
   const currentError = errorOwner === owner ? flowError : null;
   const dispatch = useCallback(
     (action: BookingAction) => dispatchOwned({ owner, action }),
@@ -106,22 +119,44 @@ export function ApiBookingFlow() {
   );
   const setError = useCallback((value: unknown) => setOwnedError({ owner, value }), [owner]);
   const context = contextState.data;
+  const selection = selectionState.selection;
+  const currentSlotKey =
+    context && selection.purpose && selection.staff && selection.date
+      ? JSON.stringify([
+          selection.purpose.id,
+          selection.staff.id,
+          selection.date,
+          context.timezone,
+          context.configurationRevision,
+          contextEpoch,
+        ])
+      : '';
+  const [validatedSlotKey, setValidatedSlotKey] = useState('');
+  const slotIsCurrent = Boolean(currentSlotKey && validatedSlotKey === currentSlotKey);
+  const onAvailabilityValidation = useCallback(
+    (key: string, isCurrent: boolean) => {
+      if (key !== currentSlotKey) return;
+      setValidatedSlotKey(isCurrent ? key : '');
+    },
+    [currentSlotKey],
+  );
+  const onSlotInvalidated = useCallback(() => dispatch({ type: 'slotInvalidated' }), [dispatch]);
+  const resetSlotValidation = useCallback(() => setValidatedSlotKey(''), []);
   const contextReady =
     contextState.status === 'success' &&
     ownedDraft?.owner === owner &&
     ownedDraft.context !== undefined &&
-    sameContextBounds(ownedDraft.context, contextState.data);
+    sameCalendarContext(ownedDraft.context, contextState.data);
   const activeIntent: BookingIntent | null = intent?.userId === userId ? intent : null;
 
   useEffect(() => {
     if (contextState.status !== 'success') return;
     dispatchOwned({ owner, context: contextState.data });
   }, [contextState, owner]);
-
-  async function submit() {
+  async function submit(slotValidated = slotIsCurrent) {
     if (!userId || activeIntent?.phase === 'submitting') return;
     if (!activeIntent) {
-      if (!contextReady || !isCompleteSelection(selectionState.selection)) return;
+      if (!contextReady || !slotValidated || !isCompleteSelection(selectionState.selection)) return;
       const { selection } = selectionState;
       intents.prepare(userId, {
         purpose_id: selection.purpose.id,
@@ -194,6 +229,12 @@ export function ApiBookingFlow() {
         error={currentError}
         setError={setError}
         slotRefresh={slotRefresh}
+        validationEpoch={contextEpoch}
+        dateSelectionRequired={dateSelectionRequired}
+        slotIsCurrent={slotIsCurrent}
+        onAvailabilityValidation={onAvailabilityValidation}
+        onSlotInvalidated={onSlotInvalidated}
+        onResetAvailability={resetSlotValidation}
         onContextRefresh={retryContext}
         onSubmit={() => void submit()}
       />
@@ -210,6 +251,12 @@ function ApiWizard({
   error,
   setError,
   slotRefresh,
+  validationEpoch,
+  dateSelectionRequired,
+  slotIsCurrent,
+  onAvailabilityValidation,
+  onSlotInvalidated,
+  onResetAvailability,
   onContextRefresh,
   onSubmit,
 }: {
@@ -221,11 +268,22 @@ function ApiWizard({
   error: unknown;
   setError: (value: unknown) => void;
   slotRefresh: number;
+  validationEpoch: number;
+  dateSelectionRequired: boolean;
+  slotIsCurrent: boolean;
+  onAvailabilityValidation: (key: string, isCurrent: boolean) => void;
+  onSlotInvalidated: () => void;
+  onResetAvailability: () => void;
   onContextRefresh: () => void;
   onSubmit: () => void;
 }) {
   const { selection, step } = selectionState;
   const heading = useRef<HTMLHeadingElement>(null);
+  const changeStep = (nextStep: number) => {
+    setError(null);
+    if (nextStep === 2 && step !== 2) onResetAvailability();
+    dispatch({ type: 'stepChanged', step: nextStep });
+  };
   useEffect(() => {
     heading.current?.focus();
   }, [step]);
@@ -246,14 +304,7 @@ function ApiWizard({
             className={index <= step ? styles.reached : ''}
             aria-current={index === step ? 'step' : undefined}
           >
-            <button
-              type="button"
-              disabled={index >= step}
-              onClick={() => {
-                setError(null);
-                dispatch({ type: 'stepChanged', step: index });
-              }}
-            >
+            <button type="button" disabled={index >= step} onClick={() => changeStep(index)}>
               <span className={styles.stepNumber}>{index < step ? '✓' : `0${index + 1}`}</span>
               <span>{label}</span>
             </button>
@@ -304,15 +355,20 @@ function ApiWizard({
                 selection={{ ...selection, purpose: selection.purpose, staff: selection.staff }}
                 context={context}
                 refresh={slotRefresh}
-                onDate={(date) =>
+                validationEpoch={validationEpoch}
+                dateSelectionRequired={dateSelectionRequired}
+                onDate={(date) => {
+                  onResetAvailability();
                   dispatch({
                     type: 'dateSelected',
                     purposeId: selection.purpose!.id,
                     staffId: selection.staff!.id,
                     date,
-                  })
-                }
+                  });
+                }}
                 onSlot={(slot: AvailableSlot) => dispatch({ type: 'slotSelected', slot })}
+                onAvailabilityValidation={onAvailabilityValidation}
+                onSlotInvalidated={onSlotInvalidated}
                 onContextRefresh={onContextRefresh}
               />
             )}
@@ -340,10 +396,7 @@ function ApiWizard({
               <button
                 className={styles.secondaryButton}
                 type="button"
-                onClick={() => {
-                  setError(null);
-                  dispatch({ type: 'stepChanged', step: step - 1 });
-                }}
+                onClick={() => changeStep(step - 1)}
               >
                 ← Quay lại
               </button>
@@ -354,11 +407,12 @@ function ApiWizard({
               <button
                 className={styles.primaryButton}
                 type="button"
-                disabled={!contextReady || !canVisitStep(selection, step + 1)}
-                onClick={() => {
-                  setError(null);
-                  dispatch({ type: 'stepChanged', step: step + 1 });
-                }}
+                disabled={
+                  !contextReady ||
+                  (step === 2 && !slotIsCurrent) ||
+                  !canVisitStep(selection, step + 1)
+                }
+                onClick={() => changeStep(step + 1)}
               >
                 Tiếp tục →
               </button>
@@ -366,7 +420,7 @@ function ApiWizard({
               <button
                 className={styles.primaryButton}
                 type="button"
-                disabled={!contextReady}
+                disabled={!contextReady || !slotIsCurrent}
                 onClick={onSubmit}
               >
                 Xác nhận đặt lịch ✓
