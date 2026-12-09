@@ -35,7 +35,11 @@ test('booking helper text stays readable across selected states and narrow layou
   const closeMenu = page.getByRole('button', { name: 'Đóng menu điều hướng', exact: true });
   if (await closeMenu.isVisible()) await closeMenu.click();
   await page.getByRole('radio', { name: /Tư vấn học tập kiểm thử/ }).check();
-  await page.getByLabel('Bạn muốn trao đổi về điều gì? *').fill('Readability verification.');
+  const description = page.getByLabel('Bạn muốn trao đổi về điều gì? *');
+  await expect(description).toBeVisible();
+  await expect(description).toHaveValue('');
+  await expectReadableText(page);
+  await description.fill('Readability verification.');
   await expectReadableText(page);
   await page.getByRole('button', { name: 'Tiếp tục' }).click();
   await page.getByRole('radio', { name: /Cố vấn kiểm thử/ }).check();

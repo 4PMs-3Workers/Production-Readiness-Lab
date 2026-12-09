@@ -6,9 +6,15 @@ const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '../../..');
 const { chromium, expect } = require(path.join(root, 'node_modules/@playwright/test'));
+const { measureReadability } = require(
+  path.join(root, 'tests/frontend/readability-measurement.ts'),
+);
+const out = path.resolve(process.env.READABILITY_EVIDENCE_DIR ?? __dirname);
+fs.mkdirSync(out, { recursive: true });
 const phase = process.argv[2];
 if (!['before', 'after'].includes(phase)) throw Error('Expected before or after');
 const baseURL = process.env.READABILITY_BASE_URL ?? 'http://127.0.0.1:3101';
+const password = process.env.FRONTEND_E2E_PASSWORD ?? 'Fictional-e2e-password!42';
 const extension = fs.mkdtempSync(path.join(os.tmpdir(), 'issue118-zoom-'));
 fs.writeFileSync(
   path.join(extension, 'manifest.json'),
@@ -25,83 +31,20 @@ fs.writeFileSync(
   'chrome.runtime.onInstalled.addListener(() => {});',
 );
 async function measure(page) {
-  return page.evaluate(() => {
-    const rgb = (value) => value.match(/[\d.]+/g).map(Number);
-    const luminance = (color) =>
-      color
-        .slice(0, 3)
-        .map((value) => {
-          value /= 255;
-          return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-        })
-        .reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
-    const rows = [];
-    for (const el of document.querySelectorAll('body *')) {
-      const style = getComputedStyle(el);
-      const rect = el.getBoundingClientRect();
-      const screenReaderOnly =
-        rect.width <= 1 &&
-        rect.height <= 1 &&
-        style.position === 'absolute' &&
-        style.overflow === 'hidden' &&
-        style.clip !== 'auto';
-      const text = [...el.childNodes]
-        .filter((node) => node.nodeType === Node.TEXT_NODE)
-        .map((node) => node.textContent.trim())
-        .join(' ')
-        .trim();
-      if (
-        !/[\p{L}\p{N}]/u.test(text) ||
-        !rect.width ||
-        !rect.height ||
-        screenReaderOnly ||
-        style.visibility === 'hidden' ||
-        ['SCRIPT', 'STYLE', 'OPTION'].includes(el.tagName) ||
-        el.closest('[aria-hidden="true"]') ||
-        el.closest(':disabled') ||
-        Number(style.opacity) === 0
-      )
-        continue;
-      let background = [255, 255, 255];
-      const ancestors = [];
-      for (let node = el; node; node = node.parentElement) ancestors.unshift(node);
-      for (const node of ancestors) {
-        const color = rgb(getComputedStyle(node).backgroundColor);
-        const alpha = color[3] ?? 1;
-        background = background.map((value, index) => value * (1 - alpha) + color[index] * alpha);
-      }
-      const foreground = rgb(style.color);
-      const lights = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
-      rows.push({
-        text: text.slice(0, 100),
-        class: el.className,
-        size: parseFloat(style.fontSize),
-        color: style.color,
-        background,
-        ratio: (lights[0] + 0.05) / (lights[1] + 0.05),
-        clipped:
-          el.scrollHeight > el.clientHeight + 1 && ['hidden', 'clip'].includes(style.overflowY),
-      });
-    }
+  const measurements = await page.evaluate(measureReadability);
+  const geometry = await page.evaluate(() => {
     const card = document.querySelector('main section:has(> dl)');
-    let geometry = null;
-    if (card) {
-      const rect = card.getBoundingClientRect();
-      const details = card.querySelector('dl');
-      geometry = {
-        width: rect.width,
-        parent: card.parentElement.getBoundingClientRect().width,
-        inset: details.getBoundingClientRect().left - rect.left,
-        columns: getComputedStyle(details).gridTemplateColumns.split(' ').length,
-      };
-    }
+    if (!card) return null;
+    const rect = card.getBoundingClientRect();
+    const details = card.querySelector('dl');
     return {
-      width: innerWidth,
-      overflow: document.documentElement.scrollWidth - innerWidth,
-      geometry,
-      rows,
+      width: rect.width,
+      parent: card.parentElement.getBoundingClientRect().width,
+      inset: details.getBoundingClientRect().left - rect.left,
+      columns: getComputedStyle(details).gridTemplateColumns.split(' ').length,
     };
   });
+  return { ...measurements, geometry };
 }
 (async () => {
   const browser = await chromium.launchPersistentContext(
@@ -140,14 +83,17 @@ async function measure(page) {
       const page = await browser.newPage();
       await page.goto(baseURL + '/login');
       await page.getByLabel('Email', { exact: true }).fill(`${role}@frontend.example.invalid`);
-      await page.getByLabel('Mật khẩu', { exact: true }).fill('Fictional-e2e-password!42');
+      await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
       await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
       await expect(page).not.toHaveURL(/\/login/);
       await page.goto(baseURL + route);
       await expect(
         page.getByRole('heading', { name: heading, exact: true, level: 1 }),
       ).toBeVisible();
-      if (name === 'booking') await expect(page.getByRole('radio').first()).toBeVisible();
+      if (name === 'booking') {
+        await page.getByRole('radio', { name: /Tư vấn học tập kiểm thử/ }).check();
+        await expect(page.getByLabel('Bạn muốn trao đổi về điều gì? *')).toBeVisible();
+      }
       if (name === 'staff-detail')
         await expect(
           page.getByText('Hiện không có đề xuất đang chờ phản hồi.', { exact: true }),
@@ -157,7 +103,7 @@ async function measure(page) {
       for (const width of [1536, 1024, 390, 320]) {
         await page.setViewportSize({ width, height: 1000 });
         await page.screenshot({
-          path: path.join(__dirname, `${phase}-${name}-${width}.png`),
+          path: path.join(out, `${phase}-${name}-${width}.png`),
           fullPage: true,
         });
         const data = await measure(page);
@@ -194,7 +140,7 @@ async function measure(page) {
         baseURL,
       );
       await page.screenshot({
-        path: path.join(__dirname, `${phase}-${name}-zoom200.png`),
+        path: path.join(out, `${phase}-${name}-zoom200.png`),
         fullPage: false,
       });
       const zoomed = { name, zoom: actualZoom, ...(await measure(page)) };
@@ -224,7 +170,7 @@ async function measure(page) {
       await browser.clearCookies();
     }
     fs.writeFileSync(
-      path.join(__dirname, `${phase}-browser.json`),
+      path.join(out, `${phase}-browser.json`),
       JSON.stringify(
         {
           platform: process.platform,
