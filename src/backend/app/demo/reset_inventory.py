@@ -48,6 +48,7 @@ MODELS = (
     AuditEvent,
 )
 PURGE = (Notification, ChangeProposal, Session, StaffUnavailability, Appointment, StaffPurpose)
+PRESERVED_CONFIGURATION = (Purpose, ServiceSetting, ServiceHour)
 AUDIT_ACTIONS = {
     "USER": {
         "ACCOUNT_CREATED",
@@ -118,14 +119,17 @@ async def inspect_inventory(
     catalog = await schema_catalog(db, proof.target.database)
     await require_offline(db)
     if lock:
-        # Same lock order as the business services; lifecycle guard is owned by the caller.
-        await db.scalar(select(ServiceSetting).where(ServiceSetting.id == 1).with_for_update())
+        # Lock order matches business services. Preserved configuration needs only
+        # SELECT privileges; shared locks still fence concurrent configuration writes.
+        await db.scalar(
+            select(ServiceSetting).where(ServiceSetting.id == 1).with_for_update(read=True)
+        )
         await db.scalars(select(User).order_by(User.id).with_for_update())
     rows: dict[type[Base], list[Any]] = {}
     for model in MODELS:
         statement = select(model).order_by(*model.__mapper__.primary_key).limit(50001)
         if lock:
-            statement = statement.with_for_update()
+            statement = statement.with_for_update(read=model in PRESERVED_CONFIGURATION)
         rows[model] = list((await db.scalars(statement)).all())
         refuse(len(rows[model]) > 50000, "inventory exceeds the bounded demo limit")
     markers = [a for a in rows[AuditEvent] if a.entity_type == OWNER_TYPE]
