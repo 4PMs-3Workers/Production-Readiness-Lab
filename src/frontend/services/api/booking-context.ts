@@ -6,6 +6,23 @@ function unavailable(): never {
   throw new ApiError('SERVICE_UNAVAILABLE', 503);
 }
 
+function validTimezone(value: unknown): value is string {
+  if (typeof value !== 'string' || !value.trim()) return false;
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Read the independently useful timezone from both current and base API payloads. */
+export function parseServiceTimezone(value: unknown): string {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return unavailable();
+  const timezone = (value as Record<string, unknown>).timezone;
+  return validTimezone(timezone) ? timezone : unavailable();
+}
+
 export function isUtcConfigurationRevision(value: unknown): value is string {
   if (typeof value !== 'string') return false;
   const match = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,6})?Z$/.exec(value);
@@ -34,15 +51,29 @@ function isServiceWeekdays(value: unknown): value is number[] {
 export function parseBookingContext(value: unknown): BookingContext {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return unavailable();
   const data = value as Record<string, unknown>;
-  const timezone = data.timezone;
+  const timezone = parseServiceTimezone(data);
   const businessDate = data.businessDate ?? data.business_date;
   const minBookingDate = data.minBookingDate ?? data.min_booking_date;
   const maxBookingDate = data.maxBookingDate ?? data.max_booking_date;
-  const serviceWeekdays = data.serviceWeekdays ?? data.service_weekdays;
-  const configurationRevision = data.configurationRevision ?? data.configuration_revision;
+  const hasServiceWeekdays =
+    Object.prototype.hasOwnProperty.call(data, 'serviceWeekdays') ||
+    Object.prototype.hasOwnProperty.call(data, 'service_weekdays');
+  const hasConfigurationRevision =
+    Object.prototype.hasOwnProperty.call(data, 'configurationRevision') ||
+    Object.prototype.hasOwnProperty.call(data, 'configuration_revision');
+  const serviceWeekdays = Object.prototype.hasOwnProperty.call(data, 'serviceWeekdays')
+    ? data.serviceWeekdays
+    : data.service_weekdays;
+  const configurationRevision = Object.prototype.hasOwnProperty.call(data, 'configurationRevision')
+    ? data.configurationRevision
+    : data.configuration_revision;
+  const hasLegacyCalendar =
+    (!hasServiceWeekdays && !hasConfigurationRevision) ||
+    (hasServiceWeekdays &&
+      hasConfigurationRevision &&
+      serviceWeekdays === null &&
+      configurationRevision === null);
   if (
-    typeof timezone !== 'string' ||
-    !timezone.trim() ||
     typeof businessDate !== 'string' ||
     !isBusinessDate(businessDate) ||
     typeof minBookingDate !== 'string' ||
@@ -50,21 +81,19 @@ export function parseBookingContext(value: unknown): BookingContext {
     typeof maxBookingDate !== 'string' ||
     !isBusinessDate(maxBookingDate) ||
     minBookingDate > maxBookingDate ||
-    !isServiceWeekdays(serviceWeekdays) ||
-    !isUtcConfigurationRevision(configurationRevision)
+    (!hasLegacyCalendar &&
+      (!hasServiceWeekdays ||
+        !hasConfigurationRevision ||
+        !isServiceWeekdays(serviceWeekdays) ||
+        !isUtcConfigurationRevision(configurationRevision)))
   )
     return unavailable();
-  try {
-    new Intl.DateTimeFormat('en', { timeZone: timezone });
-  } catch {
-    return unavailable();
-  }
   return {
     timezone,
     businessDate,
     minBookingDate,
     maxBookingDate,
-    serviceWeekdays,
-    configurationRevision,
+    serviceWeekdays: hasLegacyCalendar ? null : (serviceWeekdays as number[]),
+    configurationRevision: hasLegacyCalendar ? null : (configurationRevision as string),
   };
 }

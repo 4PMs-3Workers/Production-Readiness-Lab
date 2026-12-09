@@ -23,6 +23,7 @@ export type BookingAction =
   | { type: 'staffSelected'; purposeId: string; staff: Staff }
   | { type: 'dateSelected'; purposeId: string; staffId: string; date: string }
   | { type: 'slotSelected'; slot: AvailableSlot }
+  | { type: 'slotInvalidated' }
   | { type: 'stepChanged'; step: number }
   | { type: 'bookingConflict' }
   | { type: 'contextChanged'; previous: BookingContext; next: BookingContext }
@@ -111,6 +112,8 @@ export function bookingReducer(state: BookingState, action: BookingAction): Book
             selection: { ...selection, slot: action.slot },
           }
         : state;
+    case 'slotInvalidated':
+      return selection.slot ? { ...state, selection: { ...selection, slot: null } } : state;
     case 'stepChanged':
       return action.step <= state.step + 1 && canVisitStep(selection, action.step)
         ? { ...state, step: action.step }

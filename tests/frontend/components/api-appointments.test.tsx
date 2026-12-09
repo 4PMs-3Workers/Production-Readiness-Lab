@@ -147,6 +147,28 @@ describe('appointment status filter', () => {
 });
 
 describe('saved appointments and service timezone recovery', () => {
+  it('uses the timezone from a base API context without calendar metadata', async () => {
+    const fetcher = vi.fn<typeof fetch>(async (path) => {
+      const url = String(path);
+      if (url.endsWith('/auth/me')) return json(user);
+      if (url.endsWith('/booking-context'))
+        return json({
+          timezone: 'Asia/Ho_Chi_Minh',
+          business_date: '2026-10-18',
+          min_booking_date: '2026-10-19',
+          max_booking_date: '2026-10-25',
+        });
+      if (url.includes('/appointments?')) return json(page());
+      throw new Error(`Unexpected request: ${url}`);
+    });
+    renderHistory(fetcher);
+
+    expect(await screen.findByText('19/10/2026')).toBeVisible();
+    expect(
+      screen.queryByText('Đang hiển thị giờ UTC vì chưa lấy được múi giờ dịch vụ.'),
+    ).not.toBeInTheDocument();
+  });
+
   it('keeps history visible in explicitly labeled UTC when context is unavailable, then refreshes only timezone', async () => {
     let contextAttempts = 0;
     const fetcher = vi.fn<typeof fetch>(async (path) => {

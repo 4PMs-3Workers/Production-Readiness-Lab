@@ -24,15 +24,16 @@ export interface BookingContext {
   readonly businessDate: string;
   readonly minBookingDate: string;
   readonly maxBookingDate: string;
-  readonly serviceWeekdays: readonly number[];
+  /** Null means the API predates weekly service-calendar metadata. */
+  readonly serviceWeekdays: readonly number[] | null;
   /** Opaque UTC revision; preserve its sub-millisecond precision when comparing. */
-  readonly configurationRevision: string;
+  readonly configurationRevision: string | null;
 }
 
 export interface AvailabilitySnapshot {
   readonly date: string;
   readonly timezone: string;
-  readonly configurationRevision: string;
+  readonly configurationRevision: string | null;
   readonly slots: readonly AvailableSlot[];
 }
 

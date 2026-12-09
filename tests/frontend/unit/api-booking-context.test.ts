@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseBookingContext } from '@/services/api/booking-context';
+import { parseBookingContext, parseServiceTimezone } from '@/services/api/booking-context';
 import { ApiError } from '@/services/api/errors';
 
 const valid = {
@@ -9,6 +9,12 @@ const valid = {
   maxBookingDate: '2026-10-25',
   serviceWeekdays: [1, 6],
   configurationRevision: '2026-10-18T09:08:07.123456Z',
+};
+const legacy = {
+  timezone: 'Asia/Ho_Chi_Minh',
+  business_date: '2026-10-18',
+  min_booking_date: '2026-10-19',
+  max_booking_date: '2026-10-25',
 };
 
 describe('parseBookingContext', () => {
@@ -27,6 +33,20 @@ describe('parseBookingContext', () => {
         configuration_revision: '2026-10-18T09:08:07.123456Z',
       }),
     ).toEqual(valid);
+  });
+
+  it('accepts the base API payload with unknown calendar metadata and extracts its timezone', () => {
+    const parsed = parseBookingContext(legacy);
+    expect(parsed).toEqual({
+      timezone: 'Asia/Ho_Chi_Minh',
+      businessDate: '2026-10-18',
+      minBookingDate: '2026-10-19',
+      maxBookingDate: '2026-10-25',
+      serviceWeekdays: null,
+      configurationRevision: null,
+    });
+    expect(parseBookingContext(parsed)).toEqual(parsed);
+    expect(parseServiceTimezone(legacy)).toBe('Asia/Ho_Chi_Minh');
   });
 
   it.each([

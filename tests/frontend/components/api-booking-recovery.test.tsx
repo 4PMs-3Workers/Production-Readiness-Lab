@@ -225,6 +225,144 @@ describe('booking recovery boundaries', () => {
     expect(screen.getByLabelText('Bạn muốn trao đổi về điều gì? *')).toHaveValue('Draft detail');
   });
 
+  it('blocks a stale slot after availability returns a different revision on back navigation', async () => {
+    let availabilityReads = 0;
+    const posted: RequestInit[] = [];
+    setup(
+      vi.fn<typeof fetch>(async (path, init) => {
+        const url = String(path);
+        if (url.endsWith('/auth/me')) return json(user);
+        if (url.endsWith('/auth/csrf')) return json({ csrf_token: 'csrf', user_id: user.id });
+        if (url.endsWith('/booking-context')) return json(context);
+        if (url.includes('/purposes?'))
+          return json({
+            items: [
+              {
+                id: 'p',
+                code: 'CUSTOM',
+                name: 'Purpose',
+                duration_minutes: 30,
+                requires_free_text: true,
+              },
+            ],
+            page: 1,
+            page_size: 20,
+            total: 1,
+          });
+        if (url.includes('/staff?'))
+          return json({ items: [{ id: 's', name: 'Advisor' }], page: 1, page_size: 20, total: 1 });
+        if (url.includes('/availability?')) {
+          availabilityReads += 1;
+          return json({
+            date: '2026-10-19',
+            timezone: context.timezone,
+            configuration_revision:
+              availabilityReads === 1
+                ? context.configuration_revision
+                : '2026-10-18T09:08:07.123457Z',
+            slots:
+              availabilityReads === 1
+                ? [{ starts_at: body.starts_at, ends_at: '2026-10-19T01:30:00Z' }]
+                : [],
+          });
+        }
+        if (init?.method === 'POST') {
+          posted.push(init);
+          return json(receipt);
+        }
+        return json({ items: [], page: 1, page_size: 20, total: 0 });
+      }),
+    );
+    const controls = userEvent.setup();
+    await controls.click(await screen.findByRole('radio', { name: /Purpose/ }));
+    await controls.type(screen.getByLabelText('Bạn muốn trao đổi về điều gì? *'), 'Draft detail');
+    await controls.click(screen.getByRole('button', { name: /Tiếp tục/ }));
+    await controls.click(await screen.findByRole('radio', { name: /Advisor/ }));
+    await controls.click(screen.getByRole('button', { name: /Tiếp tục/ }));
+    await controls.click(await screen.findByRole('radio', { name: '19/10/2026' }));
+    await controls.click(await screen.findByRole('radio', { name: /08:00 – 08:30/ }));
+    await controls.click(screen.getByRole('button', { name: /Tiếp tục/ }));
+    await controls.click(screen.getByRole('button', { name: '← Quay lại' }));
+
+    await screen.findByText(/Lịch phục vụ đã thay đổi/);
+    await waitFor(() => expect(availabilityReads).toBe(2));
+    expect(screen.getByRole('button', { name: /Tiếp tục/ })).toBeDisabled();
+    expect(screen.queryByRole('radio', { name: /08:00 – 08:30/ })).not.toBeInTheDocument();
+    expect(posted).toHaveLength(0);
+    await controls.click(screen.getByRole('button', { name: '← Quay lại' }));
+    await controls.click(screen.getByRole('button', { name: '← Quay lại' }));
+    expect(screen.getByLabelText('Bạn muốn trao đổi về điều gì? *')).toHaveValue('Draft detail');
+  });
+
+  it('recovers the booking calendar when a rolled-back API omits calendar metadata', async () => {
+    let contextReads = 0;
+    let availabilityReads = 0;
+    const legacyContext = {
+      timezone: context.timezone,
+      business_date: context.business_date,
+      min_booking_date: context.min_booking_date,
+      max_booking_date: context.max_booking_date,
+    };
+    setup(
+      vi.fn<typeof fetch>(async (path) => {
+        const url = String(path);
+        if (url.endsWith('/auth/me')) return json(user);
+        if (url.endsWith('/auth/csrf')) return json({ csrf_token: 'csrf', user_id: user.id });
+        if (url.endsWith('/booking-context'))
+          return json(++contextReads === 1 ? legacyContext : context);
+        if (url.includes('/purposes?'))
+          return json({
+            items: [
+              {
+                id: 'p',
+                code: 'CUSTOM',
+                name: 'Purpose',
+                duration_minutes: 30,
+                requires_free_text: false,
+              },
+            ],
+            page: 1,
+            page_size: 20,
+            total: 1,
+          });
+        if (url.includes('/staff?'))
+          return json({ items: [{ id: 's', name: 'Advisor' }], page: 1, page_size: 20, total: 1 });
+        if (url.includes('/availability?')) {
+          availabilityReads += 1;
+          return json({
+            date: '2026-10-19',
+            timezone: context.timezone,
+            ...(availabilityReads > 1
+              ? { configuration_revision: context.configuration_revision }
+              : {}),
+            slots: [{ starts_at: body.starts_at, ends_at: '2026-10-19T01:30:00Z' }],
+          });
+        }
+        return json({ items: [], page: 1, page_size: 20, total: 0 });
+      }),
+    );
+    const controls = userEvent.setup();
+    await controls.click(await screen.findByRole('radio', { name: /Purpose/ }));
+    await controls.click(screen.getByRole('button', { name: /Tiếp tục/ }));
+    await controls.click(await screen.findByRole('radio', { name: /Advisor/ }));
+    await controls.click(screen.getByRole('button', { name: /Tiếp tục/ }));
+
+    expect(await screen.findByText(/ngày phục vụ chưa được cung cấp/i)).toBeVisible();
+    expect(screen.getByRole('radio', { name: '19/10/2026' })).toBeEnabled();
+    await controls.click(await screen.findByRole('radio', { name: /08:00 – 08:30/ }));
+    expect(screen.getByRole('button', { name: /Tiếp tục/ })).toBeEnabled();
+
+    await controls.click(screen.getByRole('button', { name: 'Cập nhật cấu hình lịch' }));
+
+    await waitFor(() => expect(contextReads).toBe(2));
+    await waitFor(() => expect(availabilityReads).toBeGreaterThan(1));
+    expect(screen.queryByText(/ngày phục vụ chưa được cung cấp/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: '19/10/2026' })).toBeChecked();
+    expect(screen.getByRole('button', { name: /Tiếp tục/ })).toBeDisabled();
+    await controls.click(await screen.findByRole('radio', { name: /08:00 – 08:30/ }));
+    expect(screen.getByRole('button', { name: /Tiếp tục/ })).toBeEnabled();
+  });
+
   it.each([
     {
       scenario: 'business midnight',

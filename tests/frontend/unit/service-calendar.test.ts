@@ -25,6 +25,13 @@ describe('weekly service calendar', () => {
     expect(firstServiceDate({ ...context, maxBookingDate: '2026-12-31' })).toBeNull();
   });
 
+  it('keeps dates selectable when the legacy API does not expose a service calendar', () => {
+    const legacy = { ...context, serviceWeekdays: null, configurationRevision: null };
+    expect(isServiceDate('2026-12-31', legacy)).toBe(true);
+    expect(isServiceDate('2027-01-01', legacy)).toBe(true);
+    expect(firstServiceDate(legacy)).toBe('2026-12-31');
+  });
+
   it('ignores dates outside the inclusive backend bounds', () => {
     expect(isServiceDate('2026-12-30', context)).toBe(false);
     expect(isServiceDate('2027-01-07', context)).toBe(false);

@@ -42,7 +42,7 @@ import type {
   ProposalWriteOptions,
 } from '@/services/proposal-contracts';
 import { isBusinessDate } from '@/lib/business-time';
-import { isUtcConfigurationRevision } from './booking-context';
+import { isUtcConfigurationRevision, parseServiceTimezone } from './booking-context';
 import type {
   AdminAccessOptions,
   AdminWriteOptions,
@@ -697,6 +697,9 @@ export class ApiServices {
   async context(options?: ServiceRequestOptions): Promise<BookingContext> {
     return parseBookingContext(await this.request<unknown>('/booking-context', options));
   }
+  async serviceTimezone(options?: ServiceRequestOptions): Promise<string> {
+    return parseServiceTimezone(await this.request<unknown>('/booking-context', options));
+  }
   async staffContext(options?: ServiceRequestOptions): Promise<StaffContext> {
     const data = await this.request<{ timezone: string; business_date: string }>(
       '/staff/me/context',
@@ -757,13 +760,17 @@ export class ApiServices {
     const data = await this.request<{
       date: string;
       timezone: string;
-      configuration_revision: string;
+      configuration_revision?: string;
       slots: { starts_at: string; ends_at: string }[];
     }>(`/availability?${params}`, options);
+    const hasConfigurationRevision = Object.prototype.hasOwnProperty.call(
+      data,
+      'configuration_revision',
+    );
     requireContract(
       isBusinessDate(data.date) &&
         typeof data.timezone === 'string' &&
-        isUtcConfigurationRevision(data.configuration_revision) &&
+        (!hasConfigurationRevision || isUtcConfigurationRevision(data.configuration_revision)) &&
         Array.isArray(data.slots),
     );
     try {
@@ -774,7 +781,7 @@ export class ApiServices {
     return {
       date: data.date,
       timezone: data.timezone,
-      configurationRevision: data.configuration_revision,
+      configurationRevision: hasConfigurationRevision ? data.configuration_revision! : null,
       slots: data.slots.map((slot) => ({
         id: `${query.purposeId}:${query.staffId}:${data.date}:${slot.starts_at}:${slot.ends_at}`,
         purposeId: query.purposeId,

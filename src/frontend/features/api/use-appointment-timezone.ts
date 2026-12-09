@@ -2,7 +2,6 @@
 
 import { useCallback } from 'react';
 import { ApiError } from '@/services/api/errors';
-import { parseBookingContext } from '@/services/api/booking-context';
 import { useApi } from './api-provider';
 import { useApiResource } from './use-api-resource';
 
@@ -20,10 +19,14 @@ export function useAppointmentTimezone(identityKey = '') {
   const role =
     session.status === 'authenticated' && session.user.role === 'STAFF' ? 'STAFF' : 'STUDENT';
   const load = useCallback(
-    async (signal: AbortSignal) =>
-      role === 'STAFF'
-        ? services.staffContext({ signal })
-        : parseBookingContext(await services.context({ signal })),
+    async (signal: AbortSignal) => ({
+      timezone:
+        role === 'STAFF'
+          ? (await services.staffContext({ signal })).timezone
+          : typeof services.serviceTimezone === 'function'
+            ? await services.serviceTimezone({ signal })
+            : (await services.context({ signal })).timezone,
+    }),
     [services, role],
   );
   const { state, retry } = useApiResource(`appointment-timezone:${identityKey}`, load);

@@ -133,6 +133,40 @@ describe('real HTTP services', () => {
       ],
     });
   });
+
+  it('supports the base API booking context and availability response during rollback', async () => {
+    const legacy = {
+      timezone: 'Asia/Ho_Chi_Minh',
+      business_date: '2026-10-18',
+      min_booking_date: '2026-10-19',
+      max_booking_date: '2026-10-25',
+    };
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(json(legacy))
+      .mockResolvedValueOnce(
+        json({
+          date: '2026-10-19',
+          timezone: 'Asia/Ho_Chi_Minh',
+          slots: [{ starts_at: '2026-10-19T01:00:00Z', ends_at: '2026-10-19T01:30:00Z' }],
+        }),
+      )
+      .mockResolvedValueOnce(json(legacy));
+    const services = new ApiServices(fetcher);
+
+    await expect(services.context()).resolves.toMatchObject({
+      timezone: 'Asia/Ho_Chi_Minh',
+      serviceWeekdays: null,
+      configurationRevision: null,
+    });
+    await expect(
+      services.slots({ purposeId: 'p', staffId: 's', date: '2026-10-19' }),
+    ).resolves.toMatchObject({
+      configurationRevision: null,
+      slots: [{ startsAt: '2026-10-19T01:00:00Z' }],
+    });
+    await expect(services.serviceTimezone()).resolves.toBe('Asia/Ho_Chi_Minh');
+  });
   it('bootstraps CSRF and sends only the reviewed creation body/key', async () => {
     const fetcher = vi
       .fn<typeof fetch>()
