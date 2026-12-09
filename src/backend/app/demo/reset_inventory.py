@@ -16,7 +16,6 @@ from app.demo.reset_provision import OWNER_ACTION, OWNER_TYPE
 from app.demo.reset_schema import require_offline, schema_catalog
 from app.demo.scenario_data import VERSION
 from app.demo.scenario_loader import RECEIPT_ID
-from app.demo.scenario_rows import ScenarioBundle
 from app.demo.scenario_schedule import ScenarioContext
 from app.domain.availability import AvailabilityPolicy, ServiceWindow
 from app.models import (
@@ -82,7 +81,6 @@ class Inventory:
     rows: dict[type[Base], list[Any]]
     marker: AuditEvent
     context: ScenarioContext
-    bundle: ScenarioBundle
 
     def state(self) -> dict[str, object]:
         from app.demo.scenario_rows import row_values
@@ -301,4 +299,4 @@ async def inspect_inventory(
             for day in range(1, 8)
         },
     )
-    return Inventory(rows, marker, context, manifest.bundle(context))
+    return Inventory(rows, marker, context)

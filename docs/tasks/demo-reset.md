@@ -160,6 +160,11 @@ argument misuse exits 2. Do not infer rollback from a lost connection/timeout/CO
 | Superseded plan or changed snapshot                                 | Refuse. Inspect the latest receipt/current state and review a new plan; do not replay an older plan to rewind a newer reset.                                                                                                                                                                                                                                                 |
 | Process cancellation or business midnight crossed before completion | Transaction rolls back; keep services stopped, inspect state and use the same recovery rules. The final date/age check occurs after writes but before COMMIT.                                                                                                                                                                                                                |
 
+After ownership, catalog and foreign-data validation, committed replay resolves the
+receipt without building a replacement fixture. It preserves later valid quota changes,
+including a quota above the core fixture's capacity. A new preview still validates that
+the current policy can accommodate the fixture.
+
 The owner file is immutable across resets; the database receipt is the atomic authority
 for completion. There is no distributed DB/file state update or automatic compensating
 purge. This workflow does not implement backups. If recovery needs an existing backup

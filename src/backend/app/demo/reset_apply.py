@@ -15,7 +15,7 @@ from app.demo.reset_contract import OwnerProof, ResetConfig, ResetPlan
 from app.demo.reset_inventory import PURGE, Inventory, inspect_inventory
 from app.demo.reset_manifest import CoreManifest, reviewed_manifest
 from app.demo.scenario_loader import RECEIPT_ID, configuration_digest
-from app.demo.scenario_rows import bundle_digest
+from app.demo.scenario_rows import ScenarioBundle, bundle_digest
 from app.models import AuditEvent, StaffPurpose, User
 from app.repositories.users import utc_now
 from app.services.availability_rules import validate_policy
@@ -54,6 +54,7 @@ async def _rebuild(
     manifest: CoreManifest,
     plan: ResetPlan,
     hashes: dict[UUID, str],
+    bundle: ScenarioBundle,
 ) -> dict[str, object]:
     await db.execute(delete(AuditEvent).where(AuditEvent.id != plan.owner_id))
     for model in PURGE:
@@ -80,7 +81,7 @@ async def _rebuild(
         ]
     )
     await db.flush()
-    for batch in inventory.bundle.batches:
+    for batch in bundle.batches:
         db.add_all(batch)
         await db.flush()
     scenario_metadata = {
@@ -116,10 +117,10 @@ async def _rebuild(
         "scope": plan.scope,
         "scenario": scenario_metadata,
         "inserted": {
-            "appointments": len(inventory.bundle.appointments),
-            "proposals": len(inventory.bundle.proposals),
-            "notifications": len(inventory.bundle.notifications),
-            "audits": len(inventory.bundle.audits) + 1,
+            "appointments": len(bundle.appointments),
+            "proposals": len(bundle.proposals),
+            "notifications": len(bundle.notifications),
+            "audits": len(bundle.audits) + 1,
         },
     }
     inventory.marker.event_metadata = {
@@ -170,15 +171,16 @@ async def apply_reset(
                             # A committed retry must preserve subsequent demo activity.
                             return {**marker["last_result"], "replayed": True}
                         require_fresh(plan, inventory, await utc_now(db))
+                        bundle = manifest.bundle(inventory.context)
                         if (
                             not hmac.compare_digest(
                                 plan.state_sha256, proof.commitment(inventory.state())
                             )
-                            or plan.scenario_plan_sha256 != bundle_digest(inventory.bundle)
+                            or plan.scenario_plan_sha256 != bundle_digest(bundle)
                             or plan.scope != inventory.scope()
                             or plan.quota != inventory.context.quota
                         ):
                             raise SeedError(
                                 "Demo reset: state changed since preview; review a new plan"
                             )
-                        return await _rebuild(db, inventory, manifest, plan, hashes)
+                        return await _rebuild(db, inventory, manifest, plan, hashes, bundle)
