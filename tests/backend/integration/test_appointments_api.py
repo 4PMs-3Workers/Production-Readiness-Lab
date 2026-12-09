@@ -209,6 +209,96 @@ async def test_create_uses_student_context_exact_key_and_original_receipt(
     assert kwargs["deadline"] > asyncio.get_running_loop().time()
 
 
+@pytest.mark.parametrize(
+    "starts_at,microsecond",
+    [
+        ("2026-10-16t01:10:00Z", 0),
+        ("2026-10-16T01:10:00z", 0),
+        ("2026-10-16t01:10:00z", 0),
+        ("2026-10-16T01:10:00Z", 0),
+        ("2026-10-16T08:10:00+07:00", 0),
+        ("2026-10-16T01:10:00.123456Z", 123456),
+        ("2026-10-16t01:10:00.123456z", 123456),
+    ],
+)
+async def test_create_retry_reaches_existing_receipt_with_rfc3339_timestamp(
+    auth_settings, monkeypatch, starts_at, microsecond
+):
+    app = create_app(auth_settings)
+    context = student_context()
+    install_overrides(app, context)
+    receipt = AppointmentCreateResponse(id=APPOINTMENT_ID, status="UPCOMING", created_at=CREATED_AT)
+    received = []
+
+    async def replay(db, payload, **kwargs):
+        received.append((payload, kwargs))
+        return receipt, True
+
+    monkeypatch.setattr(booking_service, "create_appointment", replay)
+    body = PAYLOAD | {"starts_at": starts_at}
+    headers = valid_write_headers(context)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=ORIGIN) as client:
+        # The booking already exists in the service stub; retry the exact key and JSON body.
+        for _ in range(2):
+            response = await client.post("/api/v1/appointments", json=body, headers=headers)
+            assert response.status_code == 200, response.text
+            assert response.json() == {
+                "id": str(APPOINTMENT_ID),
+                "status": "UPCOMING",
+                "created_at": "2026-10-15T01:00:00Z",
+            }
+            assert_private(response)
+
+    assert len(received) == 2
+    for payload, kwargs in received:
+        assert payload.starts_at == STARTS_AT.replace(microsecond=microsecond)
+        assert payload.purpose_id == PURPOSE_ID
+        assert payload.staff_id == STAFF_ID
+        assert payload.description == PAYLOAD["description"]
+        assert kwargs["context"] is context
+        assert kwargs["idempotency_key"] == headers["Idempotency-Key"]
+
+
+@pytest.mark.parametrize(
+    "starts_at",
+    [
+        1792113000,
+        1792113000.0,
+        1792113000000,
+        "1792113000",
+        "1792113000.0",
+        "2026-10-16T01:10:00.1234567Z",
+        "2026-10-16t01:10:00.1234567z",
+    ],
+)
+async def test_create_rejects_coerced_or_lossy_timestamps_before_service(
+    auth_settings, monkeypatch, starts_at
+):
+    app = create_app(auth_settings)
+    context = student_context()
+    install_overrides(app, context)
+    received = []
+
+    async def create(*args, **kwargs):
+        received.append((args, kwargs))
+        return (
+            AppointmentCreateResponse(id=APPOINTMENT_ID, status="UPCOMING", created_at=CREATED_AT),
+            True,
+        )
+
+    monkeypatch.setattr(booking_service, "create_appointment", create)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=ORIGIN) as client:
+        response = await client.post(
+            "/api/v1/appointments",
+            json=PAYLOAD | {"starts_at": starts_at},
+            headers=valid_write_headers(context),
+        )
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert_private(response, error_class="input")
+    assert not received
+
+
 async def test_create_rejects_client_owned_and_extra_fields(auth_settings, monkeypatch):
     app = create_app(auth_settings)
     context = student_context()
