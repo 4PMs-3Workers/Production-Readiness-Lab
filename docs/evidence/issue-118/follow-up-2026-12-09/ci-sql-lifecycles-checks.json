@@ -1,0 +1,81 @@
+{
+  "date": "2026-12-09",
+  "codeCommit": "8c3e1ef433b5e87d1accd358c405c8200c8bb45c",
+  "sourceBasis": "Exact git show blob bytes; no working-tree normalization",
+  "sources": [
+    {
+      "path": "tests/backend/integration/test_cancellation_concurrency.py",
+      "gitBlob": "3a0a270b6fcbf0ca5b829c0affd8c5e7030d92d0",
+      "sha256": "699de8757b30de1aad4ee37019deac134a821234298063b3bbc4fa075e0af56a"
+    },
+    {
+      "path": "tests/backend/integration/test_change_proposal_http.py",
+      "gitBlob": "0ad7c6a6b90002fa58e5de3d0501cfc8e95dae8c",
+      "sha256": "1a8a7aa3dbe6dbdb3fc54e43fedd665bd9b999f95b4aa4dd5a6bc39c6c4a872d"
+    },
+    {
+      "path": "tests/backend/integration/conftest.py",
+      "gitBlob": "3248658781dabb2f3d65a0e9b37657320adec39d",
+      "sha256": "05b4170ffaabebdef9cffd04bd545410d25c81e2f1fdf485d4eb39cc6ebd7f8b"
+    },
+    {
+      "path": "tests/backend/integration/test_student_cancellation.py",
+      "gitBlob": "ce8b9a922df62bcb2c730ae35332aaf5863b5fa9",
+      "sha256": "0bae5fce48e987998c809a146d2ef7ebe1acc0a0cc0afe7564ee9e7146941d79"
+    }
+  ],
+  "ciFailure": {
+    "sha": "ff587d46b5f6eab59f469777f01f0c7ff154a00e",
+    "run": 48230698789,
+    "job": 148053482464,
+    "failed": 2,
+    "passed": 2841,
+    "deselected": 7,
+    "previousRaceVariantsPassed": true,
+    "prCounterpart": "success",
+    "originalInternalExceptionsKnown": false
+  },
+  "reproduction": {
+    "oldFixtureDelayedVariantsFailed": 2,
+    "deselected": 28,
+    "sqlSetupDelaySeconds": 1.05,
+    "realRepositoryCalledAfterDelay": true,
+    "initialNotReadyInvocation": "2 setup errors; not counted as RED behavior evidence"
+  },
+  "verification": {
+    "affectedModulesPassed": 30,
+    "affectedModulesDurationSeconds": 47.81,
+    "fullFamiliesCollected": 145,
+    "fullFamiliesPassed": 145,
+    "fullFamiliesFailures": 0,
+    "fullFamiliesSkipped": 0,
+    "fullFamiliesDurationSeconds": 266.71,
+    "deadlineBudgetCasesPassed": [
+      "test_query_timeout_after_flush_rolls_back_all_written_rows",
+      "test_cancellation_budgets_abort_without_writes[db_lock_timeout_seconds]",
+      "test_cancellation_budgets_abort_without_writes[db_query_timeout_seconds]",
+      "test_cancellation_budgets_abort_without_writes[request_timeout_seconds]",
+      "test_mysql_lock_timeout_rolls_back_then_retries_within_deadline",
+      "test_timeout_after_flush_rolls_back_and_releases_all_locks",
+      "test_decline_with_inactive_staff_and_catalog_replays_after_deadline"
+    ],
+    "black": "466 configured files pass",
+    "ruff": "passed",
+    "pyright": {
+      "version": "1.1.407",
+      "errors": 0,
+      "warnings": 0
+    },
+    "earlierUnchangedRolloutUnitPassed": 197
+  },
+  "scope": {
+    "productionSettingsUnchanged": true,
+    "sharedFixturesUnchanged": true,
+    "guardOnlyHttpSettingsUnchanged": true,
+    "boundedHttpFixture": "module-local override, MySQL-marked lifecycle only, before middleware construction",
+    "newRetries": false,
+    "newSkips": false,
+    "assertionsWeakened": false
+  },
+  "evidence": "Private raw logs/JUnit remain outside tracked files; final CI tracked separately on PR #138"
+}
