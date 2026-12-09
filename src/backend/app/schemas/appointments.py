@@ -95,6 +95,22 @@ class AppointmentExportQuery(BaseModel):
     status: AppointmentStatus | None = None
 
 
+class AppointmentExportItem(BaseModel):
+    """Validated CSV projection without unused list identifiers/timestamps."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    id: UUID
+    purpose_code: str
+    purpose_name: str
+    staff_name: str
+    starts_at: UtcTimestamp
+    ends_at: UtcTimestamp
+    duration_minutes: int
+    status: AppointmentStatus
+    location: str | None
+
+
 class AppointmentListItem(BaseModel):
     """Student-visible history fields, excluding private persistence metadata."""
 

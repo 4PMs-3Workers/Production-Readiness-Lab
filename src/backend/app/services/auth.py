@@ -8,7 +8,7 @@ from typing import cast
 from uuid import UUID
 
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from app.api.auth_errors import auth_error
 from app.api.errors import ServiceUnavailable
@@ -28,6 +28,36 @@ async def _transaction(db: AsyncSession, settings: Settings) -> AsyncIterator[No
         async with asyncio.timeout(settings.db_query_timeout_seconds):
             async with db.begin():
                 yield
+    except (SQLAlchemyError, TimeoutError):
+        if db.in_transaction():
+            await db.rollback()
+        raise ServiceUnavailable() from None
+
+
+@asynccontextmanager
+async def _read_transaction(db: AsyncSession, settings: Settings) -> AsyncIterator[None]:
+    if not isinstance(db.bind, AsyncEngine):
+        # A caller-bound connection keeps its existing transaction ownership.
+        async with _transaction(db, settings):
+            yield
+        return
+    try:
+        async with asyncio.timeout(settings.db_query_timeout_seconds):
+            await db.begin()
+            connection = None
+            try:
+                # Do not overtake requests already waiting for a returned connection.
+                await asyncio.sleep(0)
+                connection = await db.connection()
+                yield
+            finally:
+                try:
+                    # Close while the read transaction is active: one rollback,
+                    # with the pool informed that no second reset is needed.
+                    if connection is not None:
+                        await connection.close()
+                finally:
+                    await db.reset()
     except (SQLAlchemyError, TimeoutError):
         if db.in_transaction():
             await db.rollback()
@@ -88,12 +118,15 @@ async def authenticate(
 ) -> AuthContext | None:
     if token is None or not valid_session_token(token):
         return None
-    async with _transaction(db, settings):
+    async with _read_transaction(db, settings):
         pair = await sessions.find_with_user(db, hash_session_token(token))
         if pair is None:
             return None
-        row, user = pair
-        now = await users.utc_now(db)
+        row, user, now = pair
+        if row.expires_at <= now + timedelta(seconds=settings.db_query_timeout_seconds):
+            # The normal snapshot remains valid for the entire query budget.
+            # Near expiry, retain the later DB clock check after lookup/fetch.
+            now = await users.utc_now(db)
         if row.revoked_at is not None or row.expires_at <= now or not user.is_active:
             return None
         return _context(row, user)

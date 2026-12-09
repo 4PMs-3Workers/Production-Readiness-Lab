@@ -369,3 +369,34 @@ def test_observer_options_are_supported_by_pinned_driver():
     import asyncmy
 
     inspect.signature(asyncmy.connect).bind_partial(**probe.OBSERVER_CONNECT_ARGS)
+
+
+async def test_native_forced_kill_cannot_certify_completed_run(monkeypatch, auth_settings):
+    monkeypatch.setenv("NFR03_SERVER_DIAGNOSTICS", "0")
+    process = SimpleNamespace(
+        poll=lambda: None,
+        terminate=MagicMock(),
+        wait=MagicMock(side_effect=[native.subprocess.TimeoutExpired("owned-api", 15), 0]),
+        kill=MagicMock(),
+    )
+    monkeypatch.setattr(native.subprocess, "Popen", MagicMock(return_value=process))
+
+    class Client:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            pass
+
+        async def get(self, *args):
+            return SimpleNamespace(status_code=200)
+
+    monkeypatch.setattr(native.httpx, "AsyncClient", Client)
+    with pytest.raises(RuntimeError, match="shutdown deadline"):
+        async with native.native_api(auth_settings):
+            pass
+    process.terminate.assert_called_once()
+    process.kill.assert_called_once()

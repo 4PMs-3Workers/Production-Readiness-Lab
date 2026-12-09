@@ -86,7 +86,21 @@ async def read_student_appointment_export(
     db: AsyncSession, *, student_id: UUID, status: AppointmentStatus | None, limit: int
 ) -> Sequence[Row[Any]]:
     """One bounded statement snapshot, including one sentinel row for overflow."""
-    statement = _student_detail_statement().where(Appointment.student_id == student_id)
+    statement = (
+        _student_detail_statement()
+        .with_only_columns(
+            Appointment.id,
+            Purpose.code.label("purpose_code"),
+            Purpose.name.label("purpose_name"),
+            User.name.label("staff_name"),
+            Appointment.duration_minutes,
+            Appointment.starts_at,
+            Appointment.ends_at,
+            Appointment.location,
+            Appointment.status,
+        )
+        .where(Appointment.student_id == student_id)
+    )
     if status is not None:
         statement = statement.where(Appointment.status == status)
     statement = statement.order_by(Appointment.starts_at.desc(), Appointment.id.desc()).limit(limit)

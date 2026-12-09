@@ -64,6 +64,9 @@ class Settings(BaseSettings):
     login_window_seconds: int = Field(default=60, gt=0, alias="LOGIN_WINDOW_SECONDS")
     login_state_max_entries: int = Field(default=10000, gt=0, alias="LOGIN_STATE_MAX_ENTRIES")
     password_max_concurrency: int = Field(default=2, gt=0, alias="PASSWORD_MAX_CONCURRENCY")
+    export_max_concurrency: int | None = Field(
+        default=None, gt=0, le=128, alias="EXPORT_MAX_CONCURRENCY"
+    )
     db_pool_size: int = Field(default=5, gt=0, alias="DB_POOL_SIZE")
     db_max_overflow: int = Field(default=5, ge=0, alias="DB_MAX_OVERFLOW")
     db_connect_timeout_seconds: float = Field(default=1, gt=0, alias="DB_CONNECT_TIMEOUT_SECONDS")

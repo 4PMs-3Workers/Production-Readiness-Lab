@@ -23,3 +23,5 @@ def test_candidate_profile_uses_real_settings_without_changing_defaults(auth_set
     )
     assert candidate.db_query_timeout_seconds == default.db_query_timeout_seconds == 1
     assert candidate.request_timeout_seconds == default.request_timeout_seconds == 3
+    assert default.export_max_concurrency is None
+    assert candidate.export_max_concurrency == 20

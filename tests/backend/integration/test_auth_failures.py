@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import hashlib
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -219,3 +219,211 @@ async def test_timeout_awaiting_commit_dispatch_rolls_back_and_releases_lock(aut
             assert (await fresh.scalars(select(Session))).all() == []
             assert await fresh.get(User, user_id, with_for_update=True) is not None
     assert (await sign_in(client)).status_code == 200
+
+
+async def test_authentication_uses_one_read_rollback_and_reuses_session(
+    auth_env, mysql_engine, monkeypatch
+):
+    from sqlalchemy import text
+    from sqlalchemy.ext.asyncio import async_sessionmaker
+    from sqlalchemy.pool import AsyncAdaptedQueuePool
+
+    from app.core.database import create_database_engine
+    from app.services import auth
+
+    client, _, user_id, app = auth_env
+    assert (await sign_in(client)).status_code == 200
+    engine = create_database_engine(mysql_engine.url, pool_size=1, max_overflow=0)
+    factory = async_sessionmaker(engine, expire_on_commit=False)
+    pool = engine.pool
+    assert isinstance(pool, AsyncAdaptedQueuePool)
+    try:
+        async with engine.connect() as connection:
+            assert await connection.scalar(text("SELECT 1")) == 1
+        commands = []
+        dialect = engine.sync_engine.dialect
+        commit, rollback = dialect.do_commit, dialect.do_rollback
+
+        def record_commit(connection):
+            commands.append("commit")
+            return commit(connection)
+
+        def record_rollback(connection):
+            commands.append("rollback")
+            return rollback(connection)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(dialect, "do_commit", record_commit)
+            patch.setattr(dialect, "do_rollback", record_rollback)
+            async with factory() as db:
+                context = await auth.authenticate(
+                    db, client.cookies["prl_session"], settings=app.state.settings
+                )
+                assert context is not None and context.user_id == user_id
+                assert not db.in_transaction()
+                assert pool.checkedout() == 0
+                assert commands == ["rollback"]
+                assert await db.scalar(text("SELECT 1")) == 1
+        assert pool.checkedout() == 0
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.parametrize("join_mode", ["conditional_savepoint", "create_savepoint"])
+async def test_authentication_preserves_caller_connection(auth_env, mysql_engine, join_mode):
+    from sqlalchemy import text
+    from sqlalchemy.ext.asyncio import async_sessionmaker
+
+    from app.services import auth
+
+    client, _, user_id, app = auth_env
+    assert (await sign_in(client)).status_code == 200
+    async with mysql_engine.begin() as connection:
+        factory = async_sessionmaker(
+            connection, expire_on_commit=False, join_transaction_mode=join_mode
+        )
+        async with factory() as db:
+            context = await auth.authenticate(
+                db, client.cookies["prl_session"], settings=app.state.settings
+            )
+            assert context is not None and context.user_id == user_id
+        assert not connection.closed
+        assert connection.in_transaction()
+        assert await connection.scalar(text("SELECT 1")) == 1
+
+
+@pytest.mark.parametrize("failure", ["query_timeout", "cancellation"])
+async def test_read_auth_failure_releases_pooled_connection_and_recovers(
+    auth_env, mysql_engine, monkeypatch, failure
+):
+    from sqlalchemy import text
+    from sqlalchemy.ext.asyncio import async_sessionmaker
+    from sqlalchemy.pool import AsyncAdaptedQueuePool
+
+    from app.api.errors import ServiceUnavailable
+    from app.core.database import create_database_engine
+    from app.repositories import sessions
+    from app.services import auth
+
+    client, _, user_id, app = auth_env
+    assert (await sign_in(client)).status_code == 200
+    engine = create_database_engine(mysql_engine.url, pool_size=1, max_overflow=0)
+    factory = async_sessionmaker(engine, expire_on_commit=False)
+    pool = engine.pool
+    assert isinstance(pool, AsyncAdaptedQueuePool)
+    entered = asyncio.Event()
+
+    async def slow_lookup(db, token_hash):
+        entered.set()
+        await db.execute(text("SELECT SLEEP(2)"))
+        raise AssertionError("Read authentication must stop within its existing deadline")
+
+    try:
+        async with factory() as db:
+            with monkeypatch.context() as patch:
+                patch.setattr(sessions, "find_with_user", slow_lookup)
+                task = asyncio.create_task(
+                    auth.authenticate(
+                        db, client.cookies["prl_session"], settings=app.state.settings
+                    )
+                )
+                await asyncio.wait_for(entered.wait(), 2)
+                if failure == "cancellation":
+                    task.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await task
+                else:
+                    with pytest.raises(ServiceUnavailable):
+                        await task
+                assert not db.in_transaction()
+                assert pool.checkedout() == 0
+            context = await auth.authenticate(
+                db, client.cookies["prl_session"], settings=app.state.settings
+            )
+            assert context is not None and context.user_id == user_id
+            assert pool.checkedout() == 0
+    finally:
+        await engine.dispose()
+
+
+async def test_read_auth_uses_one_fresh_database_snapshot(auth_env):
+    from sqlalchemy import update
+
+    from app.services import auth
+
+    client, factory, user_id, app = auth_env
+    assert (await sign_in(client)).status_code == 200
+    engine = factory.kw["bind"]
+    selects = []
+
+    def observe(connection, cursor, statement, parameters, context, many):
+        if statement.lstrip().upper().startswith("SELECT"):
+            selects.append(statement)
+
+    event.listen(engine.sync_engine, "before_cursor_execute", observe)
+    try:
+        async with factory() as db:
+            context = await auth.authenticate(
+                db, client.cookies["prl_session"], settings=app.state.settings
+            )
+            assert context is not None and context.user_id == user_id
+            async with factory.begin() as writer:
+                await writer.execute(update(User).where(User.id == user_id).values(is_active=False))
+            assert (
+                await auth.authenticate(
+                    db, client.cookies["prl_session"], settings=app.state.settings
+                )
+                is None
+            )
+        assert len(selects) == 2
+        assert all("sessions" in sql and "UTC_TIMESTAMP" in sql.upper() for sql in selects)
+        assert all("password_hash" not in sql and "student_code" not in sql for sql in selects)
+    finally:
+        event.remove(engine.sync_engine, "before_cursor_execute", observe)
+
+
+@pytest.mark.parametrize("expire_during_lookup", [False, True])
+async def test_near_expiry_auth_refreshes_database_clock(
+    auth_env, monkeypatch, expire_during_lookup
+):
+    from datetime import timedelta
+
+    from sqlalchemy import update
+
+    from app.repositories import sessions, users
+    from app.services import auth
+
+    client, factory, user_id, app = auth_env
+    assert (await sign_in(client)).status_code == 200
+    async with factory.begin() as writer:
+        now = await users.utc_now(writer)
+        await writer.execute(
+            update(Session)
+            .where(Session.user_id == user_id)
+            .values(expires_at=now + timedelta(seconds=0.5))
+        )
+    original_lookup, original_clock = sessions.find_with_user, users.utc_now
+    clock_calls = []
+
+    async def lookup(db, token_hash):
+        result = await original_lookup(db, token_hash)
+        if expire_during_lookup:
+            await asyncio.sleep(0.6)
+        return result
+
+    async def current_clock(db):
+        clock_calls.append(True)
+        return await original_clock(db)
+
+    monkeypatch.setattr(sessions, "find_with_user", lookup)
+    monkeypatch.setattr(users, "utc_now", current_clock)
+    async with factory() as db:
+        context = await auth.authenticate(
+            db, client.cookies["prl_session"], settings=app.state.settings
+        )
+        assert not db.in_transaction()
+    assert clock_calls == [True]
+    if expire_during_lookup:
+        assert context is None
+    else:
+        assert context is not None and context.user_id == user_id
