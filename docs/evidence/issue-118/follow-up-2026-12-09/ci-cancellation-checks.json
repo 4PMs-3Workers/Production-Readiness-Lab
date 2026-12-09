@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-09",
+  "codeCommit": "8ac10c2025c41f7e8f3d2d4e10e28457dd7ba083",
+  "source": {
+    "path": "tests/backend/integration/test_cancellation_concurrency.py",
+    "gitBlob": "be14708e167fca99641d70f659ecfcdaed2fb55a",
+    "sha256": "1c44d88cb68165366c70bbeee25e3b2e1a4a0abb3f6edd6d94f526920159269a",
+    "basis": "Exact Git blob bytes"
+  },
+  "ciFailure": {
+    "sha": "629d34c5d53a48be309830f84643fcedaa815c70",
+    "run": 48225309672,
+    "job": 148035422793,
+    "failed": 1,
+    "passed": 2838,
+    "deselected": 7,
+    "case": "test_booking_and_cancellation_follow_lock_commit_order[True-staff-slot]",
+    "actual": "ServiceUnavailable",
+    "internalExceptionKnown": false
+  },
+  "reproduction": {
+    "oldFixtureDelayedVariantsFailed": 4,
+    "deselected": 6,
+    "observerDelaySeconds": 1.05,
+    "requiresObservedInnoDBWait": true
+  },
+  "verification": {
+    "familyCollected": 69,
+    "familyPassed": 69,
+    "familyFailures": 0,
+    "familySkipped": 0,
+    "familyDurationSeconds": 227.37,
+    "finalRaceFamilyPassed": 10,
+    "finalRaceDurationSeconds": 29.55,
+    "unchangedDeadlineCasesPassed": [
+      "test_cancellation_budgets_abort_without_writes[db_lock_timeout_seconds]",
+      "test_cancellation_budgets_abort_without_writes[db_query_timeout_seconds]",
+      "test_cancellation_budgets_abort_without_writes[request_timeout_seconds]"
+    ],
+    "rolloutUnitPassed": 197,
+    "rolloutUnitDurationSeconds": 56.02,
+    "black": "passed (466 configured files; changed file rechecked)",
+    "ruff": "passed",
+    "pyright": {
+      "version": "1.1.407",
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "guardrails": {
+    "productionChanges": false,
+    "globalFixtureChanges": false,
+    "sharedRaceHelperChanges": false,
+    "newRetries": false,
+    "skipsAdded": false,
+    "deadlineAssertionsWeakened": false
+  },
+  "evidence": "Observed local results; private raw logs and JUnit outside repository; final CI tracked on PR #138"
+}
