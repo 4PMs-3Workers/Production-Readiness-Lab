@@ -191,6 +191,7 @@ export function ApiStaffStep({
 function ApiSlots({
   selection,
   context,
+  refresh,
   validationEpoch,
   onSlot,
   onAvailabilityValidation,
@@ -199,6 +200,7 @@ function ApiSlots({
 }: {
   selection: BookingSelection & { purpose: Purpose; staff: Staff };
   context: BookingContext;
+  refresh: number;
   validationEpoch: number;
   onSlot: (slot: AvailableSlot) => void;
   onAvailabilityValidation: (key: string, isCurrent: boolean) => void;
@@ -220,6 +222,7 @@ function ApiSlots({
     context.timezone,
     context.configurationRevision,
     validationEpoch,
+    refresh,
   ]);
   const snapshot = state.status === 'success' ? state.data : null;
   const snapshotMatchesContext =
@@ -231,12 +234,12 @@ function ApiSlots({
     snapshot !== null &&
     (!selection.slot || snapshot.slots.some((slot) => slot.id === selection.slot?.id));
   useEffect(() => {
-    if (!snapshot) return;
-    const isCurrent = snapshotMatchesContext && selectedSlotIsAvailable;
+    const isCurrent = snapshot !== null && snapshotMatchesContext && selectedSlotIsAvailable;
     onAvailabilityValidation(validationKey, isCurrent);
-    if (!isCurrent && selection.slot) onSlotInvalidated();
+    if (snapshot && !isCurrent && selection.slot) onSlotInvalidated();
   }, [
     snapshot,
+    state.status,
     snapshotMatchesContext,
     selectedSlotIsAvailable,
     validationKey,
@@ -421,6 +424,7 @@ export function ApiDateStep({
             key={`${selection.purpose.id}:${selection.staff.id}:${selection.date}:${context.timezone}:${context.configurationRevision}:${refresh}`}
             selection={selection}
             context={context}
+            refresh={refresh}
             validationEpoch={validationEpoch}
             onSlot={onSlot}
             onAvailabilityValidation={onAvailabilityValidation}

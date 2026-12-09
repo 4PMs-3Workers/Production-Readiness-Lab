@@ -81,7 +81,9 @@ function reduceOwnedDraft(current: OwnedDraft | null, event: OwnedEvent): OwnedD
     context: event.context,
     slotRefresh:
       (sameOwner ? current.slotRefresh : 0) +
-      (previousContext !== undefined && previousContext !== event.context ? 1 : 0),
+      (previousContext !== undefined && previousContext !== event.context && nextState.step === 2
+        ? 1
+        : 0),
     contextEpoch: (sameOwner ? current.contextEpoch : 0) + Number(contextChanged),
     dateSelectionRequired: (sameOwner && current.dateSelectionRequired) || selectedDateClosed,
   };
@@ -129,6 +131,7 @@ export function ApiBookingFlow() {
           context.timezone,
           context.configurationRevision,
           contextEpoch,
+          slotRefresh,
         ])
       : '';
   const [validatedSlotKey, setValidatedSlotKey] = useState('');
@@ -145,8 +148,7 @@ export function ApiBookingFlow() {
   const contextReady =
     contextState.status === 'success' &&
     ownedDraft?.owner === owner &&
-    ownedDraft.context !== undefined &&
-    sameCalendarContext(ownedDraft.context, contextState.data);
+    ownedDraft.context === contextState.data;
   const activeIntent: BookingIntent | null = intent?.userId === userId ? intent : null;
 
   useEffect(() => {

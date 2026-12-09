@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -42,6 +42,21 @@ function shiftDate(date: string, days: number) {
   const value = new Date(`${date}T12:00:00Z`);
   value.setUTCDate(value.getUTCDate() + days);
   return value.toISOString().slice(0, 10);
+}
+
+async function fulfillLegacyJson(
+  route: Route,
+  fields: string[],
+  response?: Awaited<ReturnType<Route['fetch']>>,
+) {
+  const current = response ?? (await route.fetch());
+  const payload = (await current.json()) as Record<string, unknown>;
+  for (const field of fields) delete payload[field];
+  await route.fulfill({
+    status: current.status(),
+    contentType: 'application/json',
+    body: JSON.stringify(payload),
+  });
 }
 
 async function book(page: Page) {
@@ -198,6 +213,91 @@ test('repeated availability failures retry slots only and keep the date-step dra
   await page.getByRole('button', { name: '← Quay lại' }).click();
   await page.getByRole('button', { name: '← Quay lại' }).click();
   await expect(page.getByLabel('Bạn muốn trao đổi về điều gì? *')).toHaveValue(description);
+});
+
+test('blocks stale legacy availability through refresh failure before creating a booking', async ({
+  page,
+  context,
+}) => {
+  await login(page);
+  const availabilityStarted = Promise.withResolvers<void>();
+  const releaseAvailabilityFailure = Promise.withResolvers<void>();
+  let availabilityReads = 0;
+  const posted: { key: string | undefined; body: string | null }[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/v1/appointments')
+      posted.push({ key: request.headers()['idempotency-key'], body: request.postData() });
+  });
+
+  await page.route('**/api/v1/booking-context', (route) =>
+    fulfillLegacyJson(route, ['service_weekdays', 'configuration_revision']),
+  );
+  await page.route('**/api/v1/availability**', async (route) => {
+    availabilityReads += 1;
+    const response = await route.fetch();
+    if (availabilityReads === 2) {
+      availabilityStarted.resolve();
+      await releaseAvailabilityFailure.promise;
+      await route.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: { code: 'SERVICE_UNAVAILABLE' } }),
+      });
+      return;
+    }
+    await fulfillLegacyJson(route, ['configuration_revision'], response);
+  });
+
+  try {
+    await page.goto('/booking');
+    await page.getByRole('radio', { name: /Tư vấn học tập kiểm thử/ }).check();
+    await page.getByLabel('Bạn muốn trao đổi về điều gì? *').fill(description);
+    await page.getByRole('button', { name: 'Tiếp tục' }).click();
+    await page.getByRole('radio', { name: /Cố vấn kiểm thử/ }).check();
+    await page.getByRole('button', { name: 'Tiếp tục' }).click();
+    const dates = page.getByRole('radio', { name: /^\d{2}\/\d{2}\/\d{4}$/ });
+    await expect(dates).toHaveCount(7);
+    await dates.first().check();
+    await page.getByRole('radio', { name: /08:00 – 08:30/ }).check();
+    await expect(page.getByRole('button', { name: 'Tiếp tục' })).toBeEnabled();
+
+    await page.getByRole('button', { name: 'Cập nhật cấu hình lịch' }).click();
+    await availabilityStarted.promise;
+    await expect(page.getByRole('button', { name: 'Tiếp tục' })).toBeDisabled();
+    await expect(page.getByText('BƯỚC 03')).toBeVisible();
+    expect(posted).toHaveLength(0);
+
+    releaseAvailabilityFailure.resolve();
+    await expect(page.getByText(/Dịch vụ tạm thời chưa sẵn sàng/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Tiếp tục' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Thử lại' }).click();
+    await expect(page.getByRole('radio', { name: /08:00 – 08:30/ })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Tiếp tục' })).toBeEnabled();
+    await page.getByRole('button', { name: 'Tiếp tục' }).click();
+    await page.getByRole('button', { name: 'Xác nhận đặt lịch' }).click();
+    await expect(page.getByRole('heading', { name: 'Chi tiết lịch hẹn' })).toBeVisible();
+
+    const id = new URL(page.url()).searchParams.get('id');
+    expect(id).toMatch(/^[a-f0-9-]{36}$/);
+    expect(posted).toHaveLength(1);
+    expect(posted[0].key).toBeTruthy();
+    expect(JSON.parse(posted[0].body!)).toMatchObject({
+      purpose_id: expect.any(String),
+      staff_id: expect.any(String),
+      starts_at: expect.any(String),
+      description,
+    });
+    const history = await context.request.get('/api/v1/appointments');
+    expect(history.status()).toBe(200);
+    expect((await history.json()).items.map((item: { id: string }) => item.id)).toEqual([id]);
+    expect(JSON.parse(harness('inspect', '--id', id!))).toMatchObject({
+      appointments: 1,
+      APPOINTMENT_CREATED: 1,
+      APPOINTMENT_CREATED_notifications: 2,
+    });
+  } finally {
+    releaseAvailabilityFailure.resolve();
+  }
 });
 
 test('session loss while the first committed receipt is pending preserves its original intent', async ({
