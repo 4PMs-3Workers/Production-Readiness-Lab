@@ -5,14 +5,14 @@ const os = require('node:os');
 const assert = require('node:assert/strict');
 const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '../../..');
+const { reserveEvidenceDirectory } = require('./capture-output.cjs');
+const phase = process.argv[2];
+const out = reserveEvidenceDirectory(root, phase, process.env.READABILITY_EVIDENCE_DIR);
+console.log(JSON.stringify({ evidenceDirectory: out, phase }));
 const { chromium, expect } = require(path.join(root, 'node_modules/@playwright/test'));
 const { measureReadability } = require(
   path.join(root, 'tests/frontend/readability-measurement.ts'),
 );
-const out = path.resolve(process.env.READABILITY_EVIDENCE_DIR ?? __dirname);
-fs.mkdirSync(out, { recursive: true });
-const phase = process.argv[2];
-if (!['before', 'after'].includes(phase)) throw Error('Expected before or after');
 const baseURL = process.env.READABILITY_BASE_URL ?? 'http://127.0.0.1:3101';
 const password = process.env.FRONTEND_E2E_PASSWORD ?? 'Fictional-e2e-password!42';
 const extension = fs.mkdtempSync(path.join(os.tmpdir(), 'issue118-zoom-'));

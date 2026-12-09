@@ -42,10 +42,16 @@ Run with Node 24, installed Playwright Chromium, isolated fixture Python and MyS
 
 ```powershell
 $env:READABILITY_BASE_URL = 'http://127.0.0.1:3101'
-$env:READABILITY_EVIDENCE_DIR = 'docs/evidence/issue-118/follow-up-2026-12-09/capture'
+Remove-Item Env:READABILITY_EVIDENCE_DIR -ErrorAction SilentlyContinue
 # FRONTEND_E2E_PASSWORD must match the running real-API fixture.
 node docs/evidence/issue-118/capture.cjs after
 ```
+
+The current script reserves a fresh default directory under ignored
+`build/readability-captures` and prints it. An explicit output must not exist,
+even as an empty directory; use a different fresh output for each invocation.
+Never point reruns at the stored `capture/` evidence above. Failed/partial fresh
+captures remain available for diagnosis and are not historical verification proof.
 
 ## Local checks
 

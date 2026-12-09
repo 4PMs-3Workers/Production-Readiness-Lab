@@ -122,6 +122,22 @@
 - `capture.cjs before|after` cần production server/API đang chạy với fixture riêng,
   `FRONTEND_E2E_PYTHON`, `MYSQL_TEST_URL`; dùng `READABILITY_BASE_URL` để chọn origin.
   Script reset và seed **chỉ schema thuộc harness**, không chạy trên DB dùng chung.
+- Từ review bổ sung ngày 09/12, mặc định mỗi lần chạy tạo một thư mục **mới** dưới
+  `build/readability-captures/` (đã ignore), in đường dẫn qua `evidenceDirectory`.
+  Không ghi mặc định vào thư mục ảnh lịch sử này. `READABILITY_EVIDENCE_DIR` chỉ
+  được trỏ tới đường dẫn chưa tồn tại; thư mục/file đã có (kể cả thư mục rỗng) bị
+  từ chối trước khi mở browser hoặc reset fixture. Mỗi phase dùng thư mục riêng.
+  Giữ capture lỗi/partial để chẩn đoán; muốn chạy lại, dùng một thư mục mới.
+- Ví dụ từ repository root, sau khi chuẩn bị API/MySQL fixture riêng:
+
+  ```powershell
+  Remove-Item Env:READABILITY_EVIDENCE_DIR -ErrorAction SilentlyContinue
+  node docs/evidence/issue-118/capture.cjs after
+  ```
+
+  Kiểm tra output mới trước khi chọn ảnh/JSON để bổ sung bằng chứng có ngày tháng.
+  Không chép đè ảnh, browser JSON hoặc checksum lịch sử bằng một lượt capture mới.
+
 - Regression: `npm --workspace src/frontend run test:e2e:api -- readability.spec.ts staff-detail-layout.spec.ts`.
   Chạy đầy đủ suite liên quan theo kế hoạch; cần MySQL disposable và API build.
 
