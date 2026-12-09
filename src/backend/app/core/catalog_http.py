@@ -55,8 +55,13 @@ class PrivateApiHttpMiddleware:
 
         try:
             if requires_request_deadline(scope):
-                deadline = asyncio.get_running_loop().time() + self.settings.request_timeout_seconds
-                scope.setdefault("state", {})["request_deadline"] = deadline
+                loop = asyncio.get_running_loop()
+                deadline = loop.time() + self.settings.request_timeout_seconds
+                state = scope.setdefault("state", {})
+                deadline = min(state.get("request_deadline", deadline), deadline)
+                state["request_deadline"] = deadline
+                if deadline <= loop.time():
+                    raise ServiceUnavailable()
                 async with asyncio.timeout_at(deadline) as request_timeout:
                     try:
                         await dispatch()

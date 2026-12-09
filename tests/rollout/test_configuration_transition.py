@@ -395,9 +395,13 @@ def test_reviewed_upgrade_preserves_host_and_refuses_incompatible_rollback(tmp_p
                 )
                 old_slots = fixed_availability(upgraded.runtime, stack, old_backend, payload, token)
                 # The actual PR base already implements configuration-aware
-                # availability; both images must expose the same persisted slots.
+                # availability; the candidate adds revision metadata to that contract.
                 assert old_slots["status"] == 200
-                assert old_slots["body"] == new_slots["body"]
+                assert old_slots["body"]["date"] == new_slots["body"]["date"]
+                assert old_slots["body"]["timezone"] == new_slots["body"]["timezone"]
+                assert old_slots["body"]["slots"] == new_slots["body"]["slots"]
+                assert "configuration_revision" not in old_slots["body"]
+                assert new_slots["body"]["configuration_revision"] == saved["updated_at"]
 
             running = running_images(upgraded.runtime)
             refused = host(ROOT, source, stack.port).rollback()

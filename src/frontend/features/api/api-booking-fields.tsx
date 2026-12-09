@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useApi } from './api-provider';
 import { useApiResource } from './use-api-resource';
 import { ApiFeedback } from './api-feedback';
@@ -11,10 +11,14 @@ import {
   formatBusinessTime,
   formatTimeZoneLabel,
 } from '@/lib/business-time';
+import { firstServiceDate, isServiceDate } from '@/lib/service-calendar';
 import type { BookingSelection } from '../booking/booking-state';
 import type { AvailableSlot, Purpose, Staff } from '@/types/booking';
 import type { BookingContext, Page } from '@/types/api';
 import styles from '../booking/booking.module.css';
+
+const ignoreAvailabilityValidation = () => {};
+const ignoreSlotInvalidation = () => {};
 
 export function Pagination({
   page,
@@ -186,13 +190,19 @@ export function ApiStaffStep({
 
 function ApiSlots({
   selection,
-  timezone,
+  context,
+  validationEpoch,
   onSlot,
+  onAvailabilityValidation,
+  onSlotInvalidated,
   onContextRefresh,
 }: {
   selection: BookingSelection & { purpose: Purpose; staff: Staff };
-  timezone: string;
+  context: BookingContext;
+  validationEpoch: number;
   onSlot: (slot: AvailableSlot) => void;
+  onAvailabilityValidation: (key: string, isCurrent: boolean) => void;
+  onSlotInvalidated: () => void;
   onContextRefresh: () => void;
 }) {
   const { services } = useApi();
@@ -203,6 +213,37 @@ function ApiSlots({
     [services, purpose.id, staff.id, date],
   );
   const { state, retry } = useApiResource(`slots:${purpose.id}:${staff.id}:${date}`, load);
+  const validationKey = JSON.stringify([
+    purpose.id,
+    staff.id,
+    date,
+    context.timezone,
+    context.configurationRevision,
+    validationEpoch,
+  ]);
+  const snapshot = state.status === 'success' ? state.data : null;
+  const snapshotMatchesContext =
+    snapshot !== null &&
+    snapshot.date === date &&
+    snapshot.timezone === context.timezone &&
+    snapshot.configurationRevision === context.configurationRevision;
+  const selectedSlotIsAvailable =
+    snapshot !== null &&
+    (!selection.slot || snapshot.slots.some((slot) => slot.id === selection.slot?.id));
+  useEffect(() => {
+    if (!snapshot) return;
+    const isCurrent = snapshotMatchesContext && selectedSlotIsAvailable;
+    onAvailabilityValidation(validationKey, isCurrent);
+    if (!isCurrent && selection.slot) onSlotInvalidated();
+  }, [
+    snapshot,
+    snapshotMatchesContext,
+    selectedSlotIsAvailable,
+    validationKey,
+    onAvailabilityValidation,
+    onSlotInvalidated,
+    selection.slot,
+  ]);
   if (state.status !== 'success')
     return (
       <ApiFeedback
@@ -219,9 +260,17 @@ function ApiSlots({
         }
       />
     );
-  if (!state.data.length)
+  if (!snapshotMatchesContext)
     return (
-      <ApiFeedback message="Ngày này chưa có giờ trống phù hợp. Vui lòng chọn một ngày khác." />
+      <ApiFeedback
+        message="Lịch phục vụ đã thay đổi. Hãy cập nhật lịch phục vụ để xem giờ mới nhất."
+        retry={onContextRefresh}
+        retryLabel="Cập nhật lịch phục vụ"
+      />
+    );
+  if (!snapshot.slots.length)
+    return (
+      <ApiFeedback message="Ngày này hiện không có giờ trống phù hợp. Hãy thử ngày khác hoặc quay lại đổi người tư vấn/nhu cầu." />
     );
   return (
     <fieldset className={styles.fieldset}>
@@ -229,7 +278,7 @@ function ApiSlots({
         Giờ có thể đặt · {purpose.durationMinutes} phút / buổi
       </legend>
       <div className={styles.slotGrid}>
-        {state.data.map((slot) => (
+        {snapshot.slots.map((slot) => (
           <label
             key={slot.id}
             className={`${styles.slot} ${selection.slot?.id === slot.id ? styles.selected : ''}`}
@@ -241,8 +290,8 @@ function ApiSlots({
               onChange={() => onSlot(slot)}
             />
             <strong>
-              {formatBusinessTime(slot.startsAt, timezone)} –{' '}
-              {formatBusinessTime(slot.endsAt, timezone)}
+              {formatBusinessTime(slot.startsAt, context.timezone)} –{' '}
+              {formatBusinessTime(slot.endsAt, context.timezone)}
             </strong>
             <span>Địa điểm thông báo sau</span>
           </label>
@@ -256,18 +305,31 @@ export function ApiDateStep({
   selection,
   context,
   refresh,
+  validationEpoch = 0,
+  dateSelectionRequired = false,
   onDate,
   onSlot,
+  onAvailabilityValidation = ignoreAvailabilityValidation,
+  onSlotInvalidated = ignoreSlotInvalidation,
   onContextRefresh,
 }: {
   selection: BookingSelection & { purpose: Purpose; staff: Staff };
   context: BookingContext;
   refresh: number;
+  validationEpoch?: number;
+  dateSelectionRequired?: boolean;
   onDate: (date: string) => void;
   onSlot: (slot: AvailableSlot) => void;
+  onAvailabilityValidation?: (key: string, isCurrent: boolean) => void;
+  onSlotInvalidated?: () => void;
   onContextRefresh: () => void;
 }) {
-  const contextKey = `${context.minBookingDate}:${context.maxBookingDate}:${context.timezone}`;
+  const firstDate = firstServiceDate(context);
+  useEffect(() => {
+    if (!selection.date && !dateSelectionRequired && firstDate) onDate(firstDate);
+  }, [selection.date, dateSelectionRequired, firstDate, onDate]);
+
+  const contextKey = `${context.minBookingDate}:${context.maxBookingDate}:${context.timezone}:${context.configurationRevision ?? 'legacy'}:${context.serviceWeekdays?.join(',') ?? 'unknown'}`;
   const [pageState, setPageState] = useState(() => ({
     contextKey,
     page: datePageFor(selection.date, context),
@@ -275,10 +337,10 @@ export function ApiDateStep({
   const datePage =
     pageState.contextKey === contextKey ? pageState.page : datePageFor(selection.date, context);
   const setDatePage = (page: number) => setPageState({ contextKey, page });
-  const firstDate = addCalendarDays(context.minBookingDate, datePage * 7);
-  const dates = Array.from({ length: 7 }, (_, index) => addCalendarDays(firstDate, index)).filter(
-    (date) => date <= context.maxBookingDate,
-  );
+  const firstPageDate = addCalendarDays(context.minBookingDate, datePage * 7);
+  const dates = Array.from({ length: 7 }, (_, index) =>
+    addCalendarDays(firstPageDate, index),
+  ).filter((date) => date <= context.maxBookingDate);
   return (
     <>
       <fieldset className={styles.fieldset}>
@@ -288,14 +350,15 @@ export function ApiDateStep({
         <div className={styles.dateGrid}>
           {dates.map((date) => (
             <label
-              className={`${styles.date} ${selection.date === date ? styles.selected : ''}`}
+              className={`${styles.date} ${selection.date === date ? styles.selected : ''} ${!isServiceDate(date, context) ? styles.closedDate : ''}`}
               key={date}
             >
               <input
                 type="radio"
                 name="date"
                 value={date}
-                aria-label={formatBusinessDate(date)}
+                aria-label={`${formatBusinessDate(date)}${isServiceDate(date, context) ? '' : ' — Không phục vụ'}`}
+                disabled={!isServiceDate(date, context)}
                 checked={selection.date === date}
                 onChange={() => onDate(date)}
               />
@@ -306,9 +369,19 @@ export function ApiDateStep({
               </span>
               <strong>{date.slice(-2)}</strong>
               <small>Tháng {Number(date.slice(5, 7))}</small>
+              {!isServiceDate(date, context) && <small>Không phục vụ</small>}
             </label>
           ))}
         </div>
+        {context.serviceWeekdays === null && (
+          <p className={styles.requiredNote} role="status">
+            Cấu hình ngày phục vụ chưa được cung cấp bởi phiên bản API hiện tại. Các ngày trong
+            khoảng cho phép vẫn có thể chọn; máy chủ sẽ xác nhận giờ còn trống.{' '}
+            <button className={styles.secondaryButton} type="button" onClick={onContextRefresh}>
+              Cập nhật cấu hình lịch
+            </button>
+          </p>
+        )}
         {addCalendarDays(context.minBookingDate, 6) < context.maxBookingDate && (
           <nav className={styles.pagination} aria-label="Chọn tuần">
             <button
@@ -322,7 +395,7 @@ export function ApiDateStep({
             <button
               className={styles.secondaryButton}
               type="button"
-              disabled={addCalendarDays(firstDate, 7) > context.maxBookingDate}
+              disabled={addCalendarDays(firstPageDate, 7) > context.maxBookingDate}
               onClick={() => setDatePage(datePage + 1)}
             >
               Tuần sau
@@ -335,12 +408,23 @@ export function ApiDateStep({
         </p>
       </fieldset>
       <div className={styles.slotSection}>
-        {selection.date ? (
+        {!firstDate ? (
+          <ApiFeedback
+            message="Hiện không có ngày phục vụ trong khoảng được phép đặt. Hãy cập nhật lịch phục vụ để kiểm tra thông tin mới nhất."
+            retry={onContextRefresh}
+            retryLabel="Cập nhật lịch phục vụ"
+          />
+        ) : dateSelectionRequired && !selection.date ? (
+          <p className={styles.dateHint}>Lịch phục vụ đã thay đổi. Vui lòng chọn lại ngày hẹn.</p>
+        ) : selection.date ? (
           <ApiSlots
-            key={`${selection.purpose.id}:${selection.staff.id}:${selection.date}:${refresh}`}
+            key={`${selection.purpose.id}:${selection.staff.id}:${selection.date}:${context.timezone}:${context.configurationRevision}:${refresh}`}
             selection={selection}
-            timezone={context.timezone}
+            context={context}
+            validationEpoch={validationEpoch}
             onSlot={onSlot}
+            onAvailabilityValidation={onAvailabilityValidation}
+            onSlotInvalidated={onSlotInvalidated}
             onContextRefresh={onContextRefresh}
           />
         ) : (

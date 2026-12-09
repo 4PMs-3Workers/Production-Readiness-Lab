@@ -1,13 +1,15 @@
 """Booking context HTTP contract with real settings and session cookies."""
 
 import asyncio
-from datetime import datetime
+from datetime import UTC, datetime, time
+from types import SimpleNamespace
 
 import httpx
 import pytest
+from sqlalchemy import delete
 
 from app.dependencies.clock import get_clock
-from app.models import ServiceSetting, User
+from app.models import ServiceHour, ServiceSetting, User
 
 PATH = "/api/v1/booking-context"
 
@@ -58,6 +60,10 @@ async def test_context_uses_one_server_clock_sample_and_database_policy_without_
         setting = await db.get(ServiceSetting, 1)
         setting.timezone = timezone
         setting.booking_horizon_days = horizon
+    async with env.factory() as db:
+        setting = await db.get(ServiceSetting, 1)
+        assert setting is not None
+        revision = setting.updated_at
     samples = []
 
     def clock():
@@ -73,8 +79,66 @@ async def test_context_uses_one_server_clock_sample_and_database_policy_without_
         business_date=expected[0],
         min_booking_date=expected[1],
         max_booking_date=expected[2],
+        service_weekdays=[5],
+        configuration_revision=revision.astimezone(UTC).isoformat().replace("+00:00", "Z"),
     )
     assert len(samples) == 1
+
+
+async def test_context_exposes_configured_weekend_service_days(availability_env):
+    env = availability_env
+    await sign_in(env)
+    async with env.factory.begin() as db:
+        await db.execute(delete(ServiceHour))
+        db.add_all(
+            [
+                ServiceHour(weekday=6, opens_at=time(8), closes_at=time(9)),
+                ServiceHour(weekday=7, opens_at=time(10), closes_at=time(11)),
+            ]
+        )
+        setting = await db.get(ServiceSetting, 1)
+        assert setting is not None
+        setting.updated_at = datetime.now(UTC)
+
+    response = await env.client.get(PATH)
+
+    assert_private(response)
+    assert response.json()["service_weekdays"] == [6, 7]
+    assert response.json()["configuration_revision"]
+
+
+async def test_context_allows_an_empty_service_week(availability_env):
+    env = availability_env
+    await sign_in(env)
+    async with env.factory.begin() as db:
+        await db.execute(delete(ServiceHour))
+
+    response = await env.client.get(PATH)
+
+    assert_private(response)
+    assert response.json()["service_weekdays"] == []
+
+
+async def test_context_invalid_configuration_revision_is_sanitized_503(
+    availability_env, monkeypatch
+):
+    from app.repositories import availability
+
+    env = availability_env
+    await sign_in(env)
+
+    async def invalid_revision(db):
+        return SimpleNamespace(
+            timezone="Asia/Ho_Chi_Minh",
+            start_step_minutes=15,
+            booking_horizon_days=7,
+            updated_at=None,
+        )
+
+    monkeypatch.setattr(availability, "read_settings", invalid_revision)
+    response = await env.client.get(PATH)
+
+    assert_private(response, status=503, code="SERVICE_UNAVAILABLE")
 
 
 @pytest.mark.parametrize("query", ["date=2099-01-01", "timezone=UTC", "x=1&x=2"])

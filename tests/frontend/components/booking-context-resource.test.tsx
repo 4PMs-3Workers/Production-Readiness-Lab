@@ -8,6 +8,8 @@ const context = {
   business_date: '2026-10-18',
   min_booking_date: '2026-10-19',
   max_booking_date: '2026-10-25',
+  service_weekdays: [1, 2, 3, 4, 5, 6, 7],
+  configuration_revision: '2026-10-18T09:08:07.123456Z',
 };
 
 describe('booking context refresh ownership', () => {
@@ -31,6 +33,8 @@ describe('booking context refresh ownership', () => {
         timezone: 'Asia/Ho_Chi_Minh',
         minBookingDate: '2026-10-19',
         maxBookingDate: '2026-10-25',
+        serviceWeekdays: [1, 2, 3, 4, 5, 6, 7],
+        configurationRevision: '2026-10-18T09:08:07.123456Z',
       },
     });
   });

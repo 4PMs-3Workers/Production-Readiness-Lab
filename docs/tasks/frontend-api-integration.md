@@ -50,8 +50,8 @@ dữ liệu riêng tư. Không có response cá nhân trong server-rendered HTML
 | User `name`, `role`                      | `displayName`, role thực; STAFF/ADMIN chưa được hỗ trợ tại thời điểm issue #20   |
 | `duration_minutes`, `requires_free_text` | `durationMinutes`, `requiresFreeText`; chấp nhận code tùy backend                |
 | `items`, `page`, `page_size`, `total`    | `Page<T>`, điều khiển trang trước/sau cho catalog, staff, history                |
-| `booking-context`                        | timezone, business date và min/max dùng cho dãy ngày và chuyển tuần              |
-| `availability.slots`                     | giữ nguyên starts/ends có timezone; key UI dẫn xuất; location = null             |
+| `booking-context`                        | timezone, business date, min/max, ISO weekdays phục vụ và revision cấu hình     |
+| `availability`                           | ngày, timezone, revision và slots; chỉ dùng snapshot nếu ngày/timezone/revision khớp context |
 | POST appointment                         | chỉ purpose_id, staff_id, starts_at và description khi cần                       |
 | Receipt 201/200                          | id, UPCOMING lúc tạo, created_at ban đầu; không dùng làm trạng thái hiện tại     |
 | List/detail                              | tên purpose/staff từ dữ liệu lịch sử, duration lưu lúc tạo, toàn bộ 5 trạng thái |
@@ -60,6 +60,11 @@ Request cũ bị hủy khi đổi lựa chọn; resource hook dùng danh tính r
 A → B → A. Giờ hiển thị theo timezone server, kể cả khi browser ở múi giờ khác.
 Không giả định availability trả slot ID hay địa điểm. Null location hiển thị
 “Địa điểm sẽ được thông báo sau”.
+
+Ngày chỉ chọn được khi ISO weekday có cửa sổ phục vụ. Khi context mới đóng ngày đang chọn,
+giữ nhu cầu và người tư vấn, xóa ngày/slot và yêu cầu sinh viên chọn ngày lại. Kết quả
+availability khác ngày, timezone hoặc revision hiện tại sẽ yêu cầu tải lại booking context.
+Ngày phục vụ không có slots hiển thị “không có giờ trống phù hợp”, không khẳng định đã kín lịch.
 
 Cập nhật issue #27 (21/10/2026): STAFF nay có cổng riêng tại
 `/staff/appointments`, `/staff/preferences` và `/staff/unavailability`; thông tin

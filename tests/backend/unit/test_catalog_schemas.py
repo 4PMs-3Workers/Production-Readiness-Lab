@@ -23,7 +23,12 @@ def test_pagination_defaults_and_public_fields():
         "duration_minutes",
         "requires_free_text",
     }
-    assert set(AvailabilityResponse.model_fields) == {"date", "timezone", "slots"}
+    assert set(AvailabilityResponse.model_fields) == {
+        "date",
+        "timezone",
+        "configuration_revision",
+        "slots",
+    }
 
 
 @pytest.mark.parametrize(

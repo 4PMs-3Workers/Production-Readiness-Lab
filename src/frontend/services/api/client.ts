@@ -4,13 +4,14 @@ import type {
   LoginCredentials,
   ServiceRequestOptions,
 } from '../contracts';
-import type { AvailableSlot, Purpose, Staff } from '@/types/booking';
+import type { Purpose, Staff } from '@/types/booking';
 import type {
   Appointment,
   AppointmentDetail,
   AppointmentStatus,
   BookingBody,
   BookingContext,
+  AvailabilitySnapshot,
   BookingReceipt,
   Page,
   SessionUser,
@@ -41,6 +42,7 @@ import type {
   ProposalWriteOptions,
 } from '@/services/proposal-contracts';
 import { isBusinessDate } from '@/lib/business-time';
+import { isUtcConfigurationRevision, parseServiceTimezone } from './booking-context';
 import type {
   AdminAccessOptions,
   AdminWriteOptions,
@@ -695,6 +697,9 @@ export class ApiServices {
   async context(options?: ServiceRequestOptions): Promise<BookingContext> {
     return parseBookingContext(await this.request<unknown>('/booking-context', options));
   }
+  async serviceTimezone(options?: ServiceRequestOptions): Promise<string> {
+    return parseServiceTimezone(await this.request<unknown>('/booking-context', options));
+  }
   async staffContext(options?: ServiceRequestOptions): Promise<StaffContext> {
     const data = await this.request<{ timezone: string; business_date: string }>(
       '/staff/me/context',
@@ -746,7 +751,7 @@ export class ApiServices {
   async slots(
     query: AvailableSlotsQuery,
     options?: ServiceRequestOptions,
-  ): Promise<AvailableSlot[]> {
+  ): Promise<AvailabilitySnapshot> {
     const params = new URLSearchParams({
       purpose_id: query.purposeId,
       staff_id: query.staffId,
@@ -755,17 +760,38 @@ export class ApiServices {
     const data = await this.request<{
       date: string;
       timezone: string;
+      configuration_revision?: string;
       slots: { starts_at: string; ends_at: string }[];
     }>(`/availability?${params}`, options);
-    return data.slots.map((slot) => ({
-      id: `${query.purposeId}:${query.staffId}:${data.date}:${slot.starts_at}:${slot.ends_at}`,
-      purposeId: query.purposeId,
-      staffId: query.staffId,
+    const hasConfigurationRevision = Object.prototype.hasOwnProperty.call(
+      data,
+      'configuration_revision',
+    );
+    requireContract(
+      isBusinessDate(data.date) &&
+        typeof data.timezone === 'string' &&
+        (!hasConfigurationRevision || isUtcConfigurationRevision(data.configuration_revision)) &&
+        Array.isArray(data.slots),
+    );
+    try {
+      new Intl.DateTimeFormat('en', { timeZone: data.timezone });
+    } catch {
+      throw new ApiError('SERVICE_UNAVAILABLE');
+    }
+    return {
       date: data.date,
-      startsAt: slot.starts_at,
-      endsAt: slot.ends_at,
-      location: null,
-    }));
+      timezone: data.timezone,
+      configurationRevision: hasConfigurationRevision ? data.configuration_revision! : null,
+      slots: data.slots.map((slot) => ({
+        id: `${query.purposeId}:${query.staffId}:${data.date}:${slot.starts_at}:${slot.ends_at}`,
+        purposeId: query.purposeId,
+        staffId: query.staffId,
+        date: data.date,
+        startsAt: slot.starts_at,
+        endsAt: slot.ends_at,
+        location: null,
+      })),
+    };
   }
   async create(body: BookingBody, key: string, userId: string, options?: BookingRequestOptions) {
     let dispatched = false;

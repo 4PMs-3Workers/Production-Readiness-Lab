@@ -94,12 +94,15 @@ describe('real HTTP services', () => {
           business_date: '2026-10-17',
           min_booking_date: '2026-10-18',
           max_booking_date: '2026-11-16',
+          service_weekdays: [1, 6],
+          configuration_revision: '2026-10-17T08:07:06.123456Z',
         }),
       )
       .mockResolvedValueOnce(
         json({
           date: '2026-10-18',
           timezone: 'Pacific/Auckland',
+          configuration_revision: '2026-10-17T08:07:06.123456Z',
           slots: [
             { starts_at: '2026-10-17T19:00:00.123456Z', ends_at: '2026-10-17T19:45:00.123456Z' },
           ],
@@ -110,18 +113,59 @@ describe('real HTTP services', () => {
       timezone: 'Pacific/Auckland',
       minBookingDate: '2026-10-18',
       maxBookingDate: '2026-11-16',
+      serviceWeekdays: [1, 6],
+      configurationRevision: '2026-10-17T08:07:06.123456Z',
     });
     expect(
       await services.slots({ purposeId: 'p', staffId: 's', date: '2026-10-18' }),
-    ).toMatchObject([
-      {
-        startsAt: '2026-10-17T19:00:00.123456Z',
-        endsAt: '2026-10-17T19:45:00.123456Z',
-        location: null,
-        purposeId: 'p',
-        staffId: 's',
-      },
-    ]);
+    ).toMatchObject({
+      date: '2026-10-18',
+      timezone: 'Pacific/Auckland',
+      configurationRevision: '2026-10-17T08:07:06.123456Z',
+      slots: [
+        {
+          startsAt: '2026-10-17T19:00:00.123456Z',
+          endsAt: '2026-10-17T19:45:00.123456Z',
+          location: null,
+          purposeId: 'p',
+          staffId: 's',
+        },
+      ],
+    });
+  });
+
+  it('supports the base API booking context and availability response during rollback', async () => {
+    const legacy = {
+      timezone: 'Asia/Ho_Chi_Minh',
+      business_date: '2026-10-18',
+      min_booking_date: '2026-10-19',
+      max_booking_date: '2026-10-25',
+    };
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(json(legacy))
+      .mockResolvedValueOnce(
+        json({
+          date: '2026-10-19',
+          timezone: 'Asia/Ho_Chi_Minh',
+          slots: [{ starts_at: '2026-10-19T01:00:00Z', ends_at: '2026-10-19T01:30:00Z' }],
+        }),
+      )
+      .mockResolvedValueOnce(json(legacy));
+    const services = new ApiServices(fetcher);
+
+    await expect(services.context()).resolves.toMatchObject({
+      timezone: 'Asia/Ho_Chi_Minh',
+      serviceWeekdays: null,
+      configurationRevision: null,
+    });
+    await expect(
+      services.slots({ purposeId: 'p', staffId: 's', date: '2026-10-19' }),
+    ).resolves.toMatchObject({
+      configurationRevision: null,
+      slots: [{ startsAt: '2026-10-19T01:00:00Z' }],
+    });
+    await expect(services.serviceTimezone()).resolves.toBe('Asia/Ho_Chi_Minh');
   });
   it('bootstraps CSRF and sends only the reviewed creation body/key', async () => {
     const fetcher = vi

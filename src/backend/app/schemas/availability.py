@@ -41,4 +41,5 @@ class AvailableSlot(BaseModel):
 class AvailabilityResponse(BaseModel):
     date: datetime.date
     timezone: str
+    configuration_revision: UtcTimestamp
     slots: list[AvailableSlot]

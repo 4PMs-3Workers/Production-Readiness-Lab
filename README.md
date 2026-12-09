@@ -307,7 +307,9 @@ theo timezone trong DB. Xem [bàn giao catalog và availability](docs/tasks/cata
 để biết quy tắc slot, lỗi, giới hạn và ma trận kiểm thử.
 
 `POST /api/v1/appointments` tạo lịch cho sinh viên đã đăng nhập; request cần same-origin,
-CSRF và `Idempotency-Key`. `GET /api/v1/appointments/{appointment_id}` chỉ trả chi tiết
+CSRF và `Idempotency-Key`. `starts_at` dùng ISO 8601 có timezone, tối đa microseconds;
+Unix timestamp/số dạng chuỗi không hợp lệ. Quota lấy từ `service_settings.max_active_appointments`
+(default 3, không hardcode); cấu hình thiếu/invalid trả `503`. `GET /api/v1/appointments/{appointment_id}` chỉ trả chi tiết
 lịch thuộc sinh viên hiện tại. Preview availability không giữ chỗ: backend kiểm tra lại
 slot trong transaction khi tạo. Nếu kết quả POST không đến được trình duyệt, frontend phải
 giữ nguyên cả key lẫn body và gửi lại đúng request để nhận receipt gốc. Xem
@@ -440,8 +442,11 @@ Gateway chuyển `X-Request-ID` nhưng chỉ IP Nginx được cấu hình trong
 Nginx không được cho client bên ngoài giả danh peer nội bộ. ID hợp lệ dài 1–128 ký tự ASCII
 `[A-Za-z0-9._-]`; API thay ID thiếu, sai hoặc lặp và trả ID ở mọi response ứng dụng.
 
-Kiểm thử từ gốc repo: `python -m pytest tests/backend -q` với MySQL 8.4 test riêng,
+Kiểm thử required suite từ gốc repo với `MYSQL_TEST_URL` trỏ đến MySQL 8.4 test riêng:
+`python -m pytest tests/backend tests/load -m "not load" -q --require-mysql`,
 `python tools/scripts/export_openapi.py`, rồi `git diff --exit-code -- docs/api/openapi.yaml`.
+Marker `load` dành cho các bài tải NFR opt-in; các bài booking concurrency vẫn chạy trong required suite.
+Thiếu MySQL phải fail, không silently skip.
 Trên Windows, một số chính sách sandbox có thể chặn event loop asyncio; chạy tests async
 trong môi trường Python được phép tạo event loop.
 

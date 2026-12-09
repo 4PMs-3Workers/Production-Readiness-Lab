@@ -100,6 +100,18 @@ jobs:
       - name: alembic upgrade head (second run — must be a no-op)
         run: .venv/bin/alembic upgrade head
 
+      - name: Auth connection budget and demo login regressions
+        run: |
+          .venv/bin/python -m pytest tests/backend/integration/test_auth_failures.py tests/backend/integration/test_demo_seed.py::test_seed_contents_repeatability_preservation_and_login -vv --require-mysql --junitxml=build/auth-login-tests.xml
+          .venv/bin/python - <<'PY'
+          from xml.etree import ElementTree
+
+          root = ElementTree.parse("build/auth-login-tests.xml").getroot()
+          skipped = sum(int(suite.get("skipped", "0")) for suite in root.iter("testsuite"))
+          if skipped:
+              raise SystemExit(f"Required auth login tests skipped: {skipped}")
+          PY
+
       # --- Full test suite (integration tests run through migrations) ---
       - name: Run backend tests; required integration tests must not skip
         run: |

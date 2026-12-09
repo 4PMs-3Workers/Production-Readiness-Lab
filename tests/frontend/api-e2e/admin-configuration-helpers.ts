@@ -85,7 +85,7 @@ export async function confirmed(page: Page) {
     page.getByText('Backend đã xác nhận trạng thái yêu cầu.', { exact: true }),
   ).toBeVisible();
 }
-export async function selectStudentSlot(page: Page) {
+export async function openStudentDateSelection(page: Page) {
   await page.goto('/booking');
   await page.getByRole('radio', { name: /Tư vấn học tập kiểm thử/ }).check();
   await page.getByLabel('Bạn muốn trao đổi về điều gì? *').fill('Nội dung fixture tự động.');
@@ -95,6 +95,9 @@ export async function selectStudentSlot(page: Page) {
     .first()
     .check();
   await page.getByRole('button', { name: 'Tiếp tục →', exact: true }).click();
+}
+export async function selectStudentSlot(page: Page) {
+  await openStudentDateSelection(page);
   await page
     .getByRole('radio', { name: /^\d{2}\/\d{2}\/\d{4}$/ })
     .first()

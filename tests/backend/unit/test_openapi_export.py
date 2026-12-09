@@ -178,8 +178,15 @@ def test_openapi_export_is_deterministic_without_database(tmp_path):
     assert availability_schema_ref.endswith("AvailabilityResponse")
     schemas = document["components"]["schemas"]
     availability_schema = schemas[availability_schema_ref.rsplit("/", 1)[-1]]
-    assert set(availability_schema["properties"]) == {"date", "timezone", "slots"}
+    assert set(availability_schema["properties"]) == {
+        "date",
+        "timezone",
+        "configuration_revision",
+        "slots",
+    }
     assert availability_schema["properties"]["date"]["format"] == "date"
+    revision_ref = availability_schema["properties"]["configuration_revision"]["$ref"]
+    assert schemas[revision_ref.rsplit("/", 1)[-1]]["format"] == "date-time"
     slot_schema_ref = availability_schema["properties"]["slots"]["items"]["$ref"]
     slot_schema = schemas[slot_schema_ref.rsplit("/", 1)[-1]]
     assert set(slot_schema["properties"]) == {"starts_at", "ends_at"}
@@ -187,6 +194,24 @@ def test_openapi_export_is_deterministic_without_database(tmp_path):
         timestamp_ref = slot_schema["properties"][property_name]["$ref"]
         timestamp_schema = schemas[timestamp_ref.rsplit("/", 1)[-1]]
         assert timestamp_schema["format"] == "date-time"
+    booking_context = document["paths"]["/api/v1/booking-context"]["get"]
+    booking_context_ref = booking_context["responses"]["200"]["content"]["application/json"][
+        "schema"
+    ]["$ref"]
+    booking_context_schema = schemas[booking_context_ref.rsplit("/", 1)[-1]]
+    assert set(booking_context_schema["properties"]) == {
+        "timezone",
+        "business_date",
+        "min_booking_date",
+        "max_booking_date",
+        "service_weekdays",
+        "configuration_revision",
+    }
+    service_weekdays = booking_context_schema["properties"]["service_weekdays"]
+    assert service_weekdays["items"]["minimum"] == 1
+    assert service_weekdays["items"]["maximum"] == 7
+    context_revision_ref = booking_context_schema["properties"]["configuration_revision"]["$ref"]
+    assert schemas[context_revision_ref.rsplit("/", 1)[-1]]["format"] == "date-time"
     assert "student_id" not in availability_parameters
     assert not {"slot_id", "student_id", "other_reason"} & set(schemas)
     for status in ("401", "403", "404", "422", "500", "503"):

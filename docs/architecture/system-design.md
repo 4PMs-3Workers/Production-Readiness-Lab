@@ -351,10 +351,12 @@ Giờ trống được tính từ lịch phục vụ tuần, thời lượng nhu
 | Hết hạn | Khi `now >= expires_at`, từ chối phản hồi và để worker kết thúc đề nghị bằng `EXPIRED`, lịch bằng `CANCELLED`. |
 | Ghi kết quả | Nhân viên nhận lịch ghi `COMPLETED` hoặc `NO_SHOW` trên lịch `UPCOMING` khi thời điểm hiện tại đã qua `ends_at`. |
 
-GET /api/v1/booking-context là nguồn ngày nghiệp vụ cho giao diện: nó dùng một lần lấy giờ
-server và cấu hình timezone/horizon từ DB; đồng hồ trình duyệt không quyết định ngày hiện tại.
+GET /api/v1/booking-context là nguồn ngày nghiệp vụ và lịch tuần phục vụ cho giao diện: nó
+dùng một lần lấy giờ server, timezone/horizon và revision cấu hình từ DB; đồng hồ trình duyệt
+không quyết định ngày hiện tại. `service_weekdays` liệt kê ISO weekday có service window.
 Giá trị trả về là snapshot tại lúc đọc, vì vậy backend vẫn xác thực lại starts_at trong
-transaction tạo lịch bằng thời gian DB sau khi lấy khóa.
+transaction tạo lịch bằng thời gian DB sau khi lấy khóa. Availability mang cùng revision để
+frontend không hiển thị slots tính từ một cấu hình đã thay đổi.
 
 Thời lượng nhu cầu, giờ phục vụ và địa điểm là dữ liệu cấu hình của trường. Ngày không có khoảng phục vụ không có giờ trống. Thêm khoảng không nhận của nhân viên phải từ chối nếu giao với lịch đang chiếm chỗ.
 

@@ -111,7 +111,12 @@ def _as_session(session: _FakeSession) -> AsyncSession:
 
 def _install_fake_repositories(monkeypatch, *, timezone: str = "Asia/Ho_Chi_Minh"):
     student_id, staff_id, purpose_id = uuid4(), uuid4(), uuid4()
-    row = ServiceSetting(timezone=timezone, start_step_minutes=15, booking_horizon_days=7)
+    row = ServiceSetting(
+        timezone=timezone,
+        start_step_minutes=15,
+        booking_horizon_days=7,
+        updated_at=NOW,
+    )
     purpose = Purpose(id=purpose_id, code="TEST", name="Test", duration_minutes=30)
 
     async def read_settings(db):
@@ -157,6 +162,7 @@ async def test_service_samples_clock_once_and_returns_pure_rule_output(monkeypat
         clock=clock,
     )
     assert clock.calls == 1
+    assert result.configuration_revision.root == NOW
     assert result.model_dump(mode="json")["slots"] == [
         {"starts_at": "2026-10-16T01:10:00Z", "ends_at": "2026-10-16T01:40:00Z"},
         {"starts_at": "2026-10-16T01:25:00Z", "ends_at": "2026-10-16T01:55:00Z"},
@@ -217,6 +223,27 @@ async def test_missing_settings_never_falls_back_to_empty_availability(monkeypat
         "SERVICE_UNAVAILABLE",
         "service",
     )
+    assert not db.in_transaction()
+
+
+@pytest.mark.parametrize("revision", [None, datetime(2026, 10, 15, 1, 0)])
+async def test_invalid_configuration_revision_maps_to_sanitized_503(
+    monkeypatch, auth_settings, revision
+):
+    student_id, staff_id, purpose_id, row = _install_fake_repositories(monkeypatch)
+    row.updated_at = revision
+    db = _FakeSession()
+
+    with pytest.raises(AppError) as caught:
+        await service.get_availability(
+            _as_session(db),
+            AvailabilityQuery(purpose_id=purpose_id, staff_id=staff_id, date=DAY),
+            student_id=student_id,
+            settings=_fake_settings(auth_settings),
+            clock=CountingClock(),
+        )
+
+    assert (caught.value.status_code, caught.value.code) == (503, "SERVICE_UNAVAILABLE")
     assert not db.in_transaction()
 
 

@@ -67,6 +67,45 @@ async def test_notification_insert_failure_rolls_back_http_booking_bundle(bookin
             await connection.exec_driver_sql(f"DROP TRIGGER IF EXISTS {trigger}")
 
 
+async def test_invalid_timestamp_cannot_write_or_consume_the_idempotency_key(booking_env):
+    env, _, starts_at = booking_env
+    await _login(env)
+    payload = _payload(env, starts_at)
+    headers = {
+        "Origin": ORIGIN,
+        "X-CSRF-Token": env.client.cookies.get("prl_csrf"),
+        "Idempotency-Key": "invalid-timestamp-then-valid",
+    }
+    invalid_timestamps = (
+        int(starts_at.timestamp()),
+        starts_at.timestamp(),
+        int(starts_at.timestamp() * 1000),
+        str(int(starts_at.timestamp())),
+        str(starts_at.timestamp()),
+        starts_at.isoformat().replace("+00:00", ".0000001Z"),
+    )
+    for timestamp in invalid_timestamps:
+        rejected = await env.client.post(
+            "/api/v1/appointments", json=payload | {"starts_at": timestamp}, headers=headers
+        )
+        assert rejected.status_code == 422
+        assert rejected.json()["error"]["code"] == "VALIDATION_ERROR"
+        assert rejected.headers["Cache-Control"] == "private, no-store"
+        assert rejected.headers["X-Error-Class"] == "input"
+        assert rejected.json()["error"]["request_id"] == rejected.headers["X-Request-ID"]
+        await _assert_no_creation_rows(env.factory)
+
+    created = await env.client.post("/api/v1/appointments", json=payload, headers=headers)
+    assert created.status_code == 201
+    replay = await env.client.post("/api/v1/appointments", json=payload, headers=headers)
+    assert replay.status_code == 200
+    assert replay.json() == created.json()
+    async with env.factory() as db:
+        assert await db.scalar(select(func.count()).select_from(Appointment)) == 1
+        assert await db.scalar(select(func.count()).select_from(AuditEvent)) == 1
+        assert await db.scalar(select(func.count()).select_from(Notification)) == 2
+
+
 class _LoseFirstResponseTransport(httpx.AsyncBaseTransport):
     def __init__(self, app):
         self._inner = httpx.ASGITransport(app=app)

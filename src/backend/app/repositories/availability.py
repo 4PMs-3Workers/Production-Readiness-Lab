@@ -28,6 +28,17 @@ async def read_windows(db: AsyncSession, weekday: int) -> tuple[ServiceWindow, .
     )
 
 
+async def read_weekly_windows(db: AsyncSession) -> dict[int, tuple[ServiceWindow, ...]]:
+    """Read the complete configured week with one narrow projection."""
+    statement = select(ServiceHour.weekday, ServiceHour.opens_at, ServiceHour.closes_at).order_by(
+        ServiceHour.weekday.asc(), ServiceHour.opens_at.asc(), ServiceHour.closes_at.asc()
+    )
+    windows: dict[int, list[ServiceWindow]] = {}
+    for weekday, opens_at, closes_at in await db.execute(statement):
+        windows.setdefault(weekday, []).append(ServiceWindow(opens_at, closes_at))
+    return {weekday: tuple(items) for weekday, items in windows.items()}
+
+
 async def read_unavailability(
     db: AsyncSession, *, staff_id: UUID, bounds: TimeInterval
 ) -> tuple[TimeInterval, ...]:

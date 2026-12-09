@@ -302,6 +302,8 @@ components:
           title: Staff Id
           type: string
         starts_at:
+          description: ISO 8601 timestamp with an explicit offset and at most six
+            fractional digits.
           format: date-time
           title: Starts At
           type: string
@@ -511,6 +513,8 @@ components:
       type: object
     AvailabilityResponse:
       properties:
+        configuration_revision:
+          $ref: '#/components/schemas/UtcTimestamp'
         date:
           format: date
           title: Date
@@ -526,6 +530,7 @@ components:
       required:
       - date
       - timezone
+      - configuration_revision
       - slots
       title: AvailabilityResponse
       type: object
@@ -619,6 +624,8 @@ components:
           format: date
           title: Business Date
           type: string
+        configuration_revision:
+          $ref: '#/components/schemas/UtcTimestamp'
         max_booking_date:
           format: date
           title: Max Booking Date
@@ -627,6 +634,13 @@ components:
           format: date
           title: Min Booking Date
           type: string
+        service_weekdays:
+          items:
+            maximum: 7.0
+            minimum: 1.0
+            type: integer
+          title: Service Weekdays
+          type: array
         timezone:
           title: Timezone
           type: string
@@ -635,6 +649,8 @@ components:
       - business_date
       - min_booking_date
       - max_booking_date
+      - service_weekdays
+      - configuration_revision
       title: BookingContextResponse
       type: object
     CsrfResponse:
@@ -4081,7 +4097,34 @@ paths:
         Origin or Referer must match the configured application origin. Origin takes
         precedence when
 
-        both are sent. The X-CSRF-Token header must match the signed prl_csrf cookie.'
+        both are sent. The X-CSRF-Token header must match the signed prl_csrf cookie.
+
+
+        A new booking returns 201 after commit. Repeating the same student-scoped
+        key and
+
+        canonical content returns 200 with the original id, UPCOMING status and created_at,
+
+        even if the appointment has since changed. Read detail for its current state.
+
+        Retain the same key and body after a timeout or lost response; 503 does not
+        prove rollback.
+
+
+        Errors: 401 INVALID_SESSION; 403 FORBIDDEN_ROLE, INVALID_CSRF or INVALID_ORIGIN;
+
+        404 NOT_FOUND for ineligible purpose/staff; 422 VALIDATION_ERROR for invalid
+        fields,
+
+        key, timestamp or required description; 409 BOOKING_CONFLICT, BOOKING_QUOTA_EXCEEDED
+
+        or IDEMPOTENCY_CONFLICT; 503 SERVICE_UNAVAILABLE for database/dependency failures.
+
+        Quota is read from service_settings.max_active_appointments, not fixed at
+        three.
+
+        Availability is advisory; all booking rules are rechecked under transaction
+        locks.'
       operationId: create_appointment_api_v1_appointments_post
       parameters:
       - in: header
@@ -4447,7 +4490,16 @@ paths:
       - appointments
   /api/v1/appointments/{appointment_id}:
     get:
-      description: Return current booking details only for the authenticated student.
+      description: 'Return current booking details only for the authenticated student.
+
+
+        Missing and foreign appointments both return 404 NOT_FOUND. Duration is the
+        stored
+
+        snapshot; location is null when unspecified. This current state differs from
+        the
+
+        immutable POST creation receipt. Successes and failures are private, no-store.'
       operationId: get_appointment_api_v1_appointments__appointment_id__get
       parameters:
       - in: path

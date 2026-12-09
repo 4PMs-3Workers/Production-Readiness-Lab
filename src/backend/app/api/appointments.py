@@ -123,6 +123,18 @@ async def create_appointment(
 
     Origin or Referer must match the configured application origin. Origin takes precedence when
     both are sent. The X-CSRF-Token header must match the signed prl_csrf cookie.
+
+    A new booking returns 201 after commit. Repeating the same student-scoped key and
+    canonical content returns 200 with the original id, UPCOMING status and created_at,
+    even if the appointment has since changed. Read detail for its current state.
+    Retain the same key and body after a timeout or lost response; 503 does not prove rollback.
+
+    Errors: 401 INVALID_SESSION; 403 FORBIDDEN_ROLE, INVALID_CSRF or INVALID_ORIGIN;
+    404 NOT_FOUND for ineligible purpose/staff; 422 VALIDATION_ERROR for invalid fields,
+    key, timestamp or required description; 409 BOOKING_CONFLICT, BOOKING_QUOTA_EXCEEDED
+    or IDEMPOTENCY_CONFLICT; 503 SERVICE_UNAVAILABLE for database/dependency failures.
+    Quota is read from service_settings.max_active_appointments, not fixed at three.
+    Availability is advisory; all booking rules are rechecked under transaction locks.
     """
     del _csrf_context
     settings = request.app.state.settings
@@ -256,7 +268,12 @@ async def get_appointment(
     context: Annotated[AuthContext, Depends(require_student)],
     db: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> AppointmentDetailResponse:
-    """Return current booking details only for the authenticated student."""
+    """Return current booking details only for the authenticated student.
+
+    Missing and foreign appointments both return 404 NOT_FOUND. Duration is the stored
+    snapshot; location is null when unspecified. This current state differs from the
+    immutable POST creation receipt. Successes and failures are private, no-store.
+    """
     return await student_appointments.get_student_appointment(
         db,
         appointment_id=appointment_id,

@@ -1,6 +1,6 @@
 """Pure timezone-aware calculations for daily service availability."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -134,6 +134,28 @@ def _validate_windows(windows: Sequence[ServiceWindow]) -> tuple[ServiceWindow, 
         if current.opens_at < previous.closes_at:
             raise AvailabilityConfigurationError("Service windows must not overlap")
     return ordered
+
+
+def configured_service_weekdays(
+    windows_by_weekday: Mapping[int, Sequence[ServiceWindow]],
+) -> tuple[int, ...]:
+    """Return ISO weekdays with valid configured service windows."""
+    if not isinstance(windows_by_weekday, Mapping):
+        raise AvailabilityConfigurationError("Weekly service windows are invalid")
+
+    service_weekdays: list[int] = []
+    for weekday, windows in windows_by_weekday.items():
+        if (
+            not isinstance(weekday, int)
+            or isinstance(weekday, bool)
+            or not 1 <= weekday <= 7
+            or not isinstance(windows, Sequence)
+            or isinstance(windows, (str, bytes))
+        ):
+            raise AvailabilityConfigurationError("Weekly service windows are invalid")
+        if _validate_windows(windows):
+            service_weekdays.append(weekday)
+    return tuple(sorted(service_weekdays))
 
 
 def _utc_interval(interval: TimeInterval) -> TimeInterval:

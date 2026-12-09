@@ -1,4 +1,4 @@
-import type { Purpose, Staff, StudentContext } from './booking';
+import type { AvailableSlot, Purpose, Staff, StudentContext } from './booking';
 
 export interface SessionUser extends StudentContext {
   readonly role: 'STUDENT' | 'STAFF' | 'ADMIN';
@@ -24,6 +24,17 @@ export interface BookingContext {
   readonly businessDate: string;
   readonly minBookingDate: string;
   readonly maxBookingDate: string;
+  /** Null means the API predates weekly service-calendar metadata. */
+  readonly serviceWeekdays: readonly number[] | null;
+  /** Opaque UTC revision; preserve its sub-millisecond precision when comparing. */
+  readonly configurationRevision: string | null;
+}
+
+export interface AvailabilitySnapshot {
+  readonly date: string;
+  readonly timezone: string;
+  readonly configurationRevision: string | null;
+  readonly slots: readonly AvailableSlot[];
 }
 
 export type AppointmentStatus =

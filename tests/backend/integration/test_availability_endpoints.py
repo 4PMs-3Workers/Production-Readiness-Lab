@@ -123,6 +123,7 @@ async def test_route_uses_authenticated_identity_and_injected_clock_under_root_p
     result = AvailabilityResponse(
         date=date.fromisoformat(DAY),
         timezone="Asia/Ho_Chi_Minh",
+        configuration_revision=UtcTimestamp(NOW),
         slots=[
             AvailableSlot(
                 starts_at=UtcTimestamp(datetime(2026, 10, 16, 1, 10, 0, 123456, tzinfo=UTC)),
@@ -216,6 +217,8 @@ async def test_availability_returns_public_sorted_utc_slots_without_csrf_or_orig
     env = availability_env
     freeze_clock(env.app)
     assert (await sign_in(env.client)).status_code == 200
+    context_response = await env.client.get("/api/v1/booking-context")
+    assert context_response.status_code == 200
     env.client.cookies.delete("prl_csrf")
 
     response = await env.client.get(availability_url(env), headers={})
@@ -225,6 +228,7 @@ async def test_availability_returns_public_sorted_utc_slots_without_csrf_or_orig
     assert response.json() == {
         "date": DAY,
         "timezone": "Asia/Ho_Chi_Minh",
+        "configuration_revision": context_response.json()["configuration_revision"],
         "slots": [
             {"starts_at": "2026-10-16T01:10:00Z", "ends_at": "2026-10-16T01:40:00Z"},
             {"starts_at": "2026-10-16T01:25:00Z", "ends_at": "2026-10-16T01:55:00Z"},
@@ -242,7 +246,7 @@ async def test_availability_returns_public_sorted_utc_slots_without_csrf_or_orig
         slot["starts_at"].endswith("Z") and slot["ends_at"].endswith("Z")
         for slot in response.json()["slots"]
     )
-    assert set(response.json()) == {"date", "timezone", "slots"}
+    assert set(response.json()) == {"date", "timezone", "configuration_revision", "slots"}
     assert all(set(slot) == {"starts_at", "ends_at"} for slot in response.json()["slots"])
 
 

@@ -115,6 +115,28 @@ async def test_appointment_middleware_uses_the_configured_stress_deadline(auth_s
     assert started_at + 20.0 <= captured["deadline"] <= captured["observed_at"] + 20.0
 
 
+async def test_private_middleware_preserves_an_earlier_request_deadline(auth_settings):
+    original_deadline = (
+        asyncio.get_running_loop().time() + auth_settings.request_timeout_seconds / 2
+    )
+    scope = body_scope("/api/v1/appointments")
+    scope["state"]["request_deadline"] = original_deadline
+    captured = []
+
+    async def receive():
+        return {"type": "http.request", "body": b"{}", "more_body": False}
+
+    async def send(_message):
+        pass
+
+    async def app(scope, _receive, _send):
+        captured.append(scope["state"]["request_deadline"])
+
+    await PrivateApiHttpMiddleware(app, settings=auth_settings)(scope, receive, send)
+
+    assert captured == [original_deadline]
+
+
 def body_scope(path, method="POST"):
     return {
         "type": "http",

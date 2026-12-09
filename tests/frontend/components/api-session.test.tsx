@@ -787,6 +787,8 @@ describe('current appointment retrieval', () => {
     business_date: '2026-10-17',
     min_booking_date: '2026-10-18',
     max_booking_date: '2026-11-16',
+    service_weekdays: [1, 2, 3, 4, 5, 6, 7],
+    configuration_revision: '2026-10-17T08:07:06.123456Z',
   };
   const appointment = {
     id: 'appointment-a',
