@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import func, select, text
 from tests.backend.integration.test_booking_service import _create, _payload, _seed_appointment
-from tests.backend.integration.test_student_cancellation import cancel, seed
+from tests.backend.integration.test_student_cancellation import cancel, delay_policy_lock, seed
 
 from app.api.errors import AppError
 from app.models import Appointment, AuditEvent, Notification
@@ -276,12 +276,13 @@ async def test_booking_and_cancellation_follow_lock_commit_order(
                     assert row.ends_at <= other.starts_at or other.ends_at <= row.starts_at
 
 
+@pytest.mark.parametrize("setup_delay", [0.0, 1.05])
 async def test_cancel_releases_availability_slot_quota_and_keeps_booking_receipt(
-    booking_env, auth_settings
+    booking_env, policy_settings, monkeypatch, setup_delay
 ):
     env, date, start = booking_env
     payload = _payload(env, start)
-    original, _ = await _create(env, payload, auth_settings, key="released-receipt")
+    original, _ = await _create(env, payload, policy_settings, key="released-receipt")
     for offset in (2, 3):
         await _seed_appointment(
             env,
@@ -297,20 +298,28 @@ async def test_cancel_releases_availability_slot_quota_and_keeps_booking_receipt
                 db,
                 AvailabilityQuery(purpose_id=env.purpose_id, staff_id=env.staff_id, date=date),
                 student_id=env.student_id,
-                settings=auth_settings,
+                settings=policy_settings,
                 clock=lambda: datetime.now(UTC),
             )
             return [slot.starts_at.root for slot in response.slots]
 
     assert start not in await slots()
     with pytest.raises(AppError) as error:
-        await _create(env, _payload(env, start + timedelta(minutes=30)), auth_settings)
+        await _create(env, _payload(env, start + timedelta(minutes=30)), policy_settings)
     assert error.value.code == "BOOKING_QUOTA_EXCEEDED"
-    await cancel(env, original.id, auth_settings)
+    with monkeypatch.context() as cancellation_patch:
+        delays = delay_policy_lock(cancellation_patch, setup_delay)
+        await cancel(
+            env,
+            original.id,
+            policy_settings,
+            request_budget=policy_settings.request_timeout_seconds,
+        )
+        assert delays == [setup_delay]
     assert start in await slots()
-    replacement, replayed = await _create(env, payload, auth_settings, key="replacement")
+    replacement, replayed = await _create(env, payload, policy_settings, key="replacement")
     assert not replayed and replacement.id != original.id
-    replay, replayed = await _create(env, payload, auth_settings, key="released-receipt")
+    replay, replayed = await _create(env, payload, policy_settings, key="released-receipt")
     assert replayed and replay == original and replay.status == "UPCOMING"
     async with env.factory() as db:
         assert await db.scalar(select(func.count()).select_from(Appointment)) == 4

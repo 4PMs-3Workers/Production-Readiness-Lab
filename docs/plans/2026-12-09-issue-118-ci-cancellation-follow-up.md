@@ -36,3 +36,29 @@ neither observation establishes the original exception swallowed by the service.
 This is a bounded test-fixture correction, not a production timeout increase or a
 claim that every historical `503` has the same cause. Superpowers skills are not
 installed; equivalent diagnosis, TDD and verification steps are used explicitly.
+
+## Additional failures observed at `ff587d4`
+
+The corrected race variants passed in both full backend runs. The PR backend run
+passed, but push run `48230698789`, job `148053482464`, exposed two other SQL
+correctness cases still using default budgets: cancellation/availability/quota/
+receipt lifecycle and HTTP proposal creation/replay/acceptance/ownership. Actual
+logs were downloaded: 2 failed, 2841 passed, 7 deselected. Do not rerun to hide them.
+
+- Add immediate/1.05-second SQL policy-lock setup variants to each full lifecycle.
+  The old fixture must fail the delayed cancellation and return 503 for delayed
+  HTTP creation. Observe the actual delay hook, not a synthetic response stub.
+- Use existing `policy_settings` throughout the cancellation lifecycle and explicitly
+  pass its request budget. Select bounded SQL settings through a **module-local**
+  `auth_settings` override for only the MySQL-marked HTTP lifecycle test, before
+  constructing the app/middleware. Guard-only HTTP tests retain default settings;
+  no shared fixture or production setting changes.
+- Check the actual middleware's captured settings match app settings; keep all HTTP
+  status/ownership/replay assertions and additionally verify persisted accepted
+  proposal/appointment and exact audit/recipient-notice counts after replay.
+- Run both full affected modules, full cancellation/booking/proposal integration
+  families and dedicated deadline cases; rerun required quality checks. Commit:
+  `test(backend): isolate SQL lifecycle correctness from setup latency`.
+- Preserve separate RED/GREEN and CI evidence. Push and inspect every new-head run.
+  Earlier green jobs are not evidence for the next head. The hidden original
+  exceptions remain unproven; distinguish that limit from deterministic reproductions.
