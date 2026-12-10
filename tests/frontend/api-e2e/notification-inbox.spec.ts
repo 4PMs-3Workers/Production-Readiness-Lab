@@ -141,7 +141,7 @@ test('staff proposal notification is visible to the assigned staff and student',
   const { csrf_token: csrfToken } = (await csrf.json()) as { csrf_token: string };
   const created = await context.request.post(proposalPath, {
     headers: {
-      Origin: 'http://127.0.0.1:3101',
+      Origin: new URL(page.url()).origin,
       'X-CSRF-Token': csrfToken,
       'Idempotency-Key': `notification-proposal-${appointmentId}`,
     },

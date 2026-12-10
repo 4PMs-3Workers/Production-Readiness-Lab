@@ -132,7 +132,7 @@ test('a cross-tab cookie switch revalidates the current staff identity on focus'
   await login(page);
   await expect(card(page).getByText('staff@frontend.example.invalid')).toBeVisible();
   const response = await page.request.post('/api/v1/auth/login', {
-    headers: { Origin: 'http://127.0.0.1:3101' },
+    headers: { Origin: new URL(page.url()).origin },
     data: { email: 'otherstaff@frontend.example.invalid', password },
   });
   expect(response.status()).toBe(200);
@@ -164,7 +164,7 @@ for (const change of ['expired', 'switched'] as const) {
     if (change === 'expired') harness('expire', '--user', 'staff');
     else {
       const response = await page.request.post('/api/v1/auth/login', {
-        headers: { Origin: 'http://127.0.0.1:3101' },
+        headers: { Origin: new URL(page.url()).origin },
         data: { email: 'otherstaff@frontend.example.invalid', password },
       });
       expect(response.status()).toBe(200);

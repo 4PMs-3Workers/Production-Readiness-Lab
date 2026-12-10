@@ -255,7 +255,7 @@ function StaffAppointmentDetailContent({ appointmentId }: { appointmentId: strin
           Quay lại danh sách
         </Link>
       </div>
-      <section className={styles.resultCard}>
+      <section className={styles.historyCard}>
         <dl className={styles.historyDetails}>
           <div>
             <dt>Sinh viên</dt>

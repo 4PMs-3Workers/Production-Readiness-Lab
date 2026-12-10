@@ -1,22 +1,44 @@
 """HTTP boundary guards and a complete proposal lifecycle through the real database."""
 
 from datetime import timedelta
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 import pytest
+from sqlalchemy import select
 from tests.backend.integration.test_appointments_api import (
     ORIGIN,
     assert_private,
     install_overrides,
     valid_write_headers,
 )
-from tests.backend.integration.test_change_proposals import actor, payload
+from tests.backend.integration.test_change_proposals import actor, counts, payload
 from tests.backend.integration.test_staff_appointment_api import staff_context
 from tests.backend.integration.test_student_cancellation import seed
 
+from app.core.catalog_http import PrivateApiHttpMiddleware
+from app.core.config import Settings
 from app.dependencies.auth import require_auth
 from app.factory import create_app
+from app.models import Appointment, ChangeProposal, Notification
+
+
+@pytest.fixture
+def auth_settings(auth_settings: Settings, request: pytest.FixtureRequest) -> Settings:
+    """Select SQL correctness budgets before app/middleware construction, locally.
+
+    HTTP guard-only cases retain the parent fixture's production defaults.
+    Dedicated deadline tests elsewhere are unaffected by this module override.
+    """
+    if request.node.get_closest_marker("mysql") is None:
+        return auth_settings
+    return auth_settings.model_copy(
+        update={
+            "request_timeout_seconds": 20.0,
+            "db_query_timeout_seconds": 10.0,
+            "db_lock_timeout_seconds": 5.0,
+        }
+    )
 
 
 @pytest.mark.parametrize("role", [None, "STUDENT", "ADMIN"])
@@ -95,8 +117,25 @@ async def test_creation_rejects_ambiguous_or_owned_inputs(auth_settings, kind):
     assert_private(response, error_class="input")
 
 
-async def test_http_history_create_replay_accept_and_ownership_with_mysql(booking_env):
+@pytest.mark.mysql
+@pytest.mark.parametrize("setup_delay", [0.0, 1.05])
+async def test_http_history_create_replay_accept_and_ownership_with_mysql(
+    booking_env, monkeypatch, setup_delay
+):
+    from tests.backend.integration.test_student_cancellation import delay_policy_lock
+
     env, _, start = booking_env
+    middleware = next(
+        item for item in env.app.user_middleware if item.cls is PrivateApiHttpMiddleware
+    )
+    settings = middleware.kwargs["settings"]
+    assert isinstance(settings, Settings)
+    assert settings is env.app.state.settings
+    assert (
+        settings.request_timeout_seconds,
+        settings.db_query_timeout_seconds,
+        settings.db_lock_timeout_seconds,
+    ) == (20.0, 10.0, 5.0)
     identifier = await seed(env, start)
     staff, student = actor(env), actor(env, "STUDENT")
     env.app.dependency_overrides[require_auth] = lambda: staff
@@ -106,7 +145,10 @@ async def test_http_history_create_replay_accept_and_ownership_with_mysql(bookin
     assert result.json()["context"]["pending_proposal_id"] is None
     body = payload(start + timedelta(minutes=30)).model_dump(mode="json")
     headers = valid_write_headers(staff, key="http-proposal")
-    created = await env.client.post(path, json=body, headers=headers)
+    with monkeypatch.context() as creation_patch:
+        delays = delay_policy_lock(creation_patch, setup_delay)
+        created = await env.client.post(path, json=body, headers=headers)
+        assert delays == [setup_delay]
     assert created.status_code == 201, created.text
     replay = await env.client.post(path, json=body, headers=headers)
     assert replay.status_code == 200 and replay.json() == created.json()
@@ -138,3 +180,21 @@ async def test_http_history_create_replay_accept_and_ownership_with_mysql(bookin
         response = await env.client.get(foreign_path)
         assert response.status_code == 404
         assert_private(response, error_class="input")
+    assert await counts(env) == (1, 2, 4)
+    async with env.factory() as db:
+        appointment = await db.get(Appointment, identifier)
+        assert appointment is not None and appointment.status == "UPCOMING"
+        assert appointment.starts_at == start + timedelta(minutes=30)
+        assert appointment.ends_at == start + timedelta(minutes=60)
+        proposal = await db.get(ChangeProposal, UUID(proposal_id))
+        assert proposal is not None and proposal.status == "ACCEPTED"
+        assert proposal.resolved_by == env.student_id
+        notices = list((await db.scalars(select(Notification))).all())
+        assert all(notice.appointment_id == identifier for notice in notices)
+        for recipient in (env.student_id, env.staff_id):
+            assert {
+                notice.event_type for notice in notices if notice.recipient_id == recipient
+            } == {
+                "CHANGE_PROPOSAL_CREATED",
+                "CHANGE_PROPOSAL_ACCEPTED",
+            }

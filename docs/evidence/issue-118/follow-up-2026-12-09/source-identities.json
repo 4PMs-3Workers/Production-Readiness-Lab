@@ -1,0 +1,46 @@
+{
+  "commit": "ae2824fe186cdadba27b4f6f71f59e415d92f4d1",
+  "basis": "Exact git show blob bytes; no newline normalization",
+  "sources": [
+    {
+      "path": "tests/frontend/readability-measurement.ts",
+      "sha256": "a2cbaf3ae62386149185224d2d6848a9be6b8020e6f479e3727ac6a5be2bfed7",
+      "gitBlob": "d891b078c65d554eb04130d67a98772c125eb653"
+    },
+    {
+      "path": "tests/frontend/readability.ts",
+      "sha256": "b4e9b6f420be027e81ea557c01ef90c3216f083a10825e2606408840590d3da0",
+      "gitBlob": "6415d108b2530c9536bbc884d7a5d700c1594016"
+    },
+    {
+      "path": "tests/frontend/e2e/readability-probes.spec.ts",
+      "sha256": "9ba2f3c2422953aa92def465805e464cc8a27244ccf6a40a6a4d898aecca596d",
+      "gitBlob": "2a9c8f8511e6e844228cb3783120df6055363740"
+    },
+    {
+      "path": "tests/frontend/api-e2e/readability.spec.ts",
+      "sha256": "59bc3abcd73722a418ff5fe578c2020440ce7e4415db776f42a7c711766ac3cc",
+      "gitBlob": "d9d281f800953c4391904f7245580c842e624eeb"
+    },
+    {
+      "path": "tests/frontend/api-e2e/staff-profile.spec.ts",
+      "sha256": "cf6c638ab1c7691ba3799152cd0912976b593e44183f498968996c635ffd209d",
+      "gitBlob": "ba2ff1cf9b0c939a752a19155ed5f5aca4ec2dec"
+    },
+    {
+      "path": "tests/frontend/components/portal-navigation.test.tsx",
+      "sha256": "9a0ed6165c1c9989fc555bca1e5978295abbf489ec900555b59e07cc97218d10",
+      "gitBlob": "539f5a0aba535a1e651ebf5e336a580e53145600"
+    },
+    {
+      "path": "src/frontend/components/portal-navigation.tsx",
+      "sha256": "53ba612121c64294578385f0dc06854bd0acba93affafbe70481bb89f8f96db7",
+      "gitBlob": "189ed1ff5a9949082593eb197c8d9e69196013c4"
+    },
+    {
+      "path": "docs/evidence/issue-118/capture.cjs",
+      "sha256": "cca8a690b9c24b8fdea5d31969af5cff3132b4e62dbd38b07c51d249f5811c67",
+      "gitBlob": "474299bf0703d8aea27738cc9c1080eb25a4cb9f"
+    }
+  ]
+}

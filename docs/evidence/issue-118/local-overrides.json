@@ -1,0 +1,29 @@
+{
+  "kind": "local-port-isolation",
+  "application_origin": "http://127.0.0.1:3118",
+  "api_upstream": "http://127.0.0.1:8118",
+  "mysql_loopback_port": 33118,
+  "settings_validation": "Settings.model_validate after changing APPLICATION_ORIGIN only",
+  "playwright_base_config": "src/frontend/playwright.api.config.ts",
+  "playwright_overrides": [
+    "use.baseURL",
+    "webServer[0].command",
+    "webServer[0].url",
+    "webServer[1].command",
+    "webServer[1].url"
+  ],
+  "unchanged": [
+    "timeouts",
+    "retries",
+    "workers",
+    "testDir",
+    "reporters",
+    "security checks",
+    "business assertions"
+  ],
+  "private_file_sha256": {
+    "serve118.py": "0566fef8052ece7e4e7f9c24a1794f101019c6233611e96cdadfebb6cbfe4173",
+    "api118.config.mts": "769ae9c626a36fcdfa4db5529be16d70518fa444ae3e32c93cfd920c4966b867",
+    "build_baseline.py": "a187adf35ca0c82c0fee12d79224208860b16f26a940543589564eda055844c4"
+  }
+}

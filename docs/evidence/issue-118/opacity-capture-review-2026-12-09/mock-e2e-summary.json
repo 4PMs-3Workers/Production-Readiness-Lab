@@ -1,0 +1,804 @@
+{
+  "status": "passed",
+  "globalErrors": 0,
+  "attempts": [
+    {
+      "index": 1,
+      "caseId": "booking-flow.spec.ts:6:5:cd7ef9f1095a56d844d22c8ed1c99a55f96e269893a8fd9f1bd26adabc706ae6",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 2,
+      "caseId": "booking-flow.spec.ts:30:5:6116e038f3079bd3d0198fe689e4525b8b22c3338e9ecc83d6f72c0329d827e7",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 3,
+      "caseId": "appointments.spec.ts:6:5:0436e4212516133a4580edf975b56ce1ec9142f2983453f6e4df657dd8d478c0",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 4,
+      "caseId": "booking-flow.spec.ts:44:5:8e8edb6093f8600076b422df4c447ceb9e68b8df5b9a8de7630b9d01b32f3258",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 5,
+      "caseId": "appointments.spec.ts:64:5:9952d87093e134aff56306875e634167d1ae3e1a5c807015b64035da41821122",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 6,
+      "caseId": "appointments.spec.ts:86:7:86326a6ea1d1c61489abbeb3a95bc0bf66b6c170cde7682145ef9d25af5c1478",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 7,
+      "caseId": "appointments.spec.ts:86:7:59dab997c96c5f4e60bf9476da26877a0591ced549baceb76b3ba3c0bdb7eb8c",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 8,
+      "caseId": "appointments.spec.ts:106:5:7e721530e6599f4d6e50efa9d71321da2e22501951088a7c50da6ad3275d6508",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 9,
+      "caseId": "appointments.spec.ts:131:5:8a14bf98adb061805dad1132fdc7263bf92c899b6ae11722b7262b148a8a7d05",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 10,
+      "caseId": "booking-overlap.spec.ts:5:5:68f688c7e0ffbd287eb44829a2ab7ed1d7cbc43b7d585dd0c39cbd6388e6ebfa",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 11,
+      "caseId": "booking-states.spec.ts:22:7:f346b8052f09f6d6aba3f914d207c5369b0c1fe6ecb15c2cc168bf220e0f6690",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 12,
+      "caseId": "booking-states.spec.ts:22:7:94d59c5a9911470fbc162970e9baf00962b4bdda53b5894721ab4c0f2820cbd1",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 13,
+      "caseId": "booking-states.spec.ts:22:7:817f25ff8edcdbf741d43894957813a691ab64b2ecc763e0b75d27e0843f181e",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 14,
+      "caseId": "booking-flow.spec.ts:69:5:47da62262fe4708756bbe84f5354ff753348017107c6fa00689a4d80d52aae22",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 15,
+      "caseId": "booking-states.spec.ts:33:7:a93f8cd31f7b5836b1e7afe8208502c06ed453acd81141fdf9d5242fca1ebb45",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 16,
+      "caseId": "booking-flow.spec.ts:112:5:fb7ef6fa7ea48fb8e2da35ec175ffe0633cdaa940e526e87031147ae784dd7cb",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 17,
+      "caseId": "booking-states.spec.ts:33:7:15ad22870cd10558f58a94536d00536e7a41a8fe3f2738c8d797dffc5b092240",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 18,
+      "caseId": "booking-flow.spec.ts:130:5:0c1ad112b6ded243abcaa5d7bd069d920cf0230d4f231502d77f4523108d83c5",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 19,
+      "caseId": "booking-flow.spec.ts:139:5:74e5b4820eea6b3c88319917242734c87dc138c207d695eff9d3447ef8b7365a",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 20,
+      "caseId": "booking-states.spec.ts:54:5:26f2198988576f322693da90aee66a9bc71a14cde5a388dc3625e5e972d724f3",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 21,
+      "caseId": "booking-flow.spec.ts:153:5:b12d147b5eb51348a84033b1e1bfb091cf4833a15de98cd12edb7d248d755ca5",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 22,
+      "caseId": "booking-flow.spec.ts:169:5:f5a458b3917652a054819bab7dddd1e8e49ad009877381ef5d1aba0e98ee0b4d",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 23,
+      "caseId": "frontend-smoke.spec.ts:3:5:2f53d873e874b089cd6cf194e6e83d512d8f3cf2b31a804285fe5ffcd51fb1b4",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 24,
+      "caseId": "booking-states.spec.ts:84:5:4fe2bdd83250d376c4aadf8f1a3c33840924b23f62392d9dcd4256841e1922ab",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 25,
+      "caseId": "frontend-smoke.spec.ts:31:5:31963573b79221c2e51ea8c27a56998ed3b1cbeb702249ed60194d2aca04752e",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 26,
+      "caseId": "login-flow.spec.ts:6:5:e310c0e1ba0e5038069682e88082bccf556c4c2d59673e4c979bb5308ab01aa7",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 27,
+      "caseId": "login-flow.spec.ts:57:7:cb49f7c17545517563baeb9d5221972429186ae3e67bd71d9ad7acddf6d48b73",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 28,
+      "caseId": "login-flow.spec.ts:57:7:9437a2ccf7856e9fa40f579e2ccc9d3c465bd2035925a2e5bff6e1a021a561e8",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 29,
+      "caseId": "booking-states.spec.ts:103:5:6071f58b96d80e4a2875353daf1c4c090a3c043654a64bb9336da9882cc1ccad",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 30,
+      "caseId": "login-flow.spec.ts:77:5:cb8b0bc37a32b79e6831108b515b832efc958a3abd755b0301ca625857b87c7c",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 31,
+      "caseId": "login-flow.spec.ts:97:5:dbf1b32c5215fee941f9996bb0037fd35b7956ad5f2b6fb3893174ed08e10aa0",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 32,
+      "caseId": "booking-states.spec.ts:124:9:286ac5eba4706cdb2517f2a0da6f7acd8ce25f3d85f6d627a05c51543213067d",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 33,
+      "caseId": "portal-navigation.spec.ts:3:5:016b87d984f16f4b8be65c3b6343d718d23aa32779d8b65c697d9bcba60cb2a5",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 34,
+      "caseId": "readability-probes.spec.ts:25:7:52d9d79e0fae9bd6174bbce3ee17406c59f2686029dfecacdcecf020958560b6",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 35,
+      "caseId": "readability-probes.spec.ts:25:7:a08e29367fb0ae58c775f5bae6c4850a6e4c162caeade75d06d3bd97757a435f",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 36,
+      "caseId": "readability-probes.spec.ts:38:5:e2249cbae001473c2c77fc34adc2063c5e442d7c5b50aadaab6388d52e14c706",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 37,
+      "caseId": "readability-probes.spec.ts:49:7:be528c891034b47469d730ac5f5e68c2cc7c1758870f61166714e2711f51dc9e",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 38,
+      "caseId": "readability-probes.spec.ts:49:7:5a8d62d702bd9546fed7d7709b92ee4745fa026656b62d7330b4c5f1a3ba7dcc",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 39,
+      "caseId": "readability-probes.spec.ts:63:5:841b030d228ecf07fe249230707c786d06b85f10a9661e72d1039daf1950fac2",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 40,
+      "caseId": "readability-probes.spec.ts:70:5:17d6e2e599632dec766b4130491c0312e1d8dd3d5129584efbfcdb91226e1b4d",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 41,
+      "caseId": "readability-probes.spec.ts:79:5:22c9079ee9e4568af7fff526439a818a2af4df15d82e48ab197c8da997bb55f8",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 42,
+      "caseId": "readability-probes.spec.ts:86:5:7829a9498013ccfcd33968a05c75930e9fd27246048663447c7660a01c5dde0b",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 43,
+      "caseId": "readability-probes.spec.ts:178:7:41da714340b26ca67c0c5407995ca1c0f280c95b6800701e13410d6eb7750b1d",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 44,
+      "caseId": "readability-probes.spec.ts:178:7:e472c70cdd9755e803e8e33fcac1f072ea94b456d40d42c438972fe2cc5391fa",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 45,
+      "caseId": "readability-probes.spec.ts:178:7:ee5b136d4c7a78f3e244a29d626d54a029f82557c41b3b4b833e0bc0a643078c",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 46,
+      "caseId": "readability-probes.spec.ts:178:7:b8db5dbcf84fc3e8246ebcf72d508e3f67f8e7499c57c40073aa03d8198fcb4c",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 47,
+      "caseId": "booking-states.spec.ts:124:9:bcee9079853f27033e16c0993c323c57f3c1ff424424ddfae29d576cb1ff91e1",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 48,
+      "caseId": "readability-probes.spec.ts:178:7:be85279de2103420557264cbf52b351d91680d8fc2c29cf3dfaf66e017d79880",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 49,
+      "caseId": "readability-probes.spec.ts:178:7:237a74db84c8f20cd4b97564350132d61391fc9137b16df0605d9ba38fda3a01",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 50,
+      "caseId": "readability-probes.spec.ts:178:7:12c193312c6844a166730300051d433fc8a6e699f1a462cab5f995d532a4623b",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 51,
+      "caseId": "readability-probes.spec.ts:178:7:246712230d24c05e0ca5e6377978a05c94e30295fa857f17f0524d09c96a2fe5",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 52,
+      "caseId": "readability-probes.spec.ts:178:7:64d9f6634b28e49f61438b03a0cffe0865c7d8d53188943d8ecc4038a8620017",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 53,
+      "caseId": "readability-probes.spec.ts:178:7:e6d94c3f226a178f14b8d5c49867f9caed4b5b8818200c0740d6648a1b8b706b",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 54,
+      "caseId": "readability-probes.spec.ts:178:7:182010fb8649ebbb1ece066504de1e479fb011150fddb0302d1ccc314a67a987",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 55,
+      "caseId": "readability-probes.spec.ts:200:7:f7c417fc61a2ff19932ab30d98e4862ab8cc95cbf69529fe99aef3910afa7ca5",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 56,
+      "caseId": "readability-probes.spec.ts:200:7:4936b5702583cdcad086b1a3a4d0caf6bbded219b929e2157dfb3497d0d4b051",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 57,
+      "caseId": "readability-probes.spec.ts:200:7:87e205a849ea4c0515d7cfac90ae10bf54932f29904e215e505b43d53d9dc216",
+      "project": "desktop-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 58,
+      "caseId": "booking-flow.spec.ts:6:5:1758f63fa2dcb9416f23ffc65f3a295f9108a04e9fc90c7c3512686a11ec02f8",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 59,
+      "caseId": "appointments.spec.ts:6:5:2de12ed5acca1ff0336e6da3afd7e5d8f98c12aea79ad01ffaed9d1e6c0584de",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 60,
+      "caseId": "booking-flow.spec.ts:30:5:004fc8f0cadd7b4c335efa4c32f5dd44d6760f17dd748ea5cce9fc0e0d67f31b",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 61,
+      "caseId": "appointments.spec.ts:64:5:6787d3cdb44a540813350c9da57034768eb77a64fccf92877f756c03050a34a4",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 62,
+      "caseId": "booking-flow.spec.ts:44:5:d56c1df1c78586739fee986b615311852d477b536c8a4cd35ff150d999204942",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 63,
+      "caseId": "appointments.spec.ts:86:7:0cffe833b2dbaa572009f199b70ab027405d03c3b70c5f7872725d0d182dad63",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 64,
+      "caseId": "appointments.spec.ts:86:7:6197c93b8ab6e427cde1a6a95c9946d75244783d30bf322f23a9b18a4b247532",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 65,
+      "caseId": "appointments.spec.ts:106:5:326c0cc213fbe1e4ef78ff86efcd34d47802fcfb289b5918fca9cf0ae7e2241a",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 66,
+      "caseId": "appointments.spec.ts:131:5:b6d212af78bab56aa4aa7c379dd617afa5c8ebe9a8e91fb07ceefd9f7b2cee94",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 67,
+      "caseId": "booking-overlap.spec.ts:5:5:5085b811cd15144cf71557426ecf3e588043fe52f26bf520a9f91ee6687f790e",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 68,
+      "caseId": "booking-states.spec.ts:22:7:a4be1d0a064420e0e20e1651b4c0eb5475bc98ac5d9155f5c82467efd5ad3366",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 69,
+      "caseId": "booking-states.spec.ts:22:7:1e81551ee85672c7409641613a9e0ff4c77f4332e76a6dc382c7f1202ee29e13",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 70,
+      "caseId": "booking-states.spec.ts:22:7:605a4d3ef6c91d3c00f746e2237df7c1e1cfc03a50c19a80c4e2c28764bfea17",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 71,
+      "caseId": "booking-flow.spec.ts:69:5:e341c9736c8de3a367c40be2900cb85687ed7f66fc4e5fb3f627f5619b6f7fcf",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 72,
+      "caseId": "booking-states.spec.ts:33:7:280ef5d4ff16ea39cd7157cefb9ded85f75a6c327e8e2e240c7d0a41c0cfa3d9",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 73,
+      "caseId": "booking-flow.spec.ts:112:5:a308b1f7bba860d26c37d4c27d5472e35f4aee46a3001ee193fffb7524b0678e",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 74,
+      "caseId": "booking-flow.spec.ts:130:5:d651a3407205cc55dcba69747f797911671b572933ccb8c2fcf485c881d1bfb9",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 75,
+      "caseId": "booking-states.spec.ts:33:7:9cbb2a2659e466ade5c932ee428f5b7a2f3f6e55d4e4d244b5cafc05bfc8aaef",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 76,
+      "caseId": "booking-flow.spec.ts:139:5:e0fce8ba3728389dd2900bf58d45595aed427c3f6f77541b212191cb579c0c04",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 77,
+      "caseId": "booking-states.spec.ts:54:5:ae5f9b24d3022c41ac904ca1aea9fc403858abb1ee0cae39441093df3de02044",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 78,
+      "caseId": "booking-flow.spec.ts:153:5:9919e0b05287c9fe32499ff6948faef97419298ca438f9aef6cceeea6fc5eb36",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 79,
+      "caseId": "booking-flow.spec.ts:169:5:26908a6086917267cbdaa27f7e521be8efa398466ff10f032a46988ca2577709",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 80,
+      "caseId": "frontend-smoke.spec.ts:3:5:25f580c307addf5213fe0c8940de12f70403929c389c1d5774787f115606ab8a",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 81,
+      "caseId": "frontend-smoke.spec.ts:31:5:9b30e16e0c34f934cc376d2814239fa12b7f2ab73c5ec538666a352aff7ff951",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 82,
+      "caseId": "booking-states.spec.ts:84:5:fe29e6d50eda14ddce27e2e6107f0acbb76d9dca9532ccd555f790ddd847b422",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 83,
+      "caseId": "login-flow.spec.ts:6:5:1e194014b7f6a346b139fdb8ef42b312b53c5712953e725001f76d36de878a7e",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 84,
+      "caseId": "login-flow.spec.ts:57:7:7c61f37b3f4b5952e6ca8227430e2b4cf5f11561c84e14b837b7d14ba129cdd9",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 85,
+      "caseId": "login-flow.spec.ts:57:7:de909862efc85f20126659b0be4da9edef20ab4df55caa9eaa4853fea2c37a93",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 86,
+      "caseId": "booking-states.spec.ts:103:5:b31c6a49993d4eba17b8a4f54443be0e939c4c35ef1ef97cdcfd34c8df21f5dd",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 87,
+      "caseId": "login-flow.spec.ts:77:5:5802ee5d049f142f51c17232f2b2891ca5e3a111a49bccde642f4ec96c6a633f",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 88,
+      "caseId": "login-flow.spec.ts:97:5:dcca71846b7bd8c4dd0f772c15ad53d5218529b78bc12d6a73786fd6c99136bd",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 89,
+      "caseId": "booking-states.spec.ts:124:9:e276bc0148bbf64464cdef9c30c06a55e95845535d8ca40e3ae352538b0a9b97",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 90,
+      "caseId": "portal-navigation.spec.ts:3:5:1835f966d1986afea78a57779653d8069391ba01d47cc472df3f214c2b28f36b",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 91,
+      "caseId": "readability-probes.spec.ts:25:7:1fdf989c15ab9379f68e9955e0dd08558bbf0ffd7bbfdb14fe56eded9b48bddf",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 92,
+      "caseId": "readability-probes.spec.ts:25:7:eed6c36a38971ff5766d7ec8254b43e53d18b0788ff235a5922820d934d0b559",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 93,
+      "caseId": "readability-probes.spec.ts:38:5:221041db33065401755bbadc041e775108b17bb8f0433aa47843ed2c6018bcfe",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 94,
+      "caseId": "readability-probes.spec.ts:49:7:0c2aa46418d798e01a2d3643063d36bef35f862f096f6cd7734914f84ea2c1c9",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 95,
+      "caseId": "readability-probes.spec.ts:49:7:3339016109967e2735540c535611c5ac2e6e4cb2663620f1778d574688c4a18d",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 96,
+      "caseId": "readability-probes.spec.ts:63:5:b81ce1a44f2e73a16e197b08a9f4845b2a528abbec0c2c6243b85b397705f8e9",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 97,
+      "caseId": "readability-probes.spec.ts:70:5:52623af187466e145c091b45b76517bf33bdde94fb12bc152fe9d4bb663569e1",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 98,
+      "caseId": "readability-probes.spec.ts:79:5:54bf476baa937363e4f970838925e972bdcd1dc38bcf31f30baa0b69e3e5dde4",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 99,
+      "caseId": "readability-probes.spec.ts:86:5:0e017d2c86a013d7b3473ec54f76221b3cbe990e8d776b06a7b7166b9e99d921",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 100,
+      "caseId": "readability-probes.spec.ts:178:7:ca8279d2a99a5e8b62976b2d8b9c19bb38fcf25b762e4135683a095fbb4d59a1",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 101,
+      "caseId": "readability-probes.spec.ts:178:7:b2a8e51a6ae0a3951cc3886fb0d69f786b13ecf64876efad78344e40cb0c283d",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 102,
+      "caseId": "booking-states.spec.ts:124:9:2a2ce6def655b87dc843cf9d65e8ed624afce1ea7c4293ed84fcdd85d5ae2d70",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 103,
+      "caseId": "readability-probes.spec.ts:178:7:8e4ab221b790ed5434c2eb9411bc3d5956398a0f095416dcfa7ca9aba0187d53",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 104,
+      "caseId": "readability-probes.spec.ts:178:7:f871822cb43dca9c3d3c8a430112cb94495c2cff3e10d8978e3f57ae4422373a",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 105,
+      "caseId": "readability-probes.spec.ts:178:7:7b2411f5fd524410d215efb01b783e2a724ab080d4eb92343278defeaed9b8c9",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 106,
+      "caseId": "readability-probes.spec.ts:178:7:e9bbf5aa0fe610cd5f28a0639fb73a67f6f3a23401af41301fc1988d0bbfdbf1",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 107,
+      "caseId": "readability-probes.spec.ts:178:7:49c8245ee4e8f4babc389f22a241637804891bcabcbff4a4a8ad3bee0762f463",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 108,
+      "caseId": "readability-probes.spec.ts:178:7:dc9c160e5795a5672372b07ba360745a0ddf97491298fcb8126abb8ff5ede01d",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 109,
+      "caseId": "readability-probes.spec.ts:178:7:dd0ae31cd2257e6c7af6f8a21355f93c0b2d095aa638138bdc8d3f31858ac761",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 110,
+      "caseId": "readability-probes.spec.ts:178:7:632eac72a97cc0dd95ffc451b8753cc1b662efbfdd38e6a429e8028204528f5e",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 111,
+      "caseId": "readability-probes.spec.ts:178:7:ed39967eb270311dd9ba3dc7fa8fb47fec3f1a86cd64f86536640b5fb565356d",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 112,
+      "caseId": "readability-probes.spec.ts:200:7:5f0ac2ea96c92146c84ca81f46fc0b42894836c2eee139d97f844c258dbf910e",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 113,
+      "caseId": "readability-probes.spec.ts:200:7:f6041fe1839a4aaef491fe18eeaf2b7474637e33f89be85d7be0dfb2bf0671db",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 114,
+      "caseId": "readability-probes.spec.ts:200:7:45cef370398cb64aca516b0b4d3dbfc4e60ed513f06af966cfd36cdec2ec7b0f",
+      "project": "mobile-chromium",
+      "status": "passed",
+      "retry": 0
+    }
+  ]
+}

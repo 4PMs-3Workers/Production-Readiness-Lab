@@ -39,8 +39,8 @@
   margin-bottom: 22px;
 }
 .eyebrow {
-  color: #66839b;
-  font-size: 10px;
+  color: var(--muted);
+  font-size: 13px;
   letter-spacing: 1.5px;
   font-weight: 700;
   margin: 0 0 6px;
@@ -55,7 +55,7 @@
 }
 .pageHeading > div > p:last-child {
   margin: 6px 0 0;
-  color: #7b8a98;
+  color: var(--muted);
   font-size: 13px;
 }
 .serviceBadge {
@@ -63,10 +63,10 @@
   align-items: center;
   gap: 8px;
   border: 1px solid #dce6ee;
-  color: #58738a;
+  color: var(--muted);
   background: #fff;
   padding: 7px 12px;
-  font-size: 11px;
+  font-size: 13px;
   border-radius: 5px;
   white-space: nowrap;
 }
@@ -83,20 +83,20 @@
   color: #526e84;
   border: 1px solid #dbe6ef;
   border-radius: 6px;
-  font-size: 11px;
+  font-size: 13px;
   margin-bottom: 28px;
 }
 .demoTag {
   border: 1px solid #bacddd;
   border-radius: 3px;
   padding: 0 6px;
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.6px;
 }
 .demoDate {
   margin-left: auto;
-  color: #7f94a5;
+  color: var(--muted);
 }
 .steps {
   display: grid;
@@ -125,9 +125,9 @@
   gap: 10px;
   border: 0;
   background: #f3f6fa;
-  color: #8a9aa8;
+  color: var(--muted);
   padding: 0 10px 0 0;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 600;
   text-align: left;
   z-index: 1;
@@ -142,8 +142,8 @@
   display: grid;
   place-content: center;
   background: #e5ecf2;
-  color: #879aa9;
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 13px;
   flex-shrink: 0;
   border: 3px solid #f3f6fa;
   box-sizing: content-box;
@@ -180,10 +180,10 @@
   gap: 15px;
 }
 .sectionNumber {
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 1.2px;
-  color: #7c98af;
+  color: var(--muted);
 }
 .cardHeader h2 {
   font-size: 20px;
@@ -197,13 +197,13 @@
 }
 .cardHeader p {
   margin: 0;
-  font-size: 12px;
-  color: #84919e;
+  font-size: 13px;
+  color: var(--muted);
 }
 .stepCounter {
   height: fit-content;
-  font-size: 10px;
-  color: #899baa;
+  font-size: 13px;
+  color: var(--muted);
   border: 1px solid #e1e9f0;
   border-radius: 4px;
   padding: 2px 7px;
@@ -300,7 +300,7 @@
   background: #eff4f8;
   display: grid;
   place-content: center;
-  color: #5c819d;
+  color: var(--muted);
   font-size: 22px;
   line-height: 1;
 }
@@ -310,7 +310,7 @@
   gap: 6px;
 }
 .choiceContent strong {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.55;
   padding-right: 13px;
   color: #385369;
@@ -321,8 +321,8 @@
   line-height: 1.5;
 }
 .choiceContent small {
-  font-size: 10px;
-  color: #5b819d;
+  font-size: 13px;
+  color: var(--muted);
   margin-top: 2px;
 }
 .radioMark {
@@ -355,11 +355,11 @@
 .descriptionField label {
   display: block;
   margin-bottom: 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
 }
 .descriptionField label span {
-  color: #c36565;
+  color: #a83c3c;
 }
 .descriptionField textarea {
   width: 100%;
@@ -371,7 +371,7 @@
   font-size: 13px;
 }
 .descriptionField textarea::placeholder {
-  color: #98a5b1;
+  color: var(--muted);
 }
 .descriptionField p {
   font-size: 14px;
@@ -395,21 +395,21 @@
   display: grid;
   place-content: center;
   font-size: 17px;
-  color: #467a9e;
+  color: var(--muted);
   flex-shrink: 0;
 }
 .staffChoice .choiceContent strong {
   font-size: 14px;
 }
 .fieldLabel {
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
   margin-bottom: 15px;
 }
 .fieldLabel span {
-  color: #93a1ae;
+  color: var(--muted);
   font-weight: 400;
-  font-size: 10px;
+  font-size: 13px;
 }
 .dateGrid {
   display: grid;
@@ -426,8 +426,8 @@
   cursor: pointer;
 }
 .date > span {
-  font-size: 9px;
-  color: #8b9daa;
+  font-size: 13px;
+  color: var(--muted);
 }
 .date strong {
   font-size: 19px;
@@ -435,8 +435,8 @@
   color: #47667e;
 }
 .date small {
-  font-size: 9px;
-  color: #8b9daa;
+  font-size: 13px;
+  color: var(--muted);
 }
 .date.selected {
   background: #205e8c;
@@ -458,8 +458,8 @@
   background: #f8fafc;
   border: 1px dashed #dce5ed;
   border-radius: 6px;
-  color: #8a9bab;
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 13px;
 }
 .slotGrid {
   display: grid;
@@ -480,8 +480,8 @@
   font-size: 13px;
 }
 .slot > span {
-  font-size: 10px;
-  color: #7e92a2;
+  font-size: 13px;
+  color: var(--muted);
 }
 .feedback {
   display: flex;
@@ -490,8 +490,8 @@
   justify-content: center;
   flex-direction: column;
   gap: 9px;
-  color: #8093a3;
-  font-size: 12px;
+  color: var(--muted);
+  font-size: 13px;
   text-align: center;
   padding: 24px 16px;
 }
@@ -519,7 +519,7 @@
   gap: 14px;
   padding: 10px 19px;
   border-radius: 5px;
-  font-size: 12px !important;
+  font-size: 13px !important;
   font-weight: 600 !important;
   text-decoration: none;
   line-height: 1.6;
@@ -535,12 +535,12 @@
 .primaryButton:disabled {
   background: #e9eef3;
   border-color: #e3eaf0;
-  color: #a4b2bf;
+  color: var(--muted);
 }
 .secondaryButton {
   border: 1px solid #dbe4ed;
   background: white;
-  color: #5a768c;
+  color: var(--muted);
 }
 .secondaryButton:hover:not(:disabled) {
   border-color: #aac2d4;
@@ -568,7 +568,7 @@
   border-bottom: 1px solid #edf1f5;
 }
 .summaryHeader > span {
-  color: #6f95b1;
+  color: var(--muted);
   font-size: 22px;
   line-height: 1;
 }
@@ -587,13 +587,13 @@
   min-width: 0;
 }
 .summaryList dt {
-  font-size: 10px;
-  color: #96a3af;
+  font-size: 13px;
+  color: var(--muted);
   margin-bottom: 4px;
 }
 .summaryList dd {
   margin: 0;
-  font-size: 12px;
+  font-size: 13px;
   color: #526c81;
   font-weight: 600;
   overflow-wrap: anywhere;
@@ -609,8 +609,8 @@
   gap: 8px;
   border-top: 1px solid #edf1f5;
   padding: 12px 20px;
-  font-size: 9px;
-  color: #99a7b3;
+  font-size: 13px;
+  color: var(--muted);
 }
 .summaryFootnote > span {
   font-size: 16px;
@@ -632,28 +632,28 @@
   gap: 2px;
 }
 .reviewIdentity strong {
-  font-size: 12px;
+  font-size: 13px;
 }
 .reviewIdentity div > span {
-  font-size: 10px;
-  color: #8b9aa7;
+  font-size: 13px;
+  color: var(--muted);
 }
 .reviewAvatar {
   width: 36px;
   height: 36px;
   background: #e3edf5;
-  color: #487694;
+  color: var(--muted);
   border-radius: 50%;
   display: grid;
   place-content: center;
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
   flex-shrink: 0;
 }
 .readyBadge {
   margin-left: auto;
-  font-size: 9px;
-  color: #64978b;
+  font-size: 13px;
+  color: #3c6b55;
   white-space: nowrap;
 }
 .formBody > .summaryList {
@@ -662,8 +662,8 @@
   grid-template-columns: 1fr 1fr;
 }
 .reviewNote {
-  font-size: 11px;
-  color: #8b9eac;
+  font-size: 13px;
+  color: var(--muted);
   padding: 14px 0 0;
   border-top: 1px dashed #dee7ee;
   margin: 12px 0 0;
@@ -674,8 +674,8 @@
   border: 1px solid #f2dbce;
   border-radius: 6px;
   margin-bottom: 20px;
-  color: #a96646;
-  font-size: 12px;
+  color: #8c4b2d;
+  font-size: 13px;
 }
 .error p {
   margin: 4px 0 0;
@@ -704,16 +704,16 @@
   margin-top: 26px;
   border-top: 1px dashed #d8e2eb;
   padding-top: 14px;
-  font-size: 11px;
-  color: #8b9eae;
+  font-size: 13px;
+  color: var(--muted);
 }
 .demoControls summary {
   cursor: pointer;
 }
 .demoControls summary > span {
   margin-left: 10px;
-  font-size: 10px;
-  color: #a2afbb;
+  font-size: 13px;
+  color: var(--muted);
 }
 .demoControls > div {
   display: flex;
@@ -738,7 +738,7 @@
   border-radius: 4px;
   min-width: 0;
   max-width: 100%;
-  color: #55748c;
+  color: var(--muted);
   background: white;
 }
 .demoControls p {
@@ -767,7 +767,7 @@
   height: 52px;
   margin: 0 auto 16px;
   background: #e9f5ef;
-  color: #3c9974;
+  color: #3c6b55;
   font-size: 25px;
 }
 .resultHeading h1 {
@@ -777,8 +777,8 @@
 }
 .resultHeading p {
   margin: 0;
-  font-size: 12px;
-  color: #8395a3;
+  font-size: 13px;
+  color: var(--muted);
 }
 .reference {
   display: inline-flex;
@@ -787,8 +787,8 @@
   background: white;
   padding: 5px 15px;
   border-radius: 4px;
-  font-size: 12px;
-  color: #508870;
+  font-size: 13px;
+  color: #3c6b55;
 }
 .resultBody {
   padding: 10px 20px 24px;
@@ -820,7 +820,7 @@
 }
 .emptyState p {
   font-size: 13px;
-  color: #8a9ba9;
+  color: var(--muted);
   margin-bottom: 24px;
 }
 .emptyHistoryLink {
@@ -832,7 +832,7 @@
   text-underline-offset: 4px;
 }
 .historyCount {
-  color: #61778a;
+  color: var(--muted);
   font-size: 13px;
   margin: 0 0 18px;
 }
@@ -860,8 +860,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  color: #527e72;
-  font-size: 11px;
+  color: #3c6b55;
+  font-size: 13px;
 }
 .historyReference {
   background: #edf5fb;
@@ -881,8 +881,8 @@
   margin: 0 0 22px;
 }
 .historyDetails dt {
-  color: #687f93;
-  font-size: 11px;
+  color: var(--muted);
+  font-size: 13px;
   margin-bottom: 4px;
 }
 .historyDetails dd {
@@ -966,7 +966,7 @@
     font-size: 25px;
   }
   .pageHeading > div > p:last-child {
-    font-size: 12px;
+    font-size: 13px;
   }
   .serviceBadge {
     display: none;
@@ -975,10 +975,10 @@
     margin-left: 0;
     flex-basis: 100%;
     padding-left: 46px;
-    font-size: 10px;
+    font-size: 13px;
   }
   .demoNotice {
-    font-size: 10px;
+    font-size: 13px;
     gap: 5px 10px;
     padding: 11px;
     margin-bottom: 22px;
@@ -995,7 +995,7 @@
     align-items: center;
     text-align: center;
     padding: 0;
-    font-size: 9px;
+    font-size: 13px;
     gap: 8px;
     width: 100%;
   }
@@ -1006,7 +1006,7 @@
   .stepNumber {
     width: 30px;
     height: 30px;
-    font-size: 10px;
+    font-size: 13px;
   }
   .choiceGrid {
     grid-template-columns: 1fr;
@@ -1019,7 +1019,7 @@
     font-size: 18px;
   }
   .cardHeader p {
-    font-size: 11px;
+    font-size: 13px;
   }
   .formBody {
     min-height: 260px;
@@ -1045,7 +1045,7 @@
   .primaryButton,
   .secondaryButton {
     padding: 10px 14px;
-    font-size: 11px !important;
+    font-size: 13px !important;
     gap: 9px;
   }
   .summaryColumn {
