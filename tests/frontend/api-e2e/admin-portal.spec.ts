@@ -1,3 +1,4 @@
+import { confirmLogout } from '../logout';
 import { expect, test, type Page, type BrowserContext } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -111,7 +112,7 @@ test('Unicode email and full code-point passwords work after admin create, email
   };
   try {
     await authenticate(email, createdPassword);
-    await tab.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+    await confirmLogout(tab);
     await edit(page, email);
     await page.getByLabel('Email', { exact: true }).fill(edited);
     await page.getByRole('button', { name: 'Lưu thay đổi' }).click();
@@ -142,7 +143,7 @@ test('shared-cookie logout and login as the same ADMIN clears the old tab draft 
   await expect(page.getByRole('button', { name: 'Xác nhận thay đổi' })).toBeVisible();
   const tab = await context.newPage();
   await tab.goto('/admin/accounts');
-  await tab.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await confirmLogout(tab);
   await expect(tab).toHaveURL(/\/login/);
   await login(tab);
   await page.bringToFront();
@@ -221,7 +222,7 @@ test('anonymous, STUDENT and STAFF never receive admin content or API access', a
     await expect(page.getByRole('heading', { name: 'Không có quyền quản trị' })).toBeVisible();
     expect((await page.request.get('/api/v1/admin/accounts')).status()).toBe(403);
     await expect(page.getByLabel('Tìm theo tên hoặc email')).toHaveCount(0);
-    await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+    await confirmLogout(page);
     await expect(page).toHaveURL(/\/login/);
   }
 });
@@ -342,7 +343,7 @@ for (const policy of [
         },
       });
       expect(proposal.status()).toBe(201);
-      await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+      await confirmLogout(page);
       await expect(page).toHaveURL(/\/login/);
     }
     await login(page);
@@ -520,7 +521,7 @@ test('a held committed response cannot populate another identity after logout/lo
     await expect
       .poll(() => existsSync(resolve(root, 'build/frontend-api/held-response')))
       .toBe(true);
-    await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+    await confirmLogout(page);
     await expect(page).toHaveURL(/\/login/);
     await login(page, 'admin2');
     harness('release-response');

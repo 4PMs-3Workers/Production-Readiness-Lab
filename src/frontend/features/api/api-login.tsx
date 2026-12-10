@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useApi } from './api-provider';
+import { ApiLogoutButton } from './api-logout-button';
 import { safeReturnPath } from './session-gate';
 import { safeStaffReturnPath } from '@/features/staff/staff-session-gate';
 import { safeAdminReturnPath } from '@/features/admin/admin-session-gate';
@@ -11,7 +12,7 @@ import { errorMessage } from '@/services/api/errors';
 import styles from '../login/login.module.css';
 
 export function ApiLogin() {
-  const { session, login, refreshSession, logout } = useApi();
+  const { session, login, refreshSession } = useApi();
   const router = useRouter();
   const params = useSearchParams();
   const [email, setEmail] = useState('');
@@ -70,7 +71,7 @@ export function ApiLogin() {
     return (
       <div role="alert">
         <p>{errorMessage(session.error)}</p>
-        <button type="button" onClick={() => void refreshSession()}>
+        <button type="button" data-session-recovery onClick={() => void refreshSession()}>
           Kiểm tra lại phiên
         </button>
       </div>
@@ -102,12 +103,7 @@ export function ApiLogin() {
             Vào cổng quản trị →
           </Link>
         )}
-        <button
-          type="button"
-          onClick={() => void logout().catch((cause: unknown) => setError(errorMessage(cause)))}
-        >
-          Đăng xuất
-        </button>
+        <ApiLogoutButton />
         {error && <p role="alert">{error}</p>}
       </div>
     );

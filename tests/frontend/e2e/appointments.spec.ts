@@ -1,3 +1,4 @@
+import { confirmLogout } from '../logout';
 import { expect, test } from './fixtures';
 
 import { chooseScenario, fillLogin, selectTime } from './helpers';
@@ -51,7 +52,7 @@ test('keeps every confirmed booking and opens each detail without replacing the 
   await expect(page.getByRole('link', { name: 'Xem tất cả 2 lịch đã đặt' })).toBeVisible();
   await page.getByRole('link', { name: /Xem kết quả gần nhất/ }).click();
   await expect(page.getByText('Mã lịch hẹn: DEMO-0002')).toBeVisible();
-  await page.getByRole('button', { name: 'Đăng xuất' }).click();
+  await confirmLogout(page);
   await page.getByRole('navigation').getByRole('link', { name: 'Đặt lịch', exact: true }).click();
   await openPortalNavigation(page);
   await page.getByRole('navigation').getByRole('link', { name: 'Lịch đã đặt' }).click();

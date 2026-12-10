@@ -1,3 +1,4 @@
+import { confirmLogout } from '../logout';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
@@ -90,12 +91,12 @@ test('staff cannot read another staff member appointment and unsupported roles s
   await login(page, 'otherstaff');
   await page.goto(`/staff/appointments/${seeded.cancelId}`);
   await expect(page.getByText(/Không tìm thấy dữ liệu/)).toBeVisible();
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await confirmLogout(page);
   await expect(page).toHaveURL(/\/login/);
 
   for (const [index, account] of ['student', 'admin'].entries()) {
     if (index > 0) {
-      await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+      await confirmLogout(page);
       await expect(page).toHaveURL(/\/login/);
     }
     await page.getByLabel('Email', { exact: true }).fill(`${account}@frontend.example.invalid`);
@@ -155,7 +156,7 @@ test('purpose preferences are saved and unavailability uses business time and ex
   ).toHaveAttribute('aria-checked', 'false');
   await expect(page.getByText(/không hủy hoặc thay đổi các lịch hẹn hiện có/)).toBeVisible();
 
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await confirmLogout(page);
   await expect(page).toHaveURL(/\/login/);
   await page.getByLabel('Email', { exact: true }).fill('student@frontend.example.invalid');
   await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
@@ -167,7 +168,7 @@ test('purpose preferences are saved and unavailability uses business time and ex
   await page.getByRole('button', { name: 'Tiếp tục' }).click();
   await expect(page.getByText('Hiện chưa có lựa chọn phù hợp.')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await confirmLogout(page);
   await expect(page).toHaveURL(/\/login/);
   await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
   await login(page);
@@ -232,12 +233,12 @@ test('purpose preferences are saved and unavailability uses business time and ex
   await expect(page.getByRole('list', { name: 'Các khoảng không nhận lịch' })).toContainText(
     'Asia/Ho_Chi_Minh',
   );
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await confirmLogout(page);
   await expect(page).toHaveURL(/\/login/);
   await login(page, 'otherstaff');
   await page.goto('/staff/unavailability');
   await expect(page.getByText('Chưa có khoảng thời gian nào.')).toBeVisible();
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await confirmLogout(page);
   await expect(page).toHaveURL(/\/login/);
   await login(page);
   await page.goto('/staff/unavailability');
@@ -276,7 +277,7 @@ test('staff absence changes student slots and deletion restores them without cha
   );
   expect(availableBefore.slots.map((slot) => Date.parse(slot.starts_at))).toContain(slotStart);
 
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await confirmLogout(page);
   await expect(page).toHaveURL(/\/login/);
   await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
   await login(page);
@@ -291,7 +292,7 @@ test('staff absence changes student slots and deletion restores them without cha
     STAFF_UNAVAILABILITY_CREATED: 1,
   });
 
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await confirmLogout(page);
   await expect(page).toHaveURL(/\/login/);
   await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
   await page.getByLabel('Email', { exact: true }).fill('student@frontend.example.invalid');
@@ -306,7 +307,7 @@ test('staff absence changes student slots and deletion restores them without cha
   );
   expect(unavailable.slots.map((slot) => Date.parse(slot.starts_at))).not.toContain(slotStart);
 
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await confirmLogout(page);
   await expect(page).toHaveURL(/\/login/);
   await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
   await login(page);
@@ -320,7 +321,7 @@ test('staff absence changes student slots and deletion restores them without cha
     STAFF_UNAVAILABILITY_DELETED: 1,
   });
 
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await confirmLogout(page);
   await expect(page).toHaveURL(/\/login/);
   await expect(page.getByLabel('Email', { exact: true })).toBeVisible();
   await page.getByLabel('Email', { exact: true }).fill('student@frontend.example.invalid');

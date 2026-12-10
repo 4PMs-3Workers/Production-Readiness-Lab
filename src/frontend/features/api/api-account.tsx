@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { useApi } from './api-provider';
+import { ApiLogoutButton } from './api-logout-button';
 import styles from '@/components/portal-shell.module.css';
 
 export function ApiAccount() {
-  const { session, logout } = useApi();
+  const { session } = useApi();
   if (session.status !== 'authenticated')
     return (
       <Link className={styles.loginLink} href="/login">
@@ -25,9 +26,7 @@ export function ApiAccount() {
       >
         Trang chủ
       </Link>
-      <button type="button" onClick={() => void logout().catch(() => {})}>
-        Đăng xuất
-      </button>
+      <ApiLogoutButton />
     </div>
   );
 }

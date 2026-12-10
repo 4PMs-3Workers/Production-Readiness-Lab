@@ -3,6 +3,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useApi } from '@/features/api/api-provider';
+import { ApiLogoutButton } from '@/features/api/api-logout-button';
 import { errorMessage } from '@/services/api/errors';
 import { adminSections } from './admin-routes';
 
@@ -16,7 +17,7 @@ export function safeAdminReturnPath(value: string | null): string {
 }
 
 export function AdminSessionGate({ children }: { children: ReactNode }) {
-  const { session, refreshSession, logout, revision } = useApi();
+  const { session, refreshSession, revision } = useApi();
   const router = useRouter();
   const path = usePathname();
   useEffect(() => {
@@ -27,7 +28,7 @@ export function AdminSessionGate({ children }: { children: ReactNode }) {
     return (
       <section role="alert">
         <p>{errorMessage(session.error)}</p>
-        <button type="button" onClick={() => void refreshSession()}>
+        <button type="button" data-session-recovery onClick={() => void refreshSession()}>
           Kiểm tra lại phiên
         </button>
       </section>
@@ -39,9 +40,7 @@ export function AdminSessionGate({ children }: { children: ReactNode }) {
       <section>
         <h1>Không có quyền quản trị</h1>
         <p>Khu vực này chỉ dành cho ADMIN.</p>
-        <button type="button" onClick={() => void logout().catch(() => {})}>
-          Đăng xuất
-        </button>
+        <ApiLogoutButton />
       </section>
     );
   return (

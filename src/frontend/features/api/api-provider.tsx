@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { ApiServices } from '@/services/api/client';
 import { ApiError } from '@/services/api/errors';
+import { LogoutConfirmation } from '@/components/logout-confirmation';
 import { BookingIntentStore } from '@/services/api/booking-intent';
 import { StaffChangeIntentStore } from '@/services/api/staff-change-intent';
 import { ProposalIntentStore } from '@/services/api/proposal-intent';
@@ -32,6 +33,7 @@ interface ApiContextValue {
   refreshSession: () => Promise<void>;
   login: (credentials: LoginCredentials, options?: ServiceRequestOptions) => Promise<SessionUser>;
   logout: () => Promise<void>;
+  requestLogout: (trigger: HTMLButtonElement) => void;
 }
 const ApiContext = createContext<ApiContextValue | null>(null);
 
@@ -48,7 +50,19 @@ export function ApiProvider({
   const [proposalIntents] = useState(() => new ProposalIntentStore());
   const [session, setSession] = useState<Session>({ status: 'loading' });
   const [revision, setRevision] = useState(0);
+  const [logoutRequest, setLogoutRequest] = useState<{
+    trigger: HTMLButtonElement;
+    user: SessionUser;
+  } | null>(null);
   const previousUser = useRef<SessionUser | null>(null);
+  const focusAfterVerification = useRef(false);
+  useEffect(() => {
+    if (!focusAfterVerification.current) return;
+    if (session.status === 'authenticated' && session.verifying) return;
+    focusAfterVerification.current = false;
+    if (session.status === 'authenticated')
+      document.querySelector<HTMLButtonElement>('button[data-logout-trigger]')?.focus();
+  }, [session]);
   const clearPrivate = useCallback(
     (preserveUnknown = false, preserveStaffUserId?: string) => {
       previousUser.current = null;
@@ -72,7 +86,8 @@ export function ApiProvider({
             previous.role !== user.role ||
             previous.sessionGeneration !== user.sessionGeneration)) ||
         (pending && (pending.userId !== user.id || user.role !== 'STUDENT'))
-      )
+      ) {
+        setLogoutRequest(null);
         clearPrivate(
           Boolean(
             previous &&
@@ -85,6 +100,7 @@ export function ApiProvider({
             ? user.id
             : undefined,
         );
+      }
       previousUser.current = user;
       if (user.role === 'STUDENT' || user.role === 'STAFF')
         proposalIntents.bindAccount(user.id, user.role);
@@ -94,6 +110,7 @@ export function ApiProvider({
     [clearPrivate, intents, proposalIntents],
   );
   const refreshSession = useCallback(async () => {
+    setLogoutRequest(null);
     services.clearSession();
     setSession({ status: 'loading' });
     try {
@@ -110,6 +127,7 @@ export function ApiProvider({
 
   useEffect(() => {
     services.setInvalidSessionHandler(() => {
+      setLogoutRequest(null);
       clearPrivate(true);
       setSession({ status: 'anonymous' });
     });
@@ -146,6 +164,7 @@ export function ApiProvider({
         acceptUser(user);
       } catch (error) {
         if (error instanceof Error && error.name === 'AbortError') return;
+        setLogoutRequest(null);
         services.clearSession();
         setSession(
           error instanceof ApiError && error.code === 'INVALID_SESSION'
@@ -159,16 +178,17 @@ export function ApiProvider({
   }, [session, services, acceptUser]);
 
   async function login(credentials: LoginCredentials, options?: ServiceRequestOptions) {
+    setLogoutRequest(null);
     clearPrivate(true);
     const user = await services.login(credentials, options);
     acceptUser(user);
     return user;
   }
-  async function logout() {
+  async function logout(expectedUser?: SessionUser) {
     clearPrivate();
     setSession({ status: 'loading' });
     try {
-      await services.logout();
+      await services.logout(undefined, expectedUser);
       setSession({ status: 'anonymous' });
     } catch (error) {
       // Private UI stays cleared. A failure is never reported as successful revocation.
@@ -192,9 +212,25 @@ export function ApiProvider({
         refreshSession,
         login,
         logout,
+        requestLogout: (trigger) => {
+          if (session.status === 'authenticated' && !session.verifying)
+            setLogoutRequest({ trigger, user: session.user });
+        },
       }}
     >
       {children}
+      {logoutRequest && (
+        <LogoutConfirmation
+          trigger={logoutRequest.trigger}
+          verifying={session.status === 'authenticated' && session.verifying}
+          onConfirm={() => logout(logoutRequest.user)}
+          onClose={() => {
+            focusAfterVerification.current =
+              session.status === 'authenticated' && Boolean(session.verifying);
+            setLogoutRequest(null);
+          }}
+        />
+      )}
     </ApiContext.Provider>
   );
 }

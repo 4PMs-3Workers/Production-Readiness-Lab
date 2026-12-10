@@ -1,3 +1,4 @@
+import { confirmLogout } from '../logout';
 import { expect, test } from './fixtures';
 
 import { chooseScenario, fillLogin, selectTime } from './helpers';
@@ -41,7 +42,7 @@ test('logs in with the keyboard, books from Home, and clears the session on logo
   await expect(page.getByText('Mã lịch hẹn: DEMO-0001')).toBeVisible();
   await page.getByRole('banner').getByRole('link', { name: 'Trang chủ', exact: true }).click();
   await expect(page.getByRole('link', { name: /Xem kết quả gần nhất/ })).toBeVisible();
-  await page.getByRole('button', { name: 'Đăng xuất' }).click();
+  await confirmLogout(page);
   await expect(page).toHaveURL('/login');
   await expect(page.getByLabel('Email', { exact: true })).toHaveValue('');
   await expect(page.getByLabel('Mật khẩu', { exact: true })).toHaveValue('');

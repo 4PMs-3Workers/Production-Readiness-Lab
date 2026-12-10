@@ -1,3 +1,4 @@
+import { confirmLogout } from '../logout';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
@@ -522,7 +523,7 @@ test('student profile has a sidebar route, survives reload and changes with the 
   await expect(page.getByText('TEST-STUDENT', { exact: true }).first()).toBeVisible();
   const response = await page.request.get('/api/v1/students/me');
   expect(response.headers()['cache-control']).toBe('private, no-store');
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await confirmLogout(page);
   await expect(page).toHaveURL(/\/login/);
   await login(page, 'other');
   await openPortalNavigation(page);
@@ -646,7 +647,7 @@ test('expiry and logout clear private history before another account signs in', 
   await page.goto('/appointments');
   await expect(page.getByRole('heading', { name: 'Chưa có lịch hẹn phù hợp.' })).toBeVisible();
   await expect(page.getByText(id, { exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+  await confirmLogout(page);
   await expect(page).toHaveURL(/\/login/);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Đăng nhập', exact: true })).toBeVisible();
@@ -866,7 +867,7 @@ for (const recovery of [
           (r) =>
             r.request().method() === 'POST' && new URL(r.url()).pathname === '/api/v1/auth/logout',
         );
-        await tab.getByRole('button', { name: 'Đăng xuất', exact: true }).click();
+        await confirmLogout(tab);
         await logoutStarted;
         // Clicking is not completion: reloading now would still see the old session.
         expect((await context.request.get('/api/v1/auth/me')).status()).toBe(200);

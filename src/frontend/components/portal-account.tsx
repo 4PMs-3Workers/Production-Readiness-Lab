@@ -2,12 +2,14 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 
 import { useDemo } from '@/features/demo/demo-provider';
 
 import styles from './portal-shell.module.css';
 import { isMockMode } from '@/lib/application-mode';
 import { ApiAccount, ApiProfile } from '@/features/api/api-account';
+import { LogoutConfirmation } from './logout-confirmation';
 
 export function PortalAccount() {
   return isMockMode() ? <MockPortalAccount /> : <ApiAccount />;
@@ -15,6 +17,7 @@ export function PortalAccount() {
 function MockPortalAccount() {
   const { student, logout } = useDemo();
   const router = useRouter();
+  const [logoutTrigger, setLogoutTrigger] = useState<HTMLButtonElement | null>(null);
   if (!student)
     return (
       <Link className={styles.loginLink} href="/login">
@@ -24,15 +27,20 @@ function MockPortalAccount() {
   return (
     <div className={styles.account}>
       <Link href="/home">Trang chủ</Link>
-      <button
-        type="button"
-        onClick={() => {
-          logout();
-          router.replace('/login');
-        }}
-      >
+      <button type="button" onClick={(event) => setLogoutTrigger(event.currentTarget)}>
         Đăng xuất
       </button>
+      {logoutTrigger && (
+        <LogoutConfirmation
+          mode="mock"
+          trigger={logoutTrigger}
+          onConfirm={() => {
+            logout();
+            router.replace('/login');
+          }}
+          onClose={() => setLogoutTrigger(null)}
+        />
+      )}
     </div>
   );
 }
