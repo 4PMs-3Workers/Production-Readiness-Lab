@@ -224,4 +224,115 @@ describe('staff unavailability', () => {
       await screen.findByRole('list', { name: 'Các khoảng không nhận lịch' }),
     ).toHaveTextContent('21/10/2026 · 06:00 — 21/10/2026 · 08:00');
   });
+
+  it('distinguishes an empty filtered result from an empty owned list', async () => {
+    const user = userEvent.setup();
+    services.staffUnavailability
+      .mockResolvedValueOnce({ items: [period], page: 1, pageSize: 20, total: 1 })
+      .mockResolvedValue({ items: [], page: 1, pageSize: 20, total: 0 });
+    render(<StaffUnavailabilityManager />);
+    await screen.findByRole('heading', { name: 'Thời gian không nhận lịch' });
+    fireEvent.change(screen.getByLabelText('Lọc từ'), {
+      target: { value: '2026-10-22T08:00' },
+    });
+    await user.click(screen.getByRole('button', { name: 'Áp dụng bộ lọc' }));
+
+    expect(await screen.findByText('Không có khoảng thời gian phù hợp bộ lọc.')).toBeVisible();
+    expect(screen.queryByText('Chưa có khoảng thời gian nào.')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Lọc từ')).toHaveValue('2026-10-22T08:00');
+  });
+
+  it.each([
+    { scenario: '21 -> 20', initial: 21, remaining: 20, expectedPage: 1, visible: 20 },
+    {
+      scenario: 'valid page 2 (22 -> 21)',
+      initial: 22,
+      remaining: 21,
+      expectedPage: 2,
+      visible: 1,
+    },
+    { scenario: 'final interval (1 -> 0)', initial: 1, remaining: 0, expectedPage: 1, visible: 0 },
+    {
+      scenario: 'concurrent deletions (41 -> 19)',
+      initial: 41,
+      remaining: 19,
+      expectedPage: 1,
+      visible: 19,
+    },
+    {
+      scenario: 'unknown DELETE outcome (21 -> 20)',
+      initial: 21,
+      remaining: 20,
+      expectedPage: 1,
+      visible: 20,
+      unknownOutcome: true,
+    },
+    {
+      scenario: 'filtered page (21 -> 20)',
+      initial: 21,
+      remaining: 20,
+      expectedPage: 1,
+      visible: 20,
+      filtered: true,
+    },
+  ])('recovers the last valid page after $scenario', async (scenario) => {
+    const user = userEvent.setup();
+    let periods = Array.from({ length: scenario.initial }, (_, index) => ({
+      ...period,
+      id: `period-${index + 1}`,
+    }));
+    services.staffUnavailability.mockImplementation(async ({ page, pageSize }) => ({
+      items: periods.slice((page - 1) * pageSize, page * pageSize),
+      page,
+      pageSize,
+      total: periods.length,
+    }));
+    services.deleteStaffUnavailability.mockImplementation(async (id: string) => {
+      periods = periods.filter((item) => item.id !== id).slice(0, scenario.remaining);
+      if (scenario.unknownOutcome) throw new ApiError('TIMEOUT');
+    });
+    render(<StaffUnavailabilityManager />);
+    expect(await screen.findByText(`Trang 1 · ${scenario.initial} kết quả`)).toBeVisible();
+    if (scenario.filtered) {
+      fireEvent.change(screen.getByLabelText('Lọc từ'), {
+        target: { value: '2026-10-20T00:00' },
+      });
+      await user.click(screen.getByRole('button', { name: 'Áp dụng bộ lọc' }));
+      await screen.findByText(`Trang 1 · ${scenario.initial} kết quả`);
+    }
+
+    const initialPage = Math.ceil(scenario.initial / 20);
+    for (let page = 2; page <= initialPage; page += 1) {
+      await user.click(screen.getByRole('button', { name: 'Trang sau' }));
+      expect(await screen.findByText(`Trang ${page} · ${scenario.initial} kết quả`)).toBeVisible();
+    }
+    await user.click(screen.getAllByRole('button', { name: 'Xóa khoảng thời gian' })[0]);
+
+    expect(
+      await screen.findByText(`Trang ${scenario.expectedPage} · ${scenario.remaining} kết quả`),
+    ).toBeVisible();
+    expect(screen.queryAllByRole('button', { name: 'Xóa khoảng thời gian' })).toHaveLength(
+      scenario.visible,
+    );
+    if (scenario.remaining === 0)
+      expect(screen.getByText('Chưa có khoảng thời gian nào.')).toBeVisible();
+    else expect(screen.queryByText('Chưa có khoảng thời gian nào.')).not.toBeInTheDocument();
+    if (scenario.unknownOutcome) {
+      expect(screen.getByRole('alert')).toHaveTextContent('Chưa xác nhận được kết quả xóa');
+      expect(
+        screen.queryByText('Đã xóa khoảng thời gian không nhận lịch.'),
+      ).not.toBeInTheDocument();
+    } else expect(screen.getByText('Đã xóa khoảng thời gian không nhận lịch.')).toBeVisible();
+    expect(services.deleteStaffUnavailability).toHaveBeenCalledWith(
+      `period-${(initialPage - 1) * 20 + 1}`,
+      { signal: expect.any(AbortSignal), expectedUserId: 'staff-1' },
+    );
+    if (scenario.filtered) {
+      expect(screen.getByLabelText('Lọc từ')).toHaveValue('2026-10-20T00:00');
+      expect(services.staffUnavailability).toHaveBeenLastCalledWith(
+        { page: 1, pageSize: 20, from: '2026-10-20T00:00:00+07:00' },
+        { signal: expect.any(AbortSignal) },
+      );
+    }
+  });
 });

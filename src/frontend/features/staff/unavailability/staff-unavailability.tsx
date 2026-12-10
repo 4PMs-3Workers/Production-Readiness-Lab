@@ -44,8 +44,8 @@ export function StaffUnavailabilityManager() {
   );
   const context = useApiResource('staff-business-context', contextLoad);
   const listLoad = useCallback(
-    (signal: AbortSignal) =>
-      services.staffUnavailability(
+    async (signal: AbortSignal) => {
+      const result = await services.staffUnavailability(
         {
           page,
           pageSize: 20,
@@ -53,7 +53,11 @@ export function StaffUnavailabilityManager() {
           ...(filter.to ? { to: filter.to } : {}),
         },
         { signal },
-      ),
+      );
+      const lastPage = Math.max(1, Math.ceil(result.total / result.pageSize));
+      if (!signal.aborted && page > lastPage) setPage(lastPage);
+      return result;
+    },
     [services, page, filter.from, filter.to],
   );
   const list = useApiResource(
@@ -266,8 +270,12 @@ export function StaffUnavailabilityManager() {
         </div>
       </form>
       <h2>Khoảng thời gian đã đăng ký</h2>
-      {list.state.data.items.length === 0 ? (
-        <p>Chưa có khoảng thời gian nào.</p>
+      {list.state.data.total === 0 ? (
+        <p>
+          {filter.from || filter.to
+            ? 'Không có khoảng thời gian phù hợp bộ lọc.'
+            : 'Chưa có khoảng thời gian nào.'}
+        </p>
       ) : (
         <ol className={staffStyles.list} aria-label="Các khoảng không nhận lịch">
           {list.state.data.items.map((item) => (

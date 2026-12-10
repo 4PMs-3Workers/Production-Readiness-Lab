@@ -252,6 +252,37 @@ test('purpose preferences are saved and unavailability uses business time and ex
   });
 });
 
+test('unavailability deletion returns to page 1 when the total drops from 21 to 20', async ({
+  page,
+}, testInfo) => {
+  const seeded = JSON.parse(harness('seed-staff-appointments')) as { nextDate: string };
+  await login(page);
+  const csrf = await page.request.get('/api/v1/auth/csrf');
+  expect(csrf.status()).toBe(200);
+  const token = (await csrf.json()).csrf_token as string;
+  for (let index = 0; index < 21; index += 1) {
+    const date = shiftDate(seeded.nextDate, index + 2);
+    const created = await page.request.post('/api/v1/staff/me/unavailability', {
+      headers: { Origin: 'http://127.0.0.1:3101', 'X-CSRF-Token': token },
+      data: { starts_at: `${date}T08:00:00+07:00`, ends_at: `${date}T09:00:00+07:00` },
+    });
+    expect(created.status()).toBe(201);
+  }
+
+  await page.goto('/staff/unavailability');
+  await expect(page.getByText('Trang 1 · 21 kết quả', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Xóa khoảng thời gian' })).toHaveCount(20);
+  await page.getByRole('button', { name: 'Trang sau', exact: true }).click();
+  await expect(page.getByText('Trang 2 · 21 kết quả', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Xóa khoảng thời gian' }).click();
+
+  await expect(page.getByText('Đã xóa khoảng thời gian không nhận lịch.')).toBeVisible();
+  await expect(page.getByText('Trang 1 · 20 kết quả', { exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Xóa khoảng thời gian' })).toHaveCount(20);
+  await expect(page.getByText('Chưa có khoảng thời gian nào.', { exact: true })).toHaveCount(0);
+  await screenshot(page, testInfo, 'unavailability-page-recovery');
+});
+
 test('staff absence changes student slots and deletion restores them without changing existing appointments', async ({
   page,
 }) => {
