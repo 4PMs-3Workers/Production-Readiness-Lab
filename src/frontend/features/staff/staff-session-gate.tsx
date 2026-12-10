@@ -50,6 +50,7 @@ export function StaffSessionGate({ children }: { children: ReactNode }) {
         <button
           type="button"
           className={styles.secondaryButton}
+          data-session-recovery
           onClick={() => void refreshSession()}
         >
           Kiểm tra lại phiên

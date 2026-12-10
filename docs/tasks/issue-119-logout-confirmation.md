@@ -153,3 +153,26 @@ Các kiểm tra lab ở trên không chứng nhận môi trường production. A
 phải phê duyệt của người trong nhóm. Hai Linux Compose rollout rehearsal đã nêu
 chưa chạy local; CI của head sẽ được kiểm tra và ghi riêng trong PR. Chưa merge,
 deploy, hoặc thay đổi dữ liệu thật. Worktree chính và các worktree khác được giữ.
+
+## Bổ sung ngày 2026-12-10 — focus sau lỗi đăng xuất
+
+[Review trên PR #147](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/147#issuecomment-7573752414)
+ghi nhận rằng Enter trên nút Đóng sau HTTP 503 đưa focus về body ở trang login
+đã đăng nhập. Vitest tái hiện lỗi tại assertion focus của nút kiểm tra phiên.
+
+Khi người dùng đóng dialog lỗi API, dialog trả focus về nút Kiểm tra lại phiên
+của giao diện phục hồi sau khi lớp modal đóng. Hủy trước khi xác nhận và đóng
+thông báo lỗi mock vẫn trả focus theo luồng cũ.
+
+Playwright với FastAPI/MySQL lab đạt 4/4 trên desktop/mobile. Ca 503 được mô
+phỏng ở đúng POST logout, giữ nguyên HTTP status và mã lỗi để chạy luồng xử lý
+lỗi thật của frontend. Hai lần Enter lần lượt đóng dialog và kiểm tra phiên.
+Test xác nhận chỉ một POST trước phục hồi, sau đó một xác nhận mới thu hồi
+phiên thật. Ca mất phản hồi sau khi backend commit cũng qua trên cả hai project.
+
+Bằng chứng và ảnh ngày 2026-12-09 vẫn mô tả bản đã kiểm tra ngày đó.
+
+Lượt kiểm chứng mới dùng Node 24.19.0 và npm 12.2.0. Vitest tuần tự đạt
+643/643, không tăng timeout. API production build, format, lint, typecheck,
+Black, Ruff và Pyright đều đạt. Rollout unit đạt 197/197. Audit npm và ba
+requirements root Python đều không báo lỗ hổng.

@@ -24,6 +24,7 @@ export function LogoutConfirmation({
   const stay = useRef<HTMLButtonElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const submitting = useRef(false);
+  const restoreRecoveryFocus = useRef(false);
   const [pending, setPending] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -36,7 +37,10 @@ export function LogoutConfirmation({
       const target = trigger.isConnected
         ? trigger
         : document.querySelector<HTMLButtonElement>('button[data-logout-trigger]');
-      target?.focus();
+      const recovery = restoreRecoveryFocus.current
+        ? document.querySelector<HTMLButtonElement>('button[data-session-recovery]')
+        : null;
+      (recovery ?? target)?.focus();
     };
   }, [trigger]);
   useEffect(() => {
@@ -66,10 +70,16 @@ export function LogoutConfirmation({
     }
   }
 
+  function dismiss() {
+    if (submitting.current) return;
+    restoreRecoveryFocus.current = mode === 'api' && failure !== null;
+    onClose();
+  }
+
   function handleKey(event: KeyboardEvent<HTMLDialogElement>) {
     if (event.key === 'Escape') {
       event.preventDefault();
-      if (!submitting.current) onClose();
+      dismiss();
     }
     if (event.key !== 'Tab') return;
     const controls = dialog.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)');
@@ -103,7 +113,7 @@ export function LogoutConfirmation({
       onKeyDown={handleKey}
       onCancel={(event) => {
         event.preventDefault();
-        if (!submitting.current) onClose();
+        dismiss();
       }}
     >
       <h2 id={title}>Bạn có chắc muốn đăng xuất?</h2>
@@ -111,7 +121,7 @@ export function LogoutConfirmation({
       {failure ? (
         <>
           <p role="alert">{failure}</p>
-          <button ref={close} type="button" onClick={onClose}>
+          <button ref={close} type="button" onClick={dismiss}>
             Đóng
           </button>
         </>

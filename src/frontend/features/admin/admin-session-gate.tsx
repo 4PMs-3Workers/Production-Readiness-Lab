@@ -28,7 +28,7 @@ export function AdminSessionGate({ children }: { children: ReactNode }) {
     return (
       <section role="alert">
         <p>{errorMessage(session.error)}</p>
-        <button type="button" onClick={() => void refreshSession()}>
+        <button type="button" data-session-recovery onClick={() => void refreshSession()}>
           Kiểm tra lại phiên
         </button>
       </section>

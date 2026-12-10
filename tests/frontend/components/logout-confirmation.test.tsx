@@ -310,6 +310,30 @@ describe('intentional API logout', () => {
     },
   );
 
+  it('focuses session recovery after dismissing failed logout from the login screen with Enter', async () => {
+    const { services, fetcher } = fixture('STUDENT', async () =>
+      Response.json({ error: { code: 'SERVICE_UNAVAILABLE' } }, { status: 503 }),
+    );
+    render(
+      <ApiProvider services={services}>
+        <ApiLogin />
+      </ApiProvider>,
+    );
+
+    const { dialog } = await open();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Đăng xuất' }));
+    const close = await within(dialog).findByRole('button', { name: 'Đóng' });
+    expect(close).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+
+    const recovery = screen.getByRole('button', { name: 'Kiểm tra lại phiên' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(recovery).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(await screen.findByRole('button', { name: 'Đăng xuất' })).toBeVisible();
+    expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith('/logout'))).toHaveLength(1);
+  });
+
   it.each(roles)('%s expires automatically even while confirmation is open', async (role) => {
     const { services, fetcher } = fixture(role);
     const Gate =

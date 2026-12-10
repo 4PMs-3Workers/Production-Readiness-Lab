@@ -71,7 +71,7 @@ export function ApiLogin() {
     return (
       <div role="alert">
         <p>{errorMessage(session.error)}</p>
-        <button type="button" onClick={() => void refreshSession()}>
+        <button type="button" data-session-recovery onClick={() => void refreshSession()}>
           Kiểm tra lại phiên
         </button>
       </div>

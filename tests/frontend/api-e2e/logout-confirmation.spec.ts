@@ -124,6 +124,7 @@ test('unknown server response preserves recovery and a subsequent confirmed logo
   page,
 }) => {
   await login(page, 'student');
+  await page.goto('/login');
   let writes = 0;
   await page.route('**/auth/logout', async (route) => {
     writes++;
@@ -136,12 +137,16 @@ test('unknown server response preserves recovery and a subsequent confirmed logo
   await expect(dialog.getByRole('alert')).toContainText('Chưa xác định được kết quả đăng xuất');
   expect(writes).toBe(1);
   expect((await page.request.get('/api/v1/auth/me')).status()).toBe(200);
-  await dialog.getByRole('button', { name: 'Đóng' }).click();
-  await page.getByRole('button', { name: 'Kiểm tra lại phiên' }).click();
+  await expect(dialog.getByRole('button', { name: 'Đóng' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Kiểm tra lại phiên' })).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(page.getByRole('button', { name: 'Đăng xuất', exact: true })).toBeVisible();
   expect(writes).toBe(1);
   await confirmLogout(page);
   await expect(page).toHaveURL(/\/login/);
+  await expect(page.getByLabel('Mật khẩu', { exact: true })).toBeVisible();
   expect(writes).toBe(2);
   expect((await page.request.get('/api/v1/auth/me')).status()).toBe(401);
 });
