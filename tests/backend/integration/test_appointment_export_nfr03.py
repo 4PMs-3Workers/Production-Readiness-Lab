@@ -73,6 +73,7 @@ def timed(stage, original, *, request_stage: str | None = "export"):
             record.setdefault("operation_failures", []).append(
                 {
                     "operation": stage,
+                    "request_stage": request_stage,
                     "pool_queue_timeout": isinstance(error, PoolTimeoutError),
                     "chain": exception_types_and_codes(error),
                 }
@@ -676,7 +677,7 @@ async def run_bursts(
                     )
                 ),
                 "auth_pool_queue_timeouts": sum(
-                    f.get("pool_queue_timeout", False)
+                    f.get("request_stage") == "auth" and f.get("pool_queue_timeout") is True
                     for sample in samples
                     for f in sample.get("operation_failures", [])
                 ),
