@@ -64,19 +64,28 @@ export function measureReadability(): ReadabilityMeasurements {
   const colorsFor = (el: Element, color: number[], pseudoOpacity: number) => {
     let foreground = [...color.slice(0, 3), (color[3] ?? 1) * pseudoOpacity];
     let background = [0, 0, 0, 0];
+    const root = document.documentElement;
+    const rootStyle = getComputedStyle(root);
+    const rootPaint = rgb(rootStyle.backgroundColor);
+    const canvasSource =
+      root.localName === 'html' && rootPaint[3] === 0 && rootStyle.backgroundImage === 'none'
+        ? document.body
+        : root;
+    const canvas = over(rgb(getComputedStyle(canvasSource).backgroundColor), [255, 255, 255, 1]);
+
     // Paint two pixels: text and adjacent background. Each ancestor first paints
     // its child onto its own background, then fades that entire group once.
     // Multiplying text alpha alone misses faded backgrounds and nested groups.
     for (const node of ancestors(el).reverse()) {
       const style = getComputedStyle(node);
-      const paint = rgb(style.backgroundColor);
+      // Canvas paint belongs outside the source element's opacity group.
+      const paint = node === canvasSource ? [0, 0, 0, 0] : rgb(style.backgroundColor);
       foreground = over(foreground, paint);
       background = over(background, paint);
       const opacity = Number(style.opacity);
       foreground[3] *= opacity;
       background[3] *= opacity;
     }
-    const canvas = [255, 255, 255, 1];
     return {
       foreground: over(foreground, canvas).slice(0, 3),
       background: over(background, canvas).slice(0, 3),

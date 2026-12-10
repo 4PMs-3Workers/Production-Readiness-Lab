@@ -211,3 +211,20 @@ for (const scenario of [
     await expect(expectReadableText(page)).rejects.toThrow();
   });
 }
+
+test('matches contrast for explicit and propagated black canvas backgrounds', async ({ page }) => {
+  for (const root of ['transparent', 'black']) {
+    await page.setContent(
+      documentWith(
+        '<span>Canvas text</span>',
+        `html { background: ${root}; }
+         body { margin: 0; font-size: 16px; background: black; color: white; opacity: 0.5; }`,
+      ),
+    );
+    const { rows } = await expectReadableText(page);
+    const row = rows.find((item) => item.text === 'Canvas text');
+    expect(row?.foreground).toEqual([127.5, 127.5, 127.5]);
+    expect(row?.background).toEqual([0, 0, 0]);
+    expect(row?.ratio).toBeCloseTo(5.28082, 4);
+  }
+});
