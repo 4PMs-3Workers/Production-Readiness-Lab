@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
+import stat
 from datetime import UTC, datetime, timedelta
 from functools import partial
 from pathlib import Path
@@ -293,3 +295,40 @@ def test_collection_snapshot_keeps_bucket_aggregates_without_request_ids(tmp_pat
     assert payload["bucket_aggregates_sha256"]
     assert request_id not in encoded
     assert "request_id" not in encoded
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX directory mode bits are required")
+def test_report_refuses_shared_state_parent_without_changing_permissions(
+    tmp_path, monkeypatch, capsys
+):
+    protocol = campaign()
+    parent = tmp_path / "shared-campaign"
+    parent.mkdir(mode=0o700)
+    state = parent / "state.sqlite3"
+    store = SloStore(state, protocol)
+    store.close()
+    parent.chmod(0o750)
+
+    monkeypatch.setattr("tools.slo.cli.validate_private_path", lambda path, _checkout: path)
+    monkeypatch.setattr("tools.slo.cli.load_protocol", lambda _path: protocol)
+    status = main(
+        [
+            "report",
+            "--protocol",
+            str(tmp_path / "protocol.json"),
+            "--state",
+            str(state),
+            "--population-ledger",
+            str(tmp_path / "population.jsonl"),
+            "--probe-history",
+            str(tmp_path / "probe.jsonl"),
+            "--output-dir",
+            str(tmp_path / "reports"),
+        ]
+    )
+    captured = capsys.readouterr()
+
+    assert status == 2
+    assert "state_directory_must_be_private" in captured.err
+    assert stat.S_IMODE(parent.stat().st_mode) == 0o750
+    assert not (tmp_path / "reports").exists()

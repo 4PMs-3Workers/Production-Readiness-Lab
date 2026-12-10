@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import os
+import stat
 from datetime import UTC, datetime, timedelta
 
+import pytest
 from tools.slo.protocol import CampaignProtocol
 from tools.slo.sli import GatewayRecord
 from tools.slo.store import SloStore
@@ -180,3 +183,117 @@ def test_store_preserves_conflicts_and_failed_attempts_as_incomplete(tmp_path):
         ]
     finally:
         store.close()
+
+
+def test_late_older_success_does_not_replace_newer_failed_scan(tmp_path):
+    path = tmp_path / "campaign.sqlite3"
+    protocol = campaign()
+    older = SloStore(path, protocol)
+    newer = SloStore(path, protocol)
+    try:
+        older_scan = older.begin_scan(0, datetime(2026, 12, 1, 0, 5, tzinfo=UTC))
+        newer_scan = newer.begin_scan(0, datetime(2026, 12, 1, 0, 10, tzinfo=UTC))
+        newer.fail_scan(newer_scan, "loki_query_failed")
+
+        older_complete = older.finish_scan(older_scan, [], raw_count=1, healthcheck_count=1)
+
+        state = older.bucket_states()[0]
+        assert state["latest_scan_id"] == newer_scan
+        assert state["retrieval_complete"] is False
+        assert state["reason"] == "loki_query_failed"
+        assert older_complete is False
+        assert [row["status"] for row in older.scan_attempts()] == ["complete", "incomplete"]
+    finally:
+        older.close()
+        newer.close()
+
+
+def test_late_older_failure_does_not_replace_newer_complete_scan(tmp_path):
+    path = tmp_path / "campaign.sqlite3"
+    protocol = campaign()
+    older = SloStore(path, protocol)
+    newer = SloStore(path, protocol)
+    try:
+        older_scan = older.begin_scan(0, datetime(2026, 12, 1, 0, 5, tzinfo=UTC))
+        newer_scan = newer.begin_scan(0, datetime(2026, 12, 1, 0, 10, tzinfo=UTC))
+        assert newer.finish_scan(newer_scan, [], raw_count=1, healthcheck_count=1) is True
+
+        older.fail_scan(older_scan, "older_loki_query_failed")
+
+        state = older.bucket_states()[0]
+        assert state["latest_scan_id"] == newer_scan
+        assert state["retrieval_complete"] is True
+        assert state["reason"] is None
+        assert [row["status"] for row in older.scan_attempts()] == ["incomplete", "complete"]
+    finally:
+        older.close()
+        newer.close()
+
+
+def test_late_conflicting_scan_keeps_conflict_history_without_replacing_latest_state(tmp_path):
+    path = tmp_path / "campaign.sqlite3"
+    protocol = campaign()
+    older = SloStore(path, protocol)
+    newer = SloStore(path, protocol)
+    try:
+        older_scan = older.begin_scan(0, datetime(2026, 12, 1, 0, 5, tzinfo=UTC))
+        newer_scan = newer.begin_scan(0, datetime(2026, 12, 1, 0, 10, tzinfo=UTC))
+        newer.finish_scan(newer_scan, [event("1" * 32)], raw_count=2, healthcheck_count=1)
+        conflicting = GatewayRecord(
+            timestamp="2026-12-01T00:00:00Z",
+            request_id="1" * 32,
+            release="a" * 40,
+            route="/api/v1/appointments",
+            method="GET",
+            status=503,
+            duration_seconds=0.2,
+            classification="service_failure",
+        )
+
+        older.finish_scan(older_scan, [conflicting], raw_count=2, healthcheck_count=1)
+
+        state = older.bucket_states()[0]
+        assert state["latest_scan_id"] == newer_scan
+        assert state["retrieval_complete"] is True
+        assert older.conflict_count() == 1
+        assert [row["status"] for row in older.scan_attempts()] == ["incomplete", "complete"]
+    finally:
+        older.close()
+        newer.close()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX directory mode bits are required")
+def test_store_creates_missing_parent_with_private_permissions(tmp_path):
+    parent = tmp_path / "new-private-campaign"
+    store = SloStore(parent / "campaign.sqlite3", campaign())
+    try:
+        assert stat.S_IMODE(parent.stat().st_mode) & 0o077 == 0
+    finally:
+        store.close()
+
+
+@pytest.mark.skipif(os.name != "posix", reason="POSIX directory mode bits are required")
+def test_store_refuses_shared_parent_without_changing_permissions(tmp_path):
+    parent = tmp_path / "shared-campaign"
+    parent.mkdir(mode=0o700)
+    path = parent / "campaign.sqlite3"
+    store = SloStore(path, campaign())
+    store.close()
+    sibling = parent / "unrelated.txt"
+    sibling.write_text("preserve me", encoding="utf-8")
+    parent.chmod(0o750)
+
+    reopened = None
+    error = None
+    try:
+        reopened = SloStore(path, campaign())
+    except ValueError as exc:
+        error = exc
+    finally:
+        if reopened is not None:
+            reopened.close()
+
+    assert stat.S_IMODE(parent.stat().st_mode) == 0o750
+    assert sibling.read_text(encoding="utf-8") == "preserve me"
+    assert error is not None
+    assert str(error) == "state_directory_must_be_private"

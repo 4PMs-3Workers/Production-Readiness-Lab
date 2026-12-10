@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
+import stat
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -16,11 +18,14 @@ class SloStore:
     """Keep request identities and source fingerprints in a private local database."""
 
     def __init__(self, path: Path, protocol: CampaignProtocol) -> None:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        try:
-            path.parent.chmod(0o700)
-        except OSError:
-            pass
+        path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if os.name == "posix":
+            try:
+                parent_mode = stat.S_IMODE(path.parent.stat().st_mode)
+            except OSError:
+                raise ValueError("state_directory_unavailable") from None
+            if parent_mode & 0o077:
+                raise ValueError("state_directory_must_be_private")
         self.path = path
         self.protocol = protocol
         self.connection = sqlite3.connect(path, timeout=30)
@@ -264,11 +269,23 @@ class SloStore:
             )
             self.connection.execute(
                 "UPDATE bucket_state SET retrieval_complete=?, reason=?, raw_count=?, "
-                "healthcheck_count=?, queried_at=? WHERE bucket_index=?",
-                (int(complete), reason_text, raw_count, healthcheck_count, stamp, bucket_index),
+                "healthcheck_count=?, queried_at=? WHERE bucket_index=? AND latest_scan_id=?",
+                (
+                    int(complete),
+                    reason_text,
+                    raw_count,
+                    healthcheck_count,
+                    stamp,
+                    bucket_index,
+                    scan_id,
+                ),
             )
 
-        return complete
+        latest_state = self.connection.execute(
+            "SELECT retrieval_complete FROM bucket_state WHERE bucket_index=?",
+            (bucket_index,),
+        ).fetchone()
+        return bool(latest_state["retrieval_complete"]) if latest_state is not None else False
 
     def _record_conflict(
         self,
@@ -310,8 +327,8 @@ class SloStore:
             )
             self.connection.execute(
                 "UPDATE bucket_state SET retrieval_complete=0, reason=?, queried_at=? "
-                "WHERE bucket_index=?",
-                (reason, stamp, row["bucket_index"]),
+                "WHERE bucket_index=? AND latest_scan_id=?",
+                (reason, stamp, row["bucket_index"], scan_id),
             )
 
     def records(self) -> list[GatewayRecord]:
