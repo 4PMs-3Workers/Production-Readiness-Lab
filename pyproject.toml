@@ -63,6 +63,8 @@ include = [
     "tests/rollout",
     "tools/load",
     "tests/load",
+    "tools/slo",
+    "tests/slo",
 ]
 extraPaths = ["src/backend", "tools/infra/offhost"]
 venvPath = "."
@@ -70,7 +72,7 @@ venv = ".venv"
 pythonVersion = "3.11"
 
 [tool.pytest.ini_options]
-testpaths = ["tests/backend", "tests/load"]
+testpaths = ["tests/backend", "tests/load", "tests/slo"]
 pythonpath = ["src/backend", "tests/backend/integration"]
 addopts = ["--import-mode=importlib"]
 asyncio_mode = "auto"

@@ -2,6 +2,8 @@
 
 Acceptance provenance, five dashboard captures and tested operating limits are in [the Issue #35 handoff](observability-foundation.md) and [sanitized runtime evidence](../evidence/observability-foundation/runtime-acceptance-run3.json). Treat empty windows as unknown and use the firing/recovery timelines only within the local synthetic test scope.
 
+The staging candidate's full-window SLO evidence procedure is in the [Issue #149 seven-day campaign guide](issue-149-seven-day-slo.md). It uses a reviewed candidate-isolated Loki stream and an independent gateway population archive; the short acceptance run and off-host probe are not request denominators.
+
 This runbook uses the five provisioned Grafana dashboards and the safe telemetry fields emitted by the application, worker, gateway, and Collector. Use normalized routes, finite error codes, database pool gauges, worker slot, and trace links to find the failing component. Do not copy SQL statements, request bodies, consultation text, credentials, cookies, or headers into dashboards or incident notes.
 
 ## API HTTP error rate
