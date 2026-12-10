@@ -28,7 +28,7 @@ from dotenv import dotenv_values
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.exc import TimeoutError as PoolTimeoutError
-from sqlalchemy.ext.asyncio import AsyncSession, AsyncSessionTransaction
+from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, AsyncSessionTransaction
 from sqlalchemy.pool import NullPool
 from tests.backend.integration.nfr03_native import native_api
 from tests.backend.integration.test_appointment_export import PATH, rows, seed_history
@@ -44,9 +44,11 @@ from tests.backend.integration.test_booking_context import sign_in
 from tools.deploy.release_manifest import SCHEMA
 from tools.load.export_probe import PHASES, burst_verdict, measure_pool, save_report
 
+from app.core.catalog_http import PrivateApiHttpMiddleware
 from app.core.config import Settings
 from app.core.database import create_database_engine
 from app.factory import create_app
+from app.repositories import sessions, users
 from app.services import appointment_export, auth
 
 pytestmark = [
@@ -58,18 +60,23 @@ STAGE = ContextVar("vt071_pool_stage", default=None)
 TIMINGS = ["connect_checkout", "execute_buffered", "fetch_buffered", "map", "rollback", "format"]
 
 
-def timed(stage, original):
+def timed(stage, original, *, request_stage: str | None = "export"):
     @wraps(original)
     async def measured(*args, **kwargs):
         record = SAMPLE.get()
-        if record is None or STAGE.get() != "export":
+        if record is None or STAGE.get() != request_stage:
             return await original(*args, **kwargs)
         started = perf_counter()
         try:
             return await original(*args, **kwargs)
         except BaseException as error:
             record.setdefault("operation_failures", []).append(
-                {"operation": stage, "chain": exception_types_and_codes(error)}
+                {
+                    "operation": stage,
+                    "request_stage": request_stage,
+                    "pool_queue_timeout": isinstance(error, PoolTimeoutError),
+                    "chain": exception_types_and_codes(error),
+                }
             )
             raise
         finally:
@@ -79,7 +86,7 @@ def timed(stage, original):
     return measured
 
 
-def timed_sync(stage, original):
+def timed_sync(stage, original, *, request_stage="export"):
     @wraps(original)
     def measured(*args, **kwargs):
         record = SAMPLE.get()
@@ -87,7 +94,7 @@ def timed_sync(stage, original):
         try:
             return original(*args, **kwargs)
         finally:
-            if record is not None and STAGE.get() == "export":
+            if record is not None and STAGE.get() == request_stage:
                 key = stage + "_seconds"
                 record[key] = record.get(key, 0) + perf_counter() - started
 
@@ -95,15 +102,24 @@ def timed_sync(stage, original):
 
 
 def install_profiling(monkeypatch):
-    original_transaction = appointment_export.read_transaction
+    monkeypatch.setattr(
+        PrivateApiHttpMiddleware,
+        "_acquire_export_slot",
+        timed(
+            "export_admission", PrivateApiHttpMiddleware._acquire_export_slot, request_stage=None
+        ),
+    )
     original_execute = AsyncSession.execute
+    original_connection = AsyncSession.connection
 
-    @asynccontextmanager
-    async def transaction(db, settings, **kwargs):
-        async with original_transaction(db, settings, **kwargs):
-            # Same transaction, explicit checkout before the repository SELECT.
-            await timed("connect_checkout", db.connection)()
-            yield
+    async def connection(db, *args, **kwargs):
+        record, label = SAMPLE.get(), STAGE.get()
+        if record is None or label not in {"auth", "export"}:
+            return await original_connection(db, *args, **kwargs)
+        if not record.get(label + "_checkouts"):
+            record.setdefault("_acquire_started", perf_counter())
+        operation = "auth_connect_checkout" if label == "auth" else "connect_checkout"
+        return await timed(operation, original_connection, request_stage=label)(db, *args, **kwargs)
 
     class BufferedResult:
         def __init__(self, result):
@@ -113,29 +129,15 @@ def install_profiling(monkeypatch):
             return timed_sync("fetch_buffered", self.result.all)()
 
     async def execute(db, *args, **kwargs):
-        record = SAMPLE.get()
-        label = STAGE.get()
-        if (
-            record is not None
-            and label in {"auth", "export"}
-            and not record.get(label + "_checkouts")
-        ):
-            record.setdefault("_acquire_started", perf_counter())
-        try:
-            result = await timed("execute_buffered", original_execute)(db, *args, **kwargs)
-        except BaseException as error:
-            record = SAMPLE.get()
-            if record is not None and STAGE.get() == "auth":
-                record.setdefault("operation_failures", []).append(
-                    {
-                        "operation": "auth_execute",
-                        "exception_module": type(error).__module__,
-                        "pool_queue_timeout": isinstance(error, PoolTimeoutError),
-                        "chain": exception_types_and_codes(error),
-                    }
-                )
-            raise
-        return BufferedResult(result) if STAGE.get() == "export" else result
+        record, label = SAMPLE.get(), STAGE.get()
+        if record is None or label not in {"auth", "export"}:
+            return await original_execute(db, *args, **kwargs)
+        if not record.get(label + "_checkouts"):
+            # Checkout stays at execution, after the service's hand-off checkpoint.
+            await db.connection()
+        operation = "auth_execute_buffered" if label == "auth" else "execute_buffered"
+        result = await timed(operation, original_execute, request_stage=label)(db, *args, **kwargs)
+        return BufferedResult(result) if label == "export" else result
 
     def staged(name, original):
         measured = instrument(name, original)
@@ -150,15 +152,39 @@ def install_profiling(monkeypatch):
 
         return call
 
-    monkeypatch.setattr(appointment_export, "read_transaction", transaction)
+    monkeypatch.setattr(AsyncSession, "connection", connection)
     monkeypatch.setattr(AsyncSession, "execute", execute)
     monkeypatch.setattr(
         AsyncSessionTransaction, "rollback", timed("rollback", AsyncSessionTransaction.rollback)
     )
-    for name, stage in [("_list_item", "map"), ("render_csv", "format")]:
+    for name, stage in [("_list_items", "map"), ("_write_csv_row", "format")]:
         monkeypatch.setattr(
             appointment_export, name, timed_sync(stage, getattr(appointment_export, name))
         )
+    original_close = AsyncConnection.close
+
+    async def close(connection, *args, **kwargs):
+        label = STAGE.get()
+        if label not in {"auth", "export"}:
+            return await original_close(connection, *args, **kwargs)
+        operation = "auth_exit" if label == "auth" else "rollback"
+        return await timed(operation, original_close, request_stage=label)(
+            connection, *args, **kwargs
+        )
+
+    monkeypatch.setattr(AsyncConnection, "close", close)
+    monkeypatch.setattr(
+        AsyncSession, "reset", timed("auth_reset", AsyncSession.reset, request_stage="auth")
+    )
+    monkeypatch.setattr(
+        sessions,
+        "find_with_user",
+        timed("auth_lookup", sessions.find_with_user, request_stage="auth"),
+    )
+    monkeypatch.setattr(users, "utc_now", timed("auth_clock", users.utc_now, request_stage="auth"))
+    monkeypatch.setattr(
+        auth, "_context", timed_sync("auth_map", auth._context, request_stage="auth")
+    )
     monkeypatch.setattr(auth, "authenticate", staged("auth", auth.authenticate))
     monkeypatch.setattr(
         appointment_export,
@@ -294,6 +320,8 @@ async def test_export_nfr03(availability_env, mysql_engine, monkeypatch, pool_mo
         0.5,
     )
 
+    assert settings.export_max_concurrency is None
+
     profile = os.getenv("NFR03_PROFILE", "default")
     profiles = {
         "default": (5, 5),
@@ -341,7 +369,10 @@ async def test_export_nfr03(availability_env, mysql_engine, monkeypatch, pool_mo
         "server_diagnostics": os.getenv("NFR03_SERVER_DIAGNOSTICS") == "1",
         "source_sha": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "source_dirty": bool(subprocess.check_output(["git", "status", "--porcelain"])),
-        "versions": {p: version(p) for p in ["SQLAlchemy", "asyncmy", "fastapi"]},
+        "python": platform.python_version(),
+        "versions": {
+            p: version(p) for p in ["SQLAlchemy", "asyncmy", "fastapi", "uvicorn", "pydantic"]
+        },
         "timestamp_utc": datetime.now(UTC).isoformat(),
         "platform": platform.platform(),
         "logical_cpus": os.cpu_count(),
@@ -350,8 +381,10 @@ async def test_export_nfr03(availability_env, mysql_engine, monkeypatch, pool_mo
         "pool_size": size,
         "max_overflow": overflow,
         "pool_timeout_seconds": settings.db_pool_timeout_seconds,
+        "export_max_concurrency": settings.export_max_concurrency,
         "connect_timeout_seconds": settings.db_connect_timeout_seconds,
         "query_timeout_seconds": settings.db_query_timeout_seconds,
+        "lock_timeout_seconds": settings.db_lock_timeout_seconds,
         "request_timeout_seconds": settings.request_timeout_seconds,
         "api_workers": 1 if native else None,
         "concurrency": 80,
@@ -360,7 +393,9 @@ async def test_export_nfr03(availability_env, mysql_engine, monkeypatch, pool_mo
         "transport": "ASGI plus real MySQL TCP; 80 clients share one real session",
         "measurement_limits": [
             "New diagnostic protocol, not the unchanged historical harness",
-            "Explicit checkout inside read_transaction; execute includes buffered wire fetch",
+            "Checkout follows the service hand-off; execute includes buffered wire fetch",
+            "Authentication co-selects DB UTC; a separate clock query remains near expiry",
+            "Opt-in HTTP admission spends the ASGI-entry deadline before auth/DB budgets begin",
             "fetch_buffered is Result.all extraction, not network fetch",
             "Monitor samples before/during/after each burst on the same event loop",
             "Processlist omits the observer itself; no query text is recorded",
@@ -465,6 +500,13 @@ async def finish_report(monitor, report, completed):
         name: hashlib.sha256(Path(name).read_bytes()).hexdigest()
         for name in [
             "src/backend/app/services/auth.py",
+            "src/backend/app/repositories/appointments.py",
+            "src/backend/app/repositories/sessions.py",
+            "src/backend/app/repositories/users.py",
+            "src/backend/app/schemas/appointments.py",
+            "src/backend/app/core/transactions.py",
+            "src/backend/app/factory.py",
+            "src/backend/app/core/catalog_http.py",
             "src/backend/app/services/appointment_export.py",
             "tools/load/export_probe.py",
             "tests/backend/integration/nfr03_native.py",
@@ -635,7 +677,7 @@ async def run_bursts(
                     )
                 ),
                 "auth_pool_queue_timeouts": sum(
-                    f.get("pool_queue_timeout", False)
+                    f.get("request_stage") == "auth" and f.get("pool_queue_timeout") is True
                     for sample in samples
                     for f in sample.get("operation_failures", [])
                 ),

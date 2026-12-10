@@ -117,3 +117,62 @@ def test_export_timestamp_does_not_depend_on_local_clock(timestamp):
     parsed = list(csv.DictReader(io.StringIO(render_csv([item]))))
     assert parsed[0]["starts_at"] == "2026-10-16T01:00:00Z"
     assert parsed[0]["ends_at"] == "2026-10-16T01:30:00Z"
+
+
+def _export_record():
+    from datetime import timezone
+    from types import SimpleNamespace
+
+    instant = datetime(2026, 10, 16, 8, 0, 0, 123456, tzinfo=timezone(timedelta(hours=7)))
+    return SimpleNamespace(
+        id=UUID(int=1),
+        purpose_code="CONSULT",
+        purpose_name="Tư vấn",
+        staff_name="Cố vấn",
+        starts_at=instant,
+        ends_at=instant + timedelta(minutes=30),
+        duration_minutes=30,
+        status="UPCOMING",
+        location='Phòng "A", tầng 2\nViệt Nam',
+    )
+
+
+@pytest.mark.parametrize("field", ["purpose_code", "purpose_name", "staff_name", "location"])
+def test_csv_projection_preserves_every_field_and_escapes_free_text(field):
+    from app.services.appointment_export import _list_items, render_csv
+
+    record = _export_record()
+    setattr(record, field, "=1+1,\nViệt")
+    expected = {
+        "id": str(UUID(int=1)),
+        "purpose_code": "CONSULT",
+        "purpose_name": "Tư vấn",
+        "staff_name": "Cố vấn",
+        "starts_at": "2026-10-16T01:00:00.123456Z",
+        "ends_at": "2026-10-16T01:30:00.123456Z",
+        "duration_minutes": "30",
+        "status": "UPCOMING",
+        "location": 'Phòng "A", tầng 2\nViệt Nam',
+    }
+    expected[field] = "'=1+1,\nViệt"
+    assert list(csv.DictReader(io.StringIO(render_csv(_list_items([record]))))) == [expected]
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("id", "not-a-uuid"),
+        ("status", "FORGED"),
+        ("starts_at", datetime(2026, 10, 16)),
+        ("duration_minutes", "not-an-int"),
+    ],
+)
+def test_batched_export_mapping_keeps_schema_validation(field, value):
+    from pydantic import ValidationError
+
+    from app.services.appointment_export import _list_items
+
+    record = _export_record()
+    setattr(record, field, value)
+    with pytest.raises(ValidationError):
+        _list_items([record])

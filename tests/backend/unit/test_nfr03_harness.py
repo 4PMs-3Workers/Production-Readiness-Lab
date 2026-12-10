@@ -130,6 +130,110 @@ async def test_each_request_retains_one_duration_and_all_failures(monkeypatch, t
     assert sum(burst["errors"] for burst in saved["bursts"]) == 420
 
 
+@pytest.mark.parametrize(
+    "failures,auth_timeouts,operation_failures",
+    [
+        pytest.param(
+            [("export", "connect_checkout", probe.PoolTimeoutError)],
+            0,
+            {"connect_checkout": 1},
+            id="export-only",
+        ),
+        pytest.param(
+            [("auth", "connect_checkout", probe.PoolTimeoutError)],
+            1,
+            {"connect_checkout": 1},
+            id="auth-only",
+        ),
+        pytest.param(
+            [
+                ("auth", "connect_checkout", probe.PoolTimeoutError),
+                ("export", "connect_checkout", probe.PoolTimeoutError),
+                ("auth", "execute_buffered", RuntimeError),
+            ],
+            1,
+            {"connect_checkout": 2, "execute_buffered": 1},
+            id="mixed-with-non-pool-failure",
+        ),
+    ],
+)
+async def test_auth_pool_timeouts_count_only_auth_failure_records(
+    monkeypatch, failures, auth_timeouts, operation_failures
+):
+    client_class, decode = probe.httpx.AsyncClient, probe.rows
+    args = fake_workload(monkeypatch, phases=probe.PHASES)
+    valid = (
+        ",".join(COLUMNS)
+        + "\n"
+        + "\n".join(
+            str(UUID(int=100 + index)) + "," * (len(COLUMNS) - 1) for index in reversed(range(100))
+        )
+    )
+    calls = 0
+
+    async def respond(request):
+        nonlocal calls
+        calls += 1
+        failure_index = calls - 2  # The serial preflight succeeds before the burst.
+        status = 200
+        if 0 <= failure_index < len(failures):
+            request_stage, operation, error_type = failures[failure_index]
+            error = error_type("controlled diagnostic failure")
+
+            async def fail():
+                raise error
+
+            token = probe.STAGE.set(request_stage)
+            try:
+                with pytest.raises(error_type) as raised:
+                    await probe.timed(operation, fail, request_stage=request_stage)()
+                assert raised.value is error
+            finally:
+                probe.STAGE.reset(token)
+            status = 503
+        return probe.httpx.Response(
+            status,
+            text=valid if status == 200 else "unavailable",
+            headers={
+                "Content-Type": "text/csv",
+                "Content-Disposition": 'attachment; filename="appointments.csv"',
+                "Cache-Control": "private, no-store",
+                "X-Request-ID": str(calls),
+            },
+        )
+
+    monkeypatch.setattr(probe, "rows", decode)
+    monkeypatch.setattr(
+        probe.httpx,
+        "AsyncClient",
+        lambda **kwargs: client_class(
+            transport=probe.httpx.MockTransport(respond), base_url="http://test", trust_env=False
+        ),
+    )
+    await probe.run_bursts(*args)
+    bursts = args[2]["bursts"]
+    burst = bursts[0]
+    assert burst["errors"] == len(failures)
+    assert burst["status_counts"] == {"200": 80 - len(failures), "503": len(failures)}
+    assert burst["operation_failures"] == operation_failures
+    assert not probe.burst_verdict(bursts)
+    assert burst["auth_pool_queue_timeouts"] == auth_timeouts
+    recorded = [failure for s in burst["samples"] for failure in s.get("operation_failures", [])]
+    assert Counter(
+        (f["request_stage"], f["operation"], f["pool_queue_timeout"]) for f in recorded
+    ) == Counter(
+        (stage, operation, error is probe.PoolTimeoutError) for stage, operation, error in failures
+    )
+    assert all(len(b["samples"]) == 80 for b in bursts)
+    assert all(
+        b["errors"] == 0
+        and b["status_counts"] == {"200": 80}
+        and b["operation_failures"] == {}
+        and b["auth_pool_queue_timeouts"] == 0
+        for b in bursts[1:]
+    )
+
+
 async def test_asgi_snapshot_has_pool_occupancy(monkeypatch):
     args = fake_workload(monkeypatch)
     await probe.run_bursts(*args)
@@ -369,3 +473,34 @@ def test_observer_options_are_supported_by_pinned_driver():
     import asyncmy
 
     inspect.signature(asyncmy.connect).bind_partial(**probe.OBSERVER_CONNECT_ARGS)
+
+
+async def test_native_forced_kill_cannot_certify_completed_run(monkeypatch, auth_settings):
+    monkeypatch.setenv("NFR03_SERVER_DIAGNOSTICS", "0")
+    process = SimpleNamespace(
+        poll=lambda: None,
+        terminate=MagicMock(),
+        wait=MagicMock(side_effect=[native.subprocess.TimeoutExpired("owned-api", 15), 0]),
+        kill=MagicMock(),
+    )
+    monkeypatch.setattr(native.subprocess, "Popen", MagicMock(return_value=process))
+
+    class Client:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            pass
+
+        async def get(self, *args):
+            return SimpleNamespace(status_code=200)
+
+    monkeypatch.setattr(native.httpx, "AsyncClient", Client)
+    with pytest.raises(RuntimeError, match="shutdown deadline"):
+        async with native.native_api(auth_settings):
+            pass
+    process.terminate.assert_called_once()
+    process.kill.assert_called_once()

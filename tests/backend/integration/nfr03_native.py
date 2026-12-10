@@ -6,6 +6,7 @@ import os
 import socket
 import subprocess
 import sys
+from collections import deque
 from contextlib import asynccontextmanager
 from pathlib import Path
 from uuid import uuid4
@@ -25,6 +26,7 @@ async def native_api(settings):
         COOKIE_SECRET=settings.cookie_secret.get_secret_value(),
         CSRF_SECRET=settings.csrf_secret.get_secret_value(),
     )
+    environment.pop("EXPORT_MAX_CONCURRENCY", None)
     environment.update({key: str(value) for key, value in values.items() if value is not None})
     environment["PYTHONPATH"] = str(root / "src/backend")
     origin = f"http://127.0.0.1:{port}"
@@ -80,13 +82,19 @@ async def native_api(settings):
         yield origin
     finally:
         process.terminate()
+        forced = False
         try:
-            await asyncio.to_thread(process.wait, timeout=15)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            await asyncio.to_thread(process.wait, timeout=5)
-        if output is not None:
-            output.close()
+            try:
+                await asyncio.to_thread(process.wait, timeout=15)
+            except subprocess.TimeoutExpired:
+                forced = True
+                process.kill()
+                await asyncio.to_thread(process.wait, timeout=5)
+        finally:
+            if output is not None:
+                output.close()
+        if forced:
+            raise RuntimeError("Owned NFR API exceeded its shutdown deadline")
 
 
 def diagnostic_app():
@@ -94,7 +102,10 @@ def diagnostic_app():
     from tests.backend.integration.test_appointment_export_nfr03 import (
         SAMPLE,
         STAGE,
+        bounded,
         install_profiling,
+        p95,
+        sample_lag,
     )
     from tools.load.export_probe import measure_pool
 
@@ -109,8 +120,29 @@ def diagnostic_app():
     async def lifespan(application):
         try:
             async with original(application):
-                with measure_pool(application.state.engine, SAMPLE, STAGE):
-                    yield
+                with measure_pool(application.state.engine, SAMPLE, STAGE) as pool_metrics:
+                    lag = deque(maxlen=10000)
+                    stop, ready = asyncio.Event(), asyncio.Event()
+                    sampler = asyncio.create_task(sample_lag(stop, lag, ready))
+                    await ready.wait()
+                    try:
+                        yield
+                    finally:
+                        stop.set()
+                        await bounded(sampler, 1)
+                        checked_out = application.state.engine.pool.checkedout()
+                        print(
+                            json.dumps(
+                                {
+                                    "event": "nfr03.runtime",
+                                    "pool": pool_metrics,
+                                    "actual_checked_out": checked_out,
+                                    "api_lag_samples": len(lag),
+                                    "api_lag_p95_seconds": p95([value for _, value in lag]),
+                                }
+                            ),
+                            flush=True,
+                        )
         finally:
             patch.undo()
 

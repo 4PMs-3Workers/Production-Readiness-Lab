@@ -75,3 +75,10 @@ async def test_native_pool_diagnostics_preserves_readiness(
     assert measured["auth_acquisition_seconds"] >= 0
     assert measured["auth_hold_seconds"] >= 0
     assert not measured["server_failures"]
+
+    runtime = [record for record in records if record.get("event") == "nfr03.runtime"]
+    assert len(runtime) == 1
+    assert runtime[0]["actual_checked_out"] == 0
+    assert runtime[0]["pool"]["checked_out"] == 0
+    assert runtime[0]["api_lag_samples"] >= 2
+    assert runtime[0]["api_lag_p95_seconds"] >= 0

@@ -75,7 +75,7 @@ jobs:
           NFR03_PROFILE: default
         run: |
           set +e
-          .venv/bin/python -m pytest 'tests/backend/integration/test_appointment_export_nfr03.py::test_export_nfr03[production]' -q --require-mysql
+          .venv/bin/python -m pytest 'tests/backend/integration/test_appointment_export_nfr03.py::test_export_nfr03[production]' -q --require-mysql --junitxml=build/nfr03/default.xml
           code=$?
           set -e
           test "$code" -le 1
@@ -94,7 +94,7 @@ jobs:
           NFR03_PROFILE: candidate40
         run: |
           for attempt in 1 2 3; do
-            .venv/bin/python -m pytest 'tests/backend/integration/test_appointment_export_nfr03.py::test_export_nfr03[production]' -q --require-mysql
+            .venv/bin/python -m pytest 'tests/backend/integration/test_appointment_export_nfr03.py::test_export_nfr03[production]' -q --require-mysql --junitxml="build/nfr03/candidate-${attempt}.xml"
           done
           .venv/bin/python - <<'PY'
           import json
@@ -113,6 +113,6 @@ jobs:
           path: |
             build/nfr03/**/report.json
             build/nfr03/**/report.sha256
-            build/nfr03/contracts.xml
+            build/nfr03/*.xml
           if-no-files-found: error
           retention-days: 30

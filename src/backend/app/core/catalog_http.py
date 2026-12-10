@@ -3,6 +3,7 @@
 import asyncio
 
 from fastapi import Request
+from starlette._utils import get_route_path
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -16,6 +17,15 @@ class PrivateApiHttpMiddleware:
     def __init__(self, app: ASGIApp, *, settings: Settings) -> None:
         self.app = app
         self.settings = settings
+        self._export_slots = (
+            asyncio.Semaphore(settings.export_max_concurrency)
+            if settings.export_max_concurrency is not None
+            else None
+        )
+
+    async def _acquire_export_slot(self) -> None:
+        if self._export_slots is not None:
+            await self._export_slots.acquire()
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if not uses_private_api_middleware(scope):
@@ -51,7 +61,20 @@ class PrivateApiHttpMiddleware:
                 if body is None:
                     return
                 downstream_receive = replay_body(body, receive)
-            await self.app(scope, downstream_receive, private_send)
+            slots = self._export_slots
+            if (
+                slots is not None
+                and scope["method"] == "GET"
+                and get_route_path(scope).rstrip("/") == "/api/v1/appointments/export"
+            ):
+                # Admission spends the existing ASGI-entry deadline, before auth/DB work.
+                await self._acquire_export_slot()
+                try:
+                    await self.app(scope, downstream_receive, private_send)
+                finally:
+                    slots.release()
+            else:
+                await self.app(scope, downstream_receive, private_send)
 
         try:
             if requires_request_deadline(scope):

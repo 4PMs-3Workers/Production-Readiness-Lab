@@ -1,5 +1,6 @@
 """VT-071 decision rules, real MySQL boundary and source replay workflow."""
 
+import asyncio
 import csv
 import io
 from datetime import UTC, datetime, timedelta
@@ -148,6 +149,17 @@ async def test_export_real_login_scope_contract_and_inactive_catalog(availabilit
     assert any(
         "ORDER BY appointments.starts_at DESC, appointments.id DESC" in statement
         for statement in statements
+    )
+    # Export must not fetch private detail/receipt fields it never serializes.
+    assert all(
+        column not in statement
+        for statement in statements
+        for column in (
+            "appointments.other_reason",
+            "appointments.creation_request_key",
+            "appointments.creation_request_hash",
+            "appointments.cancel_reason",
+        )
     )
     exported = rows(response)
     async with env.factory() as db:
@@ -356,3 +368,412 @@ async def test_export_source_cardinality_after_retry(booking_env):
     assert exported[0]["id"] == first.json()["id"]
     async with env.factory() as db:
         assert await db.scalar(select(func.count()).select_from(Appointment)) == 1
+
+
+async def test_export_releases_connection_before_mapping_and_rendering(
+    availability_env, monkeypatch
+):
+    from app.schemas.appointments import AppointmentExportQuery
+    from app.services import appointment_export
+
+    env = availability_env
+    await seed_history(env)
+    original_map = appointment_export._list_items
+    original_render = appointment_export._write_csv_row
+    pool = env.factory.kw["bind"].sync_engine.pool
+    checked_out = 0
+    mapped = 0
+    rendered = False
+
+    def checkout(*args):
+        nonlocal checked_out
+        checked_out += 1
+
+    def checkin(*args):
+        nonlocal checked_out
+        checked_out -= 1
+
+    event.listen(pool, "checkout", checkout)
+    event.listen(pool, "checkin", checkin)
+    try:
+        async with env.factory() as db:
+
+            def map_after_release(batch):
+                nonlocal mapped
+                assert not db.in_transaction()
+                assert checked_out == 0
+                mapped += len(batch)
+                return original_map(batch)
+
+            def render_after_release(*args, **kwargs):
+                nonlocal rendered
+                assert not db.in_transaction()
+                assert checked_out == 0
+                rendered = True
+                return original_render(*args, **kwargs)
+
+            monkeypatch.setattr(appointment_export, "_list_items", map_after_release)
+            monkeypatch.setattr(appointment_export, "_write_csv_row", render_after_release)
+            content = await appointment_export.export_student_appointments(
+                db,
+                AppointmentExportQuery(),
+                student_id=env.student_id,
+                settings=env.app.state.settings,
+            )
+            assert checked_out == 0
+        assert mapped == 3 and rendered
+        assert [row["id"] for row in csv.DictReader(io.StringIO(content))] == [
+            str(UUID(int=i)) for i in (102, 101, 100)
+        ]
+    finally:
+        event.remove(pool, "checkout", checkout)
+        event.remove(pool, "checkin", checkin)
+
+
+async def test_cancelled_export_rolls_back_and_next_export_recovers(availability_env, monkeypatch):
+    from app.repositories import appointments
+    from app.schemas.appointments import AppointmentExportQuery
+    from app.services import appointment_export
+
+    env = availability_env
+    await seed_history(env)
+    original = appointments.read_student_appointment_export
+    entered = asyncio.Event()
+
+    async def block_after_read(*args, **kwargs):
+        await original(*args, **kwargs)
+        entered.set()
+        await asyncio.Event().wait()
+
+    async with env.factory() as db:
+        with monkeypatch.context() as patch:
+            patch.setattr(appointments, "read_student_appointment_export", block_after_read)
+            task = asyncio.create_task(
+                appointment_export.export_student_appointments(
+                    db,
+                    AppointmentExportQuery(),
+                    student_id=env.student_id,
+                    settings=env.app.state.settings,
+                )
+            )
+            await asyncio.wait_for(entered.wait(), 2)
+            task.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+            assert not db.in_transaction()
+        content = await appointment_export.export_student_appointments(
+            db, AppointmentExportQuery(), student_id=env.student_id, settings=env.app.state.settings
+        )
+        assert len(list(csv.DictReader(io.StringIO(content)))) == 3
+        assert not db.in_transaction()
+
+
+async def test_export_cancellation_stops_buffered_processing_early(availability_env, monkeypatch):
+    from app.schemas.appointments import AppointmentExportQuery
+    from app.services import appointment_export
+
+    env = availability_env
+    await seed_history(env, 100)
+    original_map = appointment_export._list_items
+    mapped = 0
+
+    async with env.factory() as db:
+
+        def cancel_during_mapping(batch):
+            nonlocal mapped
+            mapped += len(batch)
+            assert not db.in_transaction()
+            if mapped == len(batch):
+                task = asyncio.current_task()
+                assert task is not None
+                asyncio.get_running_loop().call_soon(task.cancel)
+            return original_map(batch)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(appointment_export, "_list_items", cancel_during_mapping)
+            task = asyncio.create_task(
+                appointment_export.export_student_appointments(
+                    db,
+                    AppointmentExportQuery(),
+                    student_id=env.student_id,
+                    settings=env.app.state.settings,
+                )
+            )
+            with pytest.raises(asyncio.CancelledError):
+                await task
+            assert mapped < 100
+            assert not db.in_transaction()
+        content = await appointment_export.export_student_appointments(
+            db, AppointmentExportQuery(), student_id=env.student_id, settings=env.app.state.settings
+        )
+        assert len(list(csv.DictReader(io.StringIO(content)))) == 100
+
+
+@pytest.mark.parametrize("operation", ["pre_ping", "query", "rollback"])
+async def test_export_timeout_returns_pooled_connection_and_recovers(
+    availability_env, mysql_engine, monkeypatch, operation
+):
+    from sqlalchemy.pool import AsyncAdaptedQueuePool
+    from sqlalchemy.util.concurrency import await_only
+    from tools.deploy.release_manifest import SCHEMA
+
+    from app.core.database import create_database_engine
+
+    env = availability_env
+    await seed_history(env)
+    await sign_in(env)
+    settings = env.app.state.settings.model_copy(
+        update={
+            "database_url": mysql_engine.url.render_as_string(hide_password=False),
+            "accepted_schema_revisions_raw": SCHEMA,
+        }
+    )
+    engine = create_database_engine(
+        mysql_engine.url,
+        pool_size=1,
+        max_overflow=0,
+        pool_timeout=0.75,
+        connect_args={"connect_timeout": 1},
+    )
+    pool = engine.pool
+    assert isinstance(pool, AsyncAdaptedQueuePool)
+    app = create_app(settings, engine_factory=lambda *args, **kwargs: engine)
+    async with app.router.lifespan_context(app):
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app),
+            base_url=ORIGIN,
+            cookies=dict(env.client.cookies),
+        ) as client:
+            assert len(rows(await client.get(PATH))) == 3
+            assert pool.checkedout() == 0
+            if operation == "pre_ping":
+                original = engine.sync_engine.dialect.do_ping
+
+                def slow_ping(connection):
+                    await_only(asyncio.sleep(2))
+                    return original(connection)
+
+                with monkeypatch.context() as patch:
+                    patch.setattr(engine.sync_engine.dialect, "do_ping", slow_ping)
+                    response = await client.get(PATH)
+            elif operation == "rollback":
+                exported = False
+                entered_rollback = []
+                original_rollback = engine.sync_engine.dialect.do_rollback
+
+                def mark_export(connection, cursor, statement, parameters, context, many):
+                    nonlocal exported
+                    if "appointments" in statement and "JOIN purposes" in statement:
+                        exported = True
+
+                def slow_rollback(connection):
+                    if exported:
+                        entered_rollback.append(True)
+                        await_only(asyncio.sleep(2))
+                    return original_rollback(connection)
+
+                event.listen(engine.sync_engine, "before_cursor_execute", mark_export)
+                try:
+                    with monkeypatch.context() as patch:
+                        patch.setattr(engine.sync_engine.dialect, "do_rollback", slow_rollback)
+                        response = await client.get(PATH)
+                    assert entered_rollback
+                finally:
+                    event.remove(engine.sync_engine, "before_cursor_execute", mark_export)
+            else:
+
+                def slow_export(connection, cursor, statement, parameters, context, many):
+                    if "appointments" in statement and "JOIN purposes" in statement:
+                        return "SELECT SLEEP(2)", ()
+                    return statement, parameters
+
+                event.listen(engine.sync_engine, "before_cursor_execute", slow_export, retval=True)
+                try:
+                    response = await client.get(PATH)
+                finally:
+                    event.remove(engine.sync_engine, "before_cursor_execute", slow_export)
+            assert response.status_code == 503
+            assert_private(response, error_class="service")
+            assert "content-disposition" not in response.headers
+            assert pool.checkedout() == 0
+            assert len(rows(await client.get(PATH))) == 3
+            assert pool.checkedout() == 0
+
+
+@pytest.mark.parametrize("diagnostics", [False, True])
+@pytest.mark.parametrize("stage", ["auth", "export"])
+async def test_read_request_does_not_overtake_an_existing_pool_waiter(
+    availability_env, mysql_engine, monkeypatch, stage, diagnostics
+):
+    from sqlalchemy import text
+    from sqlalchemy.ext.asyncio import async_sessionmaker
+
+    from app.core.database import create_database_engine
+    from app.schemas.appointments import AppointmentExportQuery
+    from app.services import appointment_export, auth
+
+    if diagnostics:
+        from tests.backend.integration.test_appointment_export_nfr03 import install_profiling
+
+        install_profiling(monkeypatch)
+
+    env = availability_env
+    await seed_history(env)
+    await sign_in(env)
+    engine = create_database_engine(
+        mysql_engine.url, pool_size=1, max_overflow=0, pool_timeout=0.75
+    )
+    factory = async_sessionmaker(engine, expire_on_commit=False)
+    ready = asyncio.Event()
+    checkouts = []
+    track = False
+    owner = asyncio.current_task()
+
+    def checkout(*args):
+        if track:
+            checkouts.append("export" if asyncio.current_task() is owner else "waiter")
+
+    async def waiting_request():
+        async with factory() as db:
+            ready.set()
+            assert await db.scalar(text("SELECT 1")) == 1
+
+    event.listen(engine.sync_engine.pool, "checkout", checkout)
+    try:
+        async with factory() as db:
+            # Model the auth transaction, with another request already queued.
+            assert await db.scalar(text("SELECT 1")) == 1
+            waiter = asyncio.create_task(waiting_request())
+            await ready.wait()
+            track = True
+            await db.rollback()
+            if stage == "auth":
+                context = await auth.authenticate(
+                    db, env.client.cookies["prl_session"], settings=env.app.state.settings
+                )
+                assert context is not None and context.user_id == env.student_id
+            else:
+                content = await appointment_export.export_student_appointments(
+                    db,
+                    AppointmentExportQuery(),
+                    student_id=env.student_id,
+                    settings=env.app.state.settings,
+                )
+                assert len(list(csv.DictReader(io.StringIO(content)))) == 3
+            await waiter
+            assert checkouts == ["waiter", "export"]
+    finally:
+        event.remove(engine.sync_engine.pool, "checkout", checkout)
+        await engine.dispose()
+
+
+async def test_export_uses_one_read_rollback_and_reuses_session(
+    availability_env, mysql_engine, monkeypatch
+):
+    from sqlalchemy import text
+    from sqlalchemy.ext.asyncio import async_sessionmaker
+    from sqlalchemy.pool import AsyncAdaptedQueuePool
+
+    from app.core.database import create_database_engine
+    from app.schemas.appointments import AppointmentExportQuery
+    from app.services import appointment_export
+
+    env = availability_env
+    await seed_history(env)
+    engine = create_database_engine(mysql_engine.url, pool_size=1, max_overflow=0)
+    factory = async_sessionmaker(engine, expire_on_commit=False)
+    pool = engine.pool
+    assert isinstance(pool, AsyncAdaptedQueuePool)
+    try:
+        async with engine.connect() as connection:
+            assert await connection.scalar(text("SELECT 1")) == 1
+        commands = []
+        dialect = engine.sync_engine.dialect
+        commit, rollback = dialect.do_commit, dialect.do_rollback
+
+        def record_commit(connection):
+            commands.append("commit")
+            return commit(connection)
+
+        def record_rollback(connection):
+            commands.append("rollback")
+            return rollback(connection)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(dialect, "do_commit", record_commit)
+            patch.setattr(dialect, "do_rollback", record_rollback)
+            async with factory() as db:
+                content = await appointment_export.export_student_appointments(
+                    db,
+                    AppointmentExportQuery(),
+                    student_id=env.student_id,
+                    settings=env.app.state.settings,
+                )
+                assert len(list(csv.DictReader(io.StringIO(content)))) == 3
+                assert not db.in_transaction() and pool.checkedout() == 0
+                assert commands == ["rollback"]
+                assert await db.scalar(text("SELECT 1")) == 1
+        assert pool.checkedout() == 0
+    finally:
+        await engine.dispose()
+
+
+@pytest.mark.parametrize("join_mode", ["conditional_savepoint", "create_savepoint"])
+async def test_export_preserves_caller_connection(availability_env, mysql_engine, join_mode):
+    from sqlalchemy import text
+    from sqlalchemy.ext.asyncio import async_sessionmaker
+
+    from app.schemas.appointments import AppointmentExportQuery
+    from app.services import appointment_export
+
+    env = availability_env
+    await seed_history(env)
+    async with mysql_engine.connect() as connection:
+        outer = await connection.begin()
+        factory = async_sessionmaker(
+            connection, expire_on_commit=False, join_transaction_mode=join_mode
+        )
+        try:
+            async with factory() as db:
+                content = await appointment_export.export_student_appointments(
+                    db,
+                    AppointmentExportQuery(),
+                    student_id=env.student_id,
+                    settings=env.app.state.settings,
+                )
+                assert len(list(csv.DictReader(io.StringIO(content)))) == 3
+            assert not connection.closed
+            assert await connection.scalar(text("SELECT 1")) == 1
+        finally:
+            if outer.is_active:
+                await outer.rollback()
+
+
+async def test_export_services_pending_io_before_writing_the_next_row(
+    availability_env, monkeypatch
+):
+    from app.schemas.appointments import AppointmentExportQuery
+    from app.services import appointment_export
+
+    env = availability_env
+    await seed_history(env, 100)
+    original_write = appointment_export._write_csv_row
+    trace = []
+
+    def write_with_ready_io(*args):
+        if not trace:
+            asyncio.get_running_loop().call_soon(trace.append, "io")
+        trace.append("write")
+        return original_write(*args)
+
+    monkeypatch.setattr(appointment_export, "_write_csv_row", write_with_ready_io)
+    async with env.factory() as db:
+        content = await appointment_export.export_student_appointments(
+            db,
+            AppointmentExportQuery(),
+            student_id=env.student_id,
+            settings=env.app.state.settings,
+        )
+        assert not db.in_transaction()
+    assert len(list(csv.DictReader(io.StringIO(content)))) == 100
+    assert trace[:3] == ["write", "io", "write"]
