@@ -1,0 +1,233 @@
+"""Real sessions, version conflicts and atomic administrator routing changes."""
+
+from uuid import uuid4
+
+import pytest
+import pytest_asyncio
+from sqlalchemy import func, select
+from tests.backend.integration.test_admin_account_endpoints import (
+    promote_to_admin,
+    sign_in,
+    write_headers,
+)
+
+from app.models import AuditEvent, StaffPurpose, StudentAcademicProfile, User
+
+pytestmark = pytest.mark.mysql
+ROOT = "/api/v1/admin/routing"
+
+
+@pytest_asyncio.fixture
+async def routing_admin(auth_env):
+    from app.models import ServiceSetting
+
+    client, factory, admin_id, _ = auth_env
+    async with factory.begin() as db:
+        db.add(ServiceSetting())
+    await promote_to_admin(factory, admin_id)
+    assert (await sign_in(client)).status_code == 200
+    student, staff = uuid4(), uuid4()
+    async with factory.begin() as db:
+        db.add_all(
+            [
+                User(
+                    id=student,
+                    name="Routing Student",
+                    email="routing-student@example.invalid",
+                    role="STUDENT",
+                    password_hash="unused",
+                ),
+                User(
+                    id=staff,
+                    name="Routing Staff",
+                    email="routing-staff@example.invalid",
+                    role="STAFF",
+                    password_hash="unused",
+                ),
+            ]
+        )
+    return client, factory, student, staff
+
+
+async def put(client, path, body, expected=200):
+    result = await client.put(ROOT + path, json=body, headers=write_headers(client))
+    assert result.status_code == expected, result.json()
+    return result.json()
+
+
+async def catalog(client, kind="faculties"):
+    result = await client.get(ROOT, params={"kind": kind})
+    assert result.status_code == 200, result.json()
+    return result.json()
+
+
+async def setup_catalog(client):
+    one, two, first, second = [str(uuid4()) for _ in range(4)]
+    version = (await catalog(client))["revision"]
+    for identifier, code in [(one, "SCI"), (two, "BUS")]:
+        version = (
+            await put(
+                client,
+                "/faculties/" + identifier,
+                {
+                    "expected_revision": version,
+                    "code": code,
+                    "name": code + " Faculty",
+                    "is_active": True,
+                },
+            )
+        )["revision"]
+    for identifier, faculty_id, code in [(first, one, "CS"), (second, two, "ECON")]:
+        version = (
+            await put(
+                client,
+                "/majors/" + identifier,
+                {
+                    "expected_revision": version,
+                    "faculty_id": faculty_id,
+                    "code": code,
+                    "name": code + " Major",
+                    "is_active": True,
+                },
+            )
+        )["revision"]
+    return version, one, two, first, second
+
+
+async def test_versioned_catalog_student_mapping_and_atomic_conflict(routing_admin):
+    client, factory, student, staff = routing_admin
+    version, one, two, first, second = await setup_catalog(client)
+    changed = await put(
+        client,
+        f"/students/{student}",
+        {"expected_revision": version, "faculty_id": one, "major_id": first},
+    )
+    version = changed["revision"]
+    profile = (await client.get(f"{ROOT}/students/{student}")).json()
+    assert profile["is_complete"] and profile["faculty_name"] == "SCI Faculty"
+    assert "email" not in profile and "password_hash" not in profile
+    before = None
+    async with factory() as db:
+        before = await db.scalar(select(func.count()).select_from(AuditEvent))
+    stale = await put(
+        client,
+        f"/students/{student}",
+        {"expected_revision": version - 1, "faculty_id": two, "major_id": second},
+        409,
+    )
+    assert stale["error"]["code"] == "ROUTING_VERSION_CONFLICT"
+    wrong = await put(
+        client,
+        f"/students/{student}",
+        {"expected_revision": version, "faculty_id": one, "major_id": second},
+        409,
+    )
+    assert wrong["error"]["code"] == "ROUTING_ASSIGNMENT_INVALID"
+    await put(
+        client,
+        f"/students/{staff}",
+        {"expected_revision": version, "faculty_id": one, "major_id": first},
+        404,
+    )
+    async with factory() as db:
+        assert await db.scalar(select(func.count()).select_from(AuditEvent)) == before
+        profile_row = await db.get(StudentAcademicProfile, student)
+        assert profile_row is not None and str(profile_row.major_id) == first
+    assert (await catalog(client))["revision"] == version
+    await put(
+        client,
+        "/majors/" + first,
+        {
+            "expected_revision": version,
+            "faculty_id": two,
+            "code": "CS",
+            "name": "Moved",
+            "is_active": True,
+        },
+        409,
+    )
+    await put(
+        client,
+        "/faculties/" + one,
+        {"expected_revision": version, "code": "CHANGED", "name": "Changed", "is_active": True},
+        409,
+    )
+
+
+async def test_multi_unit_assignment_retains_history_and_does_not_enable_acceptance(routing_admin):
+    from app.models import Purpose, StaffFaculty, StaffScope
+
+    client, factory, _, staff = routing_admin
+    version, one, two, first, second = await setup_catalog(client)
+    purpose = uuid4()
+    async with factory.begin() as db:
+        db.add(Purpose(id=purpose, code="THESIS_RESEARCH", name="Thesis", duration_minutes=30))
+    body = {
+        "expected_revision": version,
+        "memberships": [{"faculty_id": f, "is_active": True} for f in [one, two]],
+        "scopes": [
+            {"faculty_id": f, "major_id": m, "purpose_id": str(purpose), "is_active": True}
+            for f, m in [(one, first), (two, second)]
+        ],
+    }
+    version = (await put(client, f"/staff/{staff}", body))["revision"]
+    profile = (await client.get(f"{ROOT}/staff/{staff}")).json()
+    assert len(profile["memberships"]) == 2 and len(profile["scopes"]) == 2
+    assert all(not s["is_accepting"] for s in profile["scopes"])
+    assert "email" not in str(profile)
+    same = {**body, "expected_revision": version}
+    assert (await put(client, f"/staff/{staff}", same))["revision"] == version
+    version = (
+        await put(
+            client,
+            f"/staff/{staff}",
+            {"expected_revision": version, "memberships": [], "scopes": []},
+        )
+    )["revision"]
+    async with factory() as db:
+        assert all(not r.is_active for r in (await db.scalars(select(StaffFaculty))).all())
+        assert all(not r.is_active for r in (await db.scalars(select(StaffScope))).all())
+        assert await db.scalar(select(func.count()).select_from(StaffPurpose)) == 1
+    assert (await catalog(client))["revision"] == version
+
+
+async def test_routing_requires_live_admin_session_csrf_and_private_errors(auth_env):
+    from sqlalchemy import delete
+
+    from app.models import ServiceSetting, Session
+
+    client, factory, user_id, _ = auth_env
+    async with factory.begin() as db:
+        db.add(ServiceSetting())
+    response = await client.get(ROOT, params={"kind": "faculties"})
+    assert response.status_code == 401 and response.headers["cache-control"] == "private, no-store"
+    assert (await sign_in(client)).status_code == 200
+    response = await client.get(ROOT, params={"kind": "faculties"})
+    assert response.status_code == 403
+    await promote_to_admin(factory, user_id)
+    path = ROOT + "/faculties/" + str(uuid4())
+    body = {"expected_revision": 0, "code": "SCI", "name": "Science", "is_active": True}
+    assert (await client.put(path, json=body)).status_code == 403
+    assert (await client.get(ROOT + "?kind=faculties&kind=majors")).status_code == 422
+    assert (
+        await client.put(
+            path, json={**body, "email": "forged@example.invalid"}, headers=write_headers(client)
+        )
+    ).status_code == 422
+    async with factory.begin() as db:
+        await db.execute(delete(Session).where(Session.user_id == user_id))
+    response = await client.put(path, json=body, headers=write_headers(client))
+    assert response.status_code == 401 and response.headers["cache-control"] == "private, no-store"
+
+
+async def test_self_profiles_are_read_only_and_do_not_disclose_other_accounts(availability_env):
+    from tests.backend.integration.test_catalog_endpoints import sign_in as student_sign_in
+
+    env = availability_env
+    assert (await student_sign_in(env.client)).status_code == 200
+    result = await env.client.get("/api/v1/students/me/routing")
+    assert result.status_code == 200 and result.json()["is_complete"]
+    assert result.json()["user_id"] == str(env.student_id)
+    assert (await env.client.get("/api/v1/staff/me/routing")).status_code == 403
+    assert (await env.client.put("/api/v1/students/me/routing", json={})).status_code == 405
+    assert (await env.client.get(f"{ROOT}/students/{env.other_student_id}")).status_code == 403

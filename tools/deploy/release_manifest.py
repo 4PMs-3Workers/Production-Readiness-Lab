@@ -281,7 +281,7 @@ GRANTS_PATH = "tools/deploy/mysql/grants.sql"
 ACCOUNT_LIFECYCLE_TRANSITION = {
     GRANTS_PATH: (
         "8a7277032db2552dc45e9031dd0947d1b0aa363b0d1ebd445366225af3af038a",
-        "bdede7d278ee16b114ed2da85ac9e350cfdacec1aa0b4f125237b2765229f3a3",
+        "f724f5b5ce2c38c9075c38da65d33a0bc70acbb65c36011ae6c8ff13be9125dc",
     ),
     "tools/deploy/compose.yaml": (
         "1f9c939fb1496429e6870000e1e2c4ccb2a5773a402984d70b1bfd27ca15833e",
@@ -289,17 +289,34 @@ ACCOUNT_LIFECYCLE_TRANSITION = {
     ),
     "tools/deploy/nginx/route-map.conf": (
         "47b24ed0346691dbc949d958fe351f29af893727bbecdde172793358a83fd90c",
-        "6cf73275201e4f740b85a9d4fc66e6654250808770cc9a60cd58b3a5af5fe950",
+        "8c8ec24f1621c7d68c801fbe134a7824f3423b0164f9f7cc9df40413209981d1",
     ),
 }
 ADMIN_POLICY_TRANSITION = {
     GRANTS_PATH: (
         "8a7277032db2552dc45e9031dd0947d1b0aa363b0d1ebd445366225af3af038a",
-        "bdede7d278ee16b114ed2da85ac9e350cfdacec1aa0b4f125237b2765229f3a3",
+        "f724f5b5ce2c38c9075c38da65d33a0bc70acbb65c36011ae6c8ff13be9125dc",
     ),
     "tools/deploy/compose.yaml": (
         "b47009b194b4be07186032126f4da0b78246b9f91905852602a61061d85869b9",
         "6d9d65166efbf06edf15360a2facdfeab5147b6884ee234d924261a729e65caf",
+    ),
+}
+
+
+# Exact reviewed transition from develop 1e7b5cf to BIZ-03.
+ROUTING_TRANSITION = {
+    "tools/deploy/mysql/grants.sql": (
+        "bdede7d278ee16b114ed2da85ac9e350cfdacec1aa0b4f125237b2765229f3a3",
+        "f724f5b5ce2c38c9075c38da65d33a0bc70acbb65c36011ae6c8ff13be9125dc",
+    ),
+    "tools/deploy/compose.yaml": (
+        "c80f638203edc844cac581a3b6ace78aa80eaa9cba35b19dcfc50ae2fac0a3e8",
+        "6d9d65166efbf06edf15360a2facdfeab5147b6884ee234d924261a729e65caf",
+    ),
+    "tools/deploy/nginx/route-map.conf": (
+        "6cf73275201e4f740b85a9d4fc66e6654250808770cc9a60cd58b3a5af5fe950",
+        "8c8ec24f1621c7d68c801fbe134a7824f3423b0164f9f7cc9df40413209981d1",
     ),
 }
 
@@ -326,7 +343,8 @@ def require_configuration(
     if config != current and (
         not allow_previous
         or (
-            config != previous_configuration(current)
+            config != previous_configuration(current, transition=ROUTING_TRANSITION)
+            and config != previous_configuration(current)
             and config != previous_configuration(current, transition=ACCOUNT_LIFECYCLE_TRANSITION)
         )
     ):
