@@ -229,6 +229,21 @@ for (const { role, label, entries } of portals) {
   test(`${role} navigation remains usable across the responsive viewport matrix`, async ({
     page,
   }) => {
+    if (role !== 'admin') {
+      // Exercise the widest badge while retaining the authenticated inbox response.
+      await page.route(
+        (url) =>
+          url.pathname === '/api/v1/notifications' && url.searchParams.get('page_size') === '1',
+        async (route) => {
+          const response = await route.fetch();
+          if (!response.ok()) {
+            await route.fulfill({ response });
+            return;
+          }
+          await route.fulfill({ response, json: { ...(await response.json()), total: 120 } });
+        },
+      );
+    }
     await login(page, role);
     await page.goto(role === 'student' ? '/booking' : entries[0][0]);
     for (const [width, height] of [
@@ -249,8 +264,16 @@ for (const { role, label, entries } of portals) {
         if (role === 'admin') {
           await expect(bell).toHaveCount(0);
         } else {
-          await expect(bell).toBeVisible();
+          await expect(bell).toHaveAccessibleName('Thông báo, 120 chưa đọc');
+          const badge = bell.getByText('99+', { exact: true });
+          await expect(badge).toBeVisible();
           const bellBounds = (await bell.boundingBox())!;
+          const badgeBounds = (await badge.boundingBox())!;
+          const iconBounds = (await bell.locator('svg').boundingBox())!;
+          expect(iconBounds.x + iconBounds.width).toBeLessThanOrEqual(badgeBounds.x);
+          expect(badgeBounds.x + badgeBounds.width).toBeLessThanOrEqual(
+            bellBounds.x + bellBounds.width,
+          );
           const logoutBounds = (await banner
             .getByRole('button', { name: 'Đăng xuất' })
             .boundingBox())!;
