@@ -22,11 +22,17 @@ from app.core.passwords import PasswordPolicy, PasswordService
 from app.core.schema_lifecycle import migration_connection
 from app.models import (
     Appointment,
+    Base,
     ChangeProposal,
+    Faculty,
+    Major,
     Purpose,
     ServiceHour,
     ServiceSetting,
+    StaffFaculty,
     StaffPurpose,
+    StaffScope,
+    StudentAcademicProfile,
     User,
 )
 
@@ -44,6 +50,7 @@ class FixtureRows:
     proposals: list[ChangeProposal]
     settings: ServiceSetting
     hours: list[ServiceHour]
+    routing: tuple[list[Base], ...]
 
 
 def make_fixture_rows(
@@ -185,8 +192,37 @@ def make_fixture_rows(
         )
         for weekday in range(1, 8)
     ]
+    faculty_id, major_id = identifier("faculty"), identifier("major")
+    routing: tuple[list[Base], ...] = (
+        [Faculty(id=faculty_id, code="LOAD", name="Fictional Load Faculty", is_active=True)],
+        [
+            Major(
+                id=major_id,
+                faculty_id=faculty_id,
+                code="LOAD_MAJOR",
+                name="Fictional Load Specialty",
+                is_active=True,
+            )
+        ],
+        [
+            StudentAcademicProfile(user_id=u.id, faculty_id=faculty_id, major_id=major_id)
+            for u in students
+        ],
+        [StaffFaculty(staff_id=u.id, faculty_id=faculty_id, is_active=True) for u in staff],
+        [
+            StaffScope(
+                id=identifier("scope", i),
+                staff_id=u.id,
+                faculty_id=faculty_id,
+                major_id=major_id,
+                purpose_id=purpose.id,
+                is_active=True,
+            )
+            for i, u in enumerate(staff)
+        ],
+    )
     return FixtureRows(
-        purpose, staff, students, assignments, appointments, proposals, settings, hours
+        purpose, staff, students, assignments, appointments, proposals, settings, hours, routing
     )
 
 
@@ -302,6 +338,7 @@ async def create_owned_schema(config: LoadConfig, *, seed: int, password: str) -
                 rows.staff,
                 rows.students,
                 rows.assignments,
+                *rows.routing,
                 [rows.settings],
                 rows.hours,
                 rows.appointments,

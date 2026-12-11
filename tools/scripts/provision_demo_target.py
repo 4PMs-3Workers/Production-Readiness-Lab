@@ -16,11 +16,18 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--database", required=True)
     parser.add_argument("--ownership-file", required=True)
+    parser.add_argument(
+        "--with-routing",
+        action="store_true",
+        help="Register and initialize the optional reviewed BIZ-03 component on this fresh target",
+    )
     args = parser.parse_args()
     load_dotenv()
     try:
         result = asyncio.run(
-            provision_target(ResetConfig.from_env(args.database, args.ownership_file))
+            provision_target(
+                ResetConfig.from_env(args.database, args.ownership_file), routing=args.with_routing
+            )
         )
     except SeedError as error:
         print(str(error), file=sys.stderr)

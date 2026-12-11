@@ -36,7 +36,7 @@ where = ["src/backend"]
 include = ["app*"]
 
 [tool.setuptools.package-data]
-"app.demo" = ["dataset.json", "scenarios.json"]
+"app.demo" = ["dataset.json", "scenarios.json", "routing.json"]
 
 [tool.pyright]
 include = [

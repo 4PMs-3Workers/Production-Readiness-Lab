@@ -9,7 +9,7 @@ calls reset. No shared or production database was reset to deliver this issue.
 
 Run from a reviewed repository checkout with the pinned backend dependencies installed,
 including `pip install -e .`. The schema pin is `20261211_1200_faculty_routing` and the
-scenario component is `core/core-v1`. Existing ordinary `prl`, test, load, recovery and
+default scenario component is `core/core-v1`; fresh opt-in provisioning can also bind the separately reviewed [routing component](demo-routing.md). Existing ordinary `prl`, test, load, recovery and
 system schemas are ineligible. No all-server reset, wildcard target or legacy adoption exists.
 
 The accepted environment is explicitly `local`, `development` or `demo`. `DATABASE_URL`
@@ -117,13 +117,13 @@ participants may have new demo appointments/proposals/sessions and mutable profi
 acceptance or lifecycle edits; the independently owned whole-database contract explicitly
 authorizes clearing these activities. Unknown data is never inferred to be owned from IDs alone.
 
-| Preview scope                                                                                                                                       | Action inside the single transaction                                                                                                                                                                                    |
-| --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `delete.audit_events`                                                                                                                               | Delete all reviewed demo history/initialization receipts except the independent owner marker.                                                                                                                           |
-| `delete.notifications`, `delete.change_proposals`, `delete.sessions`, `delete.staff_unavailability`, `delete.appointments`, `delete.staff_purposes` | Delete in foreign-key order, then rebuild the reviewed base associations and core fixture. Every old session is removed.                                                                                                |
-| `restore.users`                                                                                                                                     | Restore reviewed name, role, profile and active/nondeleted state; hash supplied role passwords using the normal Argon2id policy. Retain IDs, emails and original `created_at`; set `updated_at` to the approved anchor. |
-| `preserve.purposes`, `preserve.service_settings`, `preserve.service_hours`                                                                          | Preserve current valid catalog attributes and every valid service window/policy field, including the configured `max_active_appointments`. Three is only the base default.                                              |
-| `retain.owner_markers`                                                                                                                              | Keep the one independent ownership identity and catalog commitment; atomically advance its generation and durable last-result receipt.                                                                                  |
+| Preview scope                                                                                                                                       | Action inside the single transaction                                                                                                                                                                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `delete.audit_events`                                                                                                                               | Delete all reviewed demo history/initialization receipts except the independent owner marker.                                                                                                                                                                                               |
+| `delete.notifications`, `delete.change_proposals`, `delete.sessions`, `delete.staff_unavailability`, `delete.appointments`, `delete.staff_purposes` | Delete in foreign-key order, then rebuild the reviewed base associations and core fixture. Staff-purpose parents referenced by preserved routing scopes are retained and their core acceptance values restored; retained non-core pairs become not accepting. Every old session is removed. |
+| `restore.users`                                                                                                                                     | Restore reviewed name, role, profile and active/nondeleted state; hash supplied role passwords using the normal Argon2id policy. Retain IDs, emails and original `created_at`; set `updated_at` to the approved anchor.                                                                     |
+| `preserve.purposes`, `preserve.service_settings`, `preserve.service_hours`                                                                          | Preserve current valid catalog attributes and every valid service window/policy field, including the configured `max_active_appointments`. Three is only the base default.                                                                                                                  |
+| `retain.owner_markers`                                                                                                                              | Keep the one independent ownership identity and catalog commitment; atomically advance its generation and durable last-result receipt.                                                                                                                                                      |
 
 For preview and an uncommitted reset, core schedule capacity still applies.
 Inactive purposes, invalid policy, overlapping/absent
@@ -194,7 +194,9 @@ tuple binds each name/version/digest to the independent proof and every reset pl
 Unknown versions, tables and audit components fail closed; JSON cannot name executable
 code, tables to purge or an extension import path. Current core reset has no BIZ dependency.
 
-A future BIZ-03.5/BIZ-04.8 PR must register its reviewed component in code, define its
+BIZ-03 now registers `routing/routing-v1` only through fresh `--with-routing` provisioning. Its normalized configuration/revision and initialization receipt are preserved and bound into reset preview. See [the routing lab contract](demo-routing.md). Default core provisioning remains independent.
+
+A future BIZ-04.8 PR must register its reviewed component in code, define its
 schema/catalog pin, complete inventory/action/link validators, ordered deletion/build
 batches and atomic receipt behavior, and test foreign data/rollback/replay plus authorized
 API smoke. Reuse the current policy/anchor and reviewed scenario keys. New ownership

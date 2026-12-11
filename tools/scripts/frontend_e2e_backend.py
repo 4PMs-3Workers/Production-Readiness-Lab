@@ -35,13 +35,19 @@ from app.models import (
     Appointment,
     AuditEvent,
     ChangeProposal,
+    Faculty,
+    Major,
     Notification,
     Purpose,
+    RoutingSetting,
     ServiceHour,
     ServiceSetting,
     Session,
+    StaffFaculty,
     StaffPurpose,
+    StaffScope,
     StaffUnavailability,
+    StudentAcademicProfile,
     User,
 )
 from app.worker.models import Outcome
@@ -113,7 +119,16 @@ async def prepare():
         "schema": "prl_frontend_e2e_" + uuid4().hex,
         **{
             name: str(uuid4())
-            for name in ("student", "other", "staff", "otherstaff", "admin", "purpose")
+            for name in (
+                "student",
+                "other",
+                "staff",
+                "otherstaff",
+                "admin",
+                "purpose",
+                "faculty",
+                "major",
+            )
         },
     }
     admin = create_database_engine(admin_url(), poolclass=NullPool)
@@ -189,6 +204,7 @@ async def prepare():
                 )
                 fixture["mysqlVersion"] = version
                 await db.flush()
+                await seed_routing_fixture(db, fixture)
                 fixture["catalog_baseline"] = await catalog_snapshot(db, fixture)
             FIXTURE.write_text(json.dumps(fixture), encoding="utf-8")
         finally:
@@ -847,6 +863,23 @@ async def operate(args):
                     association = await db.get(StaffPurpose, (staff_id, purpose.id))
                     if association is None:
                         db.add(StaffPurpose(staff_id=staff_id, purpose_id=purpose.id))
+                    await db.flush()
+                    if (
+                        await db.scalar(
+                            select(StaffScope).where(
+                                StaffScope.staff_id == staff_id, StaffScope.purpose_id == purpose.id
+                            )
+                        )
+                        is None
+                    ):
+                        db.add(
+                            StaffScope(
+                                staff_id=staff_id,
+                                faculty_id=UUID(fixture["faculty"]),
+                                major_id=UUID(fixture["major"]),
+                                purpose_id=purpose.id,
+                            )
+                        )
                 print(json.dumps({"manual_catalog_purposes": 5, "booking_horizon_days": 7}))
             elif args.action == "expire":
                 await db.execute(
@@ -1008,6 +1041,7 @@ async def catalog_snapshot(db, fixture):
 async def restore_catalog_baseline(db, fixture):
     """Called only after appointment dependents are cleared in the owned schema."""
     baseline = fixture["catalog_baseline"]
+    await clear_routing_fixture(db)
     await db.execute(delete(StaffPurpose))
     await db.execute(delete(Purpose).where(Purpose.id != UUID(fixture["purpose"])))
     values = dict(baseline["purpose"])
@@ -1046,6 +1080,47 @@ async def restore_catalog_baseline(db, fixture):
                 updated_at=datetime.fromisoformat(link["updated_at"]),
             )
         )
+    await db.flush()
+    await seed_routing_fixture(db, fixture)
+
+
+async def clear_routing_fixture(db):
+    # Called only after engine_for has verified this UUID-owned E2E schema.
+    for model in (StaffScope, StudentAcademicProfile, StaffFaculty, Major, Faculty):
+        await db.execute(delete(model))
+    await db.execute(update(RoutingSetting).where(RoutingSetting.id == 1).values(revision=0))
+
+
+async def seed_routing_fixture(db, fixture):
+    faculty, major = UUID(fixture["faculty"]), UUID(fixture["major"])
+    db.add(Faculty(id=faculty, code="E2E", name="Khoa kiểm thử"))
+    await db.flush()
+    db.add(Major(id=major, faculty_id=faculty, code="E2E_MAJOR", name="Ngành kiểm thử"))
+    await db.flush()
+    db.add_all(
+        [
+            StudentAcademicProfile(user_id=UUID(fixture[name]), faculty_id=faculty, major_id=major)
+            for name in ("student", "other")
+        ]
+    )
+    db.add_all(
+        [
+            StaffFaculty(staff_id=UUID(fixture[name]), faculty_id=faculty)
+            for name in ("staff", "otherstaff")
+        ]
+    )
+    await db.flush()
+    db.add_all(
+        [
+            StaffScope(
+                staff_id=UUID(fixture[name]),
+                faculty_id=faculty,
+                major_id=major,
+                purpose_id=UUID(fixture["purpose"]),
+            )
+            for name in ("staff", "otherstaff")
+        ]
+    )
     await db.flush()
 
 
