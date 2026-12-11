@@ -58,35 +58,64 @@ test.beforeEach(() => harness('reset'));
 
 test('booking notification is private to its participants and read state survives reload', async ({
   page,
-}) => {
-  await login(page, 'student');
-  await createBooking(page);
+}, testInfo) => {
+  const bell = page.getByRole('banner').getByRole('link', { name: /^Thông báo,/ });
+  async function openUnreadInbox(role: 'student' | 'staff') {
+    const href = role === 'student' ? '/notifications' : '/staff/notifications';
+    await expect(bell).toHaveAccessibleName('Thông báo, 1 chưa đọc');
+    await expect(bell).toHaveAttribute('href', href);
+    await expect(bell).toHaveText('1');
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      const box = (await bell.boundingBox())!;
+      const badge = (await bell.getByText('1', { exact: true }).boundingBox())!;
+      expect(badge.x + badge.width).toBeLessThanOrEqual(box.x + box.width);
+      await page.getByRole('banner').screenshot({
+        path: testInfo.outputPath(`${role}-header-${width}.png`),
+      });
+    }
+    await bell.click();
+    await expect(page).toHaveURL(href);
+    await expect(bell).toHaveAttribute('aria-current', 'page');
+    await expect(bell).toHaveAccessibleName('Thông báo, 1 chưa đọc');
+    await expect(page.getByRole('button', { name: 'Đánh dấu đã đọc' })).toBeVisible();
+  }
 
-  await page.goto('/notifications');
-  const bookingNotification = page.getByText('Lịch hẹn đã được tạo').first();
-  await expect(bookingNotification).toBeVisible();
+  await login(page, 'student');
+  await expect(bell).toHaveAccessibleName('Thông báo, 0 chưa đọc');
+  await expect(bell).toHaveText('');
+  await createBooking(page);
+  await openUnreadInbox('student');
+  await expect(page.getByText('Lịch hẹn đã được tạo').first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Xem lịch hẹn' }).first()).toHaveAttribute(
     'href',
     /\/appointments\/[a-f0-9-]+/,
   );
   await expect(page.getByText('Nội dung riêng tư không xuất hiện trong thông báo.')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Đánh dấu đã đọc' }).first().click();
-  await expect(page.getByText('Đã đọc').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Đánh dấu đã đọc' }).click();
+  await expect(page.getByText('Đã đọc', { exact: true })).toBeVisible();
+  await expect(bell).toHaveAccessibleName('Thông báo, 0 chưa đọc');
   await page.reload();
-  await expect(page.getByText('Đã đọc').first()).toBeVisible();
+  await expect(page.getByText('Đã đọc', { exact: true })).toBeVisible();
+  await expect(bell).toHaveAccessibleName('Thông báo, 0 chưa đọc');
 
   await logout(page);
+  await expect(bell).toHaveCount(0);
   await login(page, 'staff');
-  await page.goto('/staff/notifications');
+  await openUnreadInbox('staff');
   await expect(page.getByText('Lịch hẹn đã được tạo').first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Xem lịch hẹn' }).first()).toHaveAttribute(
     'href',
     /\/staff\/appointments\/[a-f0-9-]+/,
   );
+  await page.getByRole('button', { name: 'Đánh dấu đã đọc' }).click();
+  await expect(page.getByText('Đã đọc', { exact: true })).toBeVisible();
+  await expect(bell).toHaveAccessibleName('Thông báo, 0 chưa đọc');
 
   await logout(page);
   await login(page, 'other');
-  await page.goto('/notifications');
+  await expect(bell).toHaveAccessibleName('Thông báo, 0 chưa đọc');
+  await bell.click();
   await expect(page.getByText('Bạn chưa có thông báo nào.')).toBeVisible();
 });
 
@@ -186,15 +215,28 @@ test('inbox paginates real records and recovers from a failed list request', asy
   await login(page, 'student');
   const appointmentId = await createBooking(page);
   harness('seed-notification-history', '--id', appointmentId);
-  await page.route('**/api/v1/notifications?**', (route) => route.abort('failed'), {
-    times: 1,
-  });
+  await page.route(
+    (url) => url.pathname === '/api/v1/notifications' && url.searchParams.get('page_size') === '20',
+    (route) => route.abort('failed'),
+    { times: 1 },
+  );
+  await page.route(
+    (url) => url.pathname === '/api/v1/notifications' && url.searchParams.get('page_size') === '1',
+    (route) => route.abort('failed'),
+    { times: 1 },
+  );
   await page.goto('/notifications');
+  const bell = page.getByRole('banner').getByRole('link', { name: /^Thông báo,/ });
+  await expect(bell).toHaveAccessibleName('Thông báo, không tải được số chưa đọc');
+  await expect(bell).toHaveText('?');
   await expect(page.getByRole('button', { name: 'Thử tải lại' })).toBeVisible();
   await page.getByRole('button', { name: 'Thử tải lại' }).click();
   const list = page.getByRole('list', { name: 'Danh sách thông báo' });
   await expect(list.locator('li')).toHaveCount(20);
   await expect(page.getByText('22 thông báo')).toBeVisible();
+  await expect(
+    page.getByRole('banner').getByRole('link', { name: 'Thông báo, 22 chưa đọc' }),
+  ).toHaveText('22');
   await page.getByRole('button', { name: 'Trang sau' }).click();
   await expect(list.locator('li')).toHaveCount(2);
   await expect(page.getByText('Trang 2 / 2')).toBeVisible();
@@ -214,6 +256,9 @@ test('uncertain mark-read result is resolved from the persisted inbox state', as
   await page.getByRole('button', { name: 'Tải lại trạng thái' }).click();
   await expect(page.getByText('Đã đọc', { exact: true })).toBeVisible();
   await expect(page.getByText('Chưa thể xác nhận trạng thái đã đọc.')).toHaveCount(0);
+  await expect(
+    page.getByRole('banner').getByRole('link', { name: 'Thông báo, 0 chưa đọc' }),
+  ).toBeVisible();
 });
 
 for (const account of ['student', 'staff'] as const) {
