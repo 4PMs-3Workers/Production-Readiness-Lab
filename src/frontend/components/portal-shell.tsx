@@ -4,11 +4,20 @@ import type { ReactNode } from 'react';
 import { isMockMode } from '@/lib/application-mode';
 import { adminSections, type AdminSection } from '@/features/admin/admin-routes';
 
+import { NotificationRefreshProvider } from '@/features/notifications/notification-refresh';
 import { PortalAccount, PortalProfile } from './portal-account';
 import { PortalNavigation } from './portal-navigation';
 import styles from './portal-shell.module.css';
 
-export function PortalShell({
+export function PortalShell(props: Parameters<typeof PortalShellContent>[0]) {
+  return (
+    <NotificationRefreshProvider>
+      <PortalShellContent {...props} />
+    </NotificationRefreshProvider>
+  );
+}
+
+function PortalShellContent({
   children,
   section = 'booking',
   audience = 'student',
@@ -157,19 +166,6 @@ export function PortalShell({
                 </span>
               </Link>
               <Link
-                className={`${styles.navLink} ${section === 'notifications' ? styles.activeLink : ''}`}
-                href="/staff/notifications"
-                aria-current={section === 'notifications' ? 'page' : undefined}
-              >
-                <span className={styles.calendarIcon} aria-hidden="true">
-                  ♧
-                </span>
-                Thông báo
-                <span className={styles.chevron} aria-hidden="true">
-                  ›
-                </span>
-              </Link>
-              <Link
                 className={`${styles.navLink} ${section === 'preferences' ? styles.activeLink : ''}`}
                 href="/staff/preferences"
                 aria-current={section === 'preferences' ? 'page' : undefined}
@@ -247,19 +243,21 @@ export function PortalShell({
                   ›
                 </span>
               </Link>
-              <Link
-                className={`${styles.navLink} ${section === 'notifications' ? styles.activeLink : ''}`}
-                href="/notifications"
-                aria-current={section === 'notifications' ? 'page' : undefined}
-              >
-                <span className={styles.calendarIcon} aria-hidden="true">
-                  ♧
-                </span>
-                Thông báo
-                <span className={styles.chevron} aria-hidden="true">
-                  ›
-                </span>
-              </Link>
+              {isMockMode() && (
+                <Link
+                  className={`${styles.navLink} ${section === 'notifications' ? styles.activeLink : ''}`}
+                  href="/notifications"
+                  aria-current={section === 'notifications' ? 'page' : undefined}
+                >
+                  <span className={styles.calendarIcon} aria-hidden="true">
+                    ♧
+                  </span>
+                  Thông báo
+                  <span className={styles.chevron} aria-hidden="true">
+                    ›
+                  </span>
+                </Link>
+              )}
             </>
           )}
         </PortalNavigation>
