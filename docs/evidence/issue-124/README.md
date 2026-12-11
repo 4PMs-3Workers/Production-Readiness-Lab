@@ -1,5 +1,9 @@
 # BIZ-03 faculty and specialty routing acceptance
 
+The [rollout review follow-up](rollout-review-followup.md) covers the actual-base
+CLI transition, explicit ADMIN preparation checkpoint and guarded recovery added
+after the initial acceptance below.
+
 Observed locally on 11 December 2026 against the current source identified in
 [verification.json](verification.json). The integration predecessor is develop
 `1e7b5cf787aa592f435261b2ddfe3918104a28c4`, schema

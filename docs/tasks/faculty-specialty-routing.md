@@ -247,6 +247,16 @@ uncertain committed booking/proposal.
    refuses a downgrade that would lose routing state before stopping services. An older
    merge-head release cannot run on the new catalog by merely changing accepted pins.
 
+For managed releases, follow the [routing rollout checkpoint](serialized-release-rollback.md#upgrade-the-actual-develop-host-to-facultyspecialty-routing).
+The real rollout CLI pauses with nonzero `routing-preparation-required` after migration
+and readiness when its dedicated student's reviewed eligibility is missing. ADMIN can
+apply the catalog, student mapping and staff scopes before resuming the same digest with
+`--resume`. Promotion still requires the complete mutating business smoke; a 409 or
+empty staff page never counts as success. A pre-configuration fallback can remove only
+the routing revision with `app.deploy rollback-routing`, preserving the merge head's
+quota and soft-delete fields. Configured routing/history refuses that downgrade and
+retains forward recovery.
+
 See [the optional routing walkthrough](demo-routing.md) and
 [issue #124 acceptance evidence](../evidence/issue-124/README.md) for actual isolated
 results and source identities. No institution's production mapping is included.

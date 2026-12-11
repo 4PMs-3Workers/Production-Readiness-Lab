@@ -37,7 +37,8 @@ Prepare the existing external inputs described in the
   Optional `staff_id` restricts the search to one staff UUID. The smoke creates
   and cancels a real appointment; reserve capacity for it and keep consultation
   text out of the fixture. Accounts, assignments and calendars must already exist;
-  deployment does not run seed.
+  deployment does not run seed. For the first routing upgrade, use the reviewed
+  preparation checkpoint below to configure the new normalized assignments.
 - Optional `PRL_SMOKE_CA_FILE`: absolute path to the private lab CA used to verify
   HTTPS. Certificate verification is enabled, including without this override.
 
@@ -69,7 +70,77 @@ identities, profile and schema compatibility, and checks the complete Compose
 plan before changing running application services. All application builds are
 removed from the generated final overlay; Compose uses `--no-build --pull never`.
 
-### Upgrade a host to the account lifecycle release
+### Upgrade the actual develop host to faculty/specialty routing
+
+The reviewed BIZ-03 predecessor is develop
+`1e7b5cf787aa592f435261b2ddfe3918104a28c4`, schema
+`20261127_1200_quota_acct_merge`. `ROUTING_TRANSITION` pins its exact Compose,
+grants and gateway route-map bytes for local, HTTPS and HTTPS with observability.
+Other file/host-selection changes remain refused. Keep the same canonical
+checkout, private inputs, project and host selections and retain the predecessor
+manifest/state before updating source. Take and verify the owned pre-upgrade
+backup and reconcile quota, account lifecycle and consultation history.
+
+1. Deploy the candidate normally. The CLI verifies the complete predecessor
+   catalog, migrates to `20261211_1200_faculty_routing`, applies grants, starts the
+   candidate and verifies readiness. Migration creates no guessed affiliations.
+2. If the smoke student's profile or eligible staff assignment is missing, the
+   command exits **1** with `routing-preparation-required`. `status` records a
+   failed operation requiring recovery, with no successful verification and the
+   original stable pointer retained. The candidate is running, so keep the
+   planned maintenance window open; the stable pointer is not a health assertion.
+   No new smoke appointment is posted. An earlier uncertain smoke intent is
+   reconciled/cancelled first, even if its assignment has since been revoked.
+3. With the lock released, an authenticated ADMIN reviews and writes stable
+   faculty/major IDs, the smoke student's normalized profile, staff faculty
+   memberships and matching major/purpose scopes using the versioned routing UI
+   or API. Use the [reviewed backfill procedure](faculty-specialty-routing.md#operator-procedure-migration-and-reviewed-backfill)
+   for existing student batches. Preserve missing/unknown values until verified.
+   Confirm staff acceptance and an available calendar; new staff-purpose links
+   start not accepting. Reconcile all intended users before opening bookings.
+   Deployment neither imports a demo profile nor grants permissions itself.
+4. Resume the **same immutable candidate** with the same overlay/observability:
+
+   ```bash
+   python -m tools.deploy.rollout deploy \
+     ghcr.io/owner/repo/releases@sha256:ACTUAL_64_HEX_DIGEST --overlay https --resume
+   ```
+
+   A fresh CLI rechecks the manifest, host binding, database identity and complete
+   schema. It reruns readiness and the full real booking/replay/cancel smoke with
+   exact audit/notification counts before promoting stable. A missing profile or
+   empty eligible list is never smoke success. Other HTTP/contract errors retain
+   their failure classification. A transient resume preflight refusal preserves
+   the migration marker and same-target recovery requirement.
+
+Before routing is configured, failure recovery can run the verified candidate's
+`python -m app.deploy rollback-routing` job to retreat only to the merge head.
+Read-only preflight checks routing tables, revision and booking snapshots before
+service changes; the migration repeats its data-loss guards under the exclusive
+schema lifecycle lock before DDL. Quota may remain nondefault and soft-deleted
+accounts remain intact because that target already supports both. The controller
+then verifies the predecessor with its own schema pin and full business smoke.
+Direct migration jobs do not replace controller state/readiness verification.
+
+Once any normalized configuration, routing revision history or booking snapshot
+exists, rollback to the merge head is `rollback-incompatible`; no records are
+deleted to force it. A refused rollback preserves the pending deploy's target,
+history and recovery requirement. Correct the cause and resume that candidate.
+A healthy host's read-only refusal preserves its successful operation and allows
+a subsequent compatible forward deployment. A partial MySQL DDL catalog is
+refused; use inspected backup recovery rather than a blind resume.
+
+`tests/rollout/test_routing_cli_transition.py` runs the production CLI factory,
+resolver, controller, OCI verification, migration and HTTP smoke against actual
+predecessor images and MySQL 8.4. Only its Docker namespace/bind/state locations
+are adapted to a UUID-owned fixture. ADMIN preparation runs between separate CLI
+invocations. The lab also exercises automatic recovery, interruption/resume,
+rollback refusal and forward deployment while preserving quota 7, a tombstone,
+an existing appointment and database identity. Its allowlisted report is
+`build/rollback-review/routing-transition.json`; it is isolated lab evidence,
+not a production deployment or trusted release publication.
+
+### Historical account lifecycle transition
 
 Finish any pending operation on the predecessor checkout first. Deploy the new
 manifest with the existing stable digest in `previous_stable`. Keep the same
@@ -145,16 +216,17 @@ prepared snapshot never forces equality with a subsequently updated authoritativ
 record. Older flat `operations/<operation-id>.json` archives are retained and remain
 non-authoritative.
 
-| Situation                                                   | Behavior and operator action                                                                                                                                                                                               |
-| ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Normal deploy                                               | `preflight → migration → rollout → readiness → smoke → succeeded`; only the final verified write promotes stable and retains the old stable.                                                                               |
-| Rollout, readiness or smoke fails with a stable baseline    | The same operation and lock enter `rollback_preflight → rollback_rollout → rollback_readiness → rollback_smoke → rolled_back`. The original trigger remains recorded.                                                      |
-| Failure before replacement, or bootstrap without a baseline | Record failure without promotion. Resolve the bounded reason and retry; schema safety checks still apply.                                                                                                                  |
-| Explicit rollback after a successful deploy                 | Reverify the retained previous stable manifest and recover to it. A missing target is `rollback-unavailable`.                                                                                                              |
-| Failed/interrupted deploy needing recovery                  | `rollback` restores the current known stable. An interrupted explicit rollback retries its recorded target.                                                                                                                |
-| Process exits or host restarts mid-operation                | The OS releases the lock. The next lifecycle attempt marks pending state `interrupted`; stable remains unchanged. Inspect state before recovery.                                                                           |
-| Retry an interrupted deploy before a rollback decision      | `deploy SAME_REFERENCE --overlay https --resume` reruns all checks. A different reference or a prior automatic rollback decision is refused; use `rollback` for recovery.                                                  |
-| Rollback fails or exceeds its budget                        | Record `failed`, its original trigger and the final bounded reason; retain the existing stable reference. Correct the cause and explicitly retry rollback. A stable pointer alone does not assert a healthy running stack. |
+| Situation                                                   | Behavior and operator action                                                                                                                                                                                                              |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Normal deploy                                               | `preflight → migration → rollout → readiness → smoke → succeeded`; only the final verified write promotes stable and retains the old stable.                                                                                              |
+| Routing data needs reviewed preparation                     | Exit 1 with `routing-preparation-required`; keep the candidate running, old stable pointer and recovery marker. Apply reviewed ADMIN configuration, then deploy the same reference with `--resume`; the complete smoke remains mandatory. |
+| Rollout, readiness or smoke fails with a stable baseline    | The same operation and lock enter `rollback_preflight → rollback_rollout → rollback_readiness → rollback_smoke → rolled_back`. The original trigger remains recorded.                                                                     |
+| Failure before replacement, or bootstrap without a baseline | Record failure without promotion. Resolve the bounded reason and retry; schema safety checks still apply.                                                                                                                                 |
+| Explicit rollback after a successful deploy                 | Reverify the retained previous stable manifest and recover to it. A missing target is `rollback-unavailable`.                                                                                                                             |
+| Failed/interrupted deploy needing recovery                  | `rollback` restores the current known stable. An interrupted explicit rollback retries its recorded target.                                                                                                                               |
+| Process exits or host restarts mid-operation                | The OS releases the lock. The next lifecycle attempt marks pending state `interrupted`; stable remains unchanged. Inspect state before recovery.                                                                                          |
+| Retry an interrupted deploy before a rollback decision      | `deploy SAME_REFERENCE --overlay https --resume` reruns all checks. A different reference or a prior automatic rollback decision is refused; use `rollback` for recovery.                                                                 |
+| Rollback fails or exceeds its budget                        | Record `failed`, its original trigger and the final bounded reason; retain the existing stable reference. Correct the cause and explicitly retry rollback. A stable pointer alone does not assert a healthy running stack.                |
 
 `status` reads the last persisted state; it performs no live health check. Preserve
 the state and manifest cache for investigation. Do not edit or delete pointers to
