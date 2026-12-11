@@ -11,8 +11,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import (
     Appointment,
     ChangeProposal,
+    StaffFaculty,
     StaffPurpose,
+    StaffScope,
     StaffUnavailability,
+    StudentAcademicProfile,
     User,
 )
 from app.schemas.admin_accounts import AccountQuery
@@ -103,6 +106,9 @@ async def has_role_references(db: AsyncSession, user_id: UUID) -> bool:
             )
         ),
         exists().where(StaffPurpose.staff_id == user_id),
+        exists().where(StaffFaculty.staff_id == user_id),
+        exists().where(StaffScope.staff_id == user_id),
+        exists().where(StudentAcademicProfile.user_id == user_id),
         exists().where(StaffUnavailability.staff_id == user_id),
         exists().where(
             or_(ChangeProposal.created_by == user_id, ChangeProposal.resolved_by == user_id)

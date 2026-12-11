@@ -15,7 +15,15 @@ from app.schemas.common import PageResponse, UtcTimestamp
 
 def test_pagination_defaults_and_public_fields():
     assert PurposeQuery().model_dump() == {"page": 1, "page_size": 20}
-    assert set(StaffItem.model_fields) == {"id", "name"}
+    assert set(StaffItem.model_fields) == {
+        "id",
+        "name",
+        "faculty_id",
+        "faculty_name",
+        "major_id",
+        "major_name",
+    }
+    assert "email" not in StaffItem.model_fields
     assert set(PurposeItem.model_fields) == {
         "id",
         "code",

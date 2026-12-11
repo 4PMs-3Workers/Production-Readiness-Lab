@@ -15,11 +15,8 @@ from app.api.admin_booking_configuration import (
 )
 from app.api.catalog_errors import catalog_error
 from app.core.request_context import get_request_id
-from app.core.transactions import read_transaction
 from app.dependencies.auth import require_roles
 from app.domain.auth import AuthContext
-from app.models import User
-from app.repositories import appointments, users
 from app.schemas.routing import (
     CatalogQuery,
     FacultyPut,
@@ -32,7 +29,6 @@ from app.schemas.routing import (
     StudentRoutingPut,
 )
 from app.services import admin_routing as service
-from app.services.admin_access import lock_active_session
 
 router = APIRouter(tags=["academic routing"])
 
@@ -134,24 +130,9 @@ async def put_staff(
 
 async def self_profile(request, context, db, *, staff):
     _reject_query(request)
-    settings = request.app.state.settings
-    async with read_transaction(db, settings):
-        if await appointments.lock_service_settings(db) is None:
-            raise service.ServiceUnavailable()
-        actor: User | None = await users.lock_by_id(db, context.user_id)
-        if (
-            actor is None
-            or not actor.is_active
-            or actor.deleted_at is not None
-            or actor.role != ("STAFF" if staff else "STUDENT")
-        ):
-            raise service.error("FORBIDDEN_ROLE", "This operation is not allowed", 403)
-        await lock_active_session(db, context, settings)
-        return await (
-            service.staff_profile(db, context.user_id)
-            if staff
-            else service.student_profile(db, context.user_id)
-        )
+    return await service.get_self_profile(
+        db, context=context, settings=request.app.state.settings, staff=staff
+    )
 
 
 @router.get("/staff/me/routing", response_model=StaffRoutingProfile, responses=_responses(200))

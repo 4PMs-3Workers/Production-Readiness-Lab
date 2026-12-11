@@ -8,6 +8,7 @@ import tarfile
 from uuid import uuid4
 
 import pytest
+from tests.containers.routing_fixtures import routing_sql
 from tests.rollout.fixtures import Artifacts, RolloutStack
 from tools.deploy import demo
 from tools.deploy.release_images import command
@@ -36,8 +37,10 @@ from tools.deploy.rollout_state import (
 )
 from tools.deploy.rollout_store import StateStore
 
-# The release used to rehearse this transition is the actual PR base, not the
-# older release revision that preceded it in the repository history.
+from app.demo.data import seed_id
+
+# Retained historical configuration/account-lifecycle transition. BIZ-03's exact
+# develop predecessor is independently checked by test_routing_migration.py.
 BASE = "12a74f7308550ccc294a783edde79db267a526d1"
 
 FIXED_AVAILABILITY = """
@@ -165,12 +168,25 @@ def test_reviewed_upgrade_preserves_host_and_refuses_incompatible_rollback(tmp_p
         stack.start()
         store = StateStore(tmp_path / "state")
         journal = SmokeJournal(tmp_path / "smoke-transaction.json")
-        student = SmokeCredentials(stack.student_email, stack.student_password, "CAREER_INTERNSHIP")
+        student = SmokeCredentials(
+            stack.student_email,
+            stack.student_password,
+            "CAREER_INTERNSHIP",
+            str(seed_id("users", stack.staff_email)),
+        )
         admin = SmokeCredentials(
             "khue.nguyen@demo.example.invalid", stack.seed_passwords["ADMIN"], "CAREER_INTERNSHIP"
         )
+        routing_prepared = False
 
         def smoke(runtime: ReleaseRuntime) -> list[str]:
+            nonlocal routing_prepared
+            if runtime.manifest == candidate and not routing_prepared:
+                # Explicit owned-fixture configuration after the additive
+                # migration. A failed readiness check reaches no fixture writes,
+                # so the empty-schema rollback remains independently exercised.
+                stack.sql(routing_sql())
+                routing_prepared = True
             with SmokeSession(runtime.origin, runtime.deadline) as session:
                 return business_smoke(
                     session,
@@ -428,14 +444,17 @@ def test_reviewed_upgrade_preserves_host_and_refuses_incompatible_rollback(tmp_p
         restored = host(ROOT, source, stack.port)
         result = restored.rollback()
         assert result.operation is not None
-        assert result.operation.phase == "rolled_back"
-        assert result.refusal is None
+        # Restoring hours cannot make a downgrade safe after normalized grants
+        # and new immutable booking snapshots exist. Preserve the live release.
+        assert result.operation == after.operation
+        assert result.refusal is not None and result.refusal.reason == "rollback-incompatible"
         assert not result.operation.requires_recovery
-        assert result.stable == before.stable
-        require_schema(restored.runtime.schema(), [stable_schema])
+        assert result.stable == after.stable and result.previous_stable == before.stable
+        assert running_images(upgraded.runtime) == running
+        require_schema(restored.runtime.schema(), [SCHEMA])
         upgraded.runtime.require_database(db_identity)
         assert upgraded.runtime.appointment_status(committed["id"]) == "UPCOMING"
-        next_candidate = artifacts.manifest(3, backend, frontend, old_ref)
+        next_candidate = artifacts.manifest(3, backend, frontend, candidate_ref)
         next_ref = artifacts.registry.publish(artifacts.repository + "/releases", next_candidate)
         subsequent = host(ROOT, source, stack.port).deploy(next_ref)
         assert subsequent.operation is not None and subsequent.operation.phase == "succeeded"

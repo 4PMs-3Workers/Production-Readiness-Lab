@@ -6,10 +6,10 @@ from uuid import UUID
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models import Purpose, StaffPurpose, User
+from app.models import Purpose, User
 from app.schemas.catalog import PurposeQuery, StaffQuery
 from app.schemas.common import PaginationParams
-from app.services.routing_policy import AcademicRoute, matching_scopes
+from app.services.routing_policy import AcademicRoute, accepting_staff_query, matching_scopes
 
 
 async def find_active_purpose(db: AsyncSession, purpose_id: UUID) -> Purpose | None:
@@ -18,17 +18,7 @@ async def find_active_purpose(db: AsyncSession, purpose_id: UUID) -> Purpose | N
 
 
 async def find_accepting_staff(db: AsyncSession, purpose_id: UUID, staff_id: UUID) -> UUID | None:
-    statement = (
-        select(User.id)
-        .join(StaffPurpose, StaffPurpose.staff_id == User.id)
-        .where(
-            User.id == staff_id,
-            User.role == "STAFF",
-            User.is_active.is_(True),
-            StaffPurpose.purpose_id == purpose_id,
-            StaffPurpose.is_accepting.is_(True),
-        )
-    )
+    statement = accepting_staff_query(purpose_id, staff_id)
     return cast(UUID | None, await db.scalar(statement))
 
 

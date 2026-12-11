@@ -48,6 +48,7 @@ include = [
     "tools/scripts/seed_demo_scenarios.py",
     "tools/scripts/provision_demo_target.py",
     "tools/scripts/reset_demo.py",
+    "tools/scripts/backfill_routing.py",
     "tools/backup",
     "tests/recovery",
     "tests/offhost",

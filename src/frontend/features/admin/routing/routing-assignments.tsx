@@ -11,10 +11,14 @@ import styles from '../admin-configuration.module.css';
 export function RoutingAssignments() {
   const { services } = useApi();
   const w = useRoutingWorkspace();
-  const [role, setRole] = useState<'STUDENT' | 'STAFF'>('STUDENT');
+  const {
+    assignmentRole: role,
+    setAssignmentRole: setRole,
+    selectedAccount: selected,
+    setSelectedAccount: setSelected,
+  } = w;
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const [selected, setSelected] = useState<{ id: string; name: string } | null>(null);
   const { expectedUserId, expectedSessionGeneration } = w.options;
   const load = useCallback(
     (signal: AbortSignal) =>

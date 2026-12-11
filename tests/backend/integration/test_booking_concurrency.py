@@ -13,7 +13,7 @@ from app.core.catalog_http import PrivateApiHttpMiddleware
 from app.core.config import Settings
 from app.core.csrf import issue_csrf_token
 from app.core.session_tokens import hash_session_token, new_session_token
-from app.models import Appointment, AuditEvent, Notification, Session, User
+from app.models import Appointment, AuditEvent, Notification, Session, StudentAcademicProfile, User
 
 ORIGIN = "http://localhost:3000"
 
@@ -59,6 +59,9 @@ async def _distinct_student_ids(booking_env, count):
         template = await db.get(User, env.student_id)
         assert template is not None
         password_hash = template.password_hash
+        profile = await db.get(StudentAcademicProfile, env.student_id)
+        assert profile is not None
+        faculty_id, major_id = profile.faculty_id, profile.major_id
     new_ids = [uuid4() for _ in range(count - len(ids))]
     async with env.factory.begin() as db:
         db.add_all(
@@ -73,6 +76,11 @@ async def _distinct_student_ids(booking_env, count):
                 )
                 for index, user_id in enumerate(new_ids, start=2)
             ]
+        )
+        await db.flush()
+        db.add_all(
+            StudentAcademicProfile(user_id=user_id, faculty_id=faculty_id, major_id=major_id)
+            for user_id in new_ids
         )
     return ids + new_ids
 

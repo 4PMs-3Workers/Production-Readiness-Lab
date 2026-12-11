@@ -7,9 +7,10 @@ commit. Every managed routing writer takes that lock exclusively first.
 from dataclasses import dataclass
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.catalog_errors import catalog_error
 from app.api.errors import AppError, ServiceUnavailable
 from app.models import (
     Faculty,
@@ -32,39 +33,60 @@ class AcademicRoute:
     major_name: str
 
 
+def academic_route_query(student_id: UUID):
+    return (
+        select(
+            Faculty.id.label("faculty_id"),
+            Faculty.name.label("faculty_name"),
+            Major.id.label("major_id"),
+            Major.name.label("major_name"),
+        )
+        .select_from(StudentAcademicProfile)
+        .join(User, User.id == StudentAcademicProfile.user_id)
+        .join(
+            Major,
+            (Major.id == StudentAcademicProfile.major_id)
+            & (Major.faculty_id == StudentAcademicProfile.faculty_id),
+        )
+        .join(Faculty, Faculty.id == Major.faculty_id)
+        .where(
+            StudentAcademicProfile.user_id == student_id,
+            User.role == "STUDENT",
+            User.is_active.is_(True),
+            User.deleted_at.is_(None),
+            Major.is_active.is_(True),
+            Faculty.is_active.is_(True),
+        )
+    )
+
+
+def profile_required():
+    return AppError(
+        409,
+        "STUDENT_ROUTING_PROFILE_REQUIRED",
+        "Your academic routing profile is incomplete or inactive. Contact an administrator.",
+        "business",
+    )
+
+
+def staff_ineligible():
+    return AppError(
+        409,
+        "STAFF_NOT_ELIGIBLE",
+        "This staff member is no longer assigned to your faculty, specialty and purpose. "
+        "Refresh your selection or contact an administrator.",
+        "business",
+    )
+
+
 async def student_route(db: AsyncSession, student_id: UUID) -> AcademicRoute:
-    row = (
-        await db.execute(
-            select(Faculty.id, Faculty.name, Major.id, Major.name)
-            .select_from(StudentAcademicProfile)
-            .join(User, User.id == StudentAcademicProfile.user_id)
-            .join(
-                Major,
-                (Major.id == StudentAcademicProfile.major_id)
-                & (Major.faculty_id == StudentAcademicProfile.faculty_id),
-            )
-            .join(Faculty, Faculty.id == Major.faculty_id)
-            .where(
-                StudentAcademicProfile.user_id == student_id,
-                User.role == "STUDENT",
-                User.is_active.is_(True),
-                User.deleted_at.is_(None),
-                Major.is_active.is_(True),
-                Faculty.is_active.is_(True),
-            )
-        )
-    ).one_or_none()
+    row = (await db.execute(academic_route_query(student_id))).one_or_none()
     if row is None:
-        raise AppError(
-            409,
-            "STUDENT_ROUTING_PROFILE_REQUIRED",
-            "Your academic routing profile is incomplete or inactive. Contact an administrator.",
-            "business",
-        )
+        raise profile_required()
     return AcademicRoute(*row)
 
 
-def matching_scopes(route: AcademicRoute, purpose_id: UUID):
+def matching_scopes(route, purpose_id: UUID):
     """The same SQL predicate powers listing, slot previews and locked mutations."""
     return (
         select(StaffScope)
@@ -95,6 +117,56 @@ def matching_scopes(route: AcademicRoute, purpose_id: UUID):
     )
 
 
+def accepting_staff_query(purpose_id: UUID, staff_id: UUID):
+    return (
+        select(User.id)
+        .join(StaffPurpose, StaffPurpose.staff_id == User.id)
+        .where(
+            User.id == staff_id,
+            User.role == "STAFF",
+            User.is_active.is_(True),
+            User.deleted_at.is_(None),
+            StaffPurpose.purpose_id == purpose_id,
+            StaffPurpose.is_accepting.is_(True),
+        )
+    )
+
+
+async def preview_duration(
+    db: AsyncSession, *, student_id: UUID, staff_id: UUID, purpose_id: UUID
+) -> int:
+    """One bounded preview read using the same academic and scope predicates.
+
+    Batch catalog validity, owner-derived profile, scope and revision checks;
+    preserve the existing 404/409/503 precedence without queries per slot.
+    """
+    route = academic_route_query(student_id).subquery()
+    eligible = matching_scopes(route.c, purpose_id).where(StaffScope.staff_id == staff_id)
+    row = (
+        await db.execute(
+            select(
+                Purpose.duration_minutes,
+                route.c.faculty_id,
+                accepting_staff_query(purpose_id, staff_id).exists(),
+                eligible.correlate(route).exists(),
+                select(RoutingSetting.revision).where(RoutingSetting.id == 1).scalar_subquery(),
+            )
+            .select_from(Purpose)
+            .outerjoin(route, true())
+            .where(Purpose.id == purpose_id, Purpose.is_active.is_(True))
+        )
+    ).one_or_none()
+    if row is None or not row[2]:
+        raise catalog_error("NOT_FOUND")
+    if row[1] is None:
+        raise profile_required()
+    if not row[3]:
+        raise staff_ineligible()
+    if row[4] is None:
+        raise ServiceUnavailable()
+    return row[0]
+
+
 async def require_eligible(
     db: AsyncSession, *, student_id: UUID, staff_id: UUID, purpose_id: UUID
 ) -> dict:
@@ -103,13 +175,7 @@ async def require_eligible(
         matching_scopes(route, purpose_id).where(StaffScope.staff_id == staff_id)
     )
     if scope is None:
-        raise AppError(
-            409,
-            "STAFF_NOT_ELIGIBLE",
-            "This staff member is no longer assigned to your faculty, specialty and purpose. "
-            "Refresh your selection or contact an administrator.",
-            "business",
-        )
+        raise staff_ineligible()
     revision = await db.get(RoutingSetting, 1, populate_existing=True)
     if revision is None:
         raise ServiceUnavailable()

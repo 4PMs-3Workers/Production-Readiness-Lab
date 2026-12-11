@@ -516,8 +516,12 @@ test('student profile has a sidebar route, survives reload and changes with the 
     'page',
   );
   await expect(page.getByText('TEST-STUDENT', { exact: true }).first()).toBeVisible();
-  await expect(page.getByText('Khoa kiểm thử', { exact: true })).toBeVisible();
-  await expect(page.getByText('Ngành kiểm thử', { exact: true })).toBeVisible();
+  const legacyProfile = page.getByRole('region', { name: 'Thông tin cá nhân và học tập' });
+  const verifiedProfile = page.getByRole('region', { name: 'Phân công khoa và chuyên môn' });
+  for (const profile of [legacyProfile, verifiedProfile]) {
+    await expect(profile.getByText('Khoa kiểm thử', { exact: true })).toBeVisible();
+    await expect(profile.getByText('Ngành kiểm thử', { exact: true })).toBeVisible();
+  }
   await expect(page.getByText('Không cung cấp', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText('TEST-STUDENT', { exact: true }).first()).toBeVisible();

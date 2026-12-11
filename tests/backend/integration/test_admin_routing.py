@@ -231,3 +231,84 @@ async def test_self_profiles_are_read_only_and_do_not_disclose_other_accounts(av
     assert (await env.client.get("/api/v1/staff/me/routing")).status_code == 403
     assert (await env.client.put("/api/v1/students/me/routing", json={})).status_code == 405
     assert (await env.client.get(f"{ROOT}/students/{env.other_student_id}")).status_code == 403
+
+
+@pytest.mark.parametrize("inactive", ["faculty", "major", "purpose"])
+async def test_dormant_scope_can_be_retained_but_not_reactivated(routing_admin, inactive):
+    from app.models import Faculty, Major, Purpose, RoutingSetting
+
+    client, factory, _, staff = routing_admin
+    version, one, two, first, _ = await setup_catalog(client)
+    purpose = uuid4()
+    async with factory.begin() as db:
+        db.add(Purpose(id=purpose, code="DORMANT", name="Dormant scope", duration_minutes=30))
+    body = {
+        "expected_revision": version,
+        "memberships": [{"faculty_id": f, "is_active": True} for f in (one, two)],
+        "scopes": [
+            {"faculty_id": one, "major_id": first, "purpose_id": str(purpose), "is_active": True}
+        ],
+    }
+    version = (await put(client, f"/staff/{staff}", body))["revision"]
+    # Catalog edits leave existing assignments dormant; they do not rewrite them.
+    async with factory.begin() as db:
+        from uuid import UUID
+
+        model, identifier = (
+            (Faculty, UUID(one))
+            if inactive == "faculty"
+            else (Major, UUID(first)) if inactive == "major" else (Purpose, purpose)
+        )
+        row = await db.get(model, identifier)
+        assert row is not None
+        row.is_active = False
+        setting = await db.get(RoutingSetting, 1)
+        assert setting is not None
+        setting.revision += 1
+        version = setting.revision
+    retained = {
+        **body,
+        "expected_revision": version,
+        "memberships": [body["memberships"][0], {"faculty_id": two, "is_active": False}],
+    }
+    version = (await put(client, f"/staff/{staff}", retained))["revision"]
+    dormant = (await client.get(f"{ROOT}/staff/{staff}")).json()
+    assert dormant["scopes"][0]["is_active"] and not dormant["scopes"][0]["catalog_active"]
+    stopped = {
+        **retained,
+        "expected_revision": version,
+        "scopes": [{**body["scopes"][0], "is_active": False}],
+    }
+    version = (await put(client, f"/staff/{staff}", stopped))["revision"]
+    await put(client, f"/staff/{staff}", {**retained, "expected_revision": version}, 409)
+    assert (await catalog(client))["revision"] == version
+    assert not (await client.get(f"{ROOT}/staff/{staff}")).json()["scopes"][0]["is_active"]
+
+
+@pytest.mark.parametrize("kind", ["student", "staff"])
+async def test_normalized_assignments_guard_account_role_changes(routing_admin, kind):
+    client, _, student, staff = routing_admin
+    version, one, _, first, _ = await setup_catalog(client)
+    identifier = student if kind == "student" else staff
+    body = (
+        {"faculty_id": one, "major_id": first}
+        if kind == "student"
+        else {"memberships": [{"faculty_id": one, "is_active": True}], "scopes": []}
+    )
+    await put(
+        client,
+        f"/{'students' if kind == 'student' else 'staff'}/{identifier}",
+        {"expected_revision": version, **body},
+    )
+    listing = await client.get("/api/v1/admin/accounts")
+    assert listing.status_code == 200
+    account = next(row for row in listing.json()["items"] if row["id"] == str(identifier))
+    result = await client.patch(
+        f"/api/v1/admin/accounts/{identifier}",
+        json={
+            "expected_updated_at": account["updated_at"],
+            "role": "STAFF" if kind == "student" else "STUDENT",
+        },
+        headers=write_headers(client),
+    )
+    assert result.status_code == 409 and result.json()["error"]["code"] == "ROLE_CHANGE_REFERENCED"

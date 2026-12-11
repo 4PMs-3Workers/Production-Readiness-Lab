@@ -206,7 +206,14 @@ class ReleaseRuntime:
                 "SELECT EXISTS (SELECT 1 FROM prl.users "
                 "WHERE deleted_at IS NOT NULL OR is_active_before_delete IS NOT NULL) "
                 "OR COALESCE((SELECT max_active_appointments FROM prl.service_settings "
-                "WHERE id = 1), 0) <> 3;"
+                "WHERE id = 1), 0) <> 3 "
+                "OR EXISTS (SELECT 1 FROM prl.faculties) "
+                "OR EXISTS (SELECT 1 FROM prl.majors) "
+                "OR EXISTS (SELECT 1 FROM prl.student_academic_profiles) "
+                "OR EXISTS (SELECT 1 FROM prl.staff_faculties) "
+                "OR EXISTS (SELECT 1 FROM prl.staff_scopes) "
+                "OR COALESCE((SELECT revision FROM prl.routing_settings WHERE id=1), -1) <> 0 "
+                "OR EXISTS (SELECT 1 FROM prl.appointments WHERE routing_snapshot IS NOT NULL);"
             )
             != b"0"
         ):

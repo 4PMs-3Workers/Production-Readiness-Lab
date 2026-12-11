@@ -1,6 +1,6 @@
 # Thiết kế cơ sở dữ liệu — Production Readiness Lab
 
-**Phiên bản:** 1.6 · **Ngày cập nhật:** 18/10/2026 · **Database:** `production_readiness_lab`.
+**Phiên bản:** 1.7 · **Ngày cập nhật:** 11/12/2026 · **Database:** `production_readiness_lab`.
 
 ## Mục lục
 
@@ -22,7 +22,7 @@ Cơ sở dữ liệu phục vụ ứng dụng đặt lịch tư vấn tại trư
 
 MySQL 8.4 LTS với InnoDB là nguồn dữ liệu bền vững. Backend FastAPI truy cập database qua SQLAlchemy và quản lý thay đổi schema bằng migration Alembic.
 
-Mô hình gồm **11 bảng**, chia thành năm nhóm:
+Mô hình gồm **17 bảng**, chia thành sáu nhóm:
 
 | Nhóm                 | Bảng                                                        | Vai trò                                                  |
 | -------------------- | ----------------------------------------------------------- | -------------------------------------------------------- |
@@ -31,6 +31,7 @@ Mô hình gồm **11 bảng**, chia thành năm nhóm:
 | Khả dụng             | `service_settings`, `service_hours`, `staff_unavailability` | Cấu hình đặt lịch, giờ phục vụ và khoảng không nhận.     |
 | Lịch hẹn             | `appointments`, `change_proposals`                          | Lịch đã đặt và lịch sử đề nghị đổi.                      |
 | Thông báo và lịch sử | `notifications`, `audit_events`                             | Thông báo cá nhân và đối chiếu thay đổi nghiệp vụ.       |
+| Routing đã xác minh | `faculties`, `majors`, `student_academic_profiles`, `staff_faculties`, `staff_scopes`, `routing_settings` | Khoa/ngành và phân công do ADMIN quản lý, dùng cho quyết định tư vấn mới. |
 
 Sinh viên, nhân viên và quản trị viên dùng chung bảng `users`, phân biệt bằng `role`. Phân quyền được kiểm tra tại backend; FK bảo đảm tài khoản tham chiếu tồn tại.
 
@@ -461,6 +462,50 @@ Administrator-owned BIZ-03 configuration; see [routing policy](../tasks/faculty-
 | `major_id`   | `BINARY(16)`  | NN          | Reviewed routing configuration. |
 | `updated_at` | `DATETIME(6)` | NN          | Reviewed routing configuration. |
 | `created_at` | `DATETIME(6)` | NN          | Reviewed routing configuration. |
+
+### BIZ-03: khóa và quan hệ chuẩn hóa
+
+`faculties.code` và `majors.code` là khóa ổn định, unique theo binary collation;
+ID/code không bị sửa hay tái sử dụng. Tên hiển thị không phải khóa phân quyền.
+`majors (faculty_id, id)` có unique key để FK ghép của hồ sơ và scope bảo đảm đúng
+khoa. `student_academic_profiles.user_id` là PK/FK, nên mỗi sinh viên có tối đa một
+cặp khoa/ngành. Service kiểm tra vai trò STUDENT; thiếu bản ghi là thiếu hồ sơ.
+
+`staff_faculties (staff_id, faculty_id)` là PK ghép cho quan hệ nhiều khoa; service
+kiểm tra STAFF. `staff_scopes` có UUID và unique `(staff_id, faculty_id, major_id,
+purpose_id)`; ba FK ghép tham chiếu membership, major thuộc khoa và staff-purpose.
+Index `ix_staff_scopes_lookup (faculty_id, major_id, purpose_id, is_active, staff_id)`
+phục vụ eligibility; index staff/purpose và profile faculty/major hỗ trợ FK/lookup.
+Các flag có CHECK boolean; không xóa membership/scope để thu hồi quyền mà đặt inactive.
+Đổi vai trò account có tham chiếu routing bị chặn, cùng guard history hiện có.
+
+`routing_settings` chỉ có hàng `id=1`; `revision` nằm trong safe integer 0..9007199254740991.
+Mỗi thay đổi routing thật tăng revision cùng audit trong transaction. Admin yêu cầu
+`expected_revision`; conflict không có side effect. Dùng khóa policy độc quyền trước
+routing/user writes; booking/proposal giữ khóa policy chia sẻ đến COMMIT. Quy tắc này
+làm thay đổi hồ sơ và phân công tuần tự với quyết định booking/acceptance.
+
+Snapshot JSON nullable ở appointment là bằng chứng bất biến khi booking mới; lịch
+cũ giữ SQL NULL. Nó ghi policy/revision, scope, khoa/ngành và purpose/staff IDs cùng
+nhãn lúc quyết định. DTO tạo lịch không chấp nhận snapshot/khoa/ngành do client gửi.
+Audit proposal ghi bằng chứng tại lần tạo/chấp nhận, không sửa snapshot booking gốc.
+
+```mermaid
+erDiagram
+    faculties ||--o{ majors : owns
+    users ||--o| student_academic_profiles : managed_student
+    majors ||--o{ student_academic_profiles : assigned_pair
+    users ||--o{ staff_faculties : managed_staff
+    faculties ||--o{ staff_faculties : membership
+    staff_faculties ||--o{ staff_scopes : grants
+    majors ||--o{ staff_scopes : specialty
+    staff_purposes ||--o{ staff_scopes : purpose
+```
+
+Schema hiện hành: `20261211_1200_faculty_routing`, kế tiếp đúng merge head
+`20261127_1200_quota_acct_merge`; migration không sửa quota, lifecycle hay dữ liệu
+lịch cũ. Backfill chỉ nhận mapping tường minh đã review. Xem
+[policy và vận hành backfill](../tasks/faculty-specialty-routing.md).
 
 ## 4. Nguyên tắc thiết kế
 

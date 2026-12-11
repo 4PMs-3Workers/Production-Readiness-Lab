@@ -11,6 +11,7 @@ from sqlalchemy import event, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.catalog_errors import catalog_error
 from app.api.errors import AppError
 from app.models import (
     Appointment,
@@ -141,13 +142,15 @@ def _install_fake_repositories(monkeypatch, *, timezone: str = "Asia/Ho_Chi_Minh
     monkeypatch.setattr(availability, "read_unavailability", read_empty)
     monkeypatch.setattr(availability, "read_staff_appointments", read_empty)
     monkeypatch.setattr(availability, "read_student_appointments", read_empty)
-    monkeypatch.setattr(service.catalog, "find_active_purpose", find_active_purpose)
-    monkeypatch.setattr(service.catalog, "find_accepting_staff", find_accepting_staff)
 
-    async def eligible(*args, **kwargs):
-        return {"scope_id": "fixture"}
+    async def duration(db, **kwargs):
+        selected = await find_active_purpose(db, kwargs["purpose_id"])
+        accepted = await find_accepting_staff(db, kwargs["purpose_id"], kwargs["staff_id"])
+        if selected is None or accepted is None:
+            raise catalog_error("NOT_FOUND")
+        return selected.duration_minutes
 
-    monkeypatch.setattr(service, "require_eligible", eligible)
+    monkeypatch.setattr(service, "preview_duration", duration)
     return student_id, staff_id, purpose_id, row
 
 
@@ -255,22 +258,14 @@ async def test_invalid_configuration_revision_maps_to_sanitized_503(
 @pytest.mark.parametrize("missing", ["purpose", "staff"])
 async def test_ineligible_entities_map_to_not_found(monkeypatch, auth_settings, missing):
     student_id, staff_id, purpose_id, _ = _install_fake_repositories(monkeypatch)
-    if missing == "purpose":
-
-        async def find_active_purpose(db, value):
-            return None
-
-        monkeypatch.setattr(service.catalog, "find_active_purpose", find_active_purpose)
-    else:
-
-        async def find_accepting_staff(db, value_purpose, value_staff):
-            return None
-
-        monkeypatch.setattr(service.catalog, "find_accepting_staff", find_accepting_staff)
     with pytest.raises(AppError) as caught:
         await service.get_availability(
             _as_session(_FakeSession()),
-            AvailabilityQuery(purpose_id=purpose_id, staff_id=staff_id, date=DAY),
+            AvailabilityQuery(
+                purpose_id=uuid4() if missing == "purpose" else purpose_id,
+                staff_id=uuid4() if missing == "staff" else staff_id,
+                date=DAY,
+            ),
             student_id=student_id,
             settings=_fake_settings(auth_settings),
             clock=CountingClock(),

@@ -166,6 +166,11 @@ export function StaffRoutingForm({ profile }: { profile: StaffRoutingProfile }) 
               />
               Phạm vi hoạt động
             </label>
+            {(!w.faculties.find((f) => f.id === scope.faculty_id)?.is_active ||
+              !w.majors.find((m) => m.id === scope.major_id)?.is_active ||
+              !w.purposes.find((p) => p.id === scope.purpose_id)?.is_active) && (
+              <p>Danh mục đã ngừng hoạt động; phạm vi này không khả dụng cho tư vấn mới.</p>
+            )}
           </li>
         ))}
       </ul>

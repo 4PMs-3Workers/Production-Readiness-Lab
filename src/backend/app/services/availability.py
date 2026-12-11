@@ -16,7 +16,7 @@ from app.domain.availability import (
     BookingDateError,
     TimeInterval,
 )
-from app.repositories import availability, catalog
+from app.repositories import availability
 from app.schemas.availability import (
     AvailabilityQuery,
     AvailabilityResponse,
@@ -29,7 +29,7 @@ from app.services.availability_rules import (
     validate_booking_date,
     validate_policy,
 )
-from app.services.routing_policy import require_eligible
+from app.services.routing_policy import preview_duration
 
 
 async def get_availability(
@@ -64,16 +64,7 @@ async def get_availability(
             now = clock()
             validate_booking_date(selected_date=query.date, now=now, policy=policy)
 
-            purpose = await catalog.find_active_purpose(db, query.purpose_id)
-            if purpose is None:
-                raise catalog_error("NOT_FOUND")
-            eligible_staff = await catalog.find_accepting_staff(
-                db, query.purpose_id, query.staff_id
-            )
-            if eligible_staff is None:
-                raise catalog_error("NOT_FOUND")
-
-            await require_eligible(
+            duration = await preview_duration(
                 db, student_id=student_id, staff_id=query.staff_id, purpose_id=query.purpose_id
             )
             bounds = business_day_bounds(selected_date=query.date, zone=zone)
@@ -96,7 +87,7 @@ async def get_availability(
                 selected_date=query.date,
                 now=now,
                 policy=policy,
-                duration_minutes=purpose.duration_minutes,
+                duration_minutes=duration,
                 windows=windows,
                 busy=busy,
             )

@@ -887,6 +887,42 @@ async def operate(args):
                     .where(Session.user_id == UUID(fixture[args.user]))
                     .values(revoked_at=datetime.now(UTC))
                 )
+            elif args.action == "inspect-routing":
+                identifier = UUID(args.id)
+                row = await db.get(Appointment, identifier)
+                if row is None:
+                    raise RuntimeError("Owned routing appointment is missing")
+                proposals = (
+                    await db.scalars(
+                        select(ChangeProposal)
+                        .where(ChangeProposal.appointment_id == identifier)
+                        .order_by(ChangeProposal.created_version)
+                    )
+                ).all()
+                print(
+                    json.dumps(
+                        {
+                            "status": row.status,
+                            "starts_at": row.starts_at.isoformat(),
+                            "snapshot": row.routing_snapshot,
+                            "proposals": [{"id": str(p.id), "status": p.status} for p in proposals],
+                            "audits": await db.scalar(
+                                select(func.count())
+                                .select_from(AuditEvent)
+                                .where(
+                                    AuditEvent.entity_id.in_(
+                                        [str(identifier), *[str(p.id) for p in proposals]]
+                                    )
+                                )
+                            ),
+                            "notifications": await db.scalar(
+                                select(func.count())
+                                .select_from(Notification)
+                                .where(Notification.appointment_id == identifier)
+                            ),
+                        }
+                    )
+                )
             elif args.action == "inspect":
                 identifier = UUID(args.id)
                 result = {
@@ -1165,6 +1201,7 @@ def main():
             "admin-last-staff",
             "expire",
             "inspect",
+            "inspect-routing",
             "history",
             "seed-notification-history",
             "expire-proposal",

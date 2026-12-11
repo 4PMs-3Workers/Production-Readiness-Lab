@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.errors import AppError, ServiceUnavailable
 from app.core.config import Settings
+from app.core.transactions import read_transaction
 from app.domain.auth import AuthContext
 from app.models import (
     AuditEvent,
@@ -21,7 +22,7 @@ from app.models import (
     StudentAcademicProfile,
     User,
 )
-from app.repositories import users
+from app.repositories import appointments, users
 from app.schemas.routing import (
     CatalogQuery,
     FacultyPut,
@@ -252,16 +253,32 @@ async def put_staff(db: AsyncSession, identifier: UUID, payload: StaffRoutingPut
         wanted_scopes = {(s.faculty_id, s.major_id, s.purpose_id): s for s in payload.scopes}
         for membership in payload.memberships:
             faculty = await db.get(Faculty, membership.faculty_id)
-            if faculty is None or (membership.is_active and not faculty.is_active):
+            previous_membership = memberships.get(membership.faculty_id)
+            retained = previous_membership is not None and previous_membership.is_active
+            if faculty is None or (membership.is_active and not faculty.is_active and not retained):
                 raise error()
         for scope in payload.scopes:
             purpose = await db.get(Purpose, scope.purpose_id)
             if purpose is None:
                 raise error()
             if scope.is_active:
-                await _active_pair(db, scope.faculty_id, scope.major_id)
-                if not purpose.is_active or not wanted_memberships[scope.faculty_id].is_active:
+                if not wanted_memberships[scope.faculty_id].is_active:
                     raise error()
+                previous = scopes.get((scope.faculty_id, scope.major_id, scope.purpose_id))
+                membership_before = memberships.get(scope.faculty_id)
+                retained = (
+                    previous is not None
+                    and previous.is_active
+                    and membership_before is not None
+                    and membership_before.is_active
+                )
+                # Catalog deactivation makes an existing grant dormant. Keeping
+                # that exact grant cannot broaden eligibility, and must not block
+                # an unrelated edit. New/reactivated grants need active catalogs.
+                if not retained:
+                    await _active_pair(db, scope.faculty_id, scope.major_id)
+                    if not purpose.is_active:
+                        raise error()
             else:
                 major = await db.get(Major, scope.major_id)
                 if major is None or major.faculty_id != scope.faculty_id:
@@ -419,3 +436,26 @@ async def get_profile(db, identifier, *, staff, context, settings):
         ):
             raise error(status=404)
         return await (staff_profile(db, identifier) if staff else student_profile(db, identifier))
+
+
+async def get_self_profile(
+    db: AsyncSession, *, context: AuthContext, settings: Settings, staff: bool
+):
+    async with read_transaction(db, settings):
+        async with asyncio.timeout(settings.db_lock_timeout_seconds):
+            policy = await appointments.lock_service_settings(db)
+        if policy is None:
+            raise ServiceUnavailable()
+        async with asyncio.timeout(settings.db_lock_timeout_seconds):
+            actor = await users.lock_by_id(db, context.user_id)
+        if (
+            actor is None
+            or not actor.is_active
+            or actor.deleted_at is not None
+            or actor.role != ("STAFF" if staff else "STUDENT")
+        ):
+            raise error("FORBIDDEN_ROLE", "This operation is not allowed", 403)
+        await lock_active_session(db, context, settings)
+        return await (
+            staff_profile(db, context.user_id) if staff else student_profile(db, context.user_id)
+        )

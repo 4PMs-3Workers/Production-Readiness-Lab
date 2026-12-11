@@ -18,6 +18,12 @@ interface Workspace {
   revision: number;
   refresh: number;
   locked: boolean;
+  catalogKind: 'faculties' | 'majors';
+  setCatalogKind: (kind: 'faculties' | 'majors') => void;
+  assignmentRole: 'STUDENT' | 'STAFF';
+  setAssignmentRole: (role: 'STUDENT' | 'STAFF') => void;
+  selectedAccount: { id: string; name: string } | null;
+  setSelectedAccount: (account: { id: string; name: string } | null) => void;
   options: AdminAccessOptions;
   save: (
     kind: 'faculties' | 'majors' | 'students' | 'staff',
@@ -36,6 +42,9 @@ export function AdminRouting() {
   const { services, session } = useApi();
   const [refresh, setRefresh] = useState(0);
   const [tab, setTab] = useState('catalog');
+  const [catalogKind, setCatalogKind] = useState<'faculties' | 'majors'>('faculties');
+  const [assignmentRole, setAssignmentRole] = useState<'STUDENT' | 'STAFF'>('STUDENT');
+  const [selectedAccount, setSelectedAccount] = useState<{ id: string; name: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [notice, setNotice] = useState('');
@@ -154,6 +163,12 @@ export function AdminRouting() {
         <Context.Provider
           value={{
             ...state.data,
+            catalogKind,
+            setCatalogKind,
+            assignmentRole,
+            setAssignmentRole,
+            selectedAccount,
+            setSelectedAccount,
             refresh,
             options: { expectedUserId: userId, expectedSessionGeneration: generation },
             locked,

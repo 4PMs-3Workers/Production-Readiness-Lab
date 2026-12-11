@@ -9,6 +9,7 @@ import httpx
 import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import async_sessionmaker
+from tests.backend.integration.routing_fixtures import assign_test_routing
 from tests.backend.integration.test_demo_seed import snapshot
 
 from app.demo.data import SeedError, seed_id
@@ -17,7 +18,7 @@ from app.demo.scenario_data import load_scenario_manifest
 from app.demo.scenario_loader import load_scenarios
 from app.demo.scenario_rows import scenario_id
 from app.factory import create_app
-from app.models import Appointment, AuditEvent, ChangeProposal, Notification
+from app.models import Appointment, AuditEvent, ChangeProposal, Notification, StaffPurpose, User
 
 pytestmark = pytest.mark.mysql
 ORIGIN = "http://localhost:3000"
@@ -30,6 +31,16 @@ async def test_real_api_persona_walkthrough_matches_mysql(scenario_env, auth_set
     print("SCENARIO_EVIDENCE " + json.dumps(report, sort_keys=True, ensure_ascii=False))
     manifest = load_scenario_manifest()
     factory = async_sessionmaker(engine, expire_on_commit=False)
+    # Keep the pre-BIZ scenario component independent. This owned API fixture
+    # explicitly configures its synthetic accounts through normalized records.
+    async with factory.begin() as db:
+        await assign_test_routing(
+            db,
+            students=list(await db.scalars(select(User.id).where(User.role == "STUDENT"))),
+            staff_purposes=list(
+                await db.execute(select(StaffPurpose.staff_id, StaffPurpose.purpose_id))
+            ),
+        )
     settings = auth_settings.model_copy(
         update={
             "accepted_schema_revisions_raw": SCHEMA_REVISION,

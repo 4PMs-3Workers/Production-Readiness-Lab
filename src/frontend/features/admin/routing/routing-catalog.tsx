@@ -7,7 +7,7 @@ import styles from '../admin-configuration.module.css';
 
 export function RoutingCatalog() {
   const workspace = useRoutingWorkspace();
-  const [kind, setKind] = useState<'faculties' | 'majors'>('faculties');
+  const { catalogKind: kind, setCatalogKind: setKind } = workspace;
   const [editor, setEditor] = useState<RoutingCatalogItem | 'new' | null>(null);
   const rows = kind === 'faculties' ? workspace.faculties : workspace.majors;
   return (
@@ -108,7 +108,7 @@ function CatalogEditor({
             value={code}
             onChange={(e) => setCode(e.target.value)}
             required
-            pattern="[A-Z][A-Z0-9_-]{0,49}"
+            pattern="[A-Z](?:[A-Z0-9_]|-){0,49}"
             maxLength={50}
             readOnly={Boolean(original)}
           />

@@ -420,6 +420,11 @@ class ComposeAcceptance:
             self.compose("--profile", "seed", "run", "--rm", "-T", "seed", timeout=180),
             "The isolated demo seed failed",
         )
+        # Ordinary seed intentionally grants no routing. Arrange only this
+        # fresh owned lab's two smoke students and career adviser explicitly.
+        from tests.containers.routing_fixtures import routing_sql
+
+        self.sql(routing_sql())
         require_success(
             self.compose(
                 "up",

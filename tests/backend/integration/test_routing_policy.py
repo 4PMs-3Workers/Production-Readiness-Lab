@@ -47,12 +47,22 @@ async def set_purposes(env):
         "missing_profile",
     ],
 )
-async def test_catalog_slots_and_direct_booking_share_denial(
+async def test_catalog_slots_booking_and_pending_acceptance_share_denial(
     booking_env, policy_settings, career, mismatch
 ):
     env, day, start = booking_env
     await set_purposes(env)
     purpose_id = env.other_purpose_id if career else env.purpose_id
+    original = _payload(env, start).model_copy(update={"purpose_id": purpose_id})
+    receipt, _ = await _create(env, original, policy_settings, key="matrix-original")
+    proposal, _ = await create(
+        env, receipt.id, payload(start + timedelta(minutes=30)), policy_settings
+    )
+    before = await counts(env)
+    async with env.factory() as db:
+        row = await db.get(Appointment, receipt.id)
+        assert row is not None and row.routing_snapshot is not None
+        snapshot = row.routing_snapshot
     async with env.factory.begin() as db:
         profile = await db.get(StudentAcademicProfile, env.student_id)
         assert profile is not None
@@ -102,13 +112,19 @@ async def test_catalog_slots_and_direct_booking_share_denial(
         },
     )
     assert slots.status_code == 409 and slots.json()["error"]["code"] == expected
-    body = _payload(env, start).model_copy(update={"purpose_id": purpose_id})
+    body = _payload(env, start + timedelta(hours=1)).model_copy(update={"purpose_id": purpose_id})
     with pytest.raises(AppError) as caught:
         await _create(env, body, policy_settings)
     assert caught.value.code == expected
+    with pytest.raises(AppError) as caught:
+        await decide(env, receipt.id, proposal.id, policy_settings)
+    assert caught.value.code == expected and await counts(env) == before
     async with env.factory() as db:
-        for model in (Appointment, AuditEvent, Notification):
-            assert await db.scalar(select(func.count()).select_from(model)) == 0
+        row = await db.get(Appointment, receipt.id)
+        pending = await db.get(ChangeProposal, proposal.id)
+        assert row is not None and pending is not None
+        assert row.status == "CHANGE_PENDING" and row.starts_at == start
+        assert row.routing_snapshot == snapshot and pending.status == "PENDING"
 
 
 @pytest.mark.parametrize("career", [False, True])
@@ -185,3 +201,39 @@ async def test_revoked_pending_proposal_stays_pending_without_side_effects(
         assert pending.status == "PENDING" and row.routing_snapshot is None
     # Historical cancellation/decline remains available under the approved policy.
     await decide(env, identifier, proposal.id, policy_settings, decision="DECLINED")
+
+
+@pytest.mark.parametrize("code", ["ACADEMIC_ADVISOR", "GENERAL_ADVICE", "OTHER"])
+async def test_remaining_purposes_also_require_explicit_scope(booking_env, policy_settings, code):
+    env, _, start = booking_env
+    purpose_id = env.other_purpose_id if code == "OTHER" else env.purpose_id
+    async with env.factory.begin() as db:
+        purpose = await db.get(Purpose, purpose_id)
+        scope = await db.scalar(
+            select(StaffScope).where(
+                StaffScope.staff_id == env.staff_id, StaffScope.purpose_id == purpose_id
+            )
+        )
+        assert purpose is not None and scope is not None
+        purpose.code, purpose.requires_free_text = code, code == "OTHER"
+        scope.is_active = False
+    body = _payload(env, start, description="Fictional scoped consultation").model_copy(
+        update={"purpose_id": purpose_id}
+    )
+    with pytest.raises(AppError) as caught:
+        await _create(env, body, policy_settings)
+    assert caught.value.code == "STAFF_NOT_ELIGIBLE"
+    async with env.factory.begin() as db:
+        scope = await db.scalar(
+            select(StaffScope).where(
+                StaffScope.staff_id == env.staff_id, StaffScope.purpose_id == purpose_id
+            )
+        )
+        assert scope is not None
+        scope.is_active = True
+    receipt, replayed = await _create(env, body, policy_settings)
+    assert not replayed
+    async with env.factory() as db:
+        row = await db.get(Appointment, receipt.id)
+        assert row is not None and row.routing_snapshot is not None
+        assert row.routing_snapshot["purpose_id"] == str(purpose_id)

@@ -135,3 +135,118 @@ through a support request. BIZ-03 does not implement support classification/queu
 Only the final integrated delivery closes #124. Phase evidence distinguishes actual
 local and current-head CI results; incomplete prerequisites are not skipped or
 reported as successful acceptance.
+
+## Delivered HTTP contract
+
+All routes are below `/api/v1`, private/no-store and bounded by the existing request
+and database budgets. ADMIN writes require the current role/session, same-origin
+CSRF and JSON content type. Unknown query/body fields are rejected. There is no
+student/staff assignment write endpoint.
+
+| Method / resource                                    | Contract                                                                                                                                                                          |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /admin/routing?kind=faculties` or `kind=majors` | `revision`, paginated `items`, `page`, `page_size`, `total`; stable `id/code`, name/active and a major's `faculty_id`.                                                            |
+| `PUT /admin/routing/faculties/{id}`                  | Create/update a client-known stable UUID using `expected_revision`, `code`, `name`, `is_active`. Existing code is immutable.                                                      |
+| `PUT /admin/routing/majors/{id}`                     | Same contract plus `faculty_id`; an existing major cannot change faculty or code.                                                                                                 |
+| `GET /admin/routing/students/{id}`                   | Normalized pair, labels, completeness and revision for a current STUDENT.                                                                                                         |
+| `PUT /admin/routing/students/{id}`                   | Assign an active verified `faculty_id/major_id` pair; both NULL explicitly clears it.                                                                                             |
+| `GET /admin/routing/staff/{id}`                      | Memberships and per-purpose specialty scopes, including catalog/acceptance state and revision.                                                                                    |
+| `PUT /admin/routing/staff/{id}`                      | Desired `memberships` and `scopes` plus `expected_revision`. Omitted old assignments become inactive, retaining their IDs/history. A new staff-purpose link starts not accepting. |
+| `GET /staff/me/routing`, `GET /students/me/routing`  | Read-only managed data for the authenticated account, without another account's profile or contact email.                                                                         |
+
+Successful writes return `200 {"revision": 1}`. A genuine change increments the
+revision and writes one routing audit atomically; a current-version no-op writes
+nothing. `ROUTING_VERSION_CONFLICT` is 409; reload/review before saving again.
+Stable-key changes return `ROUTING_ID_IMMUTABLE`; conflicting codes return
+`ROUTING_CODE_CONFLICT`; invalid catalog/role relationships return a sanitized
+`ROUTING_ASSIGNMENT_INVALID`. Invalid JSON fields/types return 422. Body limits
+remain enforced with 413 and no mutation.
+
+Catalog deactivation can leave an existing scope dormant. Keeping that exact
+already-active assignment while editing another scope is allowed; it remains
+ineligible while its catalog is inactive. New/reactivated grants still require an
+active faculty, major, purpose and membership. This does not create an exception
+to the eligibility rule. Historical inactive rows are retained rather than deleted.
+
+Example student-facing eligible row (only the relevant expertise is returned):
+
+```json
+{
+  "id": "30000000-0000-4000-8000-000000000001",
+  "name": "Fictional Advisor",
+  "faculty_id": "10000000-0000-4000-8000-000000000001",
+  "faculty_name": "Fictional Science Faculty",
+  "major_id": "20000000-0000-4000-8000-000000000001",
+  "major_name": "Fictional Computer Science"
+}
+```
+
+Missing/inactive normalized student data returns 409
+`STUDENT_ROUTING_PROFILE_REQUIRED`. A valid profile with no matching staff produces
+an explicit empty page. Direct slot/new-booking/proposal attempts outside an active
+scope return `STAFF_NOT_ELIGIBLE` (409); unavailable/inactive base catalog items
+retain their existing 404 behavior. Dependency errors remain 503. A complete
+routing denial is a rejected operation, so the UI does not mislabel it as an
+uncertain committed booking/proposal.
+
+## Operator procedure: migration and reviewed backfill
+
+1. Keep the source/release identity, database identity, backup and current quota/lifecycle
+   reconciliation outside the repo. The exact integration predecessor is develop
+   `1e7b5cf787aa592f435261b2ddfe3918104a28c4` at schema
+   `20261127_1200_quota_acct_merge`. Do not run this procedure against a shared or
+   production target as part of a development test.
+2. Use the explicit migration job (`python -m app.deploy migrate` or `alembic upgrade head`).
+   Verify one head `20261211_1200_faculty_routing`, the complete reviewed table/column
+   catalog and unchanged quota/lifecycle/history. Normal completed re-upgrade is a no-op.
+   API/worker startup never migrates. Release catalogs retain exact historical shapes;
+   a revision stamp alone cannot authorize a partial migration.
+3. MySQL DDL commits implicitly. If interrupted, stop and inspect/restore the owned
+   pre-migration backup using the existing recovery procedure. The old stamp can coexist
+   with partial new tables; blind re-upgrade refuses existing tables and the release
+   schema gate refuses that partial catalog. No code drops/adopts partial tables to hide
+   this state. The acceptance fault injects an interruption at `CREATE TABLE staff_scopes`.
+4. ADMIN creates the reviewed catalog IDs. Author a private plan with an explicit review
+   reference, user UUID, **exact expected legacy strings**, approved faculty/major UUIDs
+   and `expected_revision`. Each batch contains at most 200 distinct users; NULL/unknown
+   values remain incomplete unless an administrator explicitly verifies an assignment.
+
+```json
+{
+  "expected_revision": 4,
+  "review_reference": "reviewed-fictional-mapping-2026-12-11",
+  "mappings": [
+    {
+      "user_id": "40000000-0000-4000-8000-000000000001",
+      "expected_faculty": "Fictional Science Faculty",
+      "expected_major": "Fictional Computer Science",
+      "faculty_id": "10000000-0000-4000-8000-000000000001",
+      "major_id": "20000000-0000-4000-8000-000000000001"
+    }
+  ]
+}
+```
+
+5. Run `python tools/scripts/backfill_routing.py <private-plan.json>` to preview. The CLI
+   verifies the supported/accepted schema. It reports plan hash/review reference, changes,
+   revision and counts for missing, unmatched, ambiguous and uniquely matching **unreviewed**
+   legacy text. Binary text matching is diagnostic only: even a unique text match never
+   selects an authorization ID or creates a profile. Output excludes account email/passwords.
+6. Review the counts, then add `--apply` for one transaction. The exclusive policy lock,
+   ordered users, expected legacy values, active catalog pair and revision are rechecked
+   before inserting profiles. The batch, revision and audit commit together. A bad row or
+   known-aborted failure rolls back the entire batch. Proceed to the next reviewed batch
+   using its current revision; do not run blind concurrent batches.
+7. After an uncertain commit, preview the **same plan** and reconcile the actual pairs/audit.
+   Exact already-mapped pairs report zero changes without increasing revision or adding an
+   audit, even when the original expected revision predates that completed batch. Conflicts
+   require a newly reviewed plan; they are not overwritten. Reconcile preserved identity,
+   quota, appointments/proposals and missing-profile counts before opening new bookings.
+8. Downgrade refuses any normalized configuration, nonzero routing revision or booking
+   snapshot. It never deletes these to make an old release fit. Rollout preflight also
+   refuses a downgrade that would lose routing state before stopping services. An older
+   merge-head release cannot run on the new catalog by merely changing accepted pins.
+
+See [the optional routing walkthrough](demo-routing.md) and
+[issue #124 acceptance evidence](../evidence/issue-124/README.md) for actual isolated
+results and source identities. No institution's production mapping is included.

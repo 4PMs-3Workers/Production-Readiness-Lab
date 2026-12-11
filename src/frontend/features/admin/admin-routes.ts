@@ -1,9 +1,9 @@
 export const adminSections = {
-  routing: { path: '/admin/routing', title: 'Khoa và phân công tư vấn' },
   accounts: { path: '/admin/accounts', title: 'Quản lý tài khoản' },
   purposes: { path: '/admin/purposes', title: 'Danh mục tư vấn' },
   'service-hours': { path: '/admin/service-hours', title: 'Giờ phục vụ' },
   'booking-settings': { path: '/admin/booking-settings', title: 'Quy định đặt lịch' },
+  routing: { path: '/admin/routing', title: 'Khoa và phân công tư vấn' },
 } as const;
 export type AdminSection = keyof typeof adminSections;
 export function adminSectionFor(path: string): AdminSection {

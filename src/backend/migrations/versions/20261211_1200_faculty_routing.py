@@ -48,7 +48,8 @@ CREATE TABLE majors (
     CONSTRAINT ck_majors_code_not_empty CHECK (CHAR_LENGTH(TRIM(code)) > 0),
     CONSTRAINT ck_majors_name_not_empty CHECK (CHAR_LENGTH(TRIM(name)) > 0),
     CONSTRAINT ck_majors_is_active CHECK (is_active IN (0, 1)),
-    CONSTRAINT fk_majors_faculty_id_faculties FOREIGN KEY(faculty_id) REFERENCES faculties (id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_majors_faculty_id_faculties FOREIGN KEY(faculty_id) REFERENCES faculties (id)
+    ON DELETE RESTRICT ON UPDATE RESTRICT,
     CONSTRAINT uq_majors_code UNIQUE (code)
 )CHARSET=utf8mb4 ENGINE=InnoDB COLLATE utf8mb4_0900_ai_ci
     """)
@@ -61,8 +62,10 @@ CREATE TABLE staff_faculties (
     created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     CONSTRAINT pk_staff_faculties PRIMARY KEY (staff_id, faculty_id),
     CONSTRAINT ck_staff_faculties_is_active CHECK (is_active IN (0, 1)),
-    CONSTRAINT fk_staff_faculties_staff_id_users FOREIGN KEY(staff_id) REFERENCES users (id) ON DELETE RESTRICT ON UPDATE RESTRICT,
-    CONSTRAINT fk_staff_faculties_faculty_id_faculties FOREIGN KEY(faculty_id) REFERENCES faculties (id) ON DELETE RESTRICT ON UPDATE RESTRICT
+    CONSTRAINT fk_staff_faculties_staff_id_users FOREIGN KEY(staff_id) REFERENCES users (id) ON
+    DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_staff_faculties_faculty_id_faculties FOREIGN KEY(faculty_id) REFERENCES
+    faculties (id) ON DELETE RESTRICT ON UPDATE RESTRICT
 )CHARSET=utf8mb4 ENGINE=InnoDB COLLATE utf8mb4_0900_ai_ci
     """)
     op.execute("""
@@ -76,15 +79,19 @@ CREATE TABLE staff_scopes (
     updated_at DATETIME(6) NOT NULL,
     created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     CONSTRAINT pk_staff_scopes PRIMARY KEY (id),
-    CONSTRAINT fk_staff_scopes_staff_id_staff_faculties FOREIGN KEY(staff_id, faculty_id) REFERENCES staff_faculties (staff_id, faculty_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
-    CONSTRAINT fk_staff_scopes_faculty_id_majors FOREIGN KEY(faculty_id, major_id) REFERENCES majors (faculty_id, id) ON DELETE RESTRICT ON UPDATE RESTRICT,
-    CONSTRAINT fk_staff_scopes_staff_id_staff_purposes FOREIGN KEY(staff_id, purpose_id) REFERENCES staff_purposes (staff_id, purpose_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_staff_scopes_staff_id_staff_faculties FOREIGN KEY(staff_id, faculty_id)
+    REFERENCES staff_faculties (staff_id, faculty_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_staff_scopes_faculty_id_majors FOREIGN KEY(faculty_id, major_id) REFERENCES
+    majors (faculty_id, id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_staff_scopes_staff_id_staff_purposes FOREIGN KEY(staff_id, purpose_id)
+    REFERENCES staff_purposes (staff_id, purpose_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
     CONSTRAINT uq_staff_scopes_assignment UNIQUE (staff_id, faculty_id, major_id, purpose_id),
     CONSTRAINT ck_staff_scopes_is_active CHECK (is_active IN (0, 1))
 )CHARSET=utf8mb4 ENGINE=InnoDB COLLATE utf8mb4_0900_ai_ci
     """)
     op.execute(
-        "CREATE INDEX ix_staff_scopes_lookup ON staff_scopes (faculty_id, major_id, purpose_id, is_active, staff_id)"
+        "CREATE INDEX ix_staff_scopes_lookup ON staff_scopes "
+        "(faculty_id, major_id, purpose_id, is_active, staff_id)"
     )
     op.execute("CREATE INDEX ix_staff_scopes_staff_purpose ON staff_scopes (staff_id, purpose_id)")
     op.execute("""
@@ -95,12 +102,15 @@ CREATE TABLE student_academic_profiles (
     updated_at DATETIME(6) NOT NULL,
     created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     CONSTRAINT pk_student_academic_profiles PRIMARY KEY (user_id),
-    CONSTRAINT fk_student_academic_profiles_faculty_id_majors FOREIGN KEY(faculty_id, major_id) REFERENCES majors (faculty_id, id) ON DELETE RESTRICT ON UPDATE RESTRICT,
-    CONSTRAINT fk_student_academic_profiles_user_id_users FOREIGN KEY(user_id) REFERENCES users (id) ON DELETE RESTRICT ON UPDATE RESTRICT
+    CONSTRAINT fk_student_academic_profiles_faculty_id_majors FOREIGN KEY(faculty_id, major_id)
+    REFERENCES majors (faculty_id, id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_student_academic_profiles_user_id_users FOREIGN KEY(user_id) REFERENCES users
+    (id) ON DELETE RESTRICT ON UPDATE RESTRICT
 )CHARSET=utf8mb4 ENGINE=InnoDB COLLATE utf8mb4_0900_ai_ci
     """)
     op.execute(
-        "CREATE INDEX ix_student_academic_profiles_major ON student_academic_profiles (faculty_id, major_id)"
+        "CREATE INDEX ix_student_academic_profiles_major "
+        "ON student_academic_profiles (faculty_id, major_id)"
     )
     op.execute("INSERT INTO routing_settings (id, revision) VALUES (1, 0)")
     op.add_column("appointments", sa.Column("routing_snapshot", sa.JSON(), nullable=True))
@@ -117,6 +127,8 @@ def downgrade() -> None:
     ]:
         if connection.scalar(sa.text(f"SELECT EXISTS (SELECT 1 FROM `{table}`)")):
             raise RuntimeError("Cannot downgrade: routing configuration would be lost")
+    if connection.scalar(sa.text("SELECT revision FROM routing_settings WHERE id = 1")) != 0:
+        raise RuntimeError("Cannot downgrade: routing revision history would be lost")
     if connection.scalar(
         sa.text("SELECT EXISTS (SELECT 1 FROM appointments WHERE routing_snapshot IS NOT NULL)")
     ):

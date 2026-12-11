@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from app.core.config import load_settings
 from app.core.database import create_database_engine
 from app.services.routing_backfill import BackfillPlan, backfill
+from app.worker.resources import validate_schema
 
 
 async def run(path: Path, apply: bool) -> dict:
@@ -21,6 +22,8 @@ async def run(path: Path, apply: bool) -> dict:
     engine = create_database_engine(settings.database_url, hide_parameters=True)
     try:
         async with async_sessionmaker(engine, expire_on_commit=False)() as db:
+            async with db.begin():
+                await validate_schema(db, settings)
             return await backfill(db, plan, settings=settings, apply=apply)
     finally:
         await engine.dispose()

@@ -23,6 +23,7 @@ from tools.deploy.release_images import Registry, archive_image, command
 from tools.deploy.release_manifest import (
     CHECKS,
     ROOT,
+    SCHEMA,
     Image,
     Manifest,
     Spec,
@@ -339,6 +340,10 @@ class RolloutStack(ComposeAcceptance):
             ),
             "Fictional seed failed",
         )
+        from tests.containers.routing_fixtures import routing_sql
+
+        if self.manifest.accepted_schema_revisions == [SCHEMA]:
+            self.sql(routing_sql())
         require_success(
             self.compose("run", "--pull", "never", "--no-deps", "--rm", "-T", "schema"),
             "Fixture schema failed",

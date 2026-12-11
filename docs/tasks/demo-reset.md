@@ -68,7 +68,7 @@ separate metadata visibility rules ([MySQL triggers](https://dev.mysql.com/doc/r
 [routine visibility](https://dev.mysql.com/doc/refman/8.4/en/information-schema-routines-table.html)).
 These are operator privileges, never grants to the application runtime account.
 Apply takes shared locking reads on preserved `service_settings`, `purposes` and
-`service_hours`, including the initial policy lock; it retains exclusive locking reads
+`service_hours` and all normalized routing configuration/revision tables, including the initial policy lock; it retains exclusive locking reads
 on all rows that it will mutate. On MySQL 8.4, shared locking reads require SELECT,
 so no UPDATE, DELETE or LOCK TABLES grant is needed on those preserved configuration
 tables ([locking-read privileges](https://dev.mysql.com/doc/refman/8.4/en/innodb-locking-reads.html)).

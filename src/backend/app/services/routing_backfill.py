@@ -4,12 +4,13 @@ import hashlib
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import func, select
+from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.errors import AppError, ServiceUnavailable
 from app.core.config import Settings
 from app.models import AuditEvent, Faculty, Major, RoutingSetting, StudentAcademicProfile, User
+from app.models.base import CODE_COLLATION
 from app.repositories import users
 from app.services.admin_writes import write_under_policy_lock
 
@@ -42,6 +43,71 @@ def conflict() -> AppError:
         "ROUTING_BACKFILL_CONFLICT",
         "Reviewed mapping no longer matches; reconcile before retrying",
         "business",
+    )
+
+
+async def legacy_report(db: AsyncSession) -> dict[str, int]:
+    """Counts for operator review only: text matches NEVER select an assignment ID."""
+    missing = or_(
+        User.faculty.is_(None),
+        User.major.is_(None),
+        func.char_length(func.trim(User.faculty)) == 0,
+        func.char_length(func.trim(User.major)) == 0,
+    )
+    candidates = (
+        select(
+            User.id,
+            case((missing, 1), else_=0).label("missing"),
+            func.count(Major.id).label("matches"),
+        )
+        .outerjoin(StudentAcademicProfile, StudentAcademicProfile.user_id == User.id)
+        .outerjoin(
+            Faculty,
+            and_(
+                Faculty.name.collate(CODE_COLLATION) == User.faculty.collate(CODE_COLLATION),
+                Faculty.is_active.is_(True),
+            ),
+        )
+        .outerjoin(
+            Major,
+            and_(
+                Major.faculty_id == Faculty.id,
+                Major.name.collate(CODE_COLLATION) == User.major.collate(CODE_COLLATION),
+                Major.is_active.is_(True),
+            ),
+        )
+        .where(
+            User.role == "STUDENT",
+            User.deleted_at.is_(None),
+            StudentAcademicProfile.user_id.is_(None),
+        )
+        .group_by(User.id, User.faculty, User.major)
+    ).subquery()
+    row = (
+        await db.execute(
+            select(
+                func.count(),
+                func.sum(case((candidates.c.missing == 1, 1), else_=0)),
+                func.sum(
+                    case((and_(candidates.c.missing == 0, candidates.c.matches == 0), 1), else_=0)
+                ),
+                func.sum(case((candidates.c.matches > 1, 1), else_=0)),
+                func.sum(case((candidates.c.matches == 1, 1), else_=0)),
+            ).select_from(candidates)
+        )
+    ).one()
+    return dict(
+        zip(
+            (
+                "unmapped",
+                "missing_legacy",
+                "unmatched_legacy",
+                "ambiguous_legacy",
+                "unique_text_match_unreviewed",
+            ),
+            (int(value or 0) for value in row),
+            strict=True,
+        )
     )
 
 
@@ -84,20 +150,7 @@ async def backfill(
                 changes.append(row)
         if changes and revision.revision != plan.expected_revision:
             raise conflict()
-        # Report missing/NULL legacy profiles without guessing or including contact data.
-        incomplete = int(
-            await db.scalar(
-                select(func.count())
-                .select_from(User)
-                .outerjoin(StudentAcademicProfile, StudentAcademicProfile.user_id == User.id)
-                .where(
-                    User.role == "STUDENT",
-                    User.deleted_at.is_(None),
-                    StudentAcademicProfile.user_id.is_(None),
-                )
-            )
-            or 0
-        )
+        review = await legacy_report(db)
         digest = hashlib.sha256(plan.model_dump_json().encode()).hexdigest()
         result = {
             "plan_sha256": digest,
@@ -105,7 +158,8 @@ async def backfill(
             "revision": revision.revision,
             "mapped": len(plan.mappings),
             "changes": len(changes),
-            "unmapped_before": incomplete,
+            "unmapped_before": review["unmapped"],
+            "legacy_review": review,
             "applied": apply,
         }
         if not apply or not changes:
