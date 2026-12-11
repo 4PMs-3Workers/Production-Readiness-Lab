@@ -201,13 +201,22 @@ class ReleaseRuntime:
         )
 
     def require_reversible_soft_delete(self) -> None:
+        self.require_reversible_routing()
         if (
             self.sql(
                 "SELECT EXISTS (SELECT 1 FROM prl.users "
                 "WHERE deleted_at IS NOT NULL OR is_active_before_delete IS NOT NULL) "
                 "OR COALESCE((SELECT max_active_appointments FROM prl.service_settings "
-                "WHERE id = 1), 0) <> 3 "
-                "OR EXISTS (SELECT 1 FROM prl.faculties) "
+                "WHERE id = 1), 0) <> 3;"
+            )
+            != b"0"
+        ):
+            raise RolloutError("rollback-incompatible")
+
+    def require_reversible_routing(self) -> None:
+        if (
+            self.sql(
+                "SELECT EXISTS (SELECT 1 FROM prl.faculties) "
                 "OR EXISTS (SELECT 1 FROM prl.majors) "
                 "OR EXISTS (SELECT 1 FROM prl.student_academic_profiles) "
                 "OR EXISTS (SELECT 1 FROM prl.staff_faculties) "
@@ -220,6 +229,12 @@ class ReleaseRuntime:
             raise RolloutError("rollback-incompatible")
 
     def downgrade_soft_delete(self) -> None:
+        self._downgrade("rollback-soft-delete")
+
+    def downgrade_routing(self) -> None:
+        self._downgrade("rollback-routing")
+
+    def _downgrade(self, job: str) -> None:
         self.compose("stop", "--timeout", "40", "api", "worker", reason="rollback-failed", cap=90)
         self.compose(
             "--profile",
@@ -234,7 +249,7 @@ class ReleaseRuntime:
             "python",
             "-m",
             "app.deploy",
-            "rollback-soft-delete",
+            job,
             reason="rollback-failed",
             cap=125,
         )
