@@ -68,7 +68,21 @@ describe('real HTTP services', () => {
         }),
       )
       .mockResolvedValueOnce(
-        json({ items: [{ id: 's', name: 'Advisor' }], page: 2, page_size: 20, total: 21 }),
+        json({
+          items: [
+            {
+              id: 's',
+              name: 'Advisor',
+              faculty_id: 'faculty',
+              faculty_name: 'Science',
+              major_id: 'major',
+              major_name: 'CS',
+            },
+          ],
+          page: 2,
+          page_size: 20,
+          total: 21,
+        }),
       );
     const services = new ApiServices(fetcher);
     const purposes = await services.purposes(2);
