@@ -8,8 +8,8 @@ import tarfile
 from uuid import uuid4
 
 import pytest
-from tests.containers.routing_fixtures import routing_sql
 from tests.rollout.fixtures import Artifacts, RolloutStack
+from tests.rollout.routing_preparation import prepare_reviewed_routing
 from tools.deploy import demo
 from tools.deploy.release_images import command
 from tools.deploy.release_manifest import (
@@ -177,16 +177,9 @@ def test_reviewed_upgrade_preserves_host_and_refuses_incompatible_rollback(tmp_p
         admin = SmokeCredentials(
             "khue.nguyen@demo.example.invalid", stack.seed_passwords["ADMIN"], "CAREER_INTERNSHIP"
         )
-        routing_prepared = False
 
         def smoke(runtime: ReleaseRuntime) -> list[str]:
-            nonlocal routing_prepared
-            if runtime.manifest == candidate and not routing_prepared:
-                # Explicit owned-fixture configuration after the additive
-                # migration. A failed readiness check reaches no fixture writes,
-                # so the empty-schema rollback remains independently exercised.
-                stack.sql(routing_sql())
-                routing_prepared = True
+            assert runtime.manifest is not None
             with SmokeSession(runtime.origin, runtime.deadline) as session:
                 return business_smoke(
                     session,
@@ -194,6 +187,7 @@ def test_reviewed_upgrade_preserves_host_and_refuses_incompatible_rollback(tmp_p
                     runtime.effects,
                     journal=journal,
                     persisted_status=runtime.appointment_status,
+                    require_routing=runtime.manifest.accepted_schema_revisions == [SCHEMA],
                 )
 
         def host(root, sha, port, readiness=ready):
@@ -341,7 +335,12 @@ def test_reviewed_upgrade_preserves_host_and_refuses_incompatible_rollback(tmp_p
         upgraded.runtime.require_database(db_identity)
         assert upgraded.runtime.appointment_status(committed["id"]) == "UPCOMING"
 
-        after = upgraded.deploy(candidate_ref)
+        checkpoint = upgraded.deploy(candidate_ref)
+        assert checkpoint.operation is not None and checkpoint.operation.requires_recovery
+        assert checkpoint.operation.events[-1].reason == "routing-preparation-required"
+        assert checkpoint.stable == before.stable
+        prepare_reviewed_routing(stack, admin, student, student.staff_id, payload["purpose_id"])
+        after = upgraded.deploy(candidate_ref, resume=True)
         assert upgraded.transition is not None
         assert upgraded.transition.previous_release == old.configuration
         assert upgraded.transition.previous_host_sha256 == before.configuration_sha256
