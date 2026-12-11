@@ -21,8 +21,7 @@ type StoredInboxState = { key: string; value: Exclude<InboxState, { status: 'loa
 
 export function NotificationInbox() {
   const { session, revision } = useApi();
-  if (session.status !== 'authenticated' || session.verifying || session.user.role === 'ADMIN')
-    return null;
+  if (session.status !== 'authenticated' || session.user.role === 'ADMIN') return null;
   const { id, role } = session.user;
   return (
     <OwnedNotificationInbox

@@ -59,6 +59,22 @@ describe('NotificationInbox', () => {
     };
   });
 
+  it('preserves the current inbox filter when focus rechecks the same session', async () => {
+    const user = { id: 'student-a', role: 'STUDENT' };
+    const view = render(<NotificationInbox />);
+    await screen.findByText('Lịch hẹn đã được tạo');
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Chỉ xem thông báo chưa đọc' }));
+    await screen.findByText('Lịch hẹn đã được tạo');
+
+    mockedApi.value = { services, session: { status: 'authenticated', user, verifying: true } };
+    view.rerender(<NotificationInbox />);
+    mockedApi.value = { services, session: { status: 'authenticated', user } };
+    view.rerender(<NotificationInbox />);
+
+    expect(screen.getByRole('checkbox', { name: 'Chỉ xem thông báo chưa đọc' })).toBeChecked();
+    expect(services.notificationPage).toHaveBeenCalledTimes(2);
+  });
+
   it.each([
     ['UTC', '17:00:30 22 thg 10, 2026', '17:45:45 22 thg 10, 2026'],
     ['Asia/Ho_Chi_Minh', '00:00:30 23 thg 10, 2026', '00:45:45 23 thg 10, 2026'],
