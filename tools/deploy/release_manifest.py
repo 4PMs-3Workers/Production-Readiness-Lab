@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ROOT = Path(__file__).resolve().parents[2]
 SCHEMA = "20261211_1200_faculty_routing"
+ROUTING_PREDECESSOR_SCHEMA = "20261127_1200_quota_acct_merge"
 PREDECESSOR_SCHEMA = "20261019_1200_proposal_replay"
 REVIEWED_PREDECESSOR_SCHEMAS = {
     PREDECESSOR_SCHEMA,
