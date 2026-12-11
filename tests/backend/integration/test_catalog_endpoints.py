@@ -2,6 +2,9 @@
 
 from uuid import UUID
 
+from sqlalchemy import select
+from tests.backend.integration.routing_fixtures import assign_test_routing
+
 from app.models import Purpose, StaffPurpose, User
 
 ORIGIN = {"Origin": "http://localhost:3000"}
@@ -80,6 +83,10 @@ async def seed_catalog(factory):
                 ),
             ]
         )
+        await db.flush()
+        students = (await db.scalars(select(User.id).where(User.role == "STUDENT"))).all()
+        pairs = (await db.execute(select(StaffPurpose.staff_id, StaffPurpose.purpose_id))).all()
+        await assign_test_routing(db, students=students, staff_purposes=pairs)
     return purpose_ids, staff_ids
 
 
@@ -136,7 +143,10 @@ async def test_staff_filter_and_name_id_tiebreak(auth_env):
         str(staff_ids["tie_second"]),
         str(staff_ids["zeta"]),
     ]
-    assert all(set(row) == {"id", "name"} for row in response.json()["items"])
+    assert all(
+        set(row) == {"id", "name", "faculty_id", "faculty_name", "major_id", "major_name"}
+        for row in response.json()["items"]
+    )
     assert response.headers["cache-control"] == "private, no-store"
 
 

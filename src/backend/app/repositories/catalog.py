@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import Purpose, StaffPurpose, User
 from app.schemas.catalog import PurposeQuery, StaffQuery
 from app.schemas.common import PaginationParams
+from app.services.routing_policy import AcademicRoute, matching_scopes
 
 
 async def find_active_purpose(db: AsyncSession, purpose_id: UUID) -> Purpose | None:
@@ -64,34 +65,14 @@ async def find_purpose_by_code(db: AsyncSession, code: str) -> Purpose | None:
 
 
 async def read_staff_page(
-    db: AsyncSession, query: StaffQuery
+    db: AsyncSession, query: StaffQuery, route: AcademicRoute
 ) -> tuple[tuple[tuple[UUID, str], ...], int]:
-    eligible = (
-        User.role == "STAFF",
-        User.is_active.is_(True),
-        StaffPurpose.purpose_id == query.purpose_id,
-        StaffPurpose.is_accepting.is_(True),
-    )
-    count_statement = (
-        select(func.count(User.id))
-        .select_from(User)
-        .join(StaffPurpose, StaffPurpose.staff_id == User.id)
-        .where(*eligible)
-    )
-    total = await db.scalar(count_statement)
-    total_count = int(total or 0)
+    statement = matching_scopes(route, query.purpose_id).with_only_columns(User.id, User.name)
+    total_count = int(await db.scalar(select(func.count()).select_from(statement.subquery())) or 0)
     offset = (query.page - 1) * query.page_size
     if offset >= total_count:
         return (), total_count
-    rows_statement = (
-        select(User.id, User.name)
-        .join(StaffPurpose, StaffPurpose.staff_id == User.id)
-        .where(*eligible)
-        .order_by(User.name.asc(), User.id.asc())
-        .offset(offset)
-        .limit(query.page_size)
+    rows = await db.execute(
+        statement.order_by(User.name.asc(), User.id.asc()).offset(offset).limit(query.page_size)
     )
-    rows = tuple(
-        (cast(UUID, user_id), name) for user_id, name in (await db.execute(rows_statement))
-    )
-    return rows, total_count
+    return tuple((cast(UUID, staff_id), name) for staff_id, name in rows), total_count

@@ -143,6 +143,11 @@ def _install_fake_repositories(monkeypatch, *, timezone: str = "Asia/Ho_Chi_Minh
     monkeypatch.setattr(availability, "read_student_appointments", read_empty)
     monkeypatch.setattr(service.catalog, "find_active_purpose", find_active_purpose)
     monkeypatch.setattr(service.catalog, "find_accepting_staff", find_accepting_staff)
+
+    async def eligible(*args, **kwargs):
+        return {"scope_id": "fixture"}
+
+    monkeypatch.setattr(service, "require_eligible", eligible)
     return student_id, staff_id, purpose_id, row
 
 

@@ -29,6 +29,7 @@ from app.services.availability_rules import (
     validate_booking_date,
     validate_policy,
 )
+from app.services.routing_policy import require_eligible
 
 
 async def get_availability(
@@ -72,6 +73,9 @@ async def get_availability(
             if eligible_staff is None:
                 raise catalog_error("NOT_FOUND")
 
+            await require_eligible(
+                db, student_id=student_id, staff_id=query.staff_id, purpose_id=query.purpose_id
+            )
             bounds = business_day_bounds(selected_date=query.date, zone=zone)
             windows = await availability.read_windows(db, query.date.isoweekday())
             unavailability = await availability.read_unavailability(

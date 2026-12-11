@@ -19,7 +19,7 @@ router = APIRouter(tags=["catalog"])
 @router.get(
     "/purposes",
     response_model=PageResponse[PurposeItem],
-    responses=catalog_responses(200, 401, 403, 404, 422, 500, 503),
+    responses=catalog_responses(200, 401, 403, 404, 409, 422, 500, 503),
 )
 async def purposes(
     request: Request,
@@ -35,7 +35,7 @@ async def purposes(
 @router.get(
     "/staff",
     response_model=PageResponse[StaffItem],
-    responses=catalog_responses(200, 401, 403, 404, 422, 500, 503),
+    responses=catalog_responses(200, 401, 403, 404, 409, 422, 500, 503),
 )
 async def staff(
     request: Request,
@@ -44,5 +44,7 @@ async def staff(
     _query_guard: Annotated[None, Depends(reject_duplicate_catalog_query)],
     db: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> PageResponse[StaffItem]:
-    del context, _query_guard
-    return await catalog_service.list_staff(db, query, settings=request.app.state.settings)
+    del _query_guard
+    return await catalog_service.list_staff(
+        db, query, student_id=context.user_id, settings=request.app.state.settings
+    )

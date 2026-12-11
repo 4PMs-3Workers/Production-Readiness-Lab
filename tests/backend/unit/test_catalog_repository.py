@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.repositories.catalog import read_purpose_page, read_staff_page
 from app.schemas.catalog import PurposeQuery, StaffQuery
+from app.services.routing_policy import AcademicRoute
 
 
 async def test_huge_purpose_page_returns_total_without_data_select():
@@ -31,7 +32,7 @@ async def test_huge_staff_page_returns_total_without_data_select():
     db.execute.return_value = []
     query = StaffQuery(purpose_id=uuid4(), page=10**18, page_size=100)
 
-    rows, total = await read_staff_page(db, query)
+    rows, total = await read_staff_page(db, query, AcademicRoute(uuid4(), "Science", uuid4(), "CS"))
 
     assert rows == ()
     assert total == 5

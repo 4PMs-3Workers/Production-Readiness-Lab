@@ -16,6 +16,10 @@ class PurposeItem(BaseModel):
 class StaffItem(BaseModel):
     id: UUID
     name: str
+    faculty_id: UUID
+    faculty_name: str
+    major_id: UUID
+    major_name: str
 
 
 class PurposeQuery(PaginationParams):
