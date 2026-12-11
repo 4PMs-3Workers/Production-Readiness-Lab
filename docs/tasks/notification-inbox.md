@@ -80,6 +80,22 @@ không đổi trạng thái lịch hay đề xuất.
 - Không có fallback fixture khi API thất bại. Nếu kết quả mark-read không rõ, UI báo chưa thể
   xác nhận và cho tải lại trạng thái.
 
+## Chuông và bàn giao giao diện dùng lại (#120 / #125)
+
+`NotificationBell` giữ adapter STUDENT/STAFF: đối chiếu ID/role, hủy request cũ khi đổi
+phiên, và tải tổng chưa đọc khi đổi route hoặc nhận invalidation. Sau khi đánh dấu đã đọc
+được API xác nhận trong scope phiên còn hiệu lực, invalidation chuông chạy cả khi inbox
+đã unmount; chỉ cập nhật state riêng của inbox mới cần điều kiện mounted. `ApiServices`
+hủy scope request khi logout, hết hạn hoặc đổi ID/role/session generation, nên response
+đọc cũ không làm mới chuông của phiên sau.
+
+`NotificationBellLink` là phần giao diện dùng lại, nhận `href`, `count` (số hoặc
+`'loading'` / `'error'`) và `isCurrent`. Component này không đọc session, gọi API hoặc
+chọn đường dẫn theo role. Nó giữ accessible name, trạng thái unknown, link dùng được
+khi lỗi và badge 0/1–99/99+. Phase 8 của #125 dùng lại component này sau khi có contract
+inbox ADMIN; adapter ADMIN phải tự kiểm tra chủ sở hữu/quyền, tải số chưa đọc cá nhân,
+quản lý invalidation và cung cấp đường dẫn hợp lệ. PR #153 không thêm route/API ADMIN.
+
 ## Kiểm chứng
 
 Kiểm thử schema/OpenAPI và service adapter chạy độc lập với MySQL. Acceptance transaction dùng

@@ -119,6 +119,54 @@ test('booking notification is private to its participants and read state survive
   await expect(page.getByText('Bạn chưa có thông báo nào.')).toBeVisible();
 });
 
+test('staff bell reconciles a confirmed read after navigation loads the earlier unread count', async ({
+  page,
+}) => {
+  await login(page, 'student');
+  await createBooking(page);
+  await logout(page);
+  await login(page, 'staff');
+  const bell = page.getByRole('banner').getByRole('link', { name: /^Thông báo,/ });
+  await expect(bell).toHaveAccessibleName('Thông báo, 1 chưa đọc');
+  await bell.click();
+
+  let releaseRead!: () => void;
+  const readGate = new Promise<void>((resolve) => (releaseRead = resolve));
+  let readHeld = false;
+  await page.route('**/api/v1/notifications/*/read', async (route) => {
+    readHeld = true;
+    await readGate;
+    await route.continue();
+  });
+  try {
+    await page.getByRole('button', { name: 'Đánh dấu đã đọc' }).click();
+    await expect.poll(() => readHeld).toBe(true);
+    const navigationCount = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return url.pathname === '/api/v1/notifications' && url.searchParams.get('page_size') === '1';
+    });
+    const menu = page.getByRole('button', { name: 'Mở menu điều hướng' });
+    if (await menu.isVisible()) await menu.click();
+    await page.getByRole('link', { name: 'Lịch được giao', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Lịch được giao' })).toBeVisible();
+    expect(await (await navigationCount).json()).toMatchObject({ total: 1 });
+    await expect(bell).toHaveAccessibleName('Thông báo, 1 chưa đọc');
+
+    // Delay dispatch only: the real API still owns the write and every response.
+    const confirmedRead = page.waitForResponse((response) =>
+      /\/api\/v1\/notifications\/[^/]+\/read$/.test(new URL(response.url()).pathname),
+    );
+    releaseRead();
+    expect((await confirmedRead).status()).toBe(200);
+    await expect(bell).toHaveAccessibleName('Thông báo, 0 chưa đọc');
+    await expect(bell).toHaveText('');
+    await bell.click();
+    await expect(page.getByText('Đã đọc', { exact: true })).toBeVisible();
+  } finally {
+    releaseRead();
+  }
+});
+
 test('cancellation appears in unread inbox and expired session clears private state', async ({
   page,
 }) => {

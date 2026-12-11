@@ -106,8 +106,9 @@ function OwnedNotificationInbox({
         expectedUserId,
         expectedRole: role,
       });
-      if (!mounted.current) return;
+      // The service cancels reads on session changes; the bell survives inbox navigation.
       refreshBell();
+      if (!mounted.current) return;
       if (!unreadOnly)
         setStoredState((current) => {
           if (current?.key !== requestKey || current.value.status !== 'success') return current;

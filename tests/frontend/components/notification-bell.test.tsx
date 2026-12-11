@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { NotificationBell } from '@/features/notifications/notification-bell';
+import { NotificationBellLink } from '@/features/notifications/notification-bell-link';
 import {
   NotificationRefreshProvider,
   useNotificationRefresh,
@@ -27,6 +28,20 @@ describe('NotificationBell', () => {
     api.session = { status: 'authenticated', user: { id: 'a', role: 'STUDENT' } };
     api.revision = 1;
     api.services.notificationPage.mockReset();
+  });
+
+  it('exposes the bell view for another inbox without coupling it to the personal API', () => {
+    api.session.status = 'anonymous';
+    const view = render(<NotificationBellLink href="/another-inbox" count="error" isCurrent />);
+    const link = screen.getByRole('link', { name: 'Thông báo, không tải được số chưa đọc' });
+    expect(link).toHaveAttribute('href', '/another-inbox');
+    expect(link).toHaveAttribute('aria-current', 'page');
+    expect(link).toHaveTextContent('?');
+
+    view.rerender(<NotificationBellLink href="/another-inbox" count={100} />);
+    expect(screen.getByRole('link', { name: 'Thông báo, 100 chưa đọc' })).toHaveTextContent('99+');
+    expect(link).not.toHaveAttribute('aria-current');
+    expect(api.services.notificationPage).not.toHaveBeenCalled();
   });
 
   it.each([
