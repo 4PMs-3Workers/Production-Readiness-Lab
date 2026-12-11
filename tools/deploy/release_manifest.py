@@ -14,10 +14,11 @@ from typing import Annotated, Literal, Self, TypeAlias, TypeVar
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ROOT = Path(__file__).resolve().parents[2]
-SCHEMA = "20261127_1200_quota_acct_merge"
+SCHEMA = "20261211_1200_faculty_routing"
 PREDECESSOR_SCHEMA = "20261019_1200_proposal_replay"
 REVIEWED_PREDECESSOR_SCHEMAS = {
     PREDECESSOR_SCHEMA,
+    "20261127_1200_quota_acct_merge",
     "20261113_1200_booking_quota",
     "20261114_1200_soft_delete",
 }
@@ -284,7 +285,7 @@ ACCOUNT_LIFECYCLE_TRANSITION = {
     ),
     "tools/deploy/compose.yaml": (
         "1f9c939fb1496429e6870000e1e2c4ccb2a5773a402984d70b1bfd27ca15833e",
-        "c80f638203edc844cac581a3b6ace78aa80eaa9cba35b19dcfc50ae2fac0a3e8",
+        "6d9d65166efbf06edf15360a2facdfeab5147b6884ee234d924261a729e65caf",
     ),
     "tools/deploy/nginx/route-map.conf": (
         "47b24ed0346691dbc949d958fe351f29af893727bbecdde172793358a83fd90c",
@@ -298,7 +299,7 @@ ADMIN_POLICY_TRANSITION = {
     ),
     "tools/deploy/compose.yaml": (
         "b47009b194b4be07186032126f4da0b78246b9f91905852602a61061d85869b9",
-        "c80f638203edc844cac581a3b6ace78aa80eaa9cba35b19dcfc50ae2fac0a3e8",
+        "6d9d65166efbf06edf15360a2facdfeab5147b6884ee234d924261a729e65caf",
     ),
 }
 

@@ -143,36 +143,36 @@ Issue #44: [Immutable application releases](docs/tasks/immutable-releases.md) m�
 candidate OCI, manifest có phiên bản, publish từ source đã review, consumer theo digest
 và retention. Deployment/stable promotion/rollback thuộc issue #45.
 
-| Tài liệu                                                                        | Nội dung                                                                           |
-| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| [Thiết kế hệ thống](docs/architecture/system-design.md)                         | Kiến trúc, luồng nghiệp vụ, bảo mật, observability, triển khai và phục hồi.        |
-| [Thiết kế cơ sở dữ liệu](docs/architecture/database-design.md)                  | Mô hình 11 bảng, ràng buộc, chỉ mục và xử lý giao dịch cạnh tranh.                 |
-| [Models cơ sở dữ liệu](docs/architecture/database-models.md)                    | Ánh xạ SQLAlchemy, chuyển đổi kiểu dữ liệu và hướng dẫn chạy kiểm tra.             |
-| [Task database models](docs/tasks/database-models.md)                           | Phạm vi triển khai, kiểm thử và bàn giao bộ models.                                |
-| [Catalog và availability](docs/tasks/catalog-availability.md)                   | Hợp đồng ba API đọc, cách gọi bằng session và bằng chứng/giới hạn nghiệm thu.      |
-| [Đặt lịch appointment](docs/tasks/appointment-booking.md)                       | API tạo lịch, xem chi tiết, idempotency và khôi phục khi mất phản hồi.             |
-| [Cấu hình đặt lịch cấp trường](docs/tasks/admin-booking-configuration.md)         | Admin cập nhật policy versioned, gồm hạn mức lịch đang chiếm chỗ.                  |
-| [Khả năng tiếp nhận của nhân viên](docs/tasks/staff-availability-management.md) | API nhu cầu tiếp nhận/khoảng không nhận, CSRF, khóa với booking và phục hồi retry. |
-| [Đề nghị đổi lịch](docs/tasks/appointment-change-proposals.md)                  | API staff/student, replay/precondition, migration và shared expiry transition.     |
-| [Giao diện đề xuất đổi lịch](docs/tasks/change-proposal-ui.md) | Issue #32: lịch sử/context, tạo/thay, quyết định, phục hồi reload và E2E thật. |
-| [Worker hết hạn đề nghị](docs/tasks/change-proposal-expiry-worker.md) | Lệnh chạy process riêng, heartbeat/backlog, shutdown và phục hồi sau crash. |
-| [Demo Docker Compose](#chạy-demo-đầy-đủ-bằng-docker-compose) | Dùng `.env` hiện có, build, migrate, seed opt-in, vận hành gateway và giữ volume. |
-| [Reproducible booking load lab](docs/tasks/reproducible-booking-load.md) | Issue #53: fixture schema riêng, tải gateway xác thực, SLI, invariant, report và cleanup an toàn. |
-| [Lịch sử và quản lý lịch hẹn](docs/tasks/student-appointment-management.md)     | API lịch sử, ngữ cảnh ngày đặt, hủy lịch và hành vi retry.                         |
-| [Task frontend bootstrap](docs/tasks/frontend-bootstrap.md)                     | Nền tảng, routes, các mốc triển khai, cài đặt và kiểm chứng.                       |
-| [Mock services và UI đặt lịch](docs/tasks/frontend-mock-services.md)            | Chi tiết fixtures, preset, clock và thao tác đặt lịch bằng dữ liệu demo.           |
-| [Đăng nhập demo và Home](docs/tasks/frontend-login.md)                          | Mốc 3: form đăng nhập, phiên trong bộ nhớ, Home và đăng xuất.                      |
-| [Booking wizard và state](docs/tasks/frontend-booking.md)                       | Mốc 4: reset draft, vòng đời request và kiểm thử các trạng thái đặt lịch.          |
-| [Kết quả và lịch đã đặt](docs/tasks/frontend-results.md)                        | Mốc 5: danh sách trong phiên, chi tiết từng lịch và thao tác bàn phím.             |
-| [Kiểm thử frontend và CI](docs/tasks/frontend-testing.md)                       | Mốc 6: ma trận hành vi, clean install, báo cáo E2E và chẩn đoán CI.                |
-| [Bàn giao và nghiệm thu frontend](docs/tasks/frontend-handoff.md)               | Mốc 7: acceptance criteria, cách review, ảnh và phụ thuộc tích hợp API.            |
-| [Tích hợp frontend API thật](docs/tasks/frontend-api-integration.md)            | Issue #20: session, đặt/hủy lịch, phục hồi reload và E2E MySQL thật.               |
-| [Hồ sơ sinh viên](docs/tasks/student-profile.md)                                | Trang hồ sơ riêng, API cá nhân và migration thông tin sinh viên.                   |
-| [Hồ sơ nhân viên](docs/tasks/staff-profile.md) | Issue #111: hồ sơ STAFF chỉ đọc từ phiên hiện tại, menu và bảo vệ đổi tài khoản. |
-| [Quản trị tài khoản](docs/tasks/admin-account-management.md) | API ADMIN, vô hiệu hóa và xóa mềm/khôi phục, session, audit, kiểm thử và benchmark lifecycle. |
-| [Mô tả thay đổi và review issue #20](docs/tasks/issue-20-change-description.md) | Phạm vi từng file, kiểm thử, bằng chứng và hướng dẫn triển khai trước commit.      |
-| [Coding convention](docs/other/CONVENTION.md)                                   | Quy ước tổ chức và viết mã frontend/backend.                                       |
-| [Git Flow](docs/other/GITFLOW.md)                                               | Vai trò các branch, Pull Request và quy trình release/hotfix.                      |
+| Tài liệu                                                                        | Nội dung                                                                                          |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| [Thiết kế hệ thống](docs/architecture/system-design.md)                         | Kiến trúc, luồng nghiệp vụ, bảo mật, observability, triển khai và phục hồi.                       |
+| [Thiết kế cơ sở dữ liệu](docs/architecture/database-design.md)                  | Mô hình 11 bảng, ràng buộc, chỉ mục và xử lý giao dịch cạnh tranh.                                |
+| [Models cơ sở dữ liệu](docs/architecture/database-models.md)                    | Ánh xạ SQLAlchemy, chuyển đổi kiểu dữ liệu và hướng dẫn chạy kiểm tra.                            |
+| [Task database models](docs/tasks/database-models.md)                           | Phạm vi triển khai, kiểm thử và bàn giao bộ models.                                               |
+| [Catalog và availability](docs/tasks/catalog-availability.md)                   | Hợp đồng ba API đọc, cách gọi bằng session và bằng chứng/giới hạn nghiệm thu.                     |
+| [Đặt lịch appointment](docs/tasks/appointment-booking.md)                       | API tạo lịch, xem chi tiết, idempotency và khôi phục khi mất phản hồi.                            |
+| [Cấu hình đặt lịch cấp trường](docs/tasks/admin-booking-configuration.md)       | Admin cập nhật policy versioned, gồm hạn mức lịch đang chiếm chỗ.                                 |
+| [Khả năng tiếp nhận của nhân viên](docs/tasks/staff-availability-management.md) | API nhu cầu tiếp nhận/khoảng không nhận, CSRF, khóa với booking và phục hồi retry.                |
+| [Đề nghị đổi lịch](docs/tasks/appointment-change-proposals.md)                  | API staff/student, replay/precondition, migration và shared expiry transition.                    |
+| [Giao diện đề xuất đổi lịch](docs/tasks/change-proposal-ui.md)                  | Issue #32: lịch sử/context, tạo/thay, quyết định, phục hồi reload và E2E thật.                    |
+| [Worker hết hạn đề nghị](docs/tasks/change-proposal-expiry-worker.md)           | Lệnh chạy process riêng, heartbeat/backlog, shutdown và phục hồi sau crash.                       |
+| [Demo Docker Compose](#chạy-demo-đầy-đủ-bằng-docker-compose)                    | Dùng `.env` hiện có, build, migrate, seed opt-in, vận hành gateway và giữ volume.                 |
+| [Reproducible booking load lab](docs/tasks/reproducible-booking-load.md)        | Issue #53: fixture schema riêng, tải gateway xác thực, SLI, invariant, report và cleanup an toàn. |
+| [Lịch sử và quản lý lịch hẹn](docs/tasks/student-appointment-management.md)     | API lịch sử, ngữ cảnh ngày đặt, hủy lịch và hành vi retry.                                        |
+| [Task frontend bootstrap](docs/tasks/frontend-bootstrap.md)                     | Nền tảng, routes, các mốc triển khai, cài đặt và kiểm chứng.                                      |
+| [Mock services và UI đặt lịch](docs/tasks/frontend-mock-services.md)            | Chi tiết fixtures, preset, clock và thao tác đặt lịch bằng dữ liệu demo.                          |
+| [Đăng nhập demo và Home](docs/tasks/frontend-login.md)                          | Mốc 3: form đăng nhập, phiên trong bộ nhớ, Home và đăng xuất.                                     |
+| [Booking wizard và state](docs/tasks/frontend-booking.md)                       | Mốc 4: reset draft, vòng đời request và kiểm thử các trạng thái đặt lịch.                         |
+| [Kết quả và lịch đã đặt](docs/tasks/frontend-results.md)                        | Mốc 5: danh sách trong phiên, chi tiết từng lịch và thao tác bàn phím.                            |
+| [Kiểm thử frontend và CI](docs/tasks/frontend-testing.md)                       | Mốc 6: ma trận hành vi, clean install, báo cáo E2E và chẩn đoán CI.                               |
+| [Bàn giao và nghiệm thu frontend](docs/tasks/frontend-handoff.md)               | Mốc 7: acceptance criteria, cách review, ảnh và phụ thuộc tích hợp API.                           |
+| [Tích hợp frontend API thật](docs/tasks/frontend-api-integration.md)            | Issue #20: session, đặt/hủy lịch, phục hồi reload và E2E MySQL thật.                              |
+| [Hồ sơ sinh viên](docs/tasks/student-profile.md)                                | Trang hồ sơ riêng, API cá nhân và migration thông tin sinh viên.                                  |
+| [Hồ sơ nhân viên](docs/tasks/staff-profile.md)                                  | Issue #111: hồ sơ STAFF chỉ đọc từ phiên hiện tại, menu và bảo vệ đổi tài khoản.                  |
+| [Quản trị tài khoản](docs/tasks/admin-account-management.md)                    | API ADMIN, vô hiệu hóa và xóa mềm/khôi phục, session, audit, kiểm thử và benchmark lifecycle.     |
+| [Mô tả thay đổi và review issue #20](docs/tasks/issue-20-change-description.md) | Phạm vi từng file, kiểm thử, bằng chứng và hướng dẫn triển khai trước commit.                     |
+| [Coding convention](docs/other/CONVENTION.md)                                   | Quy ước tổ chức và viết mã frontend/backend.                                                      |
+| [Git Flow](docs/other/GITFLOW.md)                                               | Vai trò các branch, Pull Request và quy trình release/hotfix.                                     |
 
 ## Phát triển và kiểm thử
 
@@ -287,14 +287,14 @@ không hỏi database; `/health/ready` kiểm tra `SELECT 1` và phiên bản tr
 Chạy migration theo `docs/tasks/database-migrations.md` trước khi mong readiness trả 200.
 <!-- current-schema-revision:start -->
 
-Release hiện tại chấp nhận schema revision `20261127_1200_quota_acct_merge` theo `.env.example`.
+Release hiện tại chấp nhận schema revision `20261211_1200_faculty_routing` theo `.env.example`.
 `/health/ready` chỉ trả 200 khi database có đúng một revision và revision đó nằm trong
 `ACCEPTED_SCHEMA_REVISIONS`. Chỉ liệt kê nhiều revision khi đã xác nhận release tương thích với tất cả.
 <!-- current-schema-revision:end -->
 
 **Lịch sử:** schema ban đầu là `a1b2c3d4e5f6`. Các revision `20261016_1200_audit_reqid128`,
 `20261017_2350_student_profile` và `20261019_1200_proposal_replay` là các mốc lịch sử
-trước migration hiện tại `20261127_1200_quota_acct_merge`; không dùng các revision cũ này cho release hiện tại.
+trước migration hiện tại `20261211_1200_faculty_routing`; không dùng các revision cũ này cho release hiện tại.
 
 Ba API đọc catalog/availability mới là `GET /api/v1/purposes`,
 `GET /api/v1/staff?purpose_id=...` và
@@ -421,18 +421,18 @@ PY
 | `COOKIE_SECURE`                     | `true`              | Demo/production bắt buộc HTTPS và Secure; local HTTP đặt false.                                                       |
 | `COOKIE_SAMESITE`                   | `lax`               | Chỉ `lax` cho session authentication.                                                                                 |
 | `COOKIE_DOMAIN`                     | Không đặt           | Bắt buộc host-only; không đặt domain cho auth cookies.                                                                |
-| `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`   | `5`, `5`            | Số kết nối cơ bản >0 và kết nối vượt mức >=0 trên mỗi API/worker process. |
+| `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`   | `5`, `5`            | Số kết nối cơ bản >0 và kết nối vượt mức >=0 trên mỗi API/worker process.                                             |
 | `DB_CONNECT_TIMEOUT_SECONDS`        | `1` giây            | Timeout kết nối hữu hạn, >0.                                                                                          |
 | `DB_POOL_TIMEOUT_SECONDS`           | `0.5` giây          | Timeout chờ pool hữu hạn, >0.                                                                                         |
-| `DB_QUERY_TIMEOUT_SECONDS`          | `1` giây            | Timeout truy vấn/transaction attempt hữu hạn >0 của API và worker. |
-| `DB_LOCK_TIMEOUT_SECONDS`           | `0.5` giây          | Timeout từng bước lấy khóa; API và worker dùng cùng protocol. |
-| `REQUEST_TIMEOUT_SECONDS`           | `3` giây            | Ngân sách nghiệp vụ API/candidate worker hữu hạn >0, gồm bounded retries và cleanup. |
+| `DB_QUERY_TIMEOUT_SECONDS`          | `1` giây            | Timeout truy vấn/transaction attempt hữu hạn >0 của API và worker.                                                    |
+| `DB_LOCK_TIMEOUT_SECONDS`           | `0.5` giây          | Timeout từng bước lấy khóa; API và worker dùng cùng protocol.                                                         |
+| `REQUEST_TIMEOUT_SECONDS`           | `3` giây            | Ngân sách nghiệp vụ API/candidate worker hữu hạn >0, gồm bounded retries và cleanup.                                  |
 | `READINESS_TIMEOUT_SECONDS`         | `2` giây            | Deadline hữu hạn, >0 cho toàn bộ readiness, gồm chờ pool, kết nối và cả hai query.                                    |
-| `MAX_DEADLOCK_RETRIES`              | `2`                 | Số lần retry transaction đã abort, >=0, trong deadline còn lại. |
-| `WORKER_POLL_INTERVAL_SECONDS`      | `5` giây            | Khoảng chờ giữa các lượt quét thành công, hữu hạn >0. |
-| `WORKER_BATCH_SIZE`                 | `100`               | Số ứng viên tối đa/lượt, số nguyên 1–1000. |
-| `WORKER_GRACE_SECONDS`              | `30` giây           | Tổng ngân sách dừng/cleanup >0; không cộng vào hạn proposal. |
-| `WORKER_HEARTBEAT_INTERVAL_SECONDS` | `15` giây           | Chu kỳ heartbeat độc lập với truy vấn database, hữu hạn >0. |
+| `MAX_DEADLOCK_RETRIES`              | `2`                 | Số lần retry transaction đã abort, >=0, trong deadline còn lại.                                                       |
+| `WORKER_POLL_INTERVAL_SECONDS`      | `5` giây            | Khoảng chờ giữa các lượt quét thành công, hữu hạn >0.                                                                 |
+| `WORKER_BATCH_SIZE`                 | `100`               | Số ứng viên tối đa/lượt, số nguyên 1–1000.                                                                            |
+| `WORKER_GRACE_SECONDS`              | `30` giây           | Tổng ngân sách dừng/cleanup >0; không cộng vào hạn proposal.                                                          |
+| `WORKER_HEARTBEAT_INTERVAL_SECONDS` | `15` giây           | Chu kỳ heartbeat độc lập với truy vấn database, hữu hạn >0.                                                           |
 | `ACCEPTED_SCHEMA_REVISIONS`         | Bắt buộc            | Danh sách Alembic revision không rỗng, cách nhau bằng dấu phẩy.                                                       |
 | `TRUSTED_GATEWAY_CIDRS`             | Rỗng                | Danh sách CIDR của **peer mạng trực tiếp**, cách nhau bằng dấu phẩy; rỗng nghĩa là không tin incoming `X-Request-ID`. |
 

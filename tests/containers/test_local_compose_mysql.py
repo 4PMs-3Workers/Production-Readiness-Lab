@@ -151,7 +151,7 @@ def test_single_env_migration_grants_seed_booking_and_database_persistence(tmp_p
         compose("--profile", "operations", "run", "--rm", "-T", "migrate")
         compose("exec", "-T", "mysql", "bash", "/opt/prl/apply-grants.sh")
         compose("--profile", "seed", "run", "--rm", "-T", "seed")
-        assert sql("SELECT version_num FROM alembic_version;") == "20261127_1200_quota_acct_merge"
+        assert sql("SELECT version_num FROM alembic_version;") == "20261211_1200_faculty_routing"
         assert sql("SELECT COUNT(*) FROM users;") == "42"
         compose("up", "-d", "--wait", "api", "worker")
         receipt = json.loads(

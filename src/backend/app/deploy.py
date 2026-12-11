@@ -24,7 +24,7 @@ async def check_schema() -> None:
             await resources.check_compatibility(settings)
 
 
-SOFT_DELETE_SCHEMA = "20261127_1200_quota_acct_merge"
+SOFT_DELETE_SCHEMA = "20261211_1200_faculty_routing"
 SOFT_DELETE_PREDECESSOR = "20261019_1200_proposal_replay"
 
 
@@ -42,7 +42,7 @@ async def migrate(*, rollback_soft_delete: bool = False) -> None:
                         command.upgrade(config, "head")
                         return
                     current = MigrationContext.configure(sync_connection).get_current_revision()
-                    if current != SOFT_DELETE_SCHEMA:
+                    if current not in {SOFT_DELETE_SCHEMA, "20261127_1200_quota_acct_merge"}:
                         raise RuntimeError("Unexpected schema for soft-delete rollback")
                     if sync_connection.scalar(
                         text(

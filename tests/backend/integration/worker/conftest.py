@@ -65,6 +65,6 @@ async def worker_env(mysql_engine, policy_settings):
         db.add(StaffPurpose(staff_id=staff_id, purpose_id=purpose_id))
     # Correctness tests use the shared SQL budgets; deadline tests set their own limits.
     settings = policy_settings.model_copy(
-        update={"accepted_schema_revisions_raw": "20261127_1200_quota_acct_merge"}
+        update={"accepted_schema_revisions_raw": "20261211_1200_faculty_routing"}
     )
     return WorkerEnv(mysql_engine, factory, settings, student_id, staff_id, purpose_id, now, start)

@@ -8,7 +8,7 @@ application startup and the operational backup/restore/drill platforms. Neither 
 calls reset. No shared or production database was reset to deliver this issue.
 
 Run from a reviewed repository checkout with the pinned backend dependencies installed,
-including `pip install -e .`. The schema pin is `20261127_1200_quota_acct_merge` and the
+including `pip install -e .`. The schema pin is `20261211_1200_faculty_routing` and the
 scenario component is `core/core-v1`. Existing ordinary `prl`, test, load, recovery and
 system schemas are ineligible. No all-server reset, wildcard target or legacy adoption exists.
 
