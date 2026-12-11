@@ -415,6 +415,15 @@ class RolloutController:
                     return committed
                 assert self.state is not None and self.state.operation is not None
                 phase = self.state.operation.phase
+                if (
+                    phase == "smoke"
+                    and isinstance(error, RolloutError)
+                    and error.reason == "routing-preparation-required"
+                ):
+                    # Retain the candidate and original stable pointer while an
+                    # ADMIN prepares reviewed routing through the normal API.
+                    # --resume must still perform the complete business smoke.
+                    return self._failed(error)
                 if state.stable is not None and (
                     phase in {"rollout", "readiness", "smoke"}
                     or phase == "migration"
