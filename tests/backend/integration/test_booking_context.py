@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import httpx
 import pytest
 from sqlalchemy import delete
+from tests.backend.integration.login_setup import sign_in_for_setup
 
 from app.dependencies.clock import get_clock
 from app.models import ServiceHour, ServiceSetting, User
@@ -15,25 +16,11 @@ PATH = "/api/v1/booking-context"
 
 
 async def sign_in(env):
-    original = env.app.state.settings
-    try:
-        # Login is a real-SQL prerequisite, not this module's timeout operation.
-        env.app.state.settings = original.model_copy(
-            update={
-                "db_query_timeout_seconds": 10.0,
-                "db_lock_timeout_seconds": 5.0,
-                "request_timeout_seconds": 20.0,
-            }
-        )
-        response = await env.client.post(
-            "/api/v1/auth/login",
-            json={"email": "student@example.invalid", "password": "  Good-password!  "},
-            headers={"Origin": "http://localhost:3000"},
-        )
-        assert response.status_code == 200, response.text
-    finally:
-        # Restore the exact settings before booking-context/deadline assertions.
-        env.app.state.settings = original
+    await sign_in_for_setup(
+        env.app,
+        env.client,
+        {"email": "student@example.invalid", "password": "  Good-password!  "},
+    )
 
 
 async def test_context_preserves_deadlines_after_slow_login_setup(availability_env, monkeypatch):

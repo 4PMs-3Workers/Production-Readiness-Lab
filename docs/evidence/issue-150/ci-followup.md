@@ -48,7 +48,8 @@ includes the new slow-login/restored-settings case, booking-context request/quer
 deadlines and independent authentication lock/query/request safety cases. The
 owned fixture was removed after verification.
 
-Runnable input Git blobs (line endings normalized by Git, not working-tree hashes):
+Runnable input Git blobs for that earlier context/profile verification (line
+endings normalized by Git, not working-tree hashes; later extraction is below):
 
 - `tests/backend/integration/test_booking_context.py`:
   `e1ed33a6a9ab31039fe45d548feace1e94b31612`.
@@ -153,3 +154,41 @@ counts. Release manifest/trust/controller/CLI checks passed **89 tests**,
 and full integrated Pyright analyzed **577 files**, zero errors/warnings. These
 checks do not establish a candidate freeze, published digest, independent target
 acceptance, seven-day SLO or GO signature.
+
+## Availability login prerequisites — 12 December 2026
+
+On head `01a2933007323909b7a1d0ff1efa1c8866f59e88`,
+[backend attempt 1](https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48990024609/attempts/1)
+failed two availability cases before their intended checks: the expired-session
+case's login returned 503 rather than 200; the ineligible-purpose case continued
+after an unchecked login 503 and received 401 rather than 404. The latter login
+took 1.1333 seconds with a one-second query budget. The PR backend passed 3,309
+cases and failed these two; the same-head push passed 3,311, and the other eight
+workflows succeeded. The aggregate correctly rejected backend failure on the
+matching `b55495c` / `2995c32` base/merge; this was not a freshness refusal.
+
+A private real-SQL probe delayed only the login identity read by 1.15 seconds.
+The unchanged cases reproduced both exact assertions (**two failed**). With the
+corrected prerequisite, both passed under that same delay (**two passed**).
+
+The [shared setup helper](../../../tests/backend/integration/login_setup.py)
+temporarily selects the existing correctness Settings for login alone, requires
+HTTP 200 before proceeding and restores the **exact original Settings object in
+`finally`**, including when login fails. Availability's student and separate-client
+logins opt into it explicitly; booking-context reuses it rather than duplicating
+the helper. The middleware configuration and independent auth helpers/defaults
+are unchanged. The target GET, role/session rejection, private headers, query
+and request-deadline assertions still run under their original budgets.
+
+Three real-MySQL regressions verify slow query setup (1.15 s), slow account-lock
+setup (0.65 s) and failed-login restoration/fail-fast behavior. They require the
+original HTTP/query/lock settings (3/1/0.5 s) after setup, a real session and the
+unchanged availability result. The full availability endpoint/service/context
+family passed **83 tests**; the independent auth failure/HTTP/endpoint/concurrency
+family passed **64 tests**, both zero skips on owned MySQL 8.4.11. Another **eight**
+focused export/pool-recovery/private-read/context cases passed after checking the
+existing callers and preserving the context wrapper's return contract. These
+groups and the two probe cases overlap and are not extra unique tests. Black/Ruff passed;
+full Pyright analyzed **578 files**, zero errors/warnings. Raw diagnostics and
+fixture inputs remain private. These results are author-run correctness/safety
+checks and do not supply operational GO or a seven-day SLO campaign.
