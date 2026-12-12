@@ -81,3 +81,44 @@ mandatory suites. `Immutable candidate verified` is a separate required producer
 context. Failed old-head attempts are not latest-head proof. These test changes
 do not supply final artifact publication, operator acceptance, SLO measurement
 or any unsigned GO decision in [decision.json](decision.json).
+
+## Booking race correctness budgets — 12 December 2026
+
+On preparation head `5edc3bc22b25b9957500b4d59e9f62c6082873c4`,
+[backend attempt 1](https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48972771374/attempts/1)
+failed `test_same_student_overlapping_requests_with_different_staff_conflict`:
+the responses were `[201, 503]`, rather than `[201, 409]`, with the 503 request
+logged at 0.5523 seconds. The other 3,262 cases passed. The aggregate correctly
+rejected the failed backend; its source/parent and NFR checks matched the current
+H/B/M. All eight other workflows for this head succeeded.
+
+That unmarked correctness race was using the production 0.5-second lock budget.
+A legal lock timeout does not establish broken overlap serialization. A private
+real-MySQL probe waited for the competing student-lock attempt, then held the
+winner's acquired account locks for 0.65 seconds. The unchanged test reproduced
+the exact `[201, 503]` failure (**one failed**). This controlled experiment
+demonstrates the test-budget mismatch; it is not a trace of the original CI's
+precise scheduling or a deployed performance result.
+
+The [concurrency cases](../../../tests/backend/integration/test_booking_concurrency.py)
+now select the existing `booking_stress` fixture path for both two-client overlap
+and same-key replay, alongside the already marked four/fifty-client races. Each
+race asserts that both application state and captured private-API middleware use
+the existing bounded correctness budgets: HTTP 20 s, query 10 s and lock 5 s,
+selected before middleware construction. No fixture values, production settings,
+retry policy or CI gates change. Sequential cases keep their default budgets.
+
+The same 0.65-second probe then passed both overlap and replay (**two passed**),
+retaining exact status/error/receipt assertions and the fresh-session one-lifecycle
+bundle checks: one appointment, one booking audit, two correctly owned notices.
+No 503 is accepted as a conflict and no failed request is retried by the test.
+
+The full concurrency, [booking timeout](../../../tests/backend/integration/test_booking_timeouts.py),
+booking failure/rollback and authentication failure family passed **43 tests**,
+zero skips, on isolated MySQL 8.4.11. This includes the unchanged short-budget
+lock/query/request abort and cleanup checks; authentication still verifies the
+production 0.5-second lock budget. The two probe cases overlap with this family
+and are not additional unique tests. Only owned fixtures were cleaned up.
+Black, Ruff, TOML parsing and full Pyright (567 files, zero errors/warnings) passed.
+The controlled probe and raw logs stay private; these remain author-run checks,
+not independent final-candidate, SLO or accountable GO evidence.

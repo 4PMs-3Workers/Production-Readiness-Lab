@@ -104,6 +104,8 @@ def _payload(env, starts_at, *, staff_id=None):
 def _assert_bounded_stress_budget_wired_before_middleware(env):
     """Check FastAPI captured the stress deadline before building its middleware stack."""
     assert env.app.state.settings.request_timeout_seconds == 20.0
+    assert env.app.state.settings.db_query_timeout_seconds == 10.0
+    assert env.app.state.settings.db_lock_timeout_seconds == 5.0
     private_api_middleware = next(
         middleware
         for middleware in env.app.user_middleware
@@ -252,6 +254,7 @@ async def test_fifty_sessions_for_one_student_serialize_quota_at_three(booking_e
 @pytest.mark.booking_stress
 async def test_concurrent_distinct_slots_cannot_exceed_default_quota(booking_env):
     env, _, starts_at = booking_env
+    _assert_bounded_stress_budget_wired_before_middleware(env)
     clients = await _clients(booking_env, [env.student_id] * 4)
     barrier = asyncio.Barrier(4)
 
@@ -283,8 +286,11 @@ async def test_concurrent_distinct_slots_cannot_exceed_default_quota(booking_env
         await _close_clients(clients)
 
 
+@pytest.mark.booking_stress
 async def test_same_student_overlapping_requests_with_different_staff_conflict(booking_env):
     env, _, starts_at = booking_env
+    # Assert committed overlap serialization, independently of production lock deadlines.
+    _assert_bounded_stress_budget_wired_before_middleware(env)
     clients = await _clients(booking_env, [env.student_id, env.student_id])
     barrier = asyncio.Barrier(2)
     staff_ids = (env.staff_id, env.other_staff_id)
@@ -393,8 +399,10 @@ async def test_slot_booked_by_another_student_after_preview_is_rejected(booking_
         await _close_clients(clients)
 
 
+@pytest.mark.booking_stress
 async def test_concurrent_same_key_replays_one_immutable_receipt(booking_env):
     env, _, starts_at = booking_env
+    _assert_bounded_stress_budget_wired_before_middleware(env)
     clients = await _clients(booking_env, [env.student_id, env.student_id])
     barrier = asyncio.Barrier(2)
     payload = _payload(env, starts_at)
