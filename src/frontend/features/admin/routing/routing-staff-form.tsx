@@ -5,6 +5,9 @@ import type { ScopeInput, StaffRoutingProfile } from '@/services/routing-contrac
 import { useRoutingWorkspace } from './routing-workspace';
 import styles from '../admin-configuration.module.css';
 
+const MAX_MEMBERSHIPS = 50;
+const MAX_SCOPES = 200;
+
 export function StaffRoutingForm({ profile }: { profile: StaffRoutingProfile }) {
   const w = useRoutingWorkspace();
   const [members, setMembers] = useState(
@@ -22,6 +25,8 @@ export function StaffRoutingForm({ profile }: { profile: StaffRoutingProfile }) 
   const [major, setMajor] = useState('');
   const [purpose, setPurpose] = useState('');
   const [error, setError] = useState('');
+  const activeScopes = scopes.filter((scope) => scope.is_active);
+  const exceedsLimits = members.size > MAX_MEMBERSHIPS || activeScopes.length > MAX_SCOPES;
   function membership(id: string, checked: boolean) {
     setMembers((current) => {
       const next = new Set(current);
@@ -51,22 +56,18 @@ export function StaffRoutingForm({ profile }: { profile: StaffRoutingProfile }) 
     );
     setError('');
   }
-  const membershipIds = new Set([
-    ...profile.memberships.map((m) => m.faculty_id),
-    ...members,
-    ...scopes.map((s) => s.faculty_id),
-  ]);
   return (
     <form
       onSubmit={(event) => {
         event.preventDefault();
+        if (w.locked || exceedsLimits) return;
         void w.save('staff', profile.user_id, {
           expected_revision: profile.revision,
-          memberships: [...membershipIds].map((faculty_id) => ({
+          memberships: [...members].map((faculty_id) => ({
             faculty_id,
-            is_active: members.has(faculty_id),
+            is_active: true,
           })),
-          scopes,
+          scopes: activeScopes,
         });
       }}
     >
@@ -134,7 +135,7 @@ export function StaffRoutingForm({ profile }: { profile: StaffRoutingProfile }) 
         </label>
         <button
           type="button"
-          disabled={!members.has(faculty) || scopes.length >= 200}
+          disabled={!members.has(faculty) || activeScopes.length >= MAX_SCOPES}
           onClick={add}
         >
           Thêm phạm vi
@@ -157,7 +158,11 @@ export function StaffRoutingForm({ profile }: { profile: StaffRoutingProfile }) 
               <input
                 type="checkbox"
                 checked={scope.is_active}
-                disabled={w.locked || !members.has(scope.faculty_id)}
+                disabled={
+                  w.locked ||
+                  !members.has(scope.faculty_id) ||
+                  (!scope.is_active && activeScopes.length >= MAX_SCOPES)
+                }
                 onChange={(e) =>
                   setScopes((rows) =>
                     rows.map((s, i) => (i === index ? { ...s, is_active: e.target.checked } : s)),
@@ -179,11 +184,7 @@ export function StaffRoutingForm({ profile }: { profile: StaffRoutingProfile }) 
         cổng của mình.
       </p>
       <div className={styles.actions}>
-        <button
-          type="submit"
-          className={styles.primary}
-          disabled={w.locked || membershipIds.size > 50}
-        >
+        <button type="submit" className={styles.primary} disabled={w.locked || exceedsLimits}>
           Lưu phân công nhân viên
         </button>
       </div>
