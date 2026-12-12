@@ -1,6 +1,6 @@
 # Thiết kế hệ thống — Production Readiness Lab
 
-**Phiên bản:** 1.3 · **Ngày cập nhật:** 13/10/2026 · **Phạm vi:** Kiến trúc MVP và môi trường vận hành lab.
+**Phiên bản:** 1.4 · **Ngày cập nhật:** 11/12/2026 · **Phạm vi:** Kiến trúc MVP và môi trường vận hành lab.
 
 ## Mục lục
 
@@ -14,6 +14,7 @@
 8. Môi trường vận hành và giám sát
 9. Phát hành và phục hồi
 10. Kiểm chứng và quản lý cấu hình
+11. Routing khoa và chuyên môn đã duyệt (BIZ-03)
 
 ## 1. Tổng quan hệ thống
 
@@ -314,7 +315,7 @@ Thông báo được tải khi mở trang và làm mới sau thao tác; người
 
 ## 6. Dữ liệu, thời gian và nhất quán
 
-Mô hình dữ liệu gồm 11 bảng. Quyền ghi qua service và các constraint database cùng bảo vệ tính nhất quán.
+Mô hình dữ liệu gồm 17 bảng. Quyền ghi qua service và các constraint database cùng bảo vệ tính nhất quán.
 
 | Nhóm dữ liệu | Bảng và quan hệ chính |
 |---|---|
@@ -323,6 +324,7 @@ Mô hình dữ liệu gồm 11 bảng. Quyền ghi qua service và các constrai
 | Khả dụng | `service_settings` có một dòng cấu hình chung; `service_hours` lưu giờ phục vụ theo thứ; `staff_unavailability` lưu khoảng nhân viên không nhận. |
 | Lịch hẹn | `appointments` tham chiếu sinh viên và cặp nhân viên–nhu cầu; `change_proposals` lưu từng đề nghị và hạn phản hồi. |
 | Lịch sử | `notifications` tham chiếu người nhận/lịch; `audit_events` lưu người thao tác, đối tượng và metadata đã lọc dữ liệu nhạy cảm. |
+| Routing khoa/chuyên môn | `faculties`, `majors`, `student_academic_profiles`, `staff_faculties`, `staff_scopes` và `routing_settings` quản lý danh mục, phân công và revision. |
 
 ### 6.1. Quy tắc xuyên suốt
 
@@ -737,3 +739,28 @@ Giá trị theo môi trường được ghi vào cấu hình triển khai và b�
 | Smoke test | Kiểm tra nhanh các luồng chính sau triển khai hoặc phục hồi. |
 | Image digest | Mã định danh bất biến của image được dùng trong một release. |
 | RPO / RTO | Mục tiêu về lượng dữ liệu có thể mất, đo bằng thời gian / thời gian khôi phục dịch vụ. |
+
+## 11. Routing khoa và chuyên môn đã duyệt (BIZ-03)
+
+Backend lấy hồ sơ chuẩn hóa từ STUDENT đã xác thực, rồi dùng một policy chung cho
+catalog, slots, booking và tạo/chấp nhận đề xuất. Điều kiện là khoa/ngành khớp scope
+ADMIN đã cấp, membership/catalog/account/purpose hoạt động và STAFF đang tiếp nhận.
+GENERAL_ADVICE/OTHER cũng cần scope; không có fallback toàn trường hoặc khác khoa.
+Thiếu hồ sơ và không có nhân viên phù hợp là hai trạng thái UI/API riêng biệt.
+
+ADMIN quản lý ID khoa/ngành, membership nhiều khoa và scope theo purpose qua API
+có revision. Role/session/CSRF được kiểm tra lại bên trong transaction. Catalog DTO
+sinh viên không trả email staff; hồ sơ staff chỉ đọc phân công của chính tài khoản.
+Thông tin khoa/ngành văn bản cũ không cấp quyền; API mới dùng ID đã xác minh.
+
+Khóa `service_settings` chia sẻ của booking/proposal và độc quyền của Admin routing
+là fence chung, sau đó khóa user theo UUID và appointment/proposal như hiện tại.
+Không tăng deadline hay bỏ quota/overlap/idempotency để thêm policy. Lịch cũ giữ
+nguyên người, trạng thái, duration và snapshot gốc; scope bị thu hồi chặn quyết định
+mới, không tự hủy/chuyển lịch hoặc tự xử lý pending proposal. Deadline/expiry và
+cancellation/outcome vẫn theo hợp đồng cũ.
+
+[Đặc tả, contract và backfill](../tasks/faculty-specialty-routing.md),
+[demo routing tùy chọn](../tasks/demo-routing.md) và bằng chứng acceptance issue #124
+mô tả các biên kiểm chứng. BIZ-04 dùng kết quả eligibility từ authenticated profile,
+không được tin khoa/ngành do client gửi hoặc tự giữ chỗ qua một support request.

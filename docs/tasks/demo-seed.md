@@ -13,7 +13,7 @@ Prepared on 19 October 2026 from `develop` at `f5fed91`.
 Migration PR [#9](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/9)
 and authentication PR [#12](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/12)
 were merged into `develop`; their backend CI checks passed before implementation began.
-The loader requires the exact reviewed Alembic head `20261127_1200_quota_acct_merge`,
+The loader requires the exact reviewed Alembic head `20261211_1200_faculty_routing`,
 which includes the initial schema, profile/proposal, account lifecycle and quota migrations.
 Changing this allowlist requires schema compatibility review.
 
@@ -53,78 +53,78 @@ Current source identities, sanitized results and desktop/mobile captures are in
 All addresses below are complete login emails. All accounts start with `is_active=true`.
 The JSON is the canonical list; this manifest contains no credentials.
 
-| Name | Email | Role |
-|---|---|---|
-| Nguyễn Minh Khuê | khue.nguyen@demo.example.invalid | ADMIN |
-| Trần Quốc Bảo | bao.tran@demo.example.invalid | ADMIN |
-| Lê Thu Hà | ha.le@demo.example.invalid | STAFF |
-| Phạm Đức Huy | huy.pham@demo.example.invalid | STAFF |
-| Võ Ngọc Lan | lan.vo@demo.example.invalid | STAFF |
-| Đặng Hoàng Nam | nam.dang@demo.example.invalid | STAFF |
-| Bùi Thanh Trúc | truc.bui@demo.example.invalid | STAFF |
-| Hoàng Gia Khánh | khanh.hoang@demo.example.invalid | STAFF |
-| Đỗ Mai Anh | anh.do@demo.example.invalid | STAFF |
-| Dương Tuấn Kiệt | kiet.duong@demo.example.invalid | STAFF |
-| Hồ Bích Ngọc | ngoc.ho@demo.example.invalid | STAFF |
-| Ngô Hải Đăng | dang.ngo@demo.example.invalid | STAFF |
-| Nguyễn An Nhiên | nhien.nguyen@demo.example.invalid | STUDENT |
-| Trần Khánh Linh | linh.tran@demo.example.invalid | STUDENT |
-| Lê Nhật Minh | minh.le@demo.example.invalid | STUDENT |
-| Phạm Thảo Vy | vy.pham@demo.example.invalid | STUDENT |
-| Võ Quang Hưng | hung.vo@demo.example.invalid | STUDENT |
-| Đặng Phương Chi | chi.dang@demo.example.invalid | STUDENT |
-| Bùi Hữu Phước | phuoc.bui@demo.example.invalid | STUDENT |
-| Hoàng Yến Nhi | nhi.hoang@demo.example.invalid | STUDENT |
-| Đỗ Thành Đạt | dat.do@demo.example.invalid | STUDENT |
-| Dương Diệu Hương | huong.duong@demo.example.invalid | STUDENT |
-| Hồ Thiên Ân | an.ho@demo.example.invalid | STUDENT |
-| Ngô Trọng Nghĩa | nghia.ngo@demo.example.invalid | STUDENT |
-| Đinh Hà My | my.dinh@demo.example.invalid | STUDENT |
-| Vũ Đức Long | long.vu@demo.example.invalid | STUDENT |
-| Mai Tú Uyên | uyen.mai@demo.example.invalid | STUDENT |
-| Lý Hoài An | an.ly@demo.example.invalid | STUDENT |
-| Phan Minh Quân | quan.phan@demo.example.invalid | STUDENT |
-| Trịnh Ngọc Diệp | diep.trinh@demo.example.invalid | STUDENT |
-| Tạ Anh Dũng | dung.ta@demo.example.invalid | STUDENT |
-| Cao Thuỳ Dương | duong.cao@demo.example.invalid | STUDENT |
-| Hà Khánh Duy | duy.ha@demo.example.invalid | STUDENT |
-| Lâm Kim Ngân | ngan.lam@demo.example.invalid | STUDENT |
-| Đoàn Bảo Châu | chau.doan@demo.example.invalid | STUDENT |
-| Chu Việt Hoàng | hoang.chu@demo.example.invalid | STUDENT |
-| Tô Nhã Phương | phuong.to@demo.example.invalid | STUDENT |
-| Kiều Quốc Việt | viet.kieu@demo.example.invalid | STUDENT |
-| Đào Thanh Tâm | tam.dao@demo.example.invalid | STUDENT |
-| Tăng Gia Hân | han.tang@demo.example.invalid | STUDENT |
-| Quách Hồng Sơn | son.quach@demo.example.invalid | STUDENT |
-| La Hải Yến | yen.la@demo.example.invalid | STUDENT |
+| Name             | Email                             | Role    |
+| ---------------- | --------------------------------- | ------- |
+| Nguyễn Minh Khuê | khue.nguyen@demo.example.invalid  | ADMIN   |
+| Trần Quốc Bảo    | bao.tran@demo.example.invalid     | ADMIN   |
+| Lê Thu Hà        | ha.le@demo.example.invalid        | STAFF   |
+| Phạm Đức Huy     | huy.pham@demo.example.invalid     | STAFF   |
+| Võ Ngọc Lan      | lan.vo@demo.example.invalid       | STAFF   |
+| Đặng Hoàng Nam   | nam.dang@demo.example.invalid     | STAFF   |
+| Bùi Thanh Trúc   | truc.bui@demo.example.invalid     | STAFF   |
+| Hoàng Gia Khánh  | khanh.hoang@demo.example.invalid  | STAFF   |
+| Đỗ Mai Anh       | anh.do@demo.example.invalid       | STAFF   |
+| Dương Tuấn Kiệt  | kiet.duong@demo.example.invalid   | STAFF   |
+| Hồ Bích Ngọc     | ngoc.ho@demo.example.invalid      | STAFF   |
+| Ngô Hải Đăng     | dang.ngo@demo.example.invalid     | STAFF   |
+| Nguyễn An Nhiên  | nhien.nguyen@demo.example.invalid | STUDENT |
+| Trần Khánh Linh  | linh.tran@demo.example.invalid    | STUDENT |
+| Lê Nhật Minh     | minh.le@demo.example.invalid      | STUDENT |
+| Phạm Thảo Vy     | vy.pham@demo.example.invalid      | STUDENT |
+| Võ Quang Hưng    | hung.vo@demo.example.invalid      | STUDENT |
+| Đặng Phương Chi  | chi.dang@demo.example.invalid     | STUDENT |
+| Bùi Hữu Phước    | phuoc.bui@demo.example.invalid    | STUDENT |
+| Hoàng Yến Nhi    | nhi.hoang@demo.example.invalid    | STUDENT |
+| Đỗ Thành Đạt     | dat.do@demo.example.invalid       | STUDENT |
+| Dương Diệu Hương | huong.duong@demo.example.invalid  | STUDENT |
+| Hồ Thiên Ân      | an.ho@demo.example.invalid        | STUDENT |
+| Ngô Trọng Nghĩa  | nghia.ngo@demo.example.invalid    | STUDENT |
+| Đinh Hà My       | my.dinh@demo.example.invalid      | STUDENT |
+| Vũ Đức Long      | long.vu@demo.example.invalid      | STUDENT |
+| Mai Tú Uyên      | uyen.mai@demo.example.invalid     | STUDENT |
+| Lý Hoài An       | an.ly@demo.example.invalid        | STUDENT |
+| Phan Minh Quân   | quan.phan@demo.example.invalid    | STUDENT |
+| Trịnh Ngọc Diệp  | diep.trinh@demo.example.invalid   | STUDENT |
+| Tạ Anh Dũng      | dung.ta@demo.example.invalid      | STUDENT |
+| Cao Thuỳ Dương   | duong.cao@demo.example.invalid    | STUDENT |
+| Hà Khánh Duy     | duy.ha@demo.example.invalid       | STUDENT |
+| Lâm Kim Ngân     | ngan.lam@demo.example.invalid     | STUDENT |
+| Đoàn Bảo Châu    | chau.doan@demo.example.invalid    | STUDENT |
+| Chu Việt Hoàng   | hoang.chu@demo.example.invalid    | STUDENT |
+| Tô Nhã Phương    | phuong.to@demo.example.invalid    | STUDENT |
+| Kiều Quốc Việt   | viet.kieu@demo.example.invalid    | STUDENT |
+| Đào Thanh Tâm    | tam.dao@demo.example.invalid      | STUDENT |
+| Tăng Gia Hân     | han.tang@demo.example.invalid     | STUDENT |
+| Quách Hồng Sơn   | son.quach@demo.example.invalid    | STUDENT |
+| La Hải Yến       | yen.la@demo.example.invalid       | STUDENT |
 
 ## Consultation manifest
 
-| Code | Vietnamese display name | Minutes | requires_free_text | is_active |
-|---|---|---:|---|---|
-| CAREER_INTERNSHIP | Định hướng nghề nghiệp và thực tập | 45 | false | true |
-| THESIS_RESEARCH | Khóa luận và phương pháp nghiên cứu | 60 | false | true |
-| ACADEMIC_ADVISOR | Kế hoạch học tập và tiến độ tốt nghiệp | 30 | false | true |
-| GENERAL_ADVICE | Hỗ trợ đời sống và kỹ năng học đại học | 30 | false | true |
-| OTHER | Nhu cầu tư vấn khác (vui lòng mô tả) | 45 | true | true |
+| Code              | Vietnamese display name                | Minutes | requires_free_text | is_active |
+| ----------------- | -------------------------------------- | ------: | ------------------ | --------- |
+| CAREER_INTERNSHIP | Định hướng nghề nghiệp và thực tập     |      45 | false              | true      |
+| THESIS_RESEARCH   | Khóa luận và phương pháp nghiên cứu    |      60 | false              | true      |
+| ACADEMIC_ADVISOR  | Kế hoạch học tập và tiến độ tốt nghiệp |      30 | false              | true      |
+| GENERAL_ADVICE    | Hỗ trợ đời sống và kỹ năng học đại học |      30 | false              | true      |
+| OTHER             | Nhu cầu tư vấn khác (vui lòng mô tả)   |      45 | true               | true      |
 
 ## Complete staff-purpose matrix
 
 Each check mark is a stored association with `is_accepting=true`; a dash means no row.
 These fictional specialties explain the deliberate choices, not additional database fields.
 
-| Staff | CAREER_INTERNSHIP | THESIS_RESEARCH | ACADEMIC_ADVISOR | GENERAL_ADVICE | OTHER | Assignment rationale |
-|---|:---:|:---:|:---:|:---:|:---:|---|
-| Lê Thu Hà | ✓ | — | — | ✓ | — | Career transition and student workplace skills. |
-| Phạm Đức Huy | ✓ | — | — | — | — | Internship preparation and employer expectations. |
-| Võ Ngọc Lan | — | ✓ | — | — | — | Research methods and thesis scoping. |
-| Đặng Hoàng Nam | — | ✓ | ✓ | — | — | Thesis milestones within the graduation study plan. |
-| Bùi Thanh Trúc | — | — | ✓ | — | — | Course selection and academic progress. |
-| Hoàng Gia Khánh | ✓ | — | ✓ | — | — | Align course choices with career goals. |
-| Đỗ Mai Anh | — | — | — | ✓ | — | Campus adjustment and study skills. |
-| Dương Tuấn Kiệt | ✓ | ✓ | — | — | — | Connect applied research with industry internships. |
-| Hồ Bích Ngọc | — | — | — | ✓ | ✓ | Student support and initial triage of uncommon requests. |
-| Ngô Hải Đăng | — | — | ✓ | — | ✓ | Academic administration and requests needing clarification. |
+| Staff           | CAREER_INTERNSHIP | THESIS_RESEARCH | ACADEMIC_ADVISOR | GENERAL_ADVICE | OTHER | Assignment rationale                                        |
+| --------------- | :---------------: | :-------------: | :--------------: | :------------: | :---: | ----------------------------------------------------------- |
+| Lê Thu Hà       |         ✓         |        —        |        —         |       ✓        |   —   | Career transition and student workplace skills.             |
+| Phạm Đức Huy    |         ✓         |        —        |        —         |       —        |   —   | Internship preparation and employer expectations.           |
+| Võ Ngọc Lan     |         —         |        ✓        |        —         |       —        |   —   | Research methods and thesis scoping.                        |
+| Đặng Hoàng Nam  |         —         |        ✓        |        ✓         |       —        |   —   | Thesis milestones within the graduation study plan.         |
+| Bùi Thanh Trúc  |         —         |        —        |        ✓         |       —        |   —   | Course selection and academic progress.                     |
+| Hoàng Gia Khánh |         ✓         |        —        |        ✓         |       —        |   —   | Align course choices with career goals.                     |
+| Đỗ Mai Anh      |         —         |        —        |        —         |       ✓        |   —   | Campus adjustment and study skills.                         |
+| Dương Tuấn Kiệt |         ✓         |        ✓        |        —         |       —        |   —   | Connect applied research with industry internships.         |
+| Hồ Bích Ngọc    |         —         |        —        |        —         |       ✓        |   ✓   | Student support and initial triage of uncommon requests.    |
+| Ngô Hải Đăng    |         —         |        —        |        ✓         |       —        |   ✓   | Academic administration and requests needing clarification. |
 
 ## Booking settings and weekly schedule
 
@@ -133,15 +133,15 @@ These fictional specialties explain the deliberate choices, not additional datab
 Administrators manage the quota after insertion.
 Times are local wall-clock values; timestamps are stored in UTC through the shared engine.
 
-| ISO weekday | Morning | Afternoon |
-|---|---|---|
-| 1 — Monday | 08:00–11:30 | 13:30–17:00 |
-| 2 — Tuesday | 08:00–11:30 | 13:30–17:00 |
+| ISO weekday   | Morning     | Afternoon   |
+| ------------- | ----------- | ----------- |
+| 1 — Monday    | 08:00–11:30 | 13:30–17:00 |
+| 2 — Tuesday   | 08:00–11:30 | 13:30–17:00 |
 | 3 — Wednesday | 08:00–11:30 | 13:30–16:30 |
-| 4 — Thursday | 08:00–11:30 | 13:30–17:00 |
-| 5 — Friday | 08:00–11:00 | 13:30–16:00 |
-| 6 — Saturday | No service | No service |
-| 7 — Sunday | No service | No service |
+| 4 — Thursday  | 08:00–11:30 | 13:30–17:00 |
+| 5 — Friday    | 08:00–11:00 | 13:30–16:00 |
+| 6 — Saturday  | No service  | No service  |
+| 7 — Sunday    | No service  | No service  |
 
 ## Installation and execution
 
@@ -158,14 +158,14 @@ python -m pip install -e .
 Copy `.env.example` to an untracked `.env`, set the following values locally, and have
 a migration operator run `alembic upgrade head` before using the DML-only seed account:
 
-| Variable | Required configuration |
-|---|---|
-| ENVIRONMENT | Explicit `local`, `development`, or `demo`; production/test/unset rejected. |
-| DATABASE_URL | `mysql+asyncmy` URL with host and the already created, migrated database. |
-| DEMO_SEED_DATABASE | Explicit target acknowledgment; must exactly match URL and `SELECT DATABASE()`. |
-| DEMO_ADMIN_PASSWORD | Locally supplied initial password for the two newly inserted administrators. |
-| DEMO_STAFF_PASSWORD | Locally supplied initial password for the ten newly inserted staff members. |
-| DEMO_STUDENT_PASSWORD | Locally supplied initial password for the thirty newly inserted students. |
+| Variable              | Required configuration                                                          |
+| --------------------- | ------------------------------------------------------------------------------- |
+| ENVIRONMENT           | Explicit `local`, `development`, or `demo`; production/test/unset rejected.     |
+| DATABASE_URL          | `mysql+asyncmy` URL with host and the already created, migrated database.       |
+| DEMO_SEED_DATABASE    | Explicit target acknowledgment; must exactly match URL and `SELECT DATABASE()`. |
+| DEMO_ADMIN_PASSWORD   | Locally supplied initial password for the two newly inserted administrators.    |
+| DEMO_STAFF_PASSWORD   | Locally supplied initial password for the ten newly inserted staff members.     |
+| DEMO_STUDENT_PASSWORD | Locally supplied initial password for the thirty newly inserted students.       |
 
 All three password variables are required even on a no-op rerun. Use 12–1024 characters;
 blank strings, control characters and documented placeholder prefixes are rejected.
@@ -205,13 +205,13 @@ service hours use `weekday/HH:MM:SS/HH:MM:SS` (for example
 `service_hours:1/08:00:00/11:30:00`). Allocation is technical processing of explicit records.
 Staff-purpose identity is the pair of these user/purpose UUIDs. Settings use ID 1.
 
-| Table | Required existing match | Fields preserved |
-|---|---|---|
-| users | Both deterministic ID and email, exact name and role | Existing password hash, active/disabled state, optional profile fields, timestamps, ID |
-| purposes | Both deterministic ID and code, name, duration, free-text and active flags | All fields and timestamps |
-| staff_purposes | Staff/purpose pair and accepting flag | All fields and timestamps |
-| service_settings | ID 1, timezone, step and horizon | Configured max_active_appointments and all existing fields/timestamps |
-| service_hours | Both deterministic ID and exact interval | All fields and timestamps |
+| Table            | Required existing match                                                    | Fields preserved                                                                       |
+| ---------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| users            | Both deterministic ID and email, exact name and role                       | Existing password hash, active/disabled state, optional profile fields, timestamps, ID |
+| purposes         | Both deterministic ID and code, name, duration, free-text and active flags | All fields and timestamps                                                              |
+| staff_purposes   | Staff/purpose pair and accepting flag                                      | All fields and timestamps                                                              |
+| service_settings | ID 1, timezone, step and horizon                                           | Configured max_active_appointments and all existing fields/timestamps                  |
+| service_hours    | Both deterministic ID and exact interval                                   | All fields and timestamps                                                              |
 
 Email lookup uses MySQL's `utf8mb4_0900_as_ci` column comparison rather than Python
 case folding, including collation-equivalent strings containing ignorable characters.
@@ -250,7 +250,7 @@ tokens or credential-bearing connection URLs when investigating a failure.
 - Configuration failure: check variable names, placeholder replacement, database spelling,
   driver and explicit environment. System schemas and missing database names are rejected.
 - Schema failure: ask the migration operator to verify `alembic current` reports
-  `20261127_1200_quota_acct_merge`; missing/old/unknown states fail closed.
+  `20261211_1200_faculty_routing`; missing/old/unknown states fail closed.
 - Conflict: inspect the reported table/field with an authorized database operator.
   The command does not overwrite existing configuration, adopt users, or repair roles.
 - Generic database failure: check connectivity and DML/metadata permissions using a

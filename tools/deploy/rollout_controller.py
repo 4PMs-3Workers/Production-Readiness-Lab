@@ -13,6 +13,7 @@ from tools.deploy.release_images import Registry
 from tools.deploy.release_manifest import (
     ACCOUNT_LIFECYCLE_TRANSITION,
     PREDECESSOR_SCHEMA,
+    ROUTING_PREDECESSOR_SCHEMA,
     SCHEMA,
     Configuration,
     canonical,
@@ -255,9 +256,10 @@ class RolloutController:
             manifest = self.store.manifest(state.stable)
             if (
                 manifest.configuration == self.transition.previous_release
-                and manifest.accepted_schema_revisions == [PREDECESSOR_SCHEMA]
+                and manifest.accepted_schema_revisions
+                in ([PREDECESSOR_SCHEMA], [ROUTING_PREDECESSOR_SCHEMA])
             ):
-                return [SCHEMA, PREDECESSOR_SCHEMA]
+                return [SCHEMA, *manifest.accepted_schema_revisions]
         return [SCHEMA]
 
     def _preflight(
@@ -413,10 +415,19 @@ class RolloutController:
                     return committed
                 assert self.state is not None and self.state.operation is not None
                 phase = self.state.operation.phase
+                if (
+                    phase == "smoke"
+                    and isinstance(error, RolloutError)
+                    and error.reason == "routing-preparation-required"
+                ):
+                    # Retain the candidate and original stable pointer while an
+                    # ADMIN prepares reviewed routing through the normal API.
+                    # --resume must still perform the complete business smoke.
+                    return self._failed(error)
                 if state.stable is not None and (
                     phase in {"rollout", "readiness", "smoke"}
                     or phase == "migration"
-                    and PREDECESSOR_SCHEMA in revisions
+                    and len(revisions) == 2
                 ):
                     return self._automatic_restore(state.stable, prepared.selected, error)
                 return self._failed(error)
@@ -449,7 +460,10 @@ class RolloutController:
         self.runtime.vendor_images()
         revisions = prepared.manifest.accepted_schema_revisions
         schema = self.runtime.schema()
-        needs_downgrade = revisions == [PREDECESSOR_SCHEMA] and schema.revisions == [SCHEMA]
+        needs_downgrade = revisions in (
+            [PREDECESSOR_SCHEMA],
+            [ROUTING_PREDECESSOR_SCHEMA],
+        ) and schema.revisions == [SCHEMA]
         require_schema(schema, [SCHEMA] if needs_downgrade else revisions)
         source = None
         if needs_downgrade:
@@ -468,11 +482,19 @@ class RolloutController:
             current, transition=ACCOUNT_LIFECYCLE_TRANSITION
         )
         policy = (
-            self.runtime.prepare_predecessor_policy() if predecessor or source is not None else None
+            self.runtime.prepare_predecessor_policy()
+            if predecessor or source is not None and revisions == [PREDECESSOR_SCHEMA]
+            else None
         )
         if needs_downgrade:
-            self.runtime.require_reversible_soft_delete()
+            self._require_reversible(revisions)
         return RollbackPlan(prepared, database, policy, source)
+
+    def _require_reversible(self, revisions: list[str]) -> None:
+        if revisions == [ROUTING_PREDECESSOR_SCHEMA]:
+            self.runtime.require_reversible_routing()
+        else:
+            self.runtime.require_reversible_soft_delete()
 
     def _restore(
         self,
@@ -491,11 +513,14 @@ class RolloutController:
             else nullcontext()
         ):
             if source is not None:
-                self.runtime.require_reversible_soft_delete()
+                self._require_reversible(revisions)
             self._transition("rollback_rollout")
         if source is not None:
             self.runtime.select(source.manifest)
-            self.runtime.downgrade_soft_delete()
+            if revisions == [ROUTING_PREDECESSOR_SCHEMA]:
+                self.runtime.downgrade_routing()
+            else:
+                self.runtime.downgrade_soft_delete()
             self.runtime.require_database(before)
             self.runtime.select(prepared.manifest)
             require_schema(self.runtime.schema(), revisions)

@@ -145,6 +145,7 @@ async def test_creation_commits_appointment_audit_and_two_private_notifications(
             "purpose_id": str(env.purpose_id),
             "staff_id": str(env.staff_id),
             "duration_minutes": 30,
+            "routing": appointment.routing_snapshot,
         }
         assert description not in repr(audit.event_metadata)
         notifications = list(

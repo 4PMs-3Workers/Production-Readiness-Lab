@@ -6,7 +6,7 @@
 insert-once initializer. Run the [base seed](demo-seed.md) first. The base command
 still inserts only accounts, catalog, associations and weekly service configuration;
 it neither initializes scenarios nor resets data. Core scenarios use the delivered
-schema `20261127_1200_quota_acct_merge`, without a migration or future routing/intake
+schema `20261211_1200_faculty_routing`, with a pre-routing core manifest and no intake
 features. Implementation started from `develop 4027eef0b91be3796908be7b81d71881f49d5272`,
 after #112/PR #128 and the status filter PR #129 were merged.
 
@@ -21,14 +21,14 @@ With the base weekly windows and quota 3, initialization creates **35 appointmen
 `UPCOMING`, `CHANGE_PENDING`, `COMPLETED`, `CANCELLED`, `NO_SHOW`; proposal history covers
 `PENDING`, `SUPERSEDED`, `ACCEPTED`, `DECLINED`, `EXPIRED`, `CANCELLED`.
 
-| Persona | Login email | Expected initial behavior |
-|---|---|---|
-| New student | `nhien.nguyen@demo.example.invalid` | Complete profile; empty appointment history; can book a free interval. |
-| Existing history | `linh.tran@demo.example.invalid` | Upcoming/completed/cancelled/no-show history; handled proposal; mixed read/unread inbox. |
-| Quota reached | `minh.le@demo.example.invalid` | Exactly the current configured quota in occupying states; a distinct free interval still returns `BOOKING_QUOTA_EXCEEDED`. |
-| Other owner | `vy.pham@demo.example.invalid` | Owns `foreign-upcoming`; another student receives the same 404 as a missing appointment. |
-| Pending proposal | `chi.dang@demo.example.invalid` | Can accept the proposal on `pending-career`. |
-| Replacement history | `phuoc.bui@demo.example.invalid` | One superseded proposal and one pending replacement on `pending-replacement`. |
+| Persona             | Login email                         | Expected initial behavior                                                                                                  |
+| ------------------- | ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| New student         | `nhien.nguyen@demo.example.invalid` | Complete profile; empty appointment history; can book a free interval.                                                     |
+| Existing history    | `linh.tran@demo.example.invalid`    | Upcoming/completed/cancelled/no-show history; handled proposal; mixed read/unread inbox.                                   |
+| Quota reached       | `minh.le@demo.example.invalid`      | Exactly the current configured quota in occupying states; a distinct free interval still returns `BOOKING_QUOTA_EXCEEDED`. |
+| Other owner         | `vy.pham@demo.example.invalid`      | Owns `foreign-upcoming`; another student receives the same 404 as a missing appointment.                                   |
+| Pending proposal    | `chi.dang@demo.example.invalid`     | Can accept the proposal on `pending-career`.                                                                               |
+| Replacement history | `phuoc.bui@demo.example.invalid`    | One superseded proposal and one pending replacement on `pending-replacement`.                                              |
 
 Accounts use their locally configured base-seed passwords. This document and the
 scenario output contain no credentials. Fictional profile/content values are demo
@@ -45,13 +45,13 @@ database. Stop API/worker traffic while preparing this demo.
 
 Configure the following in an untracked `.env` or process environment:
 
-| Setting | Requirement |
-|---|---|
-| `ENVIRONMENT` | Explicit `local`, `development` or `demo`; unset/test/load/staging/production refused. |
-| `DATABASE_URL` | `mysql+asyncmy` URL, explicit user and exact dedicated database; host `127.0.0.1`, `localhost`, `::1`, or Compose `mysql`. |
-| URL query | Empty, or only `charset=utf8mb4`; connection redirection options refused. |
-| `DEMO_SEED_DATABASE` | Same dedicated name, used only by the base command. |
-| `DEMO_ADMIN_PASSWORD`, `DEMO_STAFF_PASSWORD`, `DEMO_STUDENT_PASSWORD` | Initial role passwords required by the base seed; the scenario command does not need them. |
+| Setting                                                               | Requirement                                                                                                                |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `ENVIRONMENT`                                                         | Explicit `local`, `development` or `demo`; unset/test/load/staging/production refused.                                     |
+| `DATABASE_URL`                                                        | `mysql+asyncmy` URL, explicit user and exact dedicated database; host `127.0.0.1`, `localhost`, `::1`, or Compose `mysql`. |
+| URL query                                                             | Empty, or only `charset=utf8mb4`; connection redirection options refused.                                                  |
+| `DEMO_SEED_DATABASE`                                                  | Same dedicated name, used only by the base command.                                                                        |
+| `DEMO_ADMIN_PASSWORD`, `DEMO_STAFF_PASSWORD`, `DEMO_STUDENT_PASSWORD` | Initial role passwords required by the base seed; the scenario command does not need them.                                 |
 
 With `DATABASE_URL` already selecting that migrated target, run from the repository root:
 
@@ -207,3 +207,7 @@ is refused without DML or snapshot changes.
 Fresh source identities, commands, results and sanitized fictional receipt are recorded
 in the [issue #122 evidence](../evidence/issue-122/README.md). Local evidence describes
 the local run; current GitHub checks must be read on the final PR head.
+
+## Optional normalized routing
+
+BIZ-03 is registered separately as `routing-v1` on fresh opt-in targets. See [demo-routing.md](demo-routing.md). Core seed/reset and historical consultations remain independently runnable; new booking/proposal decisions use the current approved routing policy and need an explicit Admin assignment or that optional fixture.

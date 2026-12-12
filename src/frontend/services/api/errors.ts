@@ -1,4 +1,16 @@
 const messages: Record<string, string> = {
+  STUDENT_ROUTING_PROFILE_REQUIRED:
+    'Hồ sơ khoa/ngành chưa đầy đủ hoặc đã ngừng hoạt động. Vui lòng liên hệ quản trị viên để cập nhật.',
+  STAFF_NOT_ELIGIBLE:
+    'Phân công tư vấn đã thay đổi. Hãy chọn lại người phù hợp với khoa, chuyên môn và nhu cầu của bạn. Lịch hiện có vẫn được giữ.',
+  ROUTING_VERSION_CONFLICT:
+    'Phân công đã thay đổi ở phiên khác. Hãy tải bản hiện tại và kiểm tra trước khi lưu.',
+  ROUTING_ASSIGNMENT_INVALID:
+    'Hãy chọn đúng khoa, ngành/chuyên môn, nhu cầu đang hoạt động và vai trò tài khoản.',
+  ROUTING_ID_IMMUTABLE:
+    'Mã ổn định và khoa của ngành không được thay đổi. Hãy ngừng hoạt động mục cũ nếu cần.',
+  ROUTING_CODE_CONFLICT: 'Mã khoa hoặc ngành đã tồn tại. Hãy tải lại danh mục.',
+
   PURPOSE_NOT_FOUND: 'Không tìm thấy nhu cầu tư vấn. Hãy tải lại danh mục.',
   PURPOSE_CODE_CONFLICT: 'Mã nhu cầu đã được sử dụng với thông tin khác. Hãy kiểm tra danh mục.',
   PURPOSE_VERSION_CONFLICT:

@@ -127,6 +127,64 @@ async def test_reset_revokes_old_sessions_all_roles_login_and_booking_replay_suc
                 assert wrong.status_code == 401
                 await login(client, email, passwords[role], role)
                 assert (await client.get("/api/v1/auth/me")).status_code == 200
+                if role == "ADMIN":
+                    # Core remains independent of the optional routing component.
+                    # Under BIZ-03, the current ADMIN explicitly configures this
+                    # positive booking case through the real versioned API.
+                    from app.demo.data import seed_id
+
+                    faculty_id = str(seed_id("test_core_faculty", "accepted"))
+                    major_id = str(seed_id("test_core_major", "accepted"))
+                    student_id = str(seed_id("users", emails["STUDENT"]))
+                    staff_id = str(seed_id("users", manifest.quota.staff))
+                    purpose_id = str(seed_id("purposes", manifest.quota.purpose))
+                    changes = [
+                        (
+                            f"faculties/{faculty_id}",
+                            {
+                                "code": "CORE_TEST",
+                                "name": "Core acceptance faculty",
+                                "is_active": True,
+                            },
+                        ),
+                        (
+                            f"majors/{major_id}",
+                            {
+                                "code": "CORE_TEST_MAJOR",
+                                "name": "Core acceptance specialty",
+                                "faculty_id": faculty_id,
+                                "is_active": True,
+                            },
+                        ),
+                        (
+                            f"students/{student_id}",
+                            {"faculty_id": faculty_id, "major_id": major_id},
+                        ),
+                        (
+                            f"staff/{staff_id}",
+                            {
+                                "memberships": [{"faculty_id": faculty_id, "is_active": True}],
+                                "scopes": [
+                                    {
+                                        "faculty_id": faculty_id,
+                                        "major_id": major_id,
+                                        "purpose_id": purpose_id,
+                                        "is_active": True,
+                                    }
+                                ],
+                            },
+                        ),
+                    ]
+                    revision = 0
+                    for suffix, payload in changes:
+                        token = (await client.get("/api/v1/auth/csrf")).json()["csrf_token"]
+                        response = await client.put(
+                            "/api/v1/admin/routing/" + suffix,
+                            headers={"Origin": ORIGIN, "X-CSRF-Token": token},
+                            json={"expected_revision": revision, **payload},
+                        )
+                        assert response.status_code == 200, response.json()
+                        revision = response.json()["revision"]
             # Student is logged in last; use current real availability, never a fabricated slot.
             from app.demo.data import seed_id
 

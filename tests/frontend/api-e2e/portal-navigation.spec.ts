@@ -194,6 +194,7 @@ const portals = [
       ['/admin/purposes', 'Danh mục tư vấn'],
       ['/admin/service-hours', 'Giờ phục vụ'],
       ['/admin/booking-settings', 'Quy định đặt lịch'],
+      ['/admin/routing', 'Khoa và phân công tư vấn'],
     ],
   },
 ];

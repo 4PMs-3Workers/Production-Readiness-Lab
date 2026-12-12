@@ -112,3 +112,12 @@ def _register_notifications() -> None:
 
 
 _register_notifications()
+
+
+def _register_routing() -> None:
+    from app.api.routing import router
+
+    api_v1_router.include_router(router)
+
+
+_register_routing()

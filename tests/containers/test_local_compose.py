@@ -86,7 +86,7 @@ def test_local_compose_uses_internal_database_and_preserves_runtime_settings(tmp
             f"mysql+asyncmy://prl_runtime:{local_env['PRL_RUNTIME_PASSWORD']}@mysql/prl"
         )
         assert environment["APPLICATION_ORIGIN"] == "http://localhost:8181"
-        assert environment["ACCEPTED_SCHEMA_REVISIONS"] == "20261127_1200_quota_acct_merge"
+        assert environment["ACCEPTED_SCHEMA_REVISIONS"] == "20261211_1200_faculty_routing"
         assert environment["DB_POOL_SIZE"] == "7"
         assert environment["WORKER_POLL_INTERVAL_SECONDS"] == "2.5"
         assert environment["COOKIE_SECURE"] == "false"

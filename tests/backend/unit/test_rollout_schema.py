@@ -2,7 +2,13 @@ import copy
 
 import pytest
 from tools.deploy.release_manifest import SCHEMA
-from tools.deploy.rollout_schema import EXPECTED, SchemaSnapshot, require_schema, snapshot
+from tools.deploy.rollout_schema import (
+    EXPECTED,
+    PREDECESSOR_EXPECTED,
+    SchemaSnapshot,
+    require_schema,
+    snapshot,
+)
 from tools.deploy.rollout_state import RolloutError
 
 
@@ -57,9 +63,7 @@ def test_incompatible_rollback_target_is_refused_even_for_a_valid_database():
 def test_predecessor_source_can_verify_its_selected_schema_revision():
     data = current()
     data["revisions"] = ["20261019_1200_proposal_replay"]
-    data["tables"]["service_settings"].remove("max_active_appointments")
-    data["tables"]["users"].remove("deleted_at")
-    data["tables"]["users"].remove("is_active_before_delete")
+    data["tables"] = copy.deepcopy(PREDECESSOR_EXPECTED)
     assert require_schema(SchemaSnapshot(**data), ["20261019_1200_proposal_replay"]) == "current"
 
 

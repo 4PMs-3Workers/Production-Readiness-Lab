@@ -6,7 +6,7 @@ from typing import Any
 from uuid import UUID, uuid4
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from tests.backend.integration.test_booking_service import _create, _payload
 from tests.backend.integration.test_cancellation_concurrency import ordered_race
 
@@ -19,6 +19,7 @@ from app.models import (
     Purpose,
     ServiceSetting,
     StaffPurpose,
+    StaffScope,
     StaffUnavailability,
     User,
 )
@@ -288,6 +289,12 @@ async def test_inactive_purpose_rules(booking_env, existing, accepting):
         purpose = await db.get(Purpose, env.purpose_id)
         purpose.is_active = False
         if not existing:
+            # This case deliberately models an unassigned staff/purpose pair.
+            await db.execute(
+                delete(StaffScope).where(
+                    StaffScope.staff_id == env.staff_id, StaffScope.purpose_id == env.purpose_id
+                )
+            )
             await db.delete(await db.get(StaffPurpose, (env.staff_id, env.purpose_id)))
     if existing and not accepting:
         result = await mutate(env, "purpose", start, accepting=False)

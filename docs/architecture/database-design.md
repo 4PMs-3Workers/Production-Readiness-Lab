@@ -1,6 +1,6 @@
 # Thiết kế cơ sở dữ liệu — Production Readiness Lab
 
-**Phiên bản:** 1.6 · **Ngày cập nhật:** 18/10/2026 · **Database:** `production_readiness_lab`.
+**Phiên bản:** 1.7 · **Ngày cập nhật:** 11/12/2026 · **Database:** `production_readiness_lab`.
 
 ## Mục lục
 
@@ -22,15 +22,16 @@ Cơ sở dữ liệu phục vụ ứng dụng đặt lịch tư vấn tại trư
 
 MySQL 8.4 LTS với InnoDB là nguồn dữ liệu bền vững. Backend FastAPI truy cập database qua SQLAlchemy và quản lý thay đổi schema bằng migration Alembic.
 
-Mô hình gồm **11 bảng**, chia thành năm nhóm:
+Mô hình gồm **17 bảng**, chia thành sáu nhóm:
 
-| Nhóm | Bảng | Vai trò |
-|---|---|---|
-| Tài khoản | `users`, `sessions` | Danh tính, vai trò và phiên đăng nhập. |
-| Nhu cầu tư vấn | `purposes`, `staff_purposes` | Thời lượng buổi gặp và khả năng tiếp nhận của nhân viên. |
-| Khả dụng | `service_settings`, `service_hours`, `staff_unavailability` | Cấu hình đặt lịch, giờ phục vụ và khoảng không nhận. |
-| Lịch hẹn | `appointments`, `change_proposals` | Lịch đã đặt và lịch sử đề nghị đổi. |
-| Thông báo và lịch sử | `notifications`, `audit_events` | Thông báo cá nhân và đối chiếu thay đổi nghiệp vụ. |
+| Nhóm                 | Bảng                                                        | Vai trò                                                  |
+| -------------------- | ----------------------------------------------------------- | -------------------------------------------------------- |
+| Tài khoản            | `users`, `sessions`                                         | Danh tính, vai trò và phiên đăng nhập.                   |
+| Nhu cầu tư vấn       | `purposes`, `staff_purposes`                                | Thời lượng buổi gặp và khả năng tiếp nhận của nhân viên. |
+| Khả dụng             | `service_settings`, `service_hours`, `staff_unavailability` | Cấu hình đặt lịch, giờ phục vụ và khoảng không nhận.     |
+| Lịch hẹn             | `appointments`, `change_proposals`                          | Lịch đã đặt và lịch sử đề nghị đổi.                      |
+| Thông báo và lịch sử | `notifications`, `audit_events`                             | Thông báo cá nhân và đối chiếu thay đổi nghiệp vụ.       |
+| Routing đã xác minh | `faculties`, `majors`, `student_academic_profiles`, `staff_faculties`, `staff_scopes`, `routing_settings` | Khoa/ngành và phân công do ADMIN quản lý, dùng cho quyết định tư vấn mới. |
 
 Sinh viên, nhân viên và quản trị viên dùng chung bảng `users`, phân biệt bằng `role`. Phân quyền được kiểm tra tại backend; FK bảo đảm tài khoản tham chiếu tồn tại.
 
@@ -141,21 +142,21 @@ Sơ đồ thể hiện các quan hệ chính. Những khóa ngoại cho người
 
 Lưu danh tính và vai trò của người sử dụng ứng dụng.
 
-| Cột | Kiểu | Bắt buộc / mặc định | Ý nghĩa |
-|---|---|---|---|
-| `id` | `binary(16)` | PK, NN | ID tài khoản. |
-| `email` | `varchar(254)` | NN, UNIQUE | Email đăng nhập, chuẩn hóa chữ thường và bỏ khoảng trắng hai đầu. |
-| `password_hash` | `text` | NN | Hash mật khẩu. |
-| `name` | `varchar(150)` | NN | Tên hiển thị. |
-| `role` | `varchar(10)` | NN | `STUDENT`, `STAFF` hoặc `ADMIN`. |
-| `student_code` | `varchar(50)` | NULL | Mã sinh viên; chưa có dữ liệu thì để NULL. |
-| `faculty` | `varchar(150)` | NULL | Khoa của sinh viên. |
-| `major` | `varchar(150)` | NULL | Ngành học của sinh viên. |
-| `gender` | `varchar(20)` | NULL | `MALE`, `FEMALE`, `OTHER`, `UNDISCLOSED`; không suy đoán từ tên. |
-| `is_active` | `boolean` | NN, `true` | Cho phép đăng nhập và thao tác thông thường. |
-| `deleted_at` | `datetime(6)` | NULL | Thời điểm xóa mềm; khác với vô hiệu hóa thông thường. |
-| `is_active_before_delete` | `boolean` | NULL | Lưu trạng thái `is_active` trước khi xóa để khôi phục chính xác. |
-| `created_at`, `updated_at` | `datetime(6)` | NN | Thời điểm tạo/sửa. |
+| Cột                        | Kiểu           | Bắt buộc / mặc định | Ý nghĩa                                                           |
+| -------------------------- | -------------- | ------------------- | ----------------------------------------------------------------- |
+| `id`                       | `binary(16)`   | PK, NN              | ID tài khoản.                                                     |
+| `email`                    | `varchar(254)` | NN, UNIQUE          | Email đăng nhập, chuẩn hóa chữ thường và bỏ khoảng trắng hai đầu. |
+| `password_hash`            | `text`         | NN                  | Hash mật khẩu.                                                    |
+| `name`                     | `varchar(150)` | NN                  | Tên hiển thị.                                                     |
+| `role`                     | `varchar(10)`  | NN                  | `STUDENT`, `STAFF` hoặc `ADMIN`.                                  |
+| `student_code`             | `varchar(50)`  | NULL                | Mã sinh viên; chưa có dữ liệu thì để NULL.                        |
+| `faculty`                  | `varchar(150)` | NULL                | Khoa của sinh viên.                                               |
+| `major`                    | `varchar(150)` | NULL                | Ngành học của sinh viên.                                          |
+| `gender`                   | `varchar(20)`  | NULL                | `MALE`, `FEMALE`, `OTHER`, `UNDISCLOSED`; không suy đoán từ tên.  |
+| `is_active`                | `boolean`      | NN, `true`          | Cho phép đăng nhập và thao tác thông thường.                      |
+| `deleted_at`               | `datetime(6)`  | NULL                | Thời điểm xóa mềm; khác với vô hiệu hóa thông thường.             |
+| `is_active_before_delete`  | `boolean`      | NULL                | Lưu trạng thái `is_active` trước khi xóa để khôi phục chính xác.  |
+| `created_at`, `updated_at` | `datetime(6)`  | NN                  | Thời điểm tạo/sửa.                                                |
 
 **Ràng buộc:** email/tên không rỗng; `CAST(email AS BINARY) = CAST(LOWER(TRIM(email)) AS BINARY)`; `CHECK` cho tập vai trò và trạng thái xóa: hai cột lifecycle cùng NULL khi tài khoản chưa xóa; khi đã xóa thì cả hai có giá trị và `is_active = false`. Index `ix_users_deleted_at_role` hỗ trợ lọc tài khoản theo lifecycle và vai trò.
 
@@ -169,14 +170,14 @@ Tạm từ chối đổi vai trò khi tài khoản đã có tham chiếu nghiệ
 
 Lưu phiên đăng nhập và các mốc hết hạn, thu hồi.
 
-| Cột | Kiểu | Bắt buộc / mặc định | Ý nghĩa |
-|---|---|---|---|
-| `id` | `binary(16)` | PK, NN | ID phiên. |
-| `user_id` | `binary(16)` | NN, FK → `users.id` | Chủ phiên. |
-| `token_hash` | `varbinary(32)` | NN, UNIQUE | Hash 32 byte của token ngẫu nhiên. |
-| `created_at` | `datetime(6)` | NN | Lúc cấp phiên. |
-| `expires_at` | `datetime(6)` | NN | Hạn phiên. |
-| `revoked_at` | `datetime(6)` | NULL | Lúc thu hồi. |
+| Cột          | Kiểu            | Bắt buộc / mặc định | Ý nghĩa                            |
+| ------------ | --------------- | ------------------- | ---------------------------------- |
+| `id`         | `binary(16)`    | PK, NN              | ID phiên.                          |
+| `user_id`    | `binary(16)`    | NN, FK → `users.id` | Chủ phiên.                         |
+| `token_hash` | `varbinary(32)` | NN, UNIQUE          | Hash 32 byte của token ngẫu nhiên. |
+| `created_at` | `datetime(6)`   | NN                  | Lúc cấp phiên.                     |
+| `expires_at` | `datetime(6)`   | NN                  | Hạn phiên.                         |
+| `revoked_at` | `datetime(6)`   | NULL                | Lúc thu hồi.                       |
 
 **Ràng buộc:** `octet_length(token_hash) = 32`; `expires_at > created_at`.
 
@@ -186,15 +187,15 @@ Token gốc nằm trong cookie bảo mật. Khi xác thực, kiểm tra phiên c
 
 Lưu danh mục nhu cầu và thời lượng dùng khi tạo lịch.
 
-| Cột | Kiểu | Bắt buộc / mặc định | Ý nghĩa |
-|---|---|---|---|
-| `id` | `binary(16)` | PK, NN | ID nhu cầu. |
-| `code` | `varchar(50)` | NN, UNIQUE | Mã ổn định, ví dụ `ACADEMIC_ADVISOR`. |
-| `name` | `varchar(150)` | NN | Tên hiển thị. |
-| `duration_minutes` | `smallint` | NN | Thời lượng buổi hẹn. |
-| `requires_free_text` | `boolean` | NN, `false` | Yêu cầu mô tả ngắn; bật cho nhu cầu có mã `OTHER`. |
-| `is_active` | `boolean` | NN, `true` | Cho phép đặt mới. |
-| `created_at`, `updated_at` | `datetime(6)` | NN | Thời điểm tạo/sửa. |
+| Cột                        | Kiểu           | Bắt buộc / mặc định | Ý nghĩa                                            |
+| -------------------------- | -------------- | ------------------- | -------------------------------------------------- |
+| `id`                       | `binary(16)`   | PK, NN              | ID nhu cầu.                                        |
+| `code`                     | `varchar(50)`  | NN, UNIQUE          | Mã ổn định, ví dụ `ACADEMIC_ADVISOR`.              |
+| `name`                     | `varchar(150)` | NN                  | Tên hiển thị.                                      |
+| `duration_minutes`         | `smallint`     | NN                  | Thời lượng buổi hẹn.                               |
+| `requires_free_text`       | `boolean`      | NN, `false`         | Yêu cầu mô tả ngắn; bật cho nhu cầu có mã `OTHER`. |
+| `is_active`                | `boolean`      | NN, `true`          | Cho phép đặt mới.                                  |
+| `created_at`, `updated_at` | `datetime(6)`  | NN                  | Thời điểm tạo/sửa.                                 |
 
 **Ràng buộc:** mã/tên không rỗng; `duration_minutes > 0`.
 
@@ -204,12 +205,12 @@ Mã nhu cầu giữ nguyên sau khi tạo. Danh mục đã được tham chiếu
 
 Liên kết nhân viên với những nhu cầu họ có thể tiếp nhận.
 
-| Cột | Kiểu | Bắt buộc / mặc định | Ý nghĩa |
-|---|---|---|---|
-| `staff_id` | `binary(16)` | PK ghép, NN, FK → `users.id` | Nhân viên tiếp nhận. |
-| `purpose_id` | `binary(16)` | PK ghép, NN, FK → `purposes.id` | Nhu cầu được chọn. |
-| `is_accepting` | `boolean` | NN, `true` | Có nhận lịch mới. |
-| `created_at`, `updated_at` | `datetime(6)` | NN | Thời điểm chọn/sửa. |
+| Cột                        | Kiểu          | Bắt buộc / mặc định             | Ý nghĩa              |
+| -------------------------- | ------------- | ------------------------------- | -------------------- |
+| `staff_id`                 | `binary(16)`  | PK ghép, NN, FK → `users.id`    | Nhân viên tiếp nhận. |
+| `purpose_id`               | `binary(16)`  | PK ghép, NN, FK → `purposes.id` | Nhu cầu được chọn.   |
+| `is_accepting`             | `boolean`     | NN, `true`                      | Có nhận lịch mới.    |
+| `created_at`, `updated_at` | `datetime(6)` | NN                              | Thời điểm chọn/sửa.  |
 
 **Ràng buộc:** `PRIMARY KEY(staff_id, purpose_id)`.
 
@@ -224,14 +225,14 @@ PUT không đổi giữ nguyên `created_at`, `updated_at` và số audit. GET t
 
 Lưu cấu hình chung áp dụng cho việc đặt lịch trong toàn trường.
 
-| Cột | Kiểu | Bắt buộc / mặc định | Ý nghĩa |
-|---|---|---|---|
-| `id` | `smallint` | PK, NN, `1` | Một cấu hình chung cho toàn trường. |
-| `timezone` | `varchar(64)` | NN, `'Asia/Ho_Chi_Minh'` | Múi giờ nghiệp vụ. |
-| `start_step_minutes` | `smallint` | NN, `15` | Bước chọn giờ bắt đầu. |
-| `booking_horizon_days` | `smallint` | NN, `7` | Số ngày lịch kế tiếp ngày hiện tại được phép đặt. |
-| `max_active_appointments` | `smallint` | NN, `3` | Số lịch `UPCOMING`/`CHANGE_PENDING` tối đa trên mỗi sinh viên; admin đổi qua booking configuration API. |
-| `updated_at` | `datetime(6)` | NN | Lần sửa cấu hình. |
+| Cột                       | Kiểu          | Bắt buộc / mặc định      | Ý nghĩa                                                                                                 |
+| ------------------------- | ------------- | ------------------------ | ------------------------------------------------------------------------------------------------------- |
+| `id`                      | `smallint`    | PK, NN, `1`              | Một cấu hình chung cho toàn trường.                                                                     |
+| `timezone`                | `varchar(64)` | NN, `'Asia/Ho_Chi_Minh'` | Múi giờ nghiệp vụ.                                                                                      |
+| `start_step_minutes`      | `smallint`    | NN, `15`                 | Bước chọn giờ bắt đầu.                                                                                  |
+| `booking_horizon_days`    | `smallint`    | NN, `7`                  | Số ngày lịch kế tiếp ngày hiện tại được phép đặt.                                                       |
+| `max_active_appointments` | `smallint`    | NN, `3`                  | Số lịch `UPCOMING`/`CHANGE_PENDING` tối đa trên mỗi sinh viên; admin đổi qua booking configuration API. |
+| `updated_at`              | `datetime(6)` | NN                       | Lần sửa cấu hình.                                                                                       |
 
 **Ràng buộc:** `id = 1`; bước chọn giờ, cửa sổ đặt và hạn mức lịch đều lớn hơn 0. Seed bắt buộc tạo dòng cấu hình; dịch vụ kiểm tra múi giờ hợp lệ.
 
@@ -241,12 +242,12 @@ Thời lượng lấy từ nhu cầu. Hạn hủy và phản hồi đề nghị 
 
 Lưu các khoảng phục vụ theo thứ trong tuần.
 
-| Cột | Kiểu | Bắt buộc / mặc định | Ý nghĩa |
-|---|---|---|---|
-| `id` | `binary(16)` | PK, NN | ID khoảng phục vụ. |
-| `weekday` | `smallint` | NN | Thứ ISO: 1 = thứ Hai, 7 = Chủ nhật. |
-| `opens_at`, `closes_at` | `time(0)` | NN | Giờ bắt đầu/kết thúc theo múi giờ cấu hình. |
-| `created_at`, `updated_at` | `datetime(6)` | NN | Thời điểm tạo/sửa. |
+| Cột                        | Kiểu          | Bắt buộc / mặc định | Ý nghĩa                                     |
+| -------------------------- | ------------- | ------------------- | ------------------------------------------- |
+| `id`                       | `binary(16)`  | PK, NN              | ID khoảng phục vụ.                          |
+| `weekday`                  | `smallint`    | NN                  | Thứ ISO: 1 = thứ Hai, 7 = Chủ nhật.         |
+| `opens_at`, `closes_at`    | `time(0)`     | NN                  | Giờ bắt đầu/kết thúc theo múi giờ cấu hình. |
+| `created_at`, `updated_at` | `datetime(6)` | NN                  | Thời điểm tạo/sửa.                          |
 
 **Ràng buộc:** `weekday BETWEEN 1 AND 7`; `opens_at >= '00:00:00'`; `opens_at < closes_at`; `closes_at < '24:00:00'`; `UNIQUE(weekday, opens_at, closes_at)`.
 
@@ -256,12 +257,12 @@ Một ngày có thể có nhiều khoảng, ví dụ sáng và chiều. Ngày th
 
 Lưu khoảng thời gian nhân viên không nhận lịch.
 
-| Cột | Kiểu | Bắt buộc / mặc định | Ý nghĩa |
-|---|---|---|---|
-| `id` | `binary(16)` | PK, NN | ID khoảng không nhận. |
-| `staff_id` | `binary(16)` | NN, FK → `users.id` | Nhân viên. |
-| `starts_at`, `ends_at` | `datetime(6)` | NN | Khoảng không nhận `[start, end)`. |
-| `created_at` | `datetime(6)` | NN | Lúc khai báo. |
+| Cột                    | Kiểu          | Bắt buộc / mặc định | Ý nghĩa                           |
+| ---------------------- | ------------- | ------------------- | --------------------------------- |
+| `id`                   | `binary(16)`  | PK, NN              | ID khoảng không nhận.             |
+| `staff_id`             | `binary(16)`  | NN, FK → `users.id` | Nhân viên.                        |
+| `starts_at`, `ends_at` | `datetime(6)` | NN                  | Khoảng không nhận `[start, end)`. |
+| `created_at`           | `datetime(6)` | NN                  | Lúc khai báo.                     |
 
 **Ràng buộc:** `ends_at > starts_at`; kiểu dữ liệu và SQL mode từ chối ngày giờ không hợp lệ.
 
@@ -280,25 +281,25 @@ rõ kết quả ở [task staff availability](../tasks/staff-availability-manage
 
 Lưu lịch hẹn đã xác nhận, dữ liệu tạo ban đầu và kết quả cuối.
 
-| Cột | Kiểu | Bắt buộc / mặc định | Ý nghĩa |
-|---|---|---|---|
-| `id` | `binary(16)` | PK, NN | Mã lịch hẹn. |
-| `student_id` | `binary(16)` | NN, FK → `users.id` | Sinh viên tự đặt. |
-| `staff_id`, `purpose_id` | `binary(16)` | NN, FK ghép → `staff_purposes` | Nhân viên và nhu cầu được chọn. |
-| `duration_minutes` | `smallint` | NN | Thời lượng lưu tại lúc đặt. |
-| `other_reason` | `varchar(2000)` | NULL | Mô tả ngắn khi nhu cầu yêu cầu. |
-| `starts_at`, `ends_at` | `datetime(6)` | NN | Khoảng gặp, khớp thời lượng đã lưu. |
-| `location` | `varchar(500)` | NULL | Địa điểm của lịch; để NULL khi chưa xác định. |
-| `status` | `varchar(20)` | NN, `'UPCOMING'` | Trạng thái lịch. |
-| `creation_request_key` | `varchar(128)` | NN | Mã yêu cầu tạo lịch do client sinh. |
-| `creation_request_hash` | `varbinary(32)` | NN | Hash 32 byte của nội dung yêu cầu đã chuẩn hóa. |
-| `proposal_version` | `bigint` | NN, `0` | Bộ đếm tạo/thay đề nghị, không tăng khi quyết định hoặc hủy. |
-| `cancelled_at` | `datetime(6)` | NULL | Lúc hủy. |
-| `cancelled_by` | `binary(16)` | NULL, FK → `users.id` | Sinh viên/nhân viên hủy; NULL cho hệ thống. |
-| `cancel_reason` | `varchar(2000)` | NULL | Lý do hủy tùy chọn. |
-| `outcome_at` | `datetime(6)` | NULL | Lúc ghi kết quả. |
-| `outcome_by` | `binary(16)` | NULL, FK → `users.id` | Nhân viên ghi kết quả. |
-| `created_at`, `updated_at` | `datetime(6)` | NN | Thời điểm tạo/sửa. |
+| Cột                        | Kiểu            | Bắt buộc / mặc định            | Ý nghĩa                                                      |
+| -------------------------- | --------------- | ------------------------------ | ------------------------------------------------------------ |
+| `id`                       | `binary(16)`    | PK, NN                         | Mã lịch hẹn.                                                 |
+| `student_id`               | `binary(16)`    | NN, FK → `users.id`            | Sinh viên tự đặt.                                            |
+| `staff_id`, `purpose_id`   | `binary(16)`    | NN, FK ghép → `staff_purposes` | Nhân viên và nhu cầu được chọn.                              |
+| `duration_minutes`         | `smallint`      | NN                             | Thời lượng lưu tại lúc đặt.                                  |
+| `other_reason`             | `varchar(2000)` | NULL                           | Mô tả ngắn khi nhu cầu yêu cầu.                              |
+| `starts_at`, `ends_at`     | `datetime(6)`   | NN                             | Khoảng gặp, khớp thời lượng đã lưu.                          |
+| `location`                 | `varchar(500)`  | NULL                           | Địa điểm của lịch; để NULL khi chưa xác định.                |
+| `status`                   | `varchar(20)`   | NN, `'UPCOMING'`               | Trạng thái lịch.                                             |
+| `creation_request_key`     | `varchar(128)`  | NN                             | Mã yêu cầu tạo lịch do client sinh.                          |
+| `creation_request_hash`    | `varbinary(32)` | NN                             | Hash 32 byte của nội dung yêu cầu đã chuẩn hóa.              |
+| `proposal_version`         | `bigint`        | NN, `0`                        | Bộ đếm tạo/thay đề nghị, không tăng khi quyết định hoặc hủy. |
+| `cancelled_at`             | `datetime(6)`   | NULL                           | Lúc hủy.                                                     |
+| `cancelled_by`             | `binary(16)`    | NULL, FK → `users.id`          | Sinh viên/nhân viên hủy; NULL cho hệ thống.                  |
+| `cancel_reason`            | `varchar(2000)` | NULL                           | Lý do hủy tùy chọn.                                          |
+| `outcome_at`               | `datetime(6)`   | NULL                           | Lúc ghi kết quả.                                             |
+| `outcome_by`               | `binary(16)`    | NULL, FK → `users.id`          | Nhân viên ghi kết quả.                                       |
+| `created_at`, `updated_at` | `datetime(6)`   | NN                             | Thời điểm tạo/sửa.                                           |
 
 **Ràng buộc tại database:**
 
@@ -316,26 +317,28 @@ Lưu lịch hẹn đã xác nhận, dữ liệu tạo ban đầu và kết quả
 
 Người tham gia, nhu cầu, mô tả, thời lượng, mã/hash yêu cầu và `created_at` giữ nguyên sau khi tạo. Dịch vụ kiểm tra `requires_free_text` lúc đặt; mô tả đã có giữ nguyên khi danh mục thay đổi. Giờ/địa điểm chỉ cập nhật qua đề nghị được sinh viên chấp thuận. Giới hạn ba lịch được kiểm tra theo §6.
 
+| `routing_snapshot` | `JSON` | NULL | Immutable normalized decision at booking; legacy rows remain NULL. |
+
 ### 3.9. `change_proposals` — Đề nghị đổi lịch
 
 Lưu từng đề nghị đổi lịch để giữ được lịch sử phản hồi.
 
-| Cột | Kiểu | Bắt buộc / mặc định | Ý nghĩa |
-|---|---|---|---|
-| `id` | `binary(16)` | PK, NN | ID đề nghị. |
-| `appointment_id` | `binary(16)` | NN, FK → `appointments.id` | Lịch cần thay đổi. |
-| `created_by` | `binary(16)` | NN, FK → `users.id` | Nhân viên của lịch tạo đề nghị. |
-| `creation_request_key` | `varchar(128)` | NULL | Key tạo/thay đề nghị; NULL cho lịch sử legacy. |
-| `creation_request_hash` | `varbinary(32)` | NULL | Hash v1 của ý định và cả hai precondition. |
-| `created_version` | `bigint` | NULL | Version cấp lúc tạo, bất biến; NULL cho legacy. |
-| `proposed_starts_at`, `proposed_ends_at` | `datetime(6)` | NN | Toàn bộ khoảng giờ đề nghị. |
-| `proposed_location` | `varchar(500)` | NULL | Địa điểm sau khi duyệt; có thể giữ nguyên. |
-| `status` | `varchar(20)` | NN, `'PENDING'` | Trạng thái đề nghị. |
-| `pending_guard` | `tinyint` | Generated, NULL | Tự tính: 1 khi `PENDING`, NULL ở trạng thái khác; không nhận giá trị từ ứng dụng. |
-| `created_at` | `datetime(6)` | NN | Lúc tạo. |
-| `expires_at` | `datetime(6)` | NN | Hạn phản hồi tính và lưu lúc tạo. |
-| `resolved_at` | `datetime(6)` | NULL | Lúc kết thúc đề nghị. |
-| `resolved_by` | `binary(16)` | NULL, FK → `users.id` | Người kết thúc; NULL khi tự hết hạn. |
+| Cột                                      | Kiểu            | Bắt buộc / mặc định        | Ý nghĩa                                                                           |
+| ---------------------------------------- | --------------- | -------------------------- | --------------------------------------------------------------------------------- |
+| `id`                                     | `binary(16)`    | PK, NN                     | ID đề nghị.                                                                       |
+| `appointment_id`                         | `binary(16)`    | NN, FK → `appointments.id` | Lịch cần thay đổi.                                                                |
+| `created_by`                             | `binary(16)`    | NN, FK → `users.id`        | Nhân viên của lịch tạo đề nghị.                                                   |
+| `creation_request_key`                   | `varchar(128)`  | NULL                       | Key tạo/thay đề nghị; NULL cho lịch sử legacy.                                    |
+| `creation_request_hash`                  | `varbinary(32)` | NULL                       | Hash v1 của ý định và cả hai precondition.                                        |
+| `created_version`                        | `bigint`        | NULL                       | Version cấp lúc tạo, bất biến; NULL cho legacy.                                   |
+| `proposed_starts_at`, `proposed_ends_at` | `datetime(6)`   | NN                         | Toàn bộ khoảng giờ đề nghị.                                                       |
+| `proposed_location`                      | `varchar(500)`  | NULL                       | Địa điểm sau khi duyệt; có thể giữ nguyên.                                        |
+| `status`                                 | `varchar(20)`   | NN, `'PENDING'`            | Trạng thái đề nghị.                                                               |
+| `pending_guard`                          | `tinyint`       | Generated, NULL            | Tự tính: 1 khi `PENDING`, NULL ở trạng thái khác; không nhận giá trị từ ứng dụng. |
+| `created_at`                             | `datetime(6)`   | NN                         | Lúc tạo.                                                                          |
+| `expires_at`                             | `datetime(6)`   | NN                         | Hạn phản hồi tính và lưu lúc tạo.                                                 |
+| `resolved_at`                            | `datetime(6)`   | NULL                       | Lúc kết thúc đề nghị.                                                             |
+| `resolved_by`                            | `binary(16)`    | NULL, FK → `users.id`      | Người kết thúc; NULL khi tự hết hạn.                                              |
 
 **Ràng buộc tại database:**
 
@@ -355,14 +358,14 @@ Hạn phản hồi là 00:00 theo múi giờ nghiệp vụ của ngày hẹn s�
 
 Lưu thông báo theo người nhận và trạng thái đã đọc.
 
-| Cột | Kiểu | Bắt buộc / mặc định | Ý nghĩa |
-|---|---|---|---|
-| `id` | `binary(16)` | PK, NN | ID thông báo. |
-| `recipient_id` | `binary(16)` | NN, FK → `users.id` | Người nhận. |
-| `appointment_id` | `binary(16)` | NN, FK → `appointments.id` | Lịch liên quan. |
-| `event_type` | `varchar(50)` | NN | Loại sự kiện: tạo lịch, đề nghị đổi, chấp thuận, hủy, hoàn thành, vắng mặt. |
-| `created_at` | `datetime(6)` | NN | Lúc tạo. |
-| `read_at` | `datetime(6)` | NULL | Lúc đọc. |
+| Cột              | Kiểu          | Bắt buộc / mặc định        | Ý nghĩa                                                                     |
+| ---------------- | ------------- | -------------------------- | --------------------------------------------------------------------------- |
+| `id`             | `binary(16)`  | PK, NN                     | ID thông báo.                                                               |
+| `recipient_id`   | `binary(16)`  | NN, FK → `users.id`        | Người nhận.                                                                 |
+| `appointment_id` | `binary(16)`  | NN, FK → `appointments.id` | Lịch liên quan.                                                             |
+| `event_type`     | `varchar(50)` | NN                         | Loại sự kiện: tạo lịch, đề nghị đổi, chấp thuận, hủy, hoàn thành, vắng mặt. |
+| `created_at`     | `datetime(6)` | NN                         | Lúc tạo.                                                                    |
+| `read_at`        | `datetime(6)` | NULL                       | Lúc đọc.                                                                    |
 
 Mỗi thay đổi cần thông báo tạo hai bản ghi cho sinh viên và nhân viên trong cùng giao dịch cập nhật lịch. Nội dung hiển thị dựng từ loại sự kiện và dữ liệu lịch người nhận được phép xem. Retry thao tác đã hoàn tất trả kết quả hiện có và giữ nguyên số thông báo.
 
@@ -370,20 +373,139 @@ Mỗi thay đổi cần thông báo tạo hai bản ghi cho sinh viên và nhân
 
 Lưu sự kiện để đối chiếu người thực hiện và thay đổi nghiệp vụ.
 
-| Cột | Kiểu | Bắt buộc / mặc định | Ý nghĩa |
-|---|---|---|---|
-| `id` | `binary(16)` | PK, NN | ID sự kiện. |
-| `actor_id` | `binary(16)` | NULL, FK → `users.id` | Người thực hiện; NULL cho worker/hệ thống. |
-| `action` | `varchar(60)` | NN | Mã hành động như `APPOINTMENT_CREATED`, `CHANGE_ACCEPTED`. |
-| `entity_type` | `varchar(50)` | NN | Loại đối tượng: lịch, đề nghị, nhu cầu, cấu hình, thời gian không nhận. |
-| `entity_id` | `varchar(100)` | NN | ID đối tượng được ghi nhận. |
-| `request_id` | `varchar(128)` | NN | Mã đối chiếu request hoặc lần chạy worker. |
-| `metadata` | `json` | NN, backend gán `{}` khi không có metadata | Trạng thái/khoảng giờ trước và sau, ID liên quan cần thiết. |
-| `created_at` | `datetime(6)` | NN | Lúc xảy ra hành động. |
+| Cột           | Kiểu           | Bắt buộc / mặc định                        | Ý nghĩa                                                                 |
+| ------------- | -------------- | ------------------------------------------ | ----------------------------------------------------------------------- |
+| `id`          | `binary(16)`   | PK, NN                                     | ID sự kiện.                                                             |
+| `actor_id`    | `binary(16)`   | NULL, FK → `users.id`                      | Người thực hiện; NULL cho worker/hệ thống.                              |
+| `action`      | `varchar(60)`  | NN                                         | Mã hành động như `APPOINTMENT_CREATED`, `CHANGE_ACCEPTED`.              |
+| `entity_type` | `varchar(50)`  | NN                                         | Loại đối tượng: lịch, đề nghị, nhu cầu, cấu hình, thời gian không nhận. |
+| `entity_id`   | `varchar(100)` | NN                                         | ID đối tượng được ghi nhận.                                             |
+| `request_id`  | `varchar(128)` | NN                                         | Mã đối chiếu request hoặc lần chạy worker.                              |
+| `metadata`    | `json`         | NN, backend gán `{}` khi không có metadata | Trạng thái/khoảng giờ trước và sau, ID liên quan cần thiết.             |
+| `created_at`  | `datetime(6)`  | NN                                         | Lúc xảy ra hành động.                                                   |
 
 Audit được ghi cùng giao dịch nghiệp vụ; tài khoản runtime chỉ được INSERT/SELECT. `entity_id` là tham chiếu tổng quát, phục vụ cả ID UUID và cấu hình `id = 1`; quan hệ này được dịch vụ kiểm soát. Sự kiện thay đổi lịch dùng `entity_type = 'APPOINTMENT'` và ID lịch để tra timeline.
 
 Metadata giữ thông tin cần đối chiếu thay đổi; mật khẩu, token, mô tả tư vấn, lý do hủy tự do và toàn bộ request body được loại khỏi audit.
+
+### 3.12. `faculties`
+
+Administrator-owned BIZ-03 configuration; see [routing policy](../tasks/faculty-specialty-routing.md).
+
+| Column       | Type           | Constraints | Meaning                         |
+| ------------ | -------------- | ----------- | ------------------------------- |
+| `code`       | `VARCHAR(50)`  | NN          | Reviewed routing configuration. |
+| `name`       | `VARCHAR(150)` | NN          | Reviewed routing configuration. |
+| `is_active`  | `BOOLEAN`      | NN          | Reviewed routing configuration. |
+| `id`         | `BINARY(16)`   | PK          | Immutable identity.             |
+| `updated_at` | `DATETIME(6)`  | NN          | Reviewed routing configuration. |
+| `created_at` | `DATETIME(6)`  | NN          | Reviewed routing configuration. |
+
+### 3.13. `routing_settings`
+
+Administrator-owned BIZ-03 configuration; see [routing policy](../tasks/faculty-specialty-routing.md).
+
+| Column     | Type       | Constraints | Meaning                         |
+| ---------- | ---------- | ----------- | ------------------------------- |
+| `id`       | `SMALLINT` | PK          | Immutable identity.             |
+| `revision` | `BIGINT`   | NN          | Reviewed routing configuration. |
+
+### 3.14. `majors`
+
+Administrator-owned BIZ-03 configuration; see [routing policy](../tasks/faculty-specialty-routing.md).
+
+| Column       | Type           | Constraints | Meaning                         |
+| ------------ | -------------- | ----------- | ------------------------------- |
+| `faculty_id` | `BINARY(16)`   | NN          | Reviewed routing configuration. |
+| `code`       | `VARCHAR(50)`  | NN          | Reviewed routing configuration. |
+| `name`       | `VARCHAR(150)` | NN          | Reviewed routing configuration. |
+| `is_active`  | `BOOLEAN`      | NN          | Reviewed routing configuration. |
+| `id`         | `BINARY(16)`   | PK          | Immutable identity.             |
+| `updated_at` | `DATETIME(6)`  | NN          | Reviewed routing configuration. |
+| `created_at` | `DATETIME(6)`  | NN          | Reviewed routing configuration. |
+
+### 3.15. `staff_faculties`
+
+Administrator-owned BIZ-03 configuration; see [routing policy](../tasks/faculty-specialty-routing.md).
+
+| Column       | Type          | Constraints | Meaning                         |
+| ------------ | ------------- | ----------- | ------------------------------- |
+| `staff_id`   | `BINARY(16)`  | PK          | Reviewed routing configuration. |
+| `faculty_id` | `BINARY(16)`  | PK          | Reviewed routing configuration. |
+| `is_active`  | `BOOLEAN`     | NN          | Reviewed routing configuration. |
+| `updated_at` | `DATETIME(6)` | NN          | Reviewed routing configuration. |
+| `created_at` | `DATETIME(6)` | NN          | Reviewed routing configuration. |
+
+### 3.16. `staff_scopes`
+
+Administrator-owned BIZ-03 configuration; see [routing policy](../tasks/faculty-specialty-routing.md).
+
+| Column       | Type          | Constraints | Meaning                         |
+| ------------ | ------------- | ----------- | ------------------------------- |
+| `staff_id`   | `BINARY(16)`  | NN          | Reviewed routing configuration. |
+| `faculty_id` | `BINARY(16)`  | NN          | Reviewed routing configuration. |
+| `major_id`   | `BINARY(16)`  | NN          | Reviewed routing configuration. |
+| `purpose_id` | `BINARY(16)`  | NN          | Reviewed routing configuration. |
+| `is_active`  | `BOOLEAN`     | NN          | Reviewed routing configuration. |
+| `id`         | `BINARY(16)`  | PK          | Immutable identity.             |
+| `updated_at` | `DATETIME(6)` | NN          | Reviewed routing configuration. |
+| `created_at` | `DATETIME(6)` | NN          | Reviewed routing configuration. |
+
+### 3.17. `student_academic_profiles`
+
+Administrator-owned BIZ-03 configuration; see [routing policy](../tasks/faculty-specialty-routing.md).
+
+| Column       | Type          | Constraints | Meaning                         |
+| ------------ | ------------- | ----------- | ------------------------------- |
+| `user_id`    | `BINARY(16)`  | PK          | Reviewed routing configuration. |
+| `faculty_id` | `BINARY(16)`  | NN          | Reviewed routing configuration. |
+| `major_id`   | `BINARY(16)`  | NN          | Reviewed routing configuration. |
+| `updated_at` | `DATETIME(6)` | NN          | Reviewed routing configuration. |
+| `created_at` | `DATETIME(6)` | NN          | Reviewed routing configuration. |
+
+### BIZ-03: khóa và quan hệ chuẩn hóa
+
+`faculties.code` và `majors.code` là khóa ổn định, unique theo binary collation;
+ID/code không bị sửa hay tái sử dụng. Tên hiển thị không phải khóa phân quyền.
+`majors (faculty_id, id)` có unique key để FK ghép của hồ sơ và scope bảo đảm đúng
+khoa. `student_academic_profiles.user_id` là PK/FK, nên mỗi sinh viên có tối đa một
+cặp khoa/ngành. Service kiểm tra vai trò STUDENT; thiếu bản ghi là thiếu hồ sơ.
+
+`staff_faculties (staff_id, faculty_id)` là PK ghép cho quan hệ nhiều khoa; service
+kiểm tra STAFF. `staff_scopes` có UUID và unique `(staff_id, faculty_id, major_id,
+purpose_id)`; ba FK ghép tham chiếu membership, major thuộc khoa và staff-purpose.
+Index `ix_staff_scopes_lookup (faculty_id, major_id, purpose_id, is_active, staff_id)`
+phục vụ eligibility; index staff/purpose và profile faculty/major hỗ trợ FK/lookup.
+Các flag có CHECK boolean; không xóa membership/scope để thu hồi quyền mà đặt inactive.
+Đổi vai trò account có tham chiếu routing bị chặn, cùng guard history hiện có.
+
+`routing_settings` chỉ có hàng `id=1`; `revision` nằm trong safe integer 0..9007199254740991.
+Mỗi thay đổi routing thật tăng revision cùng audit trong transaction. Admin yêu cầu
+`expected_revision`; conflict không có side effect. Dùng khóa policy độc quyền trước
+routing/user writes; booking/proposal giữ khóa policy chia sẻ đến COMMIT. Quy tắc này
+làm thay đổi hồ sơ và phân công tuần tự với quyết định booking/acceptance.
+
+Snapshot JSON nullable ở appointment là bằng chứng bất biến khi booking mới; lịch
+cũ giữ SQL NULL. Nó ghi policy/revision, scope, khoa/ngành và purpose/staff IDs cùng
+nhãn lúc quyết định. DTO tạo lịch không chấp nhận snapshot/khoa/ngành do client gửi.
+Audit proposal ghi bằng chứng tại lần tạo/chấp nhận, không sửa snapshot booking gốc.
+
+```mermaid
+erDiagram
+    faculties ||--o{ majors : owns
+    users ||--o| student_academic_profiles : managed_student
+    majors ||--o{ student_academic_profiles : assigned_pair
+    users ||--o{ staff_faculties : managed_staff
+    faculties ||--o{ staff_faculties : membership
+    staff_faculties ||--o{ staff_scopes : grants
+    majors ||--o{ staff_scopes : specialty
+    staff_purposes ||--o{ staff_scopes : purpose
+```
+
+Schema hiện hành: `20261211_1200_faculty_routing`, kế tiếp đúng merge head
+`20261127_1200_quota_acct_merge`; migration không sửa quota, lifecycle hay dữ liệu
+lịch cũ. Backfill chỉ nhận mapping tường minh đã review. Xem
+[policy và vận hành backfill](../tasks/faculty-specialty-routing.md).
 
 ## 4. Nguyên tắc thiết kế
 
@@ -393,18 +515,18 @@ Database bảo vệ sự tồn tại của đối tượng tham chiếu, tính h
 
 Ví dụ, CHECK có thể xác nhận thời điểm kết thúc lớn hơn thời điểm bắt đầu. Việc hai lịch của cùng nhân viên giao nhau cần được service kiểm tra dưới khóa.
 
-| Quy tắc | Lớp bảo đảm |
-|---|---|
-| Tài khoản/nhu cầu/lịch tham chiếu tồn tại | FK; cặp nhân viên–nhu cầu dùng FK ghép. |
-| Đúng vai trò, sinh viên tự đặt, người thao tác có quyền | Dịch vụ xác thực và kiểm tra lại dưới khóa tài khoản. |
-| Khoảng thời gian và thời lượng hợp lệ | `CHECK` trên bảng; SQL mode nghiêm ngặt cho ngày giờ. |
-| Lịch đang chiếm chỗ không giao nhau | Khóa hàng nhân viên/sinh viên bằng `FOR UPDATE`, kiểm tra giao khoảng rồi ghi trong cùng transaction. |
-| Hạn mức lịch đang chiếm chỗ | `max_active_appointments`; khóa sinh viên rồi đếm trong giao dịch tạo lịch. |
-| Mỗi yêu cầu tạo tối đa một lịch | Unique theo sinh viên và mã yêu cầu; so sánh hash khi retry. |
-| Tối đa một đề nghị đang chờ | Generated column `pending_guard` và unique ghép theo lịch. |
-| Trạng thái lịch/đề nghị đồng bộ, trường bất biến | Luồng ghi của dịch vụ, khóa lịch và cập nhật trong cùng transaction. |
-| Người hủy/ghi kết quả/giải quyết đề nghị phù hợp trạng thái | Dịch vụ kiểm tra quyền, danh tính và các cột actor dưới khóa. |
-| Audit/thông báo khớp kết quả nghiệp vụ | Ghi trong cùng transaction. |
+| Quy tắc                                                     | Lớp bảo đảm                                                                                           |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Tài khoản/nhu cầu/lịch tham chiếu tồn tại                   | FK; cặp nhân viên–nhu cầu dùng FK ghép.                                                               |
+| Đúng vai trò, sinh viên tự đặt, người thao tác có quyền     | Dịch vụ xác thực và kiểm tra lại dưới khóa tài khoản.                                                 |
+| Khoảng thời gian và thời lượng hợp lệ                       | `CHECK` trên bảng; SQL mode nghiêm ngặt cho ngày giờ.                                                 |
+| Lịch đang chiếm chỗ không giao nhau                         | Khóa hàng nhân viên/sinh viên bằng `FOR UPDATE`, kiểm tra giao khoảng rồi ghi trong cùng transaction. |
+| Hạn mức lịch đang chiếm chỗ                                 | `max_active_appointments`; khóa sinh viên rồi đếm trong giao dịch tạo lịch.                           |
+| Mỗi yêu cầu tạo tối đa một lịch                             | Unique theo sinh viên và mã yêu cầu; so sánh hash khi retry.                                          |
+| Tối đa một đề nghị đang chờ                                 | Generated column `pending_guard` và unique ghép theo lịch.                                            |
+| Trạng thái lịch/đề nghị đồng bộ, trường bất biến            | Luồng ghi của dịch vụ, khóa lịch và cập nhật trong cùng transaction.                                  |
+| Người hủy/ghi kết quả/giải quyết đề nghị phù hợp trạng thái | Dịch vụ kiểm tra quyền, danh tính và các cột actor dưới khóa.                                         |
+| Audit/thông báo khớp kết quả nghiệp vụ                      | Ghi trong cùng transaction.                                                                           |
 
 `CHECK` kiểm tra dữ liệu trong một hàng; không dùng subquery hoặc hàm thời gian hiện tại để kiểm tra khả dụng/quyền. MySQL hạn chế kết hợp `CHECK` với cột có hành động FK, vì vậy các điều kiện về `cancelled_by`, `outcome_by` và `resolved_by` được dịch vụ kiểm tra.
 
@@ -432,16 +554,16 @@ Trong các bảng bên dưới, `PK` là khóa chính, `FK` là khóa ngoại, `
 
 ### 5.1. Thời gian và quyền thao tác
 
-| Quy tắc | Cách áp dụng |
-|---|---|
-| Ngày nghiệp vụ | Tính theo `service_settings.timezone`, mặc định `Asia/Ho_Chi_Minh`. |
-| Cửa sổ đặt | Với ngày hiện tại D, cho phép chọn ngày D+1 đến D+7, gồm cả hai biên; số ngày lấy từ `booking_horizon_days`. |
-| Bước giờ | Giờ bắt đầu lấy đầu mỗi khoảng phục vụ làm mốc, tăng theo `start_step_minutes`. Toàn bộ thời lượng phải nằm trong khoảng đó. |
-| Hạn hủy | Sinh viên/nhân viên của lịch hủy trước 00:00 ngày hẹn; đến hạn thì từ chối. |
-| Hạn phản hồi đề nghị | Trước 00:00 ngày hẹn sớm hơn giữa lịch gốc và đề nghị; lưu thời điểm UTC vào `expires_at`. |
-| Đúng thời điểm hết hạn | `now >= expires_at` không được phản hồi; worker chuyển đề nghị `EXPIRED` và lịch `CANCELLED`. |
-| Ghi kết quả | Nhân viên nhận lịch ghi `COMPLETED/NO_SHOW` trên lịch `UPCOMING` sau `ends_at`. |
-| Quyền quản trị | `ADMIN` quản lý tài khoản/danh mục/cấu hình, không mặc định có quyền đọc hoặc sửa nội dung tư vấn. |
+| Quy tắc                | Cách áp dụng                                                                                                                 |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Ngày nghiệp vụ         | Tính theo `service_settings.timezone`, mặc định `Asia/Ho_Chi_Minh`.                                                          |
+| Cửa sổ đặt             | Với ngày hiện tại D, cho phép chọn ngày D+1 đến D+7, gồm cả hai biên; số ngày lấy từ `booking_horizon_days`.                 |
+| Bước giờ               | Giờ bắt đầu lấy đầu mỗi khoảng phục vụ làm mốc, tăng theo `start_step_minutes`. Toàn bộ thời lượng phải nằm trong khoảng đó. |
+| Hạn hủy                | Sinh viên/nhân viên của lịch hủy trước 00:00 ngày hẹn; đến hạn thì từ chối.                                                  |
+| Hạn phản hồi đề nghị   | Trước 00:00 ngày hẹn sớm hơn giữa lịch gốc và đề nghị; lưu thời điểm UTC vào `expires_at`.                                   |
+| Đúng thời điểm hết hạn | `now >= expires_at` không được phản hồi; worker chuyển đề nghị `EXPIRED` và lịch `CANCELLED`.                                |
+| Ghi kết quả            | Nhân viên nhận lịch ghi `COMPLETED/NO_SHOW` trên lịch `UPCOMING` sau `ends_at`.                                              |
+| Quyền quản trị         | `ADMIN` quản lý tài khoản/danh mục/cấu hình, không mặc định có quyền đọc hoặc sửa nội dung tư vấn.                           |
 
 Quyền, thời điểm hiện tại và khả dụng được kiểm tra lại sau khi có đủ khóa trong transaction. Danh tính người thao tác lấy từ phiên, không lấy từ trường ID tùy ý trong request.
 
@@ -449,16 +571,16 @@ Thời lượng lấy từ nhu cầu và được lưu tại lúc đặt. Thay �
 
 ### 5.2. Trạng thái lịch và đề nghị
 
-| Thao tác | Trạng thái lịch sau thao tác | Trạng thái đề nghị |
-|---|---|---|
-| Sinh viên đặt thành công | `UPCOMING` | — |
-| Nhân viên đề nghị đổi | `CHANGE_PENDING` | `PENDING` |
-| Nhân viên đề nghị lại | `CHANGE_PENDING` | Bản cũ `SUPERSEDED`, bản mới `PENDING` |
-| Sinh viên chấp thuận | `UPCOMING`, áp dụng giá trị đề nghị | `ACCEPTED` |
-| Sinh viên từ chối | `CANCELLED` | `DECLINED` |
-| Hết hạn phản hồi | `CANCELLED` | `EXPIRED` |
-| Hủy trực tiếp | `CANCELLED` | Đề nghị đang chờ thành `CANCELLED` |
-| Nhân viên ghi kết quả sau buổi gặp | `COMPLETED` hoặc `NO_SHOW` | — |
+| Thao tác                           | Trạng thái lịch sau thao tác        | Trạng thái đề nghị                     |
+| ---------------------------------- | ----------------------------------- | -------------------------------------- |
+| Sinh viên đặt thành công           | `UPCOMING`                          | —                                      |
+| Nhân viên đề nghị đổi              | `CHANGE_PENDING`                    | `PENDING`                              |
+| Nhân viên đề nghị lại              | `CHANGE_PENDING`                    | Bản cũ `SUPERSEDED`, bản mới `PENDING` |
+| Sinh viên chấp thuận               | `UPCOMING`, áp dụng giá trị đề nghị | `ACCEPTED`                             |
+| Sinh viên từ chối                  | `CANCELLED`                         | `DECLINED`                             |
+| Hết hạn phản hồi                   | `CANCELLED`                         | `EXPIRED`                              |
+| Hủy trực tiếp                      | `CANCELLED`                         | Đề nghị đang chờ thành `CANCELLED`     |
+| Nhân viên ghi kết quả sau buổi gặp | `COMPLETED` hoặc `NO_SHOW`          | —                                      |
 
 Lịch mới luôn là `UPCOMING`. `CHANGE_PENDING` có đúng một đề nghị `PENDING`. Các trạng thái kết thúc giữ nguyên khi retry; mọi cập nhật giờ/địa điểm đi qua luồng chấp thuận đề nghị. Chỉ nhân viên nhận lịch được ghi kết quả trên lịch `UPCOMING` sau `ends_at`.
 
@@ -579,20 +701,20 @@ Không thêm migration; xem [hợp đồng worker](../tasks/change-proposal-expi
 
 PK và UNIQUE có chỉ mục tương ứng. MySQL yêu cầu chỉ mục cho FK; migration đặt tên và tái sử dụng chỉ mục phù hợp, tránh tạo bản trùng. Các chỉ mục dưới đây là B-tree thông thường, áp dụng trên toàn bảng:
 
-| Chỉ mục | Mục đích |
-|---|---|
-| `sessions(user_id)` | Tra/thu hồi phiên của tài khoản. |
-| `sessions(expires_at)` | Dọn phiên hết hạn. |
-| `staff_purposes(purpose_id, is_accepting, staff_id)` | Tìm nhân viên nhận nhu cầu. |
-| `staff_unavailability(staff_id, starts_at, ends_at)` | Lấy các khoảng không nhận của nhân viên. |
-| `appointments(student_id, status, starts_at, ends_at)` | Đếm hạn mức và kiểm tra giao khoảng của sinh viên. |
-| `appointments(staff_id, status, starts_at, ends_at)` | Kiểm tra giao khoảng và giờ trống của nhân viên. |
-| `appointments(student_id, starts_at DESC, id DESC)` | Lịch và lịch sử sinh viên, phân trang ổn định. |
-| `appointments(staff_id, starts_at, id)` | Lịch nhân viên theo ngày. |
-| `change_proposals(appointment_id, created_at DESC, id DESC)` | Lịch sử đề nghị. |
-| `change_proposals(status, expires_at, id)` | Worker lấy đề nghị đến hạn. |
-| `notifications(recipient_id, created_at DESC, id DESC)` | Danh sách thông báo cá nhân. |
-| `audit_events(entity_type, entity_id, created_at, id)` | Timeline của đối tượng. |
+| Chỉ mục                                                      | Mục đích                                           |
+| ------------------------------------------------------------ | -------------------------------------------------- |
+| `sessions(user_id)`                                          | Tra/thu hồi phiên của tài khoản.                   |
+| `sessions(expires_at)`                                       | Dọn phiên hết hạn.                                 |
+| `staff_purposes(purpose_id, is_accepting, staff_id)`         | Tìm nhân viên nhận nhu cầu.                        |
+| `staff_unavailability(staff_id, starts_at, ends_at)`         | Lấy các khoảng không nhận của nhân viên.           |
+| `appointments(student_id, status, starts_at, ends_at)`       | Đếm hạn mức và kiểm tra giao khoảng của sinh viên. |
+| `appointments(staff_id, status, starts_at, ends_at)`         | Kiểm tra giao khoảng và giờ trống của nhân viên.   |
+| `appointments(student_id, starts_at DESC, id DESC)`          | Lịch và lịch sử sinh viên, phân trang ổn định.     |
+| `appointments(staff_id, starts_at, id)`                      | Lịch nhân viên theo ngày.                          |
+| `change_proposals(appointment_id, created_at DESC, id DESC)` | Lịch sử đề nghị.                                   |
+| `change_proposals(status, expires_at, id)`                   | Worker lấy đề nghị đến hạn.                        |
+| `notifications(recipient_id, created_at DESC, id DESC)`      | Danh sách thông báo cá nhân.                       |
+| `audit_events(entity_type, entity_id, created_at, id)`       | Timeline của đối tượng.                            |
 
 Hai chỉ mục kiểm tra khả dụng không tạo ràng buộc chống giao khoảng. Chúng giảm lượng dữ liệu đọc trong thời gian giữ khóa; migration rà soát kế hoạch bằng `EXPLAIN` trên dữ liệu seed.
 
@@ -634,13 +756,13 @@ Availability sinh giờ bắt đầu từ `opens_at` của mỗi khoảng phục
 
 ### 7.3. Xử lý lỗi và retry
 
-| Lỗi MySQL / tình huống | Xử lý |
-|---|---|
-| `1062` — duplicate key | Rollback toàn bộ thao tác. Nếu trùng `uq_appointments_creation_request`, tra lại lịch đã commit và so sánh hash để replay hoặc trả `409 IDEMPOTENCY_CONFLICT`. Trùng unique đề nghị đang chờ được xử lý là xung đột trạng thái. |
-| `1213` — deadlock | InnoDB hủy transaction; tạo transaction mới, lấy khóa và chạy lại toàn bộ kiểm tra trong số lần/thời gian retry giới hạn. |
-| `1205` — lock wait timeout | Backend chủ động rollback toàn bộ transaction rồi quyết định retry hoặc trả lỗi trong ngân sách timeout. |
-| `3819` — vi phạm CHECK; `1452` — FK không tồn tại | Rollback; ánh xạ theo tên constraint và ngữ cảnh, không trả nội dung SQL cho client. |
-| Truy vấn dưới khóa phát hiện giờ đã kín | Trả lỗi xung đột khả dụng theo hợp đồng API; không insert lịch/audit/thông báo. |
+| Lỗi MySQL / tình huống                            | Xử lý                                                                                                                                                                                                                           |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `1062` — duplicate key                            | Rollback toàn bộ thao tác. Nếu trùng `uq_appointments_creation_request`, tra lại lịch đã commit và so sánh hash để replay hoặc trả `409 IDEMPOTENCY_CONFLICT`. Trùng unique đề nghị đang chờ được xử lý là xung đột trạng thái. |
+| `1213` — deadlock                                 | InnoDB hủy transaction; tạo transaction mới, lấy khóa và chạy lại toàn bộ kiểm tra trong số lần/thời gian retry giới hạn.                                                                                                       |
+| `1205` — lock wait timeout                        | Backend chủ động rollback toàn bộ transaction rồi quyết định retry hoặc trả lỗi trong ngân sách timeout.                                                                                                                        |
+| `3819` — vi phạm CHECK; `1452` — FK không tồn tại | Rollback; ánh xạ theo tên constraint và ngữ cảnh, không trả nội dung SQL cho client.                                                                                                                                            |
+| Truy vấn dưới khóa phát hiện giờ đã kín           | Trả lỗi xung đột khả dụng theo hợp đồng API; không insert lịch/audit/thông báo.                                                                                                                                                 |
 
 Lock wait timeout mặc định có thể chỉ rollback câu lệnh đang chờ. Backend luôn rollback **toàn bộ transaction** khi gặp lỗi ghi/khóa, không tiếp tục commit phần còn lại. Với timeout trong request tạo cùng key, chỉ trả `409 REQUEST_IN_PROGRESS` khi đã xác định thao tác cùng key chưa hoàn tất; các trường hợp khác trả lỗi dịch vụ trong ngân sách timeout, không tự suy ra xung đột cùng key.
 
@@ -686,23 +808,23 @@ Khi mở lại thời gian không nhận, xóa bản ghi và giữ audit trong c
 
 Các bài kiểm chứng chạy trên **MySQL 8.4/InnoDB thật**, cấu hình UTC, strict SQL mode và `READ COMMITTED` giống triển khai. Bài cạnh tranh dùng các kết nối/transaction độc lập; không thay bằng SQLite.
 
-| Tình huống | Kết quả mong đợi |
-|---|---|
-| Người thao tác hoặc nhân viên sai vai trò | Dịch vụ từ chối. |
-| Hai lịch tiếp giáp / hai lịch giao khoảng | Tiếp giáp được phép; giao khoảng bị chặn. |
-| Hai request khác sinh viên đặt giao khoảng khi nhân viên chưa có lịch | Khóa hàng nhân viên bảo đảm chỉ một lịch được tạo. |
-| Bốn request cùng sinh viên đặt các giờ khác nhau | Không vượt `max_active_appointments` (mặc định 3). |
-| 50 sinh viên cùng đặt một khoảng của một nhân viên | Một lịch được tạo. |
-| Cùng key/hash gửi lại, kể cả sau khi lịch đã hủy | Cùng ID/kết quả tạo ban đầu; giữ nguyên số lịch/audit/thông báo. |
-| Cùng key với nội dung khác | `409 IDEMPOTENCY_CONFLICT`. |
-| Thêm khoảng không nhận đồng thời với đặt lịch giao khoảng | Khóa nhân viên bảo đảm chỉ một thao tác được chấp nhận. |
-| Duyệt đổi lịch đồng thời với đặt giờ đề nghị | Kiểm tra lại khả dụng; giữ nguyên lịch gốc nếu giờ mới đã kín. |
-| Sinh viên từ chối / worker hết hạn | Hủy lịch, giải phóng giờ/hạn mức, thông báo hai bên. |
-| Worker cạnh tranh với phản hồi sinh viên | Một kết quả cuối; trạng thái lịch/đề nghị đồng bộ. |
-| Lỗi trước commit hoặc mất phản hồi sau commit | Rollback đầy đủ hoặc retry trả đúng lịch đã tạo. |
-| Hai đề nghị `PENDING` trên cùng lịch / nhiều đề nghị đã kết thúc | Unique từ chối hai bản chờ; cho phép nhiều bản kết thúc. |
-| Key khác hoa/thường; hash thiếu byte; ngày giờ không hợp lệ | Key được phân biệt chính xác; CHECK/strict SQL mode từ chối dữ liệu lỗi. |
-| Deadlock hoặc lock timeout sau khi đã ghi một phần | Toàn bộ thao tác rollback; retry không làm lệch lịch/audit/thông báo. |
+| Tình huống                                                            | Kết quả mong đợi                                                         |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| Người thao tác hoặc nhân viên sai vai trò                             | Dịch vụ từ chối.                                                         |
+| Hai lịch tiếp giáp / hai lịch giao khoảng                             | Tiếp giáp được phép; giao khoảng bị chặn.                                |
+| Hai request khác sinh viên đặt giao khoảng khi nhân viên chưa có lịch | Khóa hàng nhân viên bảo đảm chỉ một lịch được tạo.                       |
+| Bốn request cùng sinh viên đặt các giờ khác nhau                      | Không vượt `max_active_appointments` (mặc định 3).                       |
+| 50 sinh viên cùng đặt một khoảng của một nhân viên                    | Một lịch được tạo.                                                       |
+| Cùng key/hash gửi lại, kể cả sau khi lịch đã hủy                      | Cùng ID/kết quả tạo ban đầu; giữ nguyên số lịch/audit/thông báo.         |
+| Cùng key với nội dung khác                                            | `409 IDEMPOTENCY_CONFLICT`.                                              |
+| Thêm khoảng không nhận đồng thời với đặt lịch giao khoảng             | Khóa nhân viên bảo đảm chỉ một thao tác được chấp nhận.                  |
+| Duyệt đổi lịch đồng thời với đặt giờ đề nghị                          | Kiểm tra lại khả dụng; giữ nguyên lịch gốc nếu giờ mới đã kín.           |
+| Sinh viên từ chối / worker hết hạn                                    | Hủy lịch, giải phóng giờ/hạn mức, thông báo hai bên.                     |
+| Worker cạnh tranh với phản hồi sinh viên                              | Một kết quả cuối; trạng thái lịch/đề nghị đồng bộ.                       |
+| Lỗi trước commit hoặc mất phản hồi sau commit                         | Rollback đầy đủ hoặc retry trả đúng lịch đã tạo.                         |
+| Hai đề nghị `PENDING` trên cùng lịch / nhiều đề nghị đã kết thúc      | Unique từ chối hai bản chờ; cho phép nhiều bản kết thúc.                 |
+| Key khác hoa/thường; hash thiếu byte; ngày giờ không hợp lệ           | Key được phân biệt chính xác; CHECK/strict SQL mode từ chối dữ liệu lỗi. |
+| Deadlock hoặc lock timeout sau khi đã ghi một phần                    | Toàn bộ thao tác rollback; retry không làm lệch lịch/audit/thông báo.    |
 
 ## Phụ lục A. SQL cho các ràng buộc chính
 

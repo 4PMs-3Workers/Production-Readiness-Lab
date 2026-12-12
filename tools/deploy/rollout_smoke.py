@@ -9,6 +9,8 @@ from tools.deploy.rollout_smoke_journal import SmokeJournal, binding
 from tools.deploy.rollout_state import SMOKE_CHECKS, RolloutError
 
 from app.schemas.appointments import AppointmentCancelResponse
+from app.schemas.catalog import StaffItem
+from app.schemas.common import ErrorResponse, PageResponse
 
 Effects = Callable[[str], tuple[int, int, int]]
 PersistedStatus = Callable[[str], str]
@@ -37,16 +39,52 @@ def smoke_purpose_id(session: SmokeSession, code: str) -> str:
         page += 1
 
 
-def booking_payload(session: SmokeSession, account: SmokeCredentials) -> dict:
+def routing_staff(session: SmokeSession, account: SmokeCredentials, purpose_id: str) -> list[dict]:
+    """Read eligibility only; never infer affiliations or grant an assignment."""
+    page = 1
+    while True:
+        response = session.request(
+            "GET",
+            "/api/v1/staff",
+            (200, 409),
+            private=True,
+            params=dict(purpose_id=purpose_id, page=page, page_size=50),
+        )
+        if response.status_code == 409:
+            error = ErrorResponse.model_validate_json(response.content, strict=True)
+            if error.error.code != "STUDENT_ROUTING_PROFILE_REQUIRED":
+                raise RolloutError("smoke-failed")
+            raise RolloutError("routing-preparation-required")
+        result = PageResponse[StaffItem].model_validate_json(response.content, strict=True)
+        if result.page != page or result.page_size != 50 or len(result.items) > 50:
+            raise RolloutError("smoke-failed")
+        staff = [item.model_dump(mode="json") for item in result.items]
+        if account.staff_id is None and staff:
+            return staff
+        selected = [item for item in staff if item["id"] == account.staff_id]
+        if selected:
+            return selected
+        if not staff or page * 50 >= result.total:
+            raise RolloutError("routing-preparation-required")
+        page += 1
+
+
+def booking_payload(
+    session: SmokeSession, account: SmokeCredentials, *, require_routing: bool = False
+) -> dict:
     context = session.request("GET", "/api/v1/booking-context", 200, private=True).json()
     purpose_id = smoke_purpose_id(session, account.purpose_code)
-    staff = session.request(
-        "GET",
-        "/api/v1/staff",
-        200,
-        private=True,
-        params=dict(purpose_id=purpose_id, page=1, page_size=50),
-    ).json()["items"]
+    staff = (
+        routing_staff(session, account, purpose_id)
+        if require_routing
+        else session.request(
+            "GET",
+            "/api/v1/staff",
+            200,
+            private=True,
+            params=dict(purpose_id=purpose_id, page=1, page_size=50),
+        ).json()["items"]
+    )
     if account.staff_id is not None:
         staff = [p for p in staff if p["id"] == account.staff_id]
     first = date.fromisoformat(context["min_booking_date"])
@@ -137,6 +175,7 @@ def business_smoke(
     *,
     journal: SmokeJournal | None = None,
     persisted_status: PersistedStatus | None = None,
+    require_routing: bool = False,
 ) -> list[str]:
     journal = journal if journal is not None else SmokeJournal()
     account_id = binding(session.origin, account.email)
@@ -145,7 +184,10 @@ def business_smoke(
         session.login(account)
         cleanup_pending(session, account, journal, effects, persisted_status)
         session.request("GET", "/api/v1/appointments?page=1&page_size=50", 200, private=True)
-        payload, key = booking_payload(session, account), uuid4().hex
+        # Reconcile any uncertain booking before checking current assignments;
+        # revoking a scope must never strand a prior smoke appointment.
+        payload = booking_payload(session, account, require_routing=require_routing)
+        key = uuid4().hex
         journal.begin(account_id, key, payload)
         receipt = session.request(
             "POST", "/api/v1/appointments", 201, key=key, private=True, json=payload
