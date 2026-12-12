@@ -43,6 +43,7 @@ Sau đó làm [phân công tối thiểu và các bước STUDENT](student.md).
 Chọn riêng [nhánh STAFF, proposal, hết hạn và kết quả](staff.md).
 Chạy [ADMIN và xung đột cập nhật](admin.md) sau kiểm tra baseline.
 Lặp lại bằng [reset, phục hồi và cleanup có ownership](reset-and-recovery.md).
+Người chạy độc lập dùng [checklist lệnh/kết quả và corrections](independent-checklist.md).
 
 - Dùng target demo cô lập, có [chứng cứ sở hữu độc lập](../demo-reset.md). Không
   chạy reset trên `prl`, target chia sẻ, production, database test/load/drill.
@@ -66,3 +67,6 @@ mở rộng sang backlog F01–F15 hoặc điều tra telemetry được ghi là
 Một người khác phải thực hiện lại hướng dẫn trên target mới được phép và ghi
 checklist thực tế trước khi nghiệm thu độc lập. Kết quả kiểm thử tự động của tác giả
 không được ghi thay cho xác nhận của thành viên đó.
+
+[Bằng chứng lab tác giả và trạng thái xác nhận độc lập](../../evidence/issue-126/README.md)
+được ghi tách riêng; không dùng một kết quả seed/CI cũ thay cho lần chạy mới.
