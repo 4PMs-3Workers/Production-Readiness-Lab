@@ -9,6 +9,8 @@ import { safeStaffReturnPath } from '@/features/staff/staff-session-gate';
 import { safeReturnPath } from '@/features/api/session-gate';
 
 const router = vi.hoisted(() => ({ replace: vi.fn(), path: '/staff/profile' }));
+// Keep the /auth/me response sequence scoped to the staff profile and its session gates.
+vi.mock('@/features/notifications/notification-bell', () => ({ NotificationBell: () => null }));
 vi.mock('@/lib/application-mode', () => ({ isMockMode: () => false }));
 vi.mock('next/navigation', () => ({
   usePathname: () => router.path,

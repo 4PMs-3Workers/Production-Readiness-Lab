@@ -71,7 +71,11 @@ test('current staff profile supports direct login, reload, keyboard menu and res
       'aria-current',
       'page',
     );
-    await expect(navigation.getByRole('link')).toHaveCount(5);
+    await expect(navigation.getByRole('link')).toHaveCount(4);
+    await expect(navigation.getByRole('link', { name: 'Thông báo', exact: true })).toHaveCount(0);
+    await expect(
+      page.getByRole('banner').getByRole('link', { name: /^Thông báo,/ }),
+    ).toHaveAttribute('href', '/staff/notifications');
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
