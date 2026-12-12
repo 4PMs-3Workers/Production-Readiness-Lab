@@ -1,5 +1,8 @@
 # Repeatable workflow scenarios — issue #122 (DEMO-02)
 
+The [DEMO-04 walkthrough](demo-walkthrough/README.md) selects existing personas,
+explains each expected result and separates live operations from seeded history.
+
 ## Delivery contract
 
 `tools/scripts/seed_demo_scenarios.py --database <target>` is a separate, explicit,
