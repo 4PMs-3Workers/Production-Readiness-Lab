@@ -28,8 +28,13 @@ operational evidence, GO and handover are not inferred from repository CI.
    booking and cleanup/recovery. Mark missing results unverified.
 6. Use the existing #53 workload, #54 drills and #149 seven-day tools. Bind their
    reports to the selected identity; keep export, short load, fault recovery and
-   seven-day SLO evidence distinct. Do not run unapproved faults/load or send
-   unsolicited external notifications.
+   seven-day SLO evidence distinct. Follow the
+   [target and measurement sequence](../evidence/issue-150/operations-handover.md#target-and-measurement-sequence):
+   on a shared target, finish load/drills, clean up and reverify identity/telemetry
+   before the pre-approved window; on separate targets, identify each and its
+   attributable evidence. Preserve the full 168-hour window, adverse intervals,
+   gaps, changes and failed attempts without retrospective trimming or shifting.
+   Do not run unapproved faults/load or send unsolicited external notifications.
 7. Verify actual runtime/connection/resource budgets, alert ownership, backup
    scheduling/store, age key custody, retention and compatible previous stable or
    explicit approved bootstrap. Preserve recovery state and original artifacts.

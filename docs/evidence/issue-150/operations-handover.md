@@ -31,10 +31,11 @@ release, backup, monitoring, workload and drill maintainers execute their work.
    Populate frontend/backend/collector manifest digests, config IDs/archive
    hashes, schema and public configuration identity from verified output. API,
    worker, migration/schema/seed and optional backup use the same backend digest.
-7. Execute final-target role/demo/load/drill/monitoring acceptance and the approved
-   seven-day protocol. Record actual evidence against this identity. The dossier
-   revision is separate from the selected build source; never infer image source
-   from the currently checked-out branch.
+7. Execute final-target role/demo/load/drill acceptance, then follow the
+   [target and measurement sequence](#target-and-measurement-sequence) before the
+   approved seven-day protocol. Record actual evidence against this identity.
+   The dossier revision is separate from the selected build source; never infer
+   image source from the currently checked-out branch.
 8. Obtain accountable QA/business/operations GO, approved exceptions if any and
    completed handover before production promotion or closing #150. Record the
    reviewed `release/*` → `main` PR, actual merge/tag relationship and deployed
@@ -143,6 +144,53 @@ dispatch. Follow [serialized rollback](../../tasks/serialized-release-rollback.m
 retain durable state/journals, respect routing-preparation checkpoints and guarded
 schema compatibility, and preserve forward recovery when destructive downgrade is
 refused. No blanket migration downgrade or erased recovery marker is authorized.
+
+## Target and measurement sequence
+
+The coordinator and #53/#54/#149 owners must record the permitted target IDs,
+their roles and evidence locations before execution. No target, campaign window
+or protocol has been approved in this dossier. Follow the existing
+[#149 protocol](../../tasks/issue-149-seven-day-slo.md#reviewed-campaign-protocol),
+including operator, independent QA and SLI maintainer approval before the start.
+
+**One shared target:** complete role/demo/reset acceptance, #53 workload and
+post-load consistency, and #54 guarded fault/recovery acceptance first. Record
+each attempt's source, images, schema, configuration, target, commands and results.
+Remove injected faults and temporary workload/test state through the existing
+owned cleanup procedures; restore the reviewed runtime and retain cleanup,
+recovery and data-consistency evidence. Confirm gateway/business readiness,
+actual API/worker progress and alert resolution. A failed cleanup remains a
+blocker, not a healthy measurement baseline.
+
+Before the pre-approved window starts, reverify the approved candidate source,
+manifest/image digests, schema, public configuration, runtime inputs and target
+identity against the freeze. Verify the artifact attestation, isolated telemetry
+stream and heartbeat, independent population archive, off-host probe, retention
+and collection ownership required by #149. Record these checks and the cleanup
+completion time before the declared start. If prerequisites miss that start,
+retain the original protocol and attempt; obtain a separate, prospectively
+approved protocol/window rather than moving the old window retrospectively.
+This sequencing does not replace the protocol's approved representative traffic
+during measurement with an idle window.
+
+**Separate lab and measurement targets:** record each authorized target ID and
+its source/schema/image/configuration/runtime identity, executor, times and
+evidence links. Attribute load/drill reports to the lab target and the SLO
+protocol, population, probes and reports to the measurement target. Independently
+verify measurement-target identity, readiness and telemetry before its start.
+Record the reviewed applicability/transfer assessment for lab results; they do
+not establish final-target workload/recovery acceptance automatically. Any
+unverified final-target requirement remains a NO-GO blocker.
+
+Once a declared window starts, retain its **full 168 hours** and all 2,016
+five-minute buckets. Preserve adverse intervals, injected faults, cleanup or
+other interventions, telemetry/probe gaps, identity/configuration changes and
+every failed collection/report attempt within that window. Do not trim intervals,
+exclude unexpected failures or retrospectively shift/restart the window to obtain
+a passing report. A changed identity or incomplete evidence remains insufficient
+under #149; preserve that campaign and its verdict. Any later campaign requires
+its own advance approvals and links to the retained earlier attempts. Independent
+QA recomputes the two separate SLOs from the preserved protocol and source data.
 
 ## Evidence required for final GO
 

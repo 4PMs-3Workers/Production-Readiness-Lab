@@ -25,6 +25,9 @@ The [role acceptance matrix](acceptance.md) maps the criteria to actual evidence
 retain fresh pagination results and the exact baseline CI run inventory.
 The [CI follow-up](ci-followup.md) retains preparation failures and the controlled
 test-setup/privacy checks used to address them.
+The [review continuation](review-followup.md) and its
+[dated observation](review-followup.json) retain the selected full-acceptance path,
+fresh dependency/policy observations and the owner handoffs still outstanding.
 The [operational handover](operations-handover.md) gives the publication/consumer,
 resource, monitoring, backup/key/retention and recovery procedure; the
 [decision ledger](decision.json) retains linked blockers and unsigned decisions.
@@ -48,6 +51,8 @@ all mandatory evidence, actual GO approvals and completed handover. A closed
 implementation ticket, source review or successful short lab run has its own
 evidence scope; it does not fill missing operational acceptance. Keep the delivery
 PR in draft while the NO-GO blockers remain.
+Its `Closes #150` keyword applies to the eventual complete reviewed delivery;
+this PR is not selected for an early preparation merge.
 
 Reuse [immutable releases](../../tasks/immutable-releases.md),
 [serialized deployment/rollback](../../tasks/serialized-release-rollback.md) and
