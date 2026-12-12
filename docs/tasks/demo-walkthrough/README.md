@@ -40,6 +40,7 @@ không phải thiếu dữ liệu để tự đổi người phụ trách.
 
 Bắt đầu với [chuẩn bị, fresh provision và readiness](startup.md).
 Sau đó làm [phân công tối thiểu và các bước STUDENT](student.md).
+Chọn riêng [nhánh STAFF, proposal, hết hạn và kết quả](staff.md).
 
 - Dùng target demo cô lập, có [chứng cứ sở hữu độc lập](../demo-reset.md). Không
   chạy reset trên `prl`, target chia sẻ, production, database test/load/drill.

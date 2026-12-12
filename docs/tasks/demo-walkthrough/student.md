@@ -110,6 +110,6 @@ Sau bước nghiệp vụ, mở `/notifications` của Nhiên và `/staff/notifi
 4. Đổi sang Vy: không thấy inbox của Nhiên. Một lỗi tải/read không được ghi nhận
    là đã đọc thành công. Không đưa response inbox có nội dung riêng vào evidence.
 
-Chỉ tiếp tục nhánh STAFF đã chọn trong checklist; không dùng một lịch đã kết thúc
+Chỉ tiếp tục [nhánh STAFF](staff.md) đã chọn trong checklist; không dùng một lịch đã kết thúc
 cho nhiều kết quả khác nhau. Kiểm chứng 409 ở server dùng bài lab API được chỉ định
 trong biên bản; không sửa DOM hay vô hiệu nút chặn quota của frontend để ép gửi.
