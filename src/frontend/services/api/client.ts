@@ -371,6 +371,10 @@ export class ApiServices {
     private readonly timeoutMs = 15_000,
   ) {}
 
+  get sessionSignal(): AbortSignal {
+    return this.scope.signal;
+  }
+
   clearSession() {
     this.scope.abort();
     this.scope = new AbortController();

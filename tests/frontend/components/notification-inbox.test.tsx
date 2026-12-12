@@ -29,6 +29,7 @@ describe('NotificationInbox', () => {
   let services: {
     notificationPage: ReturnType<typeof vi.fn>;
     markNotificationRead: ReturnType<typeof vi.fn>;
+    sessionSignal: AbortSignal;
     context: ReturnType<typeof vi.fn>;
     staffContext: ReturnType<typeof vi.fn>;
   };
@@ -40,6 +41,7 @@ describe('NotificationInbox', () => {
         id: 'notification-a',
         readAt: '2026-10-22T03:04:05Z',
       }),
+      sessionSignal: new AbortController().signal,
       context: vi.fn().mockResolvedValue({
         timezone: 'Asia/Ho_Chi_Minh',
         businessDate: '2026-10-22',
@@ -130,6 +132,7 @@ describe('NotificationInbox', () => {
       expect(services.markNotificationRead).toHaveBeenCalledWith('notification-a', {
         expectedUserId: 'student-a',
         expectedRole: 'STUDENT',
+        signal: services.sessionSignal,
       }),
     );
     expect(await screen.findByText('Đã đọc')).toBeTruthy();
@@ -456,6 +459,7 @@ describe('NotificationInbox', () => {
       expect(services.markNotificationRead).toHaveBeenCalledWith('notification-a', {
         expectedUserId: 'account-a',
         expectedRole: role,
+        signal: services.sessionSignal,
       });
     });
 

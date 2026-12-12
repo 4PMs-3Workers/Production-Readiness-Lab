@@ -99,14 +99,16 @@ function OwnedNotificationInbox({
   }
 
   async function markRead(id: string) {
+    const signal = services.sessionSignal;
     setReadError(null);
     setPendingIds((current) => new Set(current).add(id));
     try {
       const result = await services.markNotificationRead(id, {
         expectedUserId,
         expectedRole: role,
+        signal,
       });
-      // The service cancels reads on session changes; the bell survives inbox navigation.
+      if (signal.aborted) return;
       refreshBell();
       if (!mounted.current) return;
       if (!unreadOnly)

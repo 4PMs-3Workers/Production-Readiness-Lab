@@ -1,22 +1,39 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { expect, it, vi } from 'vitest';
+import AppointmentsLayout from '@/app/appointments/layout';
+import NotificationsLayout from '@/app/notifications/layout';
+import StaffLayout from '@/app/staff/layout';
 import { ApiProvider } from '@/features/api/api-provider';
 import { NotificationBell } from '@/features/notifications/notification-bell';
 import { NotificationInbox } from '@/features/notifications/notification-inbox';
-import { NotificationRefreshProvider } from '@/features/notifications/notification-refresh';
 import { ApiServices } from '@/services/api/client';
 
-const navigation = vi.hoisted(() => ({ pathname: '/staff/notifications' }));
-vi.mock('next/navigation', () => ({ usePathname: () => navigation.pathname }));
+const navigation = vi.hoisted(() => ({
+  pathname: '/staff/notifications',
+  router: { replace: vi.fn() },
+  search: new URLSearchParams(),
+}));
+vi.mock('next/navigation', () => ({
+  usePathname: () => navigation.pathname,
+  useRouter: () => navigation.router,
+  useSearchParams: () => navigation.search,
+}));
+vi.mock('@/lib/application-mode', () => ({ APPLICATION_MODE: 'api', isMockMode: () => false }));
 
-beforeEach(() => {
-  navigation.pathname = '/staff/notifications';
-});
-
-function renderPortal() {
+function renderPortal({
+  role = 'STAFF',
+  useRouteLayouts = false,
+}: { role?: 'STUDENT' | 'STAFF'; useRouteLayouts?: boolean } = {}) {
   const owner = '10000000-0000-4000-8000-000000000001';
   const readAt = '2026-12-11T08:00:00Z';
-  let cookieUser = { id: owner, role: 'STAFF', generation: 'a'.repeat(43) };
+  const prefix = role === 'STAFF' ? '/staff' : '';
+  const destination = role === 'STAFF' ? 'Lịch được giao' : 'Lịch đã đặt';
+  navigation.pathname = `${prefix}/notifications`;
+  let cookieUser: { id: string; role: 'STUDENT' | 'STAFF'; generation: string } = {
+    id: owner,
+    role,
+    generation: 'a'.repeat(43),
+  };
   let persistedReadAt: string | null = null;
   let finishRead: (() => void) | undefined;
   const countSnapshots: number[] = [];
@@ -25,19 +42,19 @@ function renderPortal() {
     if (url.pathname.endsWith('/auth/me'))
       return Response.json({
         id: cookieUser.id,
-        name: 'Review staff',
-        email: 'review-staff@example.invalid',
+        name: 'Test recipient',
+        email: 'recipient@example.invalid',
         role: cookieUser.role,
         session_generation: cookieUser.generation,
       });
-    if (url.pathname.endsWith('/staff/me/context'))
+    if (url.pathname.endsWith('/staff/me/context') || url.pathname.endsWith('/booking-context'))
       return Response.json({ timezone: 'Asia/Ho_Chi_Minh', business_date: '2026-12-11' });
     if (url.pathname.endsWith('/auth/csrf'))
       return Response.json({ csrf_token: 'signed-token', user_id: owner });
     if (url.pathname.endsWith('/notifications/notification-a/read')) {
       expect(init?.method).toBe('POST');
       expect(new Headers(init?.headers).get('X-Expected-User-ID')).toBe(owner);
-      expect(new Headers(init?.headers).get('X-Expected-Role')).toBe('STAFF');
+      expect(new Headers(init?.headers).get('X-Expected-Role')).toBe(role);
       return new Promise<Response>((resolve) => {
         finishRead = () => {
           persistedReadAt = readAt;
@@ -76,18 +93,27 @@ function renderPortal() {
   const pageRequests = vi.spyOn(services, 'notificationPage');
   const readRequests = vi.spyOn(services, 'markNotificationRead');
   function Portal({ inbox }: { inbox: boolean }) {
+    const child = inbox ? <NotificationInbox /> : <h1>{destination}</h1>;
+    if (useRouteLayouts) {
+      const Layout =
+        role === 'STAFF' ? StaffLayout : inbox ? NotificationsLayout : AppointmentsLayout;
+      return (
+        <ApiProvider services={services}>
+          <Layout>{child}</Layout>
+        </ApiProvider>
+      );
+    }
     return (
       <ApiProvider services={services}>
-        <NotificationRefreshProvider>
-          <NotificationBell />
-          {inbox ? <NotificationInbox /> : <h1>Lịch được giao</h1>}
-        </NotificationRefreshProvider>
+        <NotificationBell />
+        {child}
       </ApiProvider>
     );
   }
   const view = render(<Portal inbox />);
   return {
     countSnapshots,
+    destination,
     services,
     persistedReadAt: () => persistedReadAt,
     startRead: async () => {
@@ -96,8 +122,7 @@ function renderPortal() {
       await waitFor(() => expect(finishRead).toBeTypeOf('function'));
     },
     navigate: async () => {
-      // The shared provider and bell survive while the inbox unmounts.
-      navigation.pathname = '/staff/appointments';
+      navigation.pathname = `${prefix}/appointments`;
       view.rerender(<Portal inbox={false} />);
       await waitFor(() => expect(countSnapshots).toEqual([1, 1]));
       await act(async () => {
@@ -120,19 +145,22 @@ function renderPortal() {
   };
 }
 
-it('refreshes the persistent STAFF bell after a confirmed read finishes on another route', async () => {
-  const portal = renderPortal();
-  await portal.startRead();
-  await portal.navigate();
-  expect(screen.getByRole('heading', { name: 'Lịch được giao' })).toBeVisible();
-  expect(screen.queryByRole('button', { name: 'Đánh dấu đã đọc' })).not.toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Thông báo, 1 chưa đọc' })).toBeVisible();
-  expect(portal.persistedReadAt()).toBeNull();
+it.each(['STUDENT', 'STAFF'] as const)(
+  'refreshes the %s bell after a confirmed read on another route',
+  async (role) => {
+    const portal = renderPortal({ role, useRouteLayouts: true });
+    await portal.startRead();
+    await portal.navigate();
+    expect(screen.getByRole('heading', { name: portal.destination })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Đánh dấu đã đọc' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Thông báo, 1 chưa đọc' })).toBeVisible();
+    expect(portal.persistedReadAt()).toBeNull();
 
-  await portal.finishRead();
-  expect(await screen.findByRole('link', { name: 'Thông báo, 0 chưa đọc' })).toBeVisible();
-  expect(portal.countSnapshots).toEqual([1, 1, 0]);
-});
+    await portal.finishRead();
+    expect(await screen.findByRole('link', { name: 'Thông báo, 0 chưa đọc' })).toBeVisible();
+    expect(portal.countSnapshots).toEqual([1, 1, 0]);
+  },
+);
 
 it.each([
   ['account', { id: '10000000-0000-4000-8000-000000000002' }, 7],

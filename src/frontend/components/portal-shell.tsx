@@ -4,20 +4,11 @@ import type { ReactNode } from 'react';
 import { isMockMode } from '@/lib/application-mode';
 import { adminSections, type AdminSection } from '@/features/admin/admin-routes';
 
-import { NotificationRefreshProvider } from '@/features/notifications/notification-refresh';
 import { PortalAccount, PortalProfile } from './portal-account';
 import { PortalNavigation } from './portal-navigation';
 import styles from './portal-shell.module.css';
 
-export function PortalShell(props: Parameters<typeof PortalShellContent>[0]) {
-  return (
-    <NotificationRefreshProvider>
-      <PortalShellContent {...props} />
-    </NotificationRefreshProvider>
-  );
-}
-
-function PortalShellContent({
+export function PortalShell({
   children,
   section = 'booking',
   audience = 'student',

@@ -83,11 +83,12 @@ không đổi trạng thái lịch hay đề xuất.
 ## Chuông và bàn giao giao diện dùng lại (#120 / #125)
 
 `NotificationBell` giữ adapter STUDENT/STAFF: đối chiếu ID/role, hủy request cũ khi đổi
-phiên, và tải tổng chưa đọc khi đổi route hoặc nhận invalidation. Sau khi đánh dấu đã đọc
-được API xác nhận trong scope phiên còn hiệu lực, invalidation chuông chạy cả khi inbox
-đã unmount; chỉ cập nhật state riêng của inbox mới cần điều kiện mounted. `ApiServices`
-hủy scope request khi logout, hết hạn hoặc đổi ID/role/session generation, nên response
-đọc cũ không làm mới chuông của phiên sau.
+phiên, và tải tổng chưa đọc khi đổi route hoặc nhận tín hiệu làm mới. Provider trong
+`ApiProvider` giữ tín hiệu này qua các layout. Sau khi API xác nhận đánh dấu đã đọc,
+chuông ở trang đích nhận tín hiệu dù inbox đã unmount. Cập nhật state của inbox vẫn
+cần điều kiện mounted. Thao tác ghi dùng tín hiệu hủy của phiên lúc bấm và kiểm tra
+lại trước khi làm mới chuông. Logout, hết phiên hoặc đổi ID/role/session generation
+hủy scope của phiên cũ.
 
 `NotificationBellLink` là phần giao diện dùng lại, nhận `href`, `count` (số hoặc
 `'loading'` / `'error'`) và `isCurrent`. Component này không đọc session, gọi API hoặc
