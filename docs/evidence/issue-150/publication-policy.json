@@ -1,0 +1,120 @@
+{
+  "observed_at_utc": "2026-12-12T09:26:21.409672+00:00",
+  "workflow": {
+    "id": 405534901,
+    "path": ".github/workflows/release.yml",
+    "state": "active",
+    "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/blob/develop/.github/workflows/release.yml"
+  },
+  "workflow_blob": "a701b69006517716acc45482fb84b49f80a6b054",
+  "default_branch_workflow": "PRESENT_ACTIVE",
+  "publish_condition": "workflow_dispatch AND refs/heads/develop; release-publish environment and trusted exact merged-source review required",
+  "release_publish_environment": {
+    "http_status": 404,
+    "verdict": "UNVERIFIED"
+  },
+  "visible_dispatch_run_count": 0,
+  "visible_github_releases": 0,
+  "visible_tags": 0,
+  "external_registry_publication": "UNVERIFIED_NO_MANIFEST_REFERENCE",
+  "consumer_digest_retrieval": "NOT_RUN_NO_MANIFEST_REFERENCE",
+  "branches": [
+    {
+      "name": "develop",
+      "sha": "5a5f39d3cad3a29db640514c0405385712cf5de9",
+      "protected": true
+    },
+    {
+      "name": "main",
+      "sha": "0cdfd82a59d98762867e0adf2d4920c3157fe745",
+      "protected": false
+    }
+  ],
+  "rulesets": [
+    {
+      "id": 24726339,
+      "name": "Protect develop",
+      "enforcement": "active",
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": ["refs/heads/develop"]
+        }
+      },
+      "rules": [
+        {
+          "type": "deletion"
+        },
+        {
+          "type": "non_fast_forward"
+        },
+        {
+          "type": "pull_request",
+          "parameters": {
+            "required_approving_review_count": 1,
+            "dismiss_stale_reviews_on_push": true,
+            "required_reviewers": [],
+            "require_code_owner_review": false,
+            "dismissal_restriction": {
+              "enabled": true,
+              "allowed_actors": [
+                {
+                  "id": 144946600,
+                  "type": "User"
+                }
+              ]
+            },
+            "require_last_push_approval": false,
+            "required_review_thread_resolution": true,
+            "require_extra_approval_for_unattributed_changes": true,
+            "allowed_merge_methods": ["merge", "squash", "rebase"]
+          }
+        }
+      ],
+      "bypass_actors": null
+    },
+    {
+      "id": 24492531,
+      "name": "Protect main",
+      "enforcement": "active",
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": ["~DEFAULT_BRANCH"]
+        }
+      },
+      "rules": [
+        {
+          "type": "deletion"
+        },
+        {
+          "type": "non_fast_forward"
+        },
+        {
+          "type": "pull_request",
+          "parameters": {
+            "required_approving_review_count": 1,
+            "dismiss_stale_reviews_on_push": false,
+            "required_reviewers": [],
+            "require_code_owner_review": false,
+            "dismissal_restriction": {
+              "enabled": false,
+              "allowed_actors": []
+            },
+            "require_last_push_approval": true,
+            "required_review_thread_resolution": true,
+            "require_extra_approval_for_unattributed_changes": true,
+            "allowed_merge_methods": ["merge", "squash", "rebase"]
+          }
+        }
+      ],
+      "bypass_actors": null
+    }
+  ],
+  "classic_develop_protection": {
+    "http_status": 404,
+    "verdict": "UNVERIFIED"
+  },
+  "effective_gate_verdict": "UNVERIFIED_PENDING_ISSUE_148",
+  "interpretation": "404 may mean unavailable or inaccessible; no GitHub releases/tags/dispatches does not prove that private external OCI artifacts do not exist"
+}

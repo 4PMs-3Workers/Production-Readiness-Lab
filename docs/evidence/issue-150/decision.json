@@ -1,0 +1,198 @@
+{
+  "record_version": 1,
+  "dossier_version": "assessment-2026-12-12-v1",
+  "assessed_at_utc": "2026-12-12T09:44:24.876746+00:00",
+  "assessed_source_sha": "5a5f39d3cad3a29db640514c0405385712cf5de9",
+  "release_version": null,
+  "technical_readiness": "NO_GO",
+  "decision_kind": "AI-assisted technical readiness recommendation; not an accountable human sign-off",
+  "accountable_owner": "@nhungnt795",
+  "may_close_issue": false,
+  "may_promote_main": false,
+  "approved_scope_changes": [],
+  "approved_exceptions": [],
+  "accountable_decisions": [
+    {
+      "role": "release coordinator",
+      "person": null,
+      "decision": "NOT_SIGNED",
+      "signed_at_utc": null,
+      "release_identity": null,
+      "evidence": []
+    },
+    {
+      "role": "QA/business",
+      "person": null,
+      "decision": "NOT_SIGNED",
+      "signed_at_utc": null,
+      "release_identity": null,
+      "evidence": []
+    },
+    {
+      "role": "independent operations maintainers",
+      "person": null,
+      "decision": "NOT_SIGNED",
+      "signed_at_utc": null,
+      "release_identity": null,
+      "evidence": []
+    }
+  ],
+  "runtime_proposal": {
+    "status": "PROPOSED_NOT_APPROVED",
+    "profile": "https+observability",
+    "template_configuration_sha256": "6cf31cf10150957a251e10ff0fb2cd5a03feae7846b90b6cf6dbed2a1d490cce",
+    "api_processes": 1,
+    "worker_processes": 1,
+    "source_default_pool_per_process": 5,
+    "source_default_overflow_per_process": 5,
+    "proposal_pool_ceiling_before_other_clients": 20,
+    "approved_target": null,
+    "actual_replicas_processes": null,
+    "actual_resource_budget": null,
+    "effective_connection_budget": null,
+    "operational_access": null,
+    "alert_ownership": null,
+    "backup_schedule_store": null,
+    "recovery_key_custody": null,
+    "retention": null
+  },
+  "previous_stable": {
+    "manifest_reference": null,
+    "consumer_verification": "UNVERIFIED",
+    "bootstrap_approved": false,
+    "recovery_rehearsal_baseline": null
+  },
+  "candidate_freeze": {
+    "status": "NOT_APPROVED",
+    "source_sha": null,
+    "configuration_identity": null,
+    "can_precede_final_issue_closure": true,
+    "purpose": "Enable trusted publication, consumer verification and #149 collection once engineering/target/protocol prerequisites are approved; final GO consumes their evidence."
+  },
+  "blockers": [
+    {
+      "id": "B01",
+      "tickets": ["https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/125"],
+      "status": "BLOCKED",
+      "accountable_roles": ["@ngynneyu", "QA/business"],
+      "required_evidence": "Complete committed intake/triage/linked-booking acceptance or retain an explicit approved scope revision.",
+      "next_action": "@ngynneyu supplies the reviewed #125 delivery and merged-source acceptance links; QA/business confirms the committed behavior before candidate freeze. No scope waiver is currently approved.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B02",
+      "tickets": [
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/148",
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"
+      ],
+      "status": "UNVERIFIED",
+      "accountable_roles": ["@ngynneyu", "repository administrator"],
+      "required_evidence": "Reuse merged PR #155's two producer contexts, then verify effective required-check/freshness/approval/bypass enforcement on develop and main plus publishing-environment policy through the existing administrator acceptance handoff. Merged tooling/closed #148 is not target-policy proof.",
+      "next_action": "@ngynneyu and a repository administrator supply dated effective settings for explicit develop/main refs and release-publish, plus the existing controlled hosted-acceptance ledger and independent confirmation. Resolve unavailable/inaccessible policy reads before relying on enforcement.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B03",
+      "tickets": ["https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"],
+      "status": "UNVERIFIED",
+      "accountable_roles": [
+        "release coordinator @nhungnt795",
+        "independent release maintainer/consumer"
+      ],
+      "required_evidence": "Approve the intermediate source/config/target freeze, verify the trusted publishing environment and exact-source checks, publish and independently consume actual manifest/image digests; record source/release-branch/main/tag relationships.",
+      "next_action": "After mandatory engineering, policy, runtime and baseline prerequisites, the coordinator obtains the dated exact source/configuration/target freeze. The authorized release maintainer then supplies trusted publishing run/artifact references and an independent consumer's digest-verification receipt. Final #150 closure is not a prerequisite for these intermediate stages.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B04",
+      "tickets": [
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/126",
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"
+      ],
+      "status": "UNVERIFIED",
+      "accountable_roles": ["release coordinator @nhungnt795", "independent teammate"],
+      "required_evidence": "Fill I1/I2 with a real fresh-target UI/operator/worker/offline-reset/post-reset-booking run, actual commands/results and corrections; source approval does not replace it.",
+      "next_action": "@nhungnt795 names an actual independent teammate and permitted fresh target; that executor completes demo-walkthrough/independent-checklist.md I1/I2 with dated commands, results, corrections and cleanup/recovery links. Do not replace the executor with author-run automation.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B05",
+      "tickets": [
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/149",
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"
+      ],
+      "status": "INSUFFICIENT_EVIDENCE",
+      "accountable_roles": ["@Duyhai2005", "independent QA", "SLI maintainer"],
+      "required_evidence": "Supply the approved complete 168-hour final-candidate report, population/probe reconciliation, independent recomputation and separate adequate SLO verdicts.",
+      "next_action": "@Duyhai2005 obtains operator/independent-QA/SLI protocol approval and an authorized measurement target. Follow operations-handover.md's shared/separate target sequence; retain the full 168-hour window and all attempts, source archives and probe history, then supply both reports and independent recomputation/sign-off.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B06",
+      "tickets": [
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/53",
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"
+      ],
+      "status": "UNVERIFIED",
+      "accountable_roles": ["@ngoohung", "QA"],
+      "required_evidence": "Link final-candidate workload and post-load consistency evidence from the existing runner.",
+      "next_action": "@ngoohung and QA bind the existing workload to approved candidate/configuration/target IDs and supply commands, results and post-load consistency/cleanup evidence. If sharing the measurement target, finish and reverify it before the approved #149 window; otherwise document target-specific applicability.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B07",
+      "tickets": ["https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/54"],
+      "status": "BLOCKED",
+      "accountable_roles": ["@Duyhai2005", "independent operations maintainers"],
+      "required_evidence": "Complete guarded fault/recovery, cleanup, delivery, data and selected RPO/RTO acceptance on declared disposable infrastructure.",
+      "next_action": "@Duyhai2005 and independent operations maintainers supply authorized disposable infrastructure and the #54 scenario/acceptance report, including actual recovery/data/alert/RPO/RTO results and cleanup. Finish shared-target faults and reverify identity/telemetry before #149; keep separate-target evidence explicitly attributed.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B08",
+      "tickets": [
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/140",
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"
+      ],
+      "status": "UNVERIFIED",
+      "accountable_roles": ["@ngynneyu", "performance reviewer", "release coordinator"],
+      "required_evidence": "Retain the export-lab source/configuration and final-candidate performance assessment; do not substitute it for seven-day SLO evidence.",
+      "next_action": "The coordinator obtains the #140 maintainer/performance reviewer's source/configuration-bound report and explicit applicability assessment for the frozen candidate/runtime; rerun affected existing measurements when transfer is not justified.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B09",
+      "tickets": ["https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"],
+      "status": "UNVERIFIED",
+      "accountable_roles": ["release coordinator", "release/backup/monitoring maintainers"],
+      "required_evidence": "Record approved runtime/profile, actual replicas/processes, resource/connection budgets, access, alert owner, backup schedule/store/key custody and retention; verify them on the selected target.",
+      "next_action": "The coordinator and release/backup/monitoring maintainers name the permitted target and supply approved nonsecret runtime and operational attestations, including effective total connection/resource budgets, access/alert ownership and independently tested backup/key access. Private configuration and credentials remain outside Git.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B10",
+      "tickets": ["https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"],
+      "status": "UNVERIFIED",
+      "accountable_roles": ["release coordinator", "independent release/recovery maintainers"],
+      "required_evidence": "Verify retained compatible previous stable original artifacts and rehearsal, or approve explicit bootstrap and recovery baseline.",
+      "next_action": "The release/recovery maintainers supply the retained stable manifest reference and original digest/rehearsal proofs, or obtain a dated explicit first-release bootstrap decision with its recovery baseline before dispatch. Do not infer bootstrap from a missing reference.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B11",
+      "tickets": ["https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"],
+      "status": "NOT_SIGNED",
+      "accountable_roles": [
+        "@nhungnt795",
+        "QA/business representative",
+        "independent operations maintainers"
+      ],
+      "required_evidence": "Record actual dated/versioned QA/business/operations decisions, approved exceptions if any and completed agreed handover. Close only after GO.",
+      "next_action": "After all mandatory evidence is reconciled, @nhungnt795 obtains real dated/versioned QA/business/operations decisions and handover acknowledgement, verifies current-head/base/merge CI, and requests independent final review. Keep this PR draft with Closes #150 and the issue open until actual GO and handover are complete.",
+      "resolution_evidence": null
+    }
+  ],
+  "integration_base_sha": "261c133e351e78345f075017ac69cc26c88d21c6",
+  "integration_application_tree": "cc7a6234faf5d24ec377398332f987b207897277",
+  "required_contexts": ["Required merge CI", "Immutable candidate verified"]
+}

@@ -144,8 +144,12 @@ describe('current staff profile', () => {
       );
     mount(fetcher);
     expect(await screen.findByText(staff.email)).toBeVisible();
+    // Finish bootstrap effects before the separate native focus event. The
+    // privacy assertion below stays synchronous while the next response waits.
+    await act(async () => {});
     fireEvent.focus(window);
     expect(screen.queryByText(staff.email)).toBeNull();
+    expect(fetcher).toHaveBeenCalledTimes(2);
     await act(async () =>
       resolve(
         Response.json({
