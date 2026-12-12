@@ -47,11 +47,11 @@ def _upgrade(connection: Connection) -> None:
     command.upgrade(config, "head")
 
 
-async def provision_target(config: ResetConfig) -> dict[str, object]:
+async def provision_target(config: ResetConfig, *, routing: bool = False) -> dict[str, object]:
     """Only CREATE a fresh UUID target; failures retain an incomplete private proof."""
     config.validate(config.seed.url)
     migration_config()  # Refuse incompatible source before creating any target/file.
-    manifest = reviewed_manifest()
+    manifest = reviewed_manifest(routing=routing)
     admin = create_database_engine(
         URL.create(
             config.seed.url.drivername,
@@ -103,6 +103,17 @@ async def provision_target(config: ResetConfig) -> dict[str, object]:
                 await connection.run_sync(_upgrade)
             await load_into_engine(engine, config.seed, manifest.base)
             scenario = await load_scenarios(engine, config.seed.target)
+            routing_report = None
+            if manifest.routing is not None:
+                from app.demo.routing_demo import initialize_routing
+
+                async with engine.connect() as connection:
+                    async with schema_lifecycle(connection):
+                        async with (
+                            AsyncSession(bind=connection, expire_on_commit=False) as db,
+                            db.begin(),
+                        ):
+                            routing_report = await initialize_routing(db, manifest.routing)
             async with engine.connect() as connection:
                 async with schema_lifecycle(connection):
                     async with AsyncSession(bind=connection) as db, db.begin():
@@ -132,6 +143,7 @@ async def provision_target(config: ResetConfig) -> dict[str, object]:
                 "target": proof.target.model_dump(mode="json"),
                 "owner_id": str(proof.owner_id),
                 "scenario": scenario,
+                **({"routing": routing_report} if routing else {}),
             }
     finally:
         await engine.dispose()

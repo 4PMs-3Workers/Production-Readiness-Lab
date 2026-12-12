@@ -4,6 +4,7 @@ from zoneinfo import ZoneInfo
 
 import pytest_asyncio
 from sqlalchemy.ext.asyncio import async_sessionmaker
+from tests.backend.integration.routing_fixtures import assign_test_routing
 from tests.backend.integration.worker.helpers import WorkerEnv
 
 from app.models import Purpose, ServiceHour, ServiceSetting, StaffPurpose, User
@@ -63,8 +64,12 @@ async def worker_env(mysql_engine, policy_settings):
         )
         await db.flush()
         db.add(StaffPurpose(staff_id=staff_id, purpose_id=purpose_id))
+        await db.flush()
+        await assign_test_routing(
+            db, students=[student_id], staff_purposes=[(staff_id, purpose_id)]
+        )
     # Correctness tests use the shared SQL budgets; deadline tests set their own limits.
     settings = policy_settings.model_copy(
-        update={"accepted_schema_revisions_raw": "20261127_1200_quota_acct_merge"}
+        update={"accepted_schema_revisions_raw": "20261211_1200_faculty_routing"}
     )
     return WorkerEnv(mysql_engine, factory, settings, student_id, staff_id, purpose_id, now, start)

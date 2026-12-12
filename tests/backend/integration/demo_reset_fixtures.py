@@ -24,7 +24,7 @@ class OwnedDemo:
 
 
 @pytest_asyncio.fixture
-async def owned_demo(mysql_engine, tmp_path):
+async def owned_demo(mysql_engine, tmp_path, request):
     name = "prl_demo_scenarios_" + uuid4().hex
     url = mysql_engine.url.set(database=name)
     config = ResetConfig.from_env(
@@ -60,7 +60,7 @@ async def owned_demo(mysql_engine, tmp_path):
             == 0
         )
     try:
-        report = await provision_target(config)
+        report = await provision_target(config, routing=bool(getattr(request, "param", False)))
         yield OwnedDemo(engine, mysql_engine, config, report)
     finally:
         await engine.dispose()

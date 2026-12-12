@@ -219,6 +219,18 @@ async def availability_env(auth_env):
                 StaffPurpose(staff_id=other_staff_id, purpose_id=other_purpose_id),
             ]
         )
+        from tests.backend.integration.routing_fixtures import assign_test_routing
+
+        await db.flush()
+        await assign_test_routing(
+            db,
+            students=[student_id, other_student_id],
+            staff_purposes=[
+                (staff, purpose)
+                for staff in [staff_id, other_staff_id]
+                for purpose in [purpose_id, other_purpose_id]
+            ],
+        )
     return AvailabilityTestEnv(
         client=client,
         factory=factory,

@@ -18,6 +18,8 @@ export interface Purpose {
 export interface Staff {
   readonly id: string;
   readonly displayName: string;
+  readonly facultyName?: string;
+  readonly specialtyName?: string;
 }
 
 export interface AvailableSlot {

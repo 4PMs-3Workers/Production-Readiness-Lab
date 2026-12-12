@@ -9,6 +9,8 @@ import { safeStaffReturnPath } from '@/features/staff/staff-session-gate';
 import { safeReturnPath } from '@/features/api/session-gate';
 
 const router = vi.hoisted(() => ({ replace: vi.fn(), path: '/staff/profile' }));
+// Keep the /auth/me response sequence scoped to the staff profile and its session gates.
+vi.mock('@/features/notifications/notification-bell', () => ({ NotificationBell: () => null }));
 vi.mock('@/lib/application-mode', () => ({ isMockMode: () => false }));
 vi.mock('next/navigation', () => ({
   usePathname: () => router.path,
@@ -23,9 +25,23 @@ const staff = {
   session_generation: 'a'.repeat(43),
 };
 const failure = (code: string, status: number) => Response.json({ error: { code } }, { status });
+// This suite isolates session verification; managed-profile data has its own contract tests.
+function withRouting(fetcher: typeof fetch): typeof fetch {
+  let currentId = staff.id;
+  return async (input, init) => {
+    if (String(input).endsWith('/staff/me/routing'))
+      return Response.json({ revision: 0, user_id: currentId, memberships: [], scopes: [] });
+    const response = await fetcher(input, init);
+    if (String(input).endsWith('/auth/me') && response.ok) {
+      const body = await response.clone().json();
+      if (typeof body.id === 'string') currentId = body.id;
+    }
+    return response;
+  };
+}
 function mount(fetcher: typeof fetch) {
   return render(
-    <ApiProvider services={new ApiServices(fetcher)}>
+    <ApiProvider services={new ApiServices(withRouting(fetcher))}>
       <StaffPortalLayout>
         <StaffProfilePage />
       </StaffPortalLayout>
@@ -54,7 +70,7 @@ describe('current staff profile', () => {
     ).toEqual(['Họ và tên', 'Email', 'Vai trò']);
     expect(card).not.toHaveTextContent(staff.session_generation);
     expect(card).not.toHaveTextContent(staff.id);
-    expect(screen.queryByText(/Mã nhân viên|Khoa|Chuyên ngành|Mật khẩu/)).toBeNull();
+    expect(within(card).queryByText(/Mã nhân viên|Khoa|Chuyên ngành|Mật khẩu/)).toBeNull();
     const navigation = screen.getByRole('navigation', { name: 'Điều hướng nhân viên' });
     expect(within(navigation).getByRole('link', { name: 'Hồ sơ cá nhân' })).toHaveAttribute(
       'aria-current',
@@ -180,7 +196,7 @@ describe('warm profile entry', () => {
               finish = resolve;
             }),
         );
-      const services = new ApiServices(fetcher);
+      const services = new ApiServices(withRouting(fetcher));
       const content = () => (
         <ApiProvider services={services}>
           <StaffPortalLayout>

@@ -21,7 +21,7 @@ router = APIRouter(tags=["availability"])
 @router.get(
     "/availability",
     response_model=AvailabilityResponse,
-    responses=catalog_responses(200, 401, 403, 404, 422, 500, 503),
+    responses=catalog_responses(200, 401, 403, 404, 409, 422, 500, 503),
 )
 async def availability(
     request: Request,

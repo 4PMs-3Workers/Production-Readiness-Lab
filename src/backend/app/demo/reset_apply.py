@@ -5,7 +5,7 @@ import hmac
 from datetime import datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import delete
+from sqlalchemy import delete, tuple_
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from app.core.passwords import PasswordPolicy, PasswordService
@@ -13,10 +13,11 @@ from app.core.schema_lifecycle import schema_lifecycle
 from app.demo.data import SeedError, seed_id
 from app.demo.reset_contract import OwnerProof, ResetConfig, ResetPlan
 from app.demo.reset_inventory import PURGE, Inventory, inspect_inventory
-from app.demo.reset_manifest import CoreManifest, reviewed_manifest
+from app.demo.reset_manifest import CoreManifest, manifest_for_owner
+from app.demo.routing_demo import RECEIPT_ID as ROUTING_RECEIPT_ID
 from app.demo.scenario_loader import RECEIPT_ID, configuration_digest
 from app.demo.scenario_rows import ScenarioBundle, bundle_digest
-from app.models import AuditEvent, StaffPurpose, User
+from app.models import AuditEvent, StaffPurpose, StaffScope, User
 from app.repositories.users import utc_now
 from app.services.availability_rules import validate_policy
 
@@ -56,9 +57,24 @@ async def _rebuild(
     hashes: dict[UUID, str],
     bundle: ScenarioBundle,
 ) -> dict[str, object]:
-    await db.execute(delete(AuditEvent).where(AuditEvent.id != plan.owner_id))
+    keep_audits = [plan.owner_id] + ([ROUTING_RECEIPT_ID] if manifest.routing else [])
+    await db.execute(delete(AuditEvent).where(AuditEvent.id.not_in(keep_audits)))
+    retained_pairs = {(s.staff_id, s.purpose_id) for s in inventory.rows[StaffScope]}
     for model in PURGE:
-        await db.execute(delete(model))
+        statement = delete(model)
+        if model is StaffPurpose and retained_pairs:
+            statement = statement.where(
+                tuple_(StaffPurpose.staff_id, StaffPurpose.purpose_id).not_in(retained_pairs)
+            )
+        await db.execute(statement)
+    retained = {
+        (p.staff_id, p.purpose_id): p
+        for p in inventory.rows[StaffPurpose]
+        if (p.staff_id, p.purpose_id) in retained_pairs
+    }
+    for row in retained.values():
+        row.is_accepting = False
+        row.updated_at = plan.anchor
     expected = {seed_id("users", a.email): a for a in manifest.base.accounts}
     for user in inventory.rows[User]:
         for key, value in expected[user.id].model_dump().items():
@@ -68,21 +84,33 @@ async def _rebuild(
         user.password_hash = hashes[user.id]
         user.updated_at = plan.anchor
     await db.flush()
-    db.add_all(
-        [
-            StaffPurpose(
-                staff_id=seed_id("users", a.staff_email),
-                purpose_id=seed_id("purposes", a.purpose_code),
-                is_accepting=a.is_accepting,
-                created_at=plan.anchor,
-                updated_at=plan.anchor,
+    for assignment in manifest.base.assignments:
+        key = (
+            seed_id("users", assignment.staff_email),
+            seed_id("purposes", assignment.purpose_code),
+        )
+        if key in retained:
+            retained[key].is_accepting = assignment.is_accepting
+        else:
+            db.add(
+                StaffPurpose(
+                    staff_id=key[0],
+                    purpose_id=key[1],
+                    is_accepting=assignment.is_accepting,
+                    created_at=plan.anchor,
+                    updated_at=plan.anchor,
+                )
             )
-            for a in manifest.base.assignments
-        ]
-    )
     await db.flush()
     for batch in bundle.batches:
-        db.add_all(batch)
+        db.add_all(
+            [
+                row
+                for row in batch
+                if not isinstance(row, StaffPurpose)
+                or (row.staff_id, row.purpose_id) not in retained
+            ]
+        )
         await db.flush()
     scenario_metadata = {
         "version": manifest.scenarios.version,
@@ -149,7 +177,7 @@ async def apply_reset(
     require_binding(plan, proof, config)
     if maintenance != MAINTENANCE_ACK:
         raise SeedError("Demo maintenance: explicitly acknowledge API/worker stopped and drained")
-    manifest = reviewed_manifest()
+    manifest = manifest_for_owner(proof)
     manifest.require_owner(proof)
     async with asyncio.timeout(120):
         passwords = await PasswordService.create(PasswordPolicy(), 2)

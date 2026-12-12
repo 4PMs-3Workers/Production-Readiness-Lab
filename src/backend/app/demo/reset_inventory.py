@@ -14,6 +14,8 @@ from app.demo.reset_contract import OwnerProof
 from app.demo.reset_manifest import CoreManifest
 from app.demo.reset_provision import OWNER_ACTION, OWNER_TYPE
 from app.demo.reset_schema import require_offline, schema_catalog
+from app.demo.routing_demo import CONFIGURATION, routing_plan_sha256
+from app.demo.routing_demo import RECEIPT_ID as ROUTING_RECEIPT_ID
 from app.demo.scenario_data import VERSION
 from app.demo.scenario_loader import RECEIPT_ID
 from app.demo.scenario_rows import ScenarioBundle
@@ -24,13 +26,19 @@ from app.models import (
     AuditEvent,
     Base,
     ChangeProposal,
+    Faculty,
+    Major,
     Notification,
     Purpose,
+    RoutingSetting,
     ServiceHour,
     ServiceSetting,
     Session,
+    StaffFaculty,
     StaffPurpose,
+    StaffScope,
     StaffUnavailability,
+    StudentAcademicProfile,
     User,
 )
 
@@ -46,10 +54,12 @@ MODELS = (
     Session,
     StaffUnavailability,
     AuditEvent,
+    *CONFIGURATION,
 )
 PURGE = (Notification, ChangeProposal, Session, StaffUnavailability, Appointment, StaffPurpose)
-PRESERVED_CONFIGURATION = (Purpose, ServiceSetting, ServiceHour)
+PRESERVED_CONFIGURATION = (Purpose, ServiceSetting, ServiceHour, *CONFIGURATION)
 AUDIT_ACTIONS = {
+    "ROUTING": {"ROUTING_UPDATED", "ROUTING_BACKFILLED"},
     "USER": {
         "ACCOUNT_CREATED",
         "ACCOUNT_UPDATED",
@@ -100,9 +110,16 @@ class Inventory:
         }
 
     def scope(self) -> dict[str, int]:
+        retained_pairs = {(s.staff_id, s.purpose_id) for s in self.rows[StaffScope]}
+        routing_receipts = sum(a.id == ROUTING_RECEIPT_ID for a in self.rows[AuditEvent])
         return {
             **{f"delete.{model.__tablename__}": len(self.rows[model]) for model in PURGE},
-            "delete.audit_events": len(self.rows[AuditEvent]) - 1,
+            "delete.audit_events": len(self.rows[AuditEvent]) - 1 - routing_receipts,
+            "delete.staff_purposes": sum(
+                (p.staff_id, p.purpose_id) not in retained_pairs for p in self.rows[StaffPurpose]
+            ),
+            "retain.routing_receipts": routing_receipts,
+            **{f"preserve.{model.__tablename__}": len(self.rows[model]) for model in CONFIGURATION},
             "restore.users": len(self.rows[User]),
             "retain.owner_markers": 1,
             "preserve.purposes": len(self.rows[Purpose]),
@@ -193,6 +210,65 @@ async def inspect_inventory(
         any(p.staff_id not in staff or p.purpose_id not in purposes for p in rows[StaffPurpose]),
         "unknown assignment participant",
     )
+    faculties = {f.id: f for f in rows[Faculty]}
+    majors = {m.id: m for m in rows[Major]}
+    refuse(any(m.faculty_id not in faculties for m in majors.values()), "unknown major faculty")
+    refuse(
+        any(
+            p.user_id not in students
+            or p.major_id not in majors
+            or majors[p.major_id].faculty_id != p.faculty_id
+            for p in rows[StudentAcademicProfile]
+        ),
+        "unknown academic profile scope",
+    )
+    memberships = {(m.staff_id, m.faculty_id) for m in rows[StaffFaculty]}
+    refuse(
+        any(s not in staff or f not in faculties for s, f in memberships),
+        "unknown faculty membership",
+    )
+    refuse(
+        any(
+            s.staff_id not in staff
+            or s.purpose_id not in purposes
+            or (s.staff_id, s.faculty_id) not in memberships
+            or s.major_id not in majors
+            or majors[s.major_id].faculty_id != s.faculty_id
+            for s in rows[StaffScope]
+        ),
+        "unknown expertise scope",
+    )
+    refuse(
+        len(rows[RoutingSetting]) != 1 or rows[RoutingSetting][0].id != 1,
+        "routing revision singleton required",
+    )
+    routing_receipts = [
+        a for a in rows[AuditEvent] if a.entity_type == "DEMO_ROUTING" or a.id == ROUTING_RECEIPT_ID
+    ]
+    if manifest.routing is None:
+        refuse(bool(routing_receipts), "unregistered routing component")
+    else:
+        refuse(
+            len(routing_receipts) != 1
+            or routing_receipts[0].id != ROUTING_RECEIPT_ID
+            or routing_receipts[0].action != "DEMO_ROUTING_INITIALIZED"
+            or routing_receipts[0].entity_type != "DEMO_ROUTING"
+            or routing_receipts[0].actor_id is not None
+            or routing_receipts[0].entity_id != manifest.routing.version
+            or set(routing_receipts[0].event_metadata)
+            != {"version", "manifest_sha256", "configuration_sha256", "plan_sha256"}
+            or routing_receipts[0].event_metadata.get("version") != manifest.routing.version
+            or routing_receipts[0].event_metadata.get("manifest_sha256") != manifest.routing.sha256
+            or routing_receipts[0].event_metadata.get("plan_sha256")
+            != routing_plan_sha256(manifest.routing)
+            or not isinstance(routing_receipts[0].event_metadata.get("configuration_sha256"), str)
+            or len(routing_receipts[0].event_metadata.get("configuration_sha256", "")) != 64
+            or any(
+                c not in "0123456789abcdef"
+                for c in routing_receipts[0].event_metadata.get("configuration_sha256", "")
+            ),
+            "incompatible routing component receipt",
+        )
     appointments = {a.id: a for a in rows[Appointment]}
     refuse(
         any(
@@ -244,6 +320,10 @@ async def inspect_inventory(
         "missing or incompatible core scenario receipt",
     )
     allowed_entities = {
+        "ROUTING": {"1"}
+        | {str(key) for key in users}
+        | {str(key) for key in faculties}
+        | {str(key) for key in majors},
         "USER": {str(key) for key in users},
         "PURPOSE": {str(key) for key in purposes},
         "APPOINTMENT": {str(key) for key in appointments},
@@ -252,7 +332,7 @@ async def inspect_inventory(
         "STAFF_PURPOSE": {f"{s}:{p}" for s in staff for p in purposes},
     }
     for audit in rows[AuditEvent]:
-        if audit is marker or audit is receipts[0]:
+        if audit is marker or audit is receipts[0] or audit in routing_receipts:
             continue
         refuse(audit.actor_id is not None and audit.actor_id not in users, "unknown audit actor")
         refuse(

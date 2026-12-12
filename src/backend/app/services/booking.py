@@ -45,6 +45,7 @@ from app.services.availability_rules import (
     validate_booking_date,
     validate_policy,
 )
+from app.services.routing_policy import require_eligible
 
 _IDEMPOTENCY_CONSTRAINT = "uq_appointments_creation_request"
 _CONSTRAINT_KEY = re.compile(r"for key\s+(['\"`])([^'\"`]+)\1\s*$", re.IGNORECASE)
@@ -207,6 +208,9 @@ async def _run_attempt_with_commit_safety(
         )
         if eligible_staff is None:
             raise _not_found()
+        routing_snapshot = await require_eligible(
+            db, student_id=context.user_id, staff_id=payload.staff_id, purpose_id=payload.purpose_id
+        )
         try:
             description = require_description(
                 payload.description, required=purpose.requires_free_text
@@ -255,6 +259,7 @@ async def _run_attempt_with_commit_safety(
             purpose_id=payload.purpose_id,
             duration_minutes=purpose.duration_minutes,
             other_reason=description,
+            routing_snapshot=routing_snapshot,
             starts_at=starts_at,
             ends_at=ends_at,
             status="UPCOMING",
@@ -271,6 +276,7 @@ async def _run_attempt_with_commit_safety(
                 "purpose_id": str(payload.purpose_id),
                 "staff_id": str(payload.staff_id),
                 "duration_minutes": purpose.duration_minutes,
+                "routing": routing_snapshot,
             },
         )
         notification_rows = (

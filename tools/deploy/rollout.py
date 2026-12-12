@@ -15,6 +15,8 @@ from tools.deploy.release_manifest import (
     ACCOUNT_LIFECYCLE_TRANSITION,
     ADMIN_POLICY_TRANSITION,
     ROOT,
+    ROUTING_TRANSITION,
+    SCHEMA,
     Configuration,
     canonical,
     configuration,
@@ -63,7 +65,7 @@ def reviewed_transition(
 ) -> ConfigurationTransition | None:
     current = configuration(overlay, observability, root)
     current_host = demo._configuration_identity(overlay, observability, selections, root=root)
-    for transition in (ADMIN_POLICY_TRANSITION, ACCOUNT_LIFECYCLE_TRANSITION):
+    for transition in (ROUTING_TRANSITION, ADMIN_POLICY_TRANSITION, ACCOUNT_LIFECYCLE_TRANSITION):
         previous = previous_configuration(current, transition=transition)
         if previous is None:
             continue
@@ -107,6 +109,7 @@ def controller(args, store: StateStore) -> RolloutController:
         journal = SmokeJournal(store.directory / "private" / "smoke-transaction.json")
 
         def smoke(selected: ReleaseRuntime) -> list[str]:
+            assert selected.manifest is not None
             with SmokeSession(selected.origin, selected.deadline, tls=context or True) as session:
                 return business_smoke(
                     session,
@@ -114,6 +117,7 @@ def controller(args, store: StateStore) -> RolloutController:
                     selected.effects,
                     journal=journal,
                     persisted_status=selected.appointment_status,
+                    require_routing=selected.manifest.accepted_schema_revisions == [SCHEMA],
                 )
 
         return RolloutController(

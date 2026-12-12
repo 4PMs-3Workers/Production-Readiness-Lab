@@ -37,6 +37,10 @@ def test_cancellation_openapi_declares_required_csrf_and_origin_fallback(auth_se
         ("/api/v1/admin/purposes", "post"),
         ("/api/v1/admin/purposes/{purpose_id}", "put"),
         ("/api/v1/admin/booking-configuration", "put"),
+        ("/api/v1/admin/routing/faculties/{faculty_id}", "put"),
+        ("/api/v1/admin/routing/majors/{major_id}", "put"),
+        ("/api/v1/admin/routing/students/{user_id}", "put"),
+        ("/api/v1/admin/routing/staff/{user_id}", "put"),
     ],
 )
 def test_admin_mutations_openapi_declares_csrf_and_origin_fallback(auth_settings, path, method):
@@ -84,6 +88,13 @@ def test_openapi_export_is_deterministic_without_database(tmp_path):
         "/api/v1/admin/purposes",
         "/api/v1/admin/purposes/{purpose_id}",
         "/api/v1/admin/booking-configuration",
+        "/api/v1/admin/routing",
+        "/api/v1/admin/routing/faculties/{faculty_id}",
+        "/api/v1/admin/routing/majors/{major_id}",
+        "/api/v1/admin/routing/students/{user_id}",
+        "/api/v1/admin/routing/staff/{user_id}",
+        "/api/v1/staff/me/routing",
+        "/api/v1/students/me/routing",
         "/api/v1/purposes",
         "/api/v1/staff",
         "/api/v1/availability",
@@ -177,6 +188,17 @@ def test_openapi_export_is_deterministic_without_database(tmp_path):
     ]["$ref"]
     assert availability_schema_ref.endswith("AvailabilityResponse")
     schemas = document["components"]["schemas"]
+    assert set(schemas["StaffItem"]["properties"]) == {
+        "id",
+        "name",
+        "faculty_id",
+        "faculty_name",
+        "major_id",
+        "major_name",
+    }
+    for path in ("/api/v1/staff/me/routing", "/api/v1/students/me/routing"):
+        assert set(document["paths"][path]) == {"get"}
+        assert document["paths"][path]["get"]["security"] == [{"prl_session": []}]
     availability_schema = schemas[availability_schema_ref.rsplit("/", 1)[-1]]
     assert set(availability_schema["properties"]) == {
         "date",
@@ -214,7 +236,7 @@ def test_openapi_export_is_deterministic_without_database(tmp_path):
     assert schemas[context_revision_ref.rsplit("/", 1)[-1]]["format"] == "date-time"
     assert "student_id" not in availability_parameters
     assert not {"slot_id", "student_id", "other_reason"} & set(schemas)
-    for status in ("401", "403", "404", "422", "500", "503"):
+    for status in ("401", "403", "404", "409", "422", "500", "503"):
         response = availability["responses"][status]
         assert "ErrorResponse" in str(response["content"])
         assert {"Cache-Control", "X-Error-Class", "X-Request-ID"} <= set(response["headers"])

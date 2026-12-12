@@ -7,7 +7,9 @@ import sys
 import pytest
 
 
-@pytest.mark.parametrize("command", ["schema", "migrate"])
+@pytest.mark.parametrize(
+    "command", ["schema", "migrate", "rollback-soft-delete", "rollback-routing"]
+)
 def test_deployment_commands_reject_bad_database_url_without_echoing_secrets(command):
     env = dict(os.environ, DATABASE_URL="invalid-driver://private-user:private-password@bad/db")
     env["PYTHONPATH"] = "src/backend"

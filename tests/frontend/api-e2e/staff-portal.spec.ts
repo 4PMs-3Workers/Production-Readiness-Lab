@@ -166,7 +166,12 @@ test('purpose preferences are saved and unavailability uses business time and ex
   await page.getByRole('radio', { name: /Tư vấn học tập kiểm thử/ }).check();
   await page.getByLabel('Bạn muốn trao đổi về điều gì? *').fill('Nội dung giả lập.');
   await page.getByRole('button', { name: 'Tiếp tục' }).click();
-  await expect(page.getByText('Hiện chưa có lựa chọn phù hợp.')).toBeVisible();
+  await expect(
+    page.getByText(
+      'Chưa có nhân viên được phân công phù hợp với khoa, chuyên môn và nhu cầu của bạn. Hãy liên hệ quản trị viên hoặc chọn nhu cầu khác.',
+    ),
+  ).toBeVisible();
+  await expect(page.getByRole('radio')).toHaveCount(0);
 
   await confirmLogout(page);
   await expect(page).toHaveURL(/\/login/);

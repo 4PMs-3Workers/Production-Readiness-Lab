@@ -15,13 +15,14 @@ vi.mock('@/features/api/api-provider', () => ({
       user: { id: 'staff-a', displayName: 'Nhân viên mẫu', role: 'STAFF' },
     },
     revision: 0,
+    services: { notificationPage: vi.fn().mockResolvedValue({ total: 0 }) },
     logout: vi.fn(),
     refreshSession: vi.fn(),
   }),
 }));
 
 describe('StaffPortalLayout', () => {
-  it('provides HUS staff branding and links to the three staff workflows', () => {
+  it('provides HUS staff branding and links to the staff workflows', async () => {
     render(
       <StaffPortalLayout section="appointments">
         <h1>Lịch được giao</h1>
@@ -57,5 +58,8 @@ describe('StaffPortalLayout', () => {
       '/staff/unavailability',
     );
     expect(screen.getByRole('heading', { name: 'Lịch được giao' })).toBeVisible();
+    const bell = await screen.findByRole('link', { name: 'Thông báo, 0 chưa đọc' });
+    expect(bell).toHaveAttribute('href', '/staff/notifications');
+    expect(screen.getByRole('banner')).toContainElement(bell);
   });
 });

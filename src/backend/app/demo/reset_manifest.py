@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 from app.demo.data import Dataset, SeedError, load_dataset
 from app.demo.reset_contract import Component, OwnerProof, canonical
+from app.demo.routing_demo import RoutingManifest, load_routing_manifest
 from app.demo.scenario_data import ScenarioManifest, load_scenario_manifest
 from app.demo.scenario_rows import ScenarioBundle, build_bundle
 from app.demo.scenario_schedule import ScenarioContext, build_schedule
@@ -14,6 +15,7 @@ from app.demo.scenario_schedule import ScenarioContext, build_schedule
 class CoreManifest:
     base: Dataset
     scenarios: ScenarioManifest
+    routing: RoutingManifest | None = None
 
     @property
     def base_sha256(self) -> str:
@@ -21,11 +23,12 @@ class CoreManifest:
 
     @property
     def components(self) -> tuple[Component, ...]:
-        return (
+        core = (
             Component(
                 name="core", version=self.scenarios.version, manifest_sha256=self.scenarios.sha256
             ),
         )
+        return core + ((self.routing.component,) if self.routing else ())
 
     def require_owner(self, proof: OwnerProof) -> None:
         if proof.base_sha256 != self.base_sha256 or proof.components != self.components:
@@ -35,7 +38,15 @@ class CoreManifest:
         return build_bundle(self.scenarios, context, build_schedule(self.scenarios, context))
 
 
-def reviewed_manifest() -> CoreManifest:
-    # Later BIZ components need reviewed code, schema/ownership validators and
-    # explicit registration here. Unknown versions must never be ignored/purged.
-    return CoreManifest(load_dataset(), load_scenario_manifest())
+def reviewed_manifest(*, routing: bool = False) -> CoreManifest:
+    return CoreManifest(
+        load_dataset(), load_scenario_manifest(), load_routing_manifest() if routing else None
+    )
+
+
+def manifest_for_owner(proof: OwnerProof) -> CoreManifest:
+    # Only these two compiled, reviewed component sets exist; unknown JSON cannot
+    # select code, upgrade an old proof, or grant ownership of another component.
+    manifest = reviewed_manifest(routing=any(c.name == "routing" for c in proof.components))
+    manifest.require_owner(proof)
+    return manifest

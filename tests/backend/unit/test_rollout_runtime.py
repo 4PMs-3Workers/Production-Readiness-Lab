@@ -17,6 +17,35 @@ def runtime(tmp_path):
     )
 
 
+def test_routing_reversibility_checks_only_data_that_routing_downgrade_removes(
+    tmp_path, monkeypatch
+):
+    host = runtime(tmp_path)
+    statements = []
+
+    def sql(statement):
+        statements.append(statement)
+        return b"0"
+
+    monkeypatch.setattr(host, "sql", sql)
+    host.require_reversible_routing()
+    assert len(statements) == 1
+    assert "routing_snapshot" in statements[0] and "routing_settings" in statements[0]
+    assert "max_active_appointments" not in statements[0] and "deleted_at" not in statements[0]
+    monkeypatch.setattr(host, "sql", lambda statement: b"1")
+    with pytest.raises(RolloutError, match="rollback-incompatible"):
+        host.require_reversible_routing()
+
+
+def test_routing_downgrade_runs_candidate_job_after_draining_writers(tmp_path, monkeypatch):
+    host = runtime(tmp_path)
+    calls = []
+    monkeypatch.setattr(host, "compose", lambda *args, **kwargs: calls.append((args, kwargs)))
+    host.downgrade_routing()
+    assert calls[0][0] == ("stop", "--timeout", "40", "api", "worker")
+    assert calls[1][0][-4:] == ("python", "-m", "app.deploy", "rollback-routing")
+
+
 def manifest():
     return parse(canonical(manifest_data()), Manifest)
 

@@ -1,3 +1,10 @@
+import type { RoutingWriteBody } from '../routing-contracts';
+import {
+  parseRoutingCatalog,
+  parseRoutingReceipt,
+  parseStudentRouting,
+  parseStaffRouting,
+} from './routing-mapping';
 import type {
   AvailableSlotsQuery,
   BookingRequestOptions,
@@ -371,6 +378,10 @@ export class ApiServices {
     private readonly timeoutMs = 15_000,
   ) {}
 
+  get sessionSignal(): AbortSignal {
+    return this.scope.signal;
+  }
+
   clearSession() {
     this.scope.abort();
     this.scope = new AbortController();
@@ -540,6 +551,60 @@ export class ApiServices {
     const data = await this.request<unknown>(path, scoped);
     await this.verifyAdmin(scoped);
     return data;
+  }
+  async listAdminRouting(kind: 'faculties' | 'majors', page: number, options: AdminAccessOptions) {
+    return parseRoutingCatalog(
+      await this.adminRead(`/admin/routing?kind=${kind}&page=${page}&page_size=100`, options),
+    );
+  }
+  async adminStudentRouting(id: string, options: AdminAccessOptions) {
+    const profile = parseStudentRouting(
+      await this.adminRead(`/admin/routing/students/${encodeURIComponent(id)}`, options),
+    );
+    requireContract(profile.user_id === id);
+    return profile;
+  }
+  async adminStaffRouting(id: string, options: AdminAccessOptions) {
+    const profile = parseStaffRouting(
+      await this.adminRead(`/admin/routing/staff/${encodeURIComponent(id)}`, options),
+    );
+    requireContract(profile.user_id === id);
+    return profile;
+  }
+  async putAdminRouting(
+    kind: 'faculties' | 'majors' | 'students' | 'staff',
+    id: string,
+    body: RoutingWriteBody,
+    options: AdminWriteOptions,
+  ) {
+    const result = parseRoutingReceipt(
+      await this.write<unknown>(
+        `/admin/routing/${kind}/${encodeURIComponent(id)}`,
+        structuredClone(body),
+        options,
+        {},
+        options.expectedUserId,
+        options.onDispatch,
+        'PUT',
+        'ADMIN',
+        options.expectedSessionGeneration,
+        200,
+      ),
+    );
+    requireContract(result.revision >= body.expected_revision);
+    return result;
+  }
+  async myStudentRouting(expected: SessionUser, options?: ServiceRequestOptions) {
+    const result = parseStudentRouting(
+      await this.request<unknown>('/students/me/routing', options),
+    );
+    requireContract(result.user_id === expected.id && expected.role === 'STUDENT');
+    return result;
+  }
+  async myStaffRouting(expected: SessionUser, options?: ServiceRequestOptions) {
+    const result = parseStaffRouting(await this.request<unknown>('/staff/me/routing', options));
+    requireContract(result.user_id === expected.id && expected.role === 'STAFF');
+    return result;
   }
   async listAdminPurposes(query: AdminPurposeQuery, options: AdminAccessOptions) {
     const params = new URLSearchParams({
@@ -757,11 +822,30 @@ export class ApiServices {
   }
   async staff(purposeId: string, page = 1, options?: ServiceRequestOptions): Promise<Page<Staff>> {
     return mapPage(
-      await this.request<WirePage<{ id: string; name: string }>>(
-        `/staff?purpose_id=${encodeURIComponent(purposeId)}&page=${page}&page_size=20`,
-        options,
-      ),
-      (staff) => ({ id: staff.id, displayName: staff.name }),
+      await this.request<
+        WirePage<{
+          id: string;
+          name: string;
+          faculty_id: string;
+          faculty_name: string;
+          major_id: string;
+          major_name: string;
+        }>
+      >(`/staff?purpose_id=${encodeURIComponent(purposeId)}&page=${page}&page_size=20`, options),
+      (staff) => {
+        requireContract(
+          typeof staff.faculty_name === 'string' &&
+            typeof staff.major_name === 'string' &&
+            typeof staff.faculty_id === 'string' &&
+            typeof staff.major_id === 'string',
+        );
+        return {
+          id: staff.id,
+          displayName: staff.name,
+          facultyName: staff.faculty_name,
+          specialtyName: staff.major_name,
+        };
+      },
     );
   }
   async slots(
@@ -831,7 +915,12 @@ export class ApiServices {
         dispatched &&
         error instanceof ApiError &&
         error.status === 409 &&
-        ['BOOKING_CONFLICT', 'BOOKING_QUOTA_EXCEEDED'].includes(error.code)
+        [
+          'BOOKING_CONFLICT',
+          'BOOKING_QUOTA_EXCEEDED',
+          'STAFF_NOT_ELIGIBLE',
+          'STUDENT_ROUTING_PROFILE_REQUIRED',
+        ].includes(error.code)
       )
         throw new BookingRejection(error.code, error.status, error.requestId, error.retryAfter);
       throw error;
@@ -1127,6 +1216,8 @@ export class ApiServices {
         'STAFF_UNAVAILABLE',
         'STUDENT_UNAVAILABLE',
         'BOOKING_DATE_INVALID',
+        'STAFF_NOT_ELIGIBLE',
+        'STUDENT_ROUTING_PROFILE_REQUIRED',
       ]);
     }
     return parseProposalReceipt(receipt, appointmentId);
@@ -1162,6 +1253,8 @@ export class ApiServices {
         'STAFF_UNAVAILABLE',
         'STUDENT_UNAVAILABLE',
         'BOOKING_DATE_INVALID',
+        'STAFF_NOT_ELIGIBLE',
+        'STUDENT_ROUTING_PROFILE_REQUIRED',
       ]);
     }
     return parseProposalResolution(resolution, appointmentId, proposalId, action, userId);

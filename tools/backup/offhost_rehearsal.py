@@ -89,6 +89,7 @@ class ImmutableRecoveryStack(RecoveryStack):
         self.base.extend(["-f", str(self.release_overlay)])
 
     def start(self) -> None:
+        from tests.containers.routing_fixtures import routing_sql
         from tests.containers.test_compose_acceptance import require_success
 
         steps = [
@@ -136,6 +137,9 @@ class ImmutableRecoveryStack(RecoveryStack):
             require_success(
                 self.compose(*args, timeout=240), "Immutable source fixture setup failed"
             )
+        # This override does not call ComposeAcceptance.start(). Configure the
+        # fresh owned source explicitly; recovered targets use the restored rows.
+        self.sql(routing_sql())
         self.started = True
         self.wait_gateway()
         self.require_worker_identity()

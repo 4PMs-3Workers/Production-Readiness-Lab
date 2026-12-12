@@ -328,6 +328,9 @@ async def test_booking_service_stages_one_appointment_audit_and_two_notification
     monkeypatch.setattr(booking.users, "utc_now", utc_now)
     monkeypatch.setattr(booking.catalog, "find_active_purpose", read_purpose)
     monkeypatch.setattr(booking.catalog, "find_accepting_staff", accepting_staff)
+    monkeypatch.setattr(
+        booking, "require_eligible", lambda *_a, **_kw: _async_value({"scope_id": "fixture"})
+    )
     monkeypatch.setattr(booking.availability, "read_windows", read_windows)
     monkeypatch.setattr(booking.availability, "read_unavailability", no_busy_time)
     monkeypatch.setattr(booking.availability, "read_staff_appointments", no_busy_time)
@@ -426,6 +429,9 @@ async def test_config_read_exception_is_not_swallowed_into_default_policy(
     monkeypatch.setattr(
         booking.catalog, "find_accepting_staff", lambda *_a: _async_value(payload.staff_id)
     )
+    monkeypatch.setattr(
+        booking, "require_eligible", lambda *_a, **_kw: _async_value({"scope_id": "fixture"})
+    )
     monkeypatch.setattr(booking.availability, "read_windows", read_windows)
     monkeypatch.setattr(booking.availability, "read_unavailability", no_busy_time)
     monkeypatch.setattr(booking.availability, "read_staff_appointments", no_busy_time)
@@ -519,6 +525,9 @@ async def test_uncertain_commit_invalidates_connection_and_is_never_retried(
         booking.catalog, "find_active_purpose", lambda *_a, **_k: _async_value(purpose)
     )
     monkeypatch.setattr(booking.catalog, "find_accepting_staff", accepting_staff)
+    monkeypatch.setattr(
+        booking, "require_eligible", lambda *_a, **_kw: _async_value({"scope_id": "fixture"})
+    )
     monkeypatch.setattr(booking.availability, "read_windows", read_windows)
     monkeypatch.setattr(booking.availability, "read_unavailability", no_busy_time)
     monkeypatch.setattr(booking.availability, "read_staff_appointments", no_busy_time)

@@ -74,7 +74,21 @@ describe('API-dependent resources', () => {
     expect(requests[0].signal.aborted).toBe(true);
     expect(requests[1].signal.aborted).toBe(true);
     const page = (name: string) =>
-      Response.json({ items: [{ id: name, name }], page: 1, page_size: 20, total: 1 });
+      Response.json({
+        items: [
+          {
+            id: name,
+            name,
+            faculty_id: 'faculty',
+            faculty_name: 'Science',
+            major_id: 'major',
+            major_name: 'CS',
+          },
+        ],
+        page: 1,
+        page_size: 20,
+        total: 1,
+      });
     await act(async () => {
       requests[0].resolve(page('Old A'));
       requests[1].resolve(page('Old B'));
