@@ -12,7 +12,7 @@ from app.models import Base
 def test_every_documented_table_is_registered():
     design = Path("docs/architecture/database-design.md").read_text(encoding="utf-8")
     tables = set(re.findall(r"^### 3\.\d+\. `([^`]+)`", design, flags=re.MULTILINE))
-    assert len(tables) == 17
+    assert len(tables) == 21
     assert set(Base.metadata.tables) == tables
     configure_mappers()
 
@@ -42,7 +42,7 @@ def test_columns_types_and_nullability_match_the_database_dictionary():
         for name in column_names:
             documented[table_name][name] = (sql_type.group(1).lower(), nullable)
 
-    assert len(documented) == 17
+    assert len(documented) == 21
     for name, columns in documented.items():
         table = Base.metadata.tables[name]
         assert set(table.columns.keys()) == set(columns), name
@@ -86,7 +86,13 @@ def test_all_ddl_compiles_for_mysql_and_all_foreign_keys_resolve():
         assert "CHARSET=utf8mb4" in ddl
         assert "COLLATE utf8mb4_0900_ai_ci" in ddl
         for foreign_key in table.foreign_keys:
-            assert foreign_key.column.type.compile(dialect=dialect()) == "BINARY(16)"
+            expected = (
+                "BIGINT"
+                if foreign_key.target_fullname == "support_decisions.version"
+                else "BINARY(16)"
+            )
+            assert foreign_key.column.type.compile(dialect=dialect()) == expected
+            assert foreign_key.parent.type.compile(dialect=dialect()) == expected
             assert foreign_key.ondelete == "RESTRICT"
             assert foreign_key.onupdate == "RESTRICT"
         for constraint in table.constraints:

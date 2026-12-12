@@ -22,16 +22,16 @@ Cơ sở dữ liệu phục vụ ứng dụng đặt lịch tư vấn tại trư
 
 MySQL 8.4 LTS với InnoDB là nguồn dữ liệu bền vững. Backend FastAPI truy cập database qua SQLAlchemy và quản lý thay đổi schema bằng migration Alembic.
 
-Mô hình gồm **17 bảng**, chia thành sáu nhóm:
+Mô hình gồm **21 bảng**, gồm cả tiếp nhận hỗ trợ:
 
-| Nhóm                 | Bảng                                                        | Vai trò                                                  |
-| -------------------- | ----------------------------------------------------------- | -------------------------------------------------------- |
-| Tài khoản            | `users`, `sessions`                                         | Danh tính, vai trò và phiên đăng nhập.                   |
-| Nhu cầu tư vấn       | `purposes`, `staff_purposes`                                | Thời lượng buổi gặp và khả năng tiếp nhận của nhân viên. |
-| Khả dụng             | `service_settings`, `service_hours`, `staff_unavailability` | Cấu hình đặt lịch, giờ phục vụ và khoảng không nhận.     |
-| Lịch hẹn             | `appointments`, `change_proposals`                          | Lịch đã đặt và lịch sử đề nghị đổi.                      |
-| Thông báo và lịch sử | `notifications`, `audit_events`                             | Thông báo cá nhân và đối chiếu thay đổi nghiệp vụ.       |
-| Routing đã xác minh | `faculties`, `majors`, `student_academic_profiles`, `staff_faculties`, `staff_scopes`, `routing_settings` | Khoa/ngành và phân công do ADMIN quản lý, dùng cho quyết định tư vấn mới. |
+| Nhóm                 | Bảng                                                                                                      | Vai trò                                                                   |
+| -------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Tài khoản            | `users`, `sessions`                                                                                       | Danh tính, vai trò và phiên đăng nhập.                                    |
+| Nhu cầu tư vấn       | `purposes`, `staff_purposes`                                                                              | Thời lượng buổi gặp và khả năng tiếp nhận của nhân viên.                  |
+| Khả dụng             | `service_settings`, `service_hours`, `staff_unavailability`                                               | Cấu hình đặt lịch, giờ phục vụ và khoảng không nhận.                      |
+| Lịch hẹn             | `appointments`, `change_proposals`                                                                        | Lịch đã đặt và lịch sử đề nghị đổi.                                       |
+| Thông báo và lịch sử | `notifications`, `audit_events`                                                                           | Thông báo cá nhân và đối chiếu thay đổi nghiệp vụ.                        |
+| Routing đã xác minh  | `faculties`, `majors`, `student_academic_profiles`, `staff_faculties`, `staff_scopes`, `routing_settings` | Khoa/ngành và phân công do ADMIN quản lý, dùng cho quyết định tư vấn mới. |
 
 Sinh viên, nhân viên và quản trị viên dùng chung bảng `users`, phân biệt bằng `role`. Phân quyền được kiểm tra tại backend; FK bảo đảm tài khoản tham chiếu tồn tại.
 
@@ -284,6 +284,7 @@ Lưu lịch hẹn đã xác nhận, dữ liệu tạo ban đầu và kết quả
 | Cột                        | Kiểu            | Bắt buộc / mặc định            | Ý nghĩa                                                      |
 | -------------------------- | --------------- | ------------------------------ | ------------------------------------------------------------ |
 | `id`                       | `binary(16)`    | PK, NN                         | Mã lịch hẹn.                                                 |
+| `support_request_id`       | `binary(16)`    | NULL, UNIQUE FK                | Một lịch duy nhất mỗi đề nghị.                               |
 | `student_id`               | `binary(16)`    | NN, FK → `users.id`            | Sinh viên tự đặt.                                            |
 | `staff_id`, `purpose_id`   | `binary(16)`    | NN, FK ghép → `staff_purposes` | Nhân viên và nhu cầu được chọn.                              |
 | `duration_minutes`         | `smallint`      | NN                             | Thời lượng lưu tại lúc đặt.                                  |
@@ -358,14 +359,16 @@ Hạn phản hồi là 00:00 theo múi giờ nghiệp vụ của ngày hẹn s�
 
 Lưu thông báo theo người nhận và trạng thái đã đọc.
 
-| Cột              | Kiểu          | Bắt buộc / mặc định        | Ý nghĩa                                                                     |
-| ---------------- | ------------- | -------------------------- | --------------------------------------------------------------------------- |
-| `id`             | `binary(16)`  | PK, NN                     | ID thông báo.                                                               |
-| `recipient_id`   | `binary(16)`  | NN, FK → `users.id`        | Người nhận.                                                                 |
-| `appointment_id` | `binary(16)`  | NN, FK → `appointments.id` | Lịch liên quan.                                                             |
-| `event_type`     | `varchar(50)` | NN                         | Loại sự kiện: tạo lịch, đề nghị đổi, chấp thuận, hủy, hoàn thành, vắng mặt. |
-| `created_at`     | `datetime(6)` | NN                         | Lúc tạo.                                                                    |
-| `read_at`        | `datetime(6)` | NULL                       | Lúc đọc.                                                                    |
+| Cột                  | Kiểu          | Bắt buộc / mặc định          | Ý nghĩa                                                                     |
+| -------------------- | ------------- | ---------------------------- | --------------------------------------------------------------------------- |
+| `id`                 | `binary(16)`  | PK, NN                       | ID thông báo.                                                               |
+| `recipient_id`       | `binary(16)`  | NN, FK → `users.id`          | Người nhận.                                                                 |
+| `support_request_id` | `binary(16)`  | NULL                         | Cùng version tham chiếu quyết định.                                         |
+| `support_version`    | `bigint`      | NULL                         | Mỗi sự kiện chỉ gửi một lần cho mỗi người.                                  |
+| `appointment_id`     | `binary(16)`  | NULL, FK → `appointments.id` | Chỉ có khi không trỏ tới đề nghị.                                           |
+| `event_type`         | `varchar(50)` | NN                           | Loại sự kiện: tạo lịch, đề nghị đổi, chấp thuận, hủy, hoàn thành, vắng mặt. |
+| `created_at`         | `datetime(6)` | NN                           | Lúc tạo.                                                                    |
+| `read_at`            | `datetime(6)` | NULL                         | Lúc đọc.                                                                    |
 
 Mỗi thay đổi cần thông báo tạo hai bản ghi cho sinh viên và nhân viên trong cùng giao dịch cập nhật lịch. Nội dung hiển thị dựng từ loại sự kiện và dữ liệu lịch người nhận được phép xem. Retry thao tác đã hoàn tất trả kết quả hiện có và giữ nguyên số thông báo.
 
@@ -502,14 +505,77 @@ erDiagram
     staff_purposes ||--o{ staff_scopes : purpose
 ```
 
-Schema hiện hành: `20261211_1200_faculty_routing`, kế tiếp đúng merge head
+Schema hiện hành `20261212_1200_support` kế tiếp `20261211_1200_faculty_routing`. Routing kế tiếp merge head
 `20261127_1200_quota_acct_merge`; migration không sửa quota, lifecycle hay dữ liệu
 lịch cũ. Backfill chỉ nhận mapping tường minh đã review. Xem
 [policy và vận hành backfill](../tasks/faculty-specialty-routing.md).
 
+### 3.18. `support_requests`
+
+| Cột                    | Kiểu            | Ràng buộc | Ý nghĩa                         |
+| ---------------------- | --------------- | --------- | ------------------------------- |
+| `owner_id`             | `binary(16)`    | NN        | Sinh viên gửi đề nghị           |
+| `submitted_faculty_id` | `binary(16)`    | NN        | Khoa lúc gửi                    |
+| `submitted_major_id`   | `binary(16)`    | NN        | Ngành lúc gửi                   |
+| `faculty_name`         | `varchar(150)`  | NN        | Tên khoa lúc gửi                |
+| `major_name`           | `varchar(150)`  | NN        | Tên ngành lúc gửi               |
+| `title`                | `varchar(120)`  | NN        | Tiêu đề                         |
+| `description`          | `varchar(2000)` | NN        | Mô tả ban đầu                   |
+| `state`                | `varchar(32)`   | NN        | Một trong năm trạng thái BIZ-04 |
+| `version`              | `bigint`        | NN        | Phiên bản riêng của đề nghị     |
+| `staff_id`             | `binary(16)`    | NULL      | Người tư vấn                    |
+| `purpose_id`           | `binary(16)`    | NULL      | Nhu cầu                         |
+| `question`             | `varchar(500)`  | NULL      | Câu hỏi đang chờ                |
+| `guidance`             | `varchar(500)`  | NULL      | Hướng dẫn                       |
+| `close_reason`         | `varchar(500)`  | NULL      | Lý do đóng hoặc rút             |
+| `closed_at`            | `datetime(6)`   | NULL      | Thời điểm đóng UTC              |
+| `routing_evidence`     | `json`          | NULL      | Bằng chứng policy tại phân loại |
+| `id`                   | `binary(16)`    | PK        | Mã đề nghị                      |
+| `updated_at`           | `datetime(6)`   | NN        | Cập nhật UTC                    |
+| `created_at`           | `datetime(6)`   | NN        | Thời điểm tạo UTC               |
+
+### 3.19. `support_decisions`
+
+| Cột                  | Kiểu            | Ràng buộc | Ý nghĩa                      |
+| -------------------- | --------------- | --------- | ---------------------------- |
+| `support_request_id` | `binary(16)`    | PK        | Đề nghị liên quan            |
+| `version`            | `bigint`        | PK        | Phiên bản riêng của đề nghị  |
+| `actor_id`           | `binary(16)`    | NN        | Tài khoản thao tác           |
+| `actor_role`         | `varchar(10)`   | NN        | Vai trò lúc thao tác         |
+| `action`             | `varchar(32)`   | NN        | Thao tác                     |
+| `from_state`         | `varchar(32)`   | NULL      | Trước thao tác               |
+| `to_state`           | `varchar(32)`   | NN        | Sau thao tác                 |
+| `message`            | `varchar(2000)` | NULL      | Nội dung nghiệp vụ riêng     |
+| `evidence`           | `json`          | NULL      | Bằng chứng phân công         |
+| `audit_event_id`     | `binary(16)`    | NN        | Một audit cho mỗi quyết định |
+| `created_at`         | `datetime(6)`   | NN        | Thời điểm tạo UTC            |
+
+### 3.20. `support_receipts`
+
+| Cột                  | Kiểu            | Ràng buộc | Ý nghĩa                      |
+| -------------------- | --------------- | --------- | ---------------------------- |
+| `actor_id`           | `binary(16)`    | PK        | Tài khoản thao tác           |
+| `intent_key`         | `binary(16)`    | PK        | Key theo actor               |
+| `operation`          | `varchar(32)`   | NN        | Thao tác đã commit           |
+| `fingerprint`        | `varbinary(32)` | NN        | SHA-256 của ý định chuẩn hóa |
+| `support_request_id` | `binary(16)`    | NN        | Đề nghị liên quan            |
+| `result_version`     | `bigint`        | NN        | Phiên bản sau thao tác       |
+| `receipt`            | `json`          | NN        | Kết quả bất biến sau commit  |
+| `created_at`         | `datetime(6)`   | NN        | Thời điểm tạo UTC            |
+
+### 3.21. `support_windows`
+
+| Cột        | Kiểu          | Ràng buộc | Ý nghĩa                                         |
+| ---------- | ------------- | --------- | ----------------------------------------------- |
+| `actor_id` | `binary(16)`  | PK        | Tài khoản thao tác                              |
+| `bucket`   | `varchar(10)` | PK        | Nhóm giới hạn                                   |
+| `hits`     | `json`        | NN        | Mốc thời gian trong cửa sổ trượt theo tài khoản |
+
 ## 4. Nguyên tắc thiết kế
 
-### 4.1. Trách nhiệm của database và service
+#
+
+## 4.1. Trách nhiệm của database và service
 
 Database bảo vệ sự tồn tại của đối tượng tham chiếu, tính hợp lệ trong từng hàng và những ràng buộc duy nhất. Service kiểm tra quyền, quy tắc giữa nhiều hàng và chuyển trạng thái trong một transaction.
 
@@ -532,7 +598,9 @@ Ví dụ, CHECK có thể xác nhận thời điểm kết thúc lớn hơn th�
 
 **Chống trùng khoảng giờ là quy tắc của giao dịch dịch vụ.** MySQL không có constraint khai báo tương đương để cấm mọi khoảng giao nhau giữa các hàng. Mọi luồng ghi ảnh hưởng khả dụng, gồm API, worker và công cụ nhập/chỉnh dữ liệu, phải tuân theo §6. Unique theo giờ bắt đầu chỉ chặn giờ bắt đầu giống nhau, nên không đáp ứng quy tắc này.
 
-### 4.2. Quy ước lưu trữ
+#
+
+## 4.2. Quy ước lưu trữ
 
 - **Tên và engine:** bảng/cột dùng tiếng Anh, `snake_case`; tất cả bảng dùng InnoDB, charset `utf8mb4`, collation mặc định `utf8mb4_0900_ai_ci`.
 - **UUID:** backend sinh ID, lưu `BINARY(16)` theo thứ tự byte chuẩn. API trả chuỗi UUID chuẩn; PK và FK dùng cùng quy ước. Bảng liên kết dùng khóa ghép.
