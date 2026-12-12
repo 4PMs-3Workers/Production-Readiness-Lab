@@ -360,8 +360,15 @@ async def test_period_conflicts_only_with_occupying_intervals_and_allows_adjacen
     await mutate(env, "create", start + timedelta(minutes=30))
 
 
+# Reuse the API connection across login and the sequential page/delete requests.
+# Dedicated auth failure tests still exercise fresh connections and lock deadlines.
+@pytest.mark.parametrize("auth_env", ["pooled"], indirect=True)
 async def test_period_list_overlap_filters_order_pagination_and_owned_deletion(booking_env):
+    from sqlalchemy.pool import AsyncAdaptedQueuePool
+
     env, _, start = booking_env
+    pool = env.app.state.engine.pool
+    assert isinstance(pool, AsyncAdaptedQueuePool)
     identifiers = [UUID(int=i) for i in range(31, 36)]
     async with env.factory.begin() as db:
         db.add_all(
@@ -437,6 +444,7 @@ async def test_period_list_overlap_filters_order_pagination_and_owned_deletion(b
         assert audit.request_id == deleted.headers["X-Request-ID"]
         assert await db.get(StaffUnavailability, identifiers[4]) is not None
     assert (await counts(env))["audit_events"] == 1
+    assert pool.checkedout() == 0
 
 
 async def test_overlapping_absence_union_and_delete_keep_remaining_availability_rules(booking_env):
