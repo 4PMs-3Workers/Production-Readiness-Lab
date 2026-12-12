@@ -143,6 +143,10 @@ Issue #44: [Immutable application releases](docs/tasks/immutable-releases.md) m�
 candidate OCI, manifest có phiên bản, publish từ source đã review, consumer theo digest
 và retention. Deployment/stable promotion/rollback thuộc issue #45.
 
+Issue #150: [Final release acceptance](docs/tasks/final-release-acceptance.md) liên kết
+scope/source, ma trận nghiệm thu, bằng chứng, handover và quyết định GO/NO-GO;
+các điều kiện chưa được xác minh vẫn là blocker trước khi đóng issue.
+
 | Tài liệu                                                                        | Nội dung                                                                                          |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | [Thiết kế hệ thống](docs/architecture/system-design.md)                         | Kiến trúc, luồng nghiệp vụ, bảo mật, observability, triển khai và phục hồi.                       |

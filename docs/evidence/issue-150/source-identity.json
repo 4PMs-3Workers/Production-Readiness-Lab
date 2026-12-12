@@ -2,7 +2,7 @@
   "record_version": 1,
   "observed_at_utc": "2026-12-12T09:26:21.409672+00:00",
   "assessment_status": "NO_GO",
-  "scope": "read-only release preparation; no final freeze or publication",
+  "scope": "source and policy assessment; no final freeze or publication",
   "repository": "4PMs-3Workers/Production-Readiness-Lab",
   "default_branch": "develop",
   "assessed_develop_sha": "5a5f39d3cad3a29db640514c0405385712cf5de9",

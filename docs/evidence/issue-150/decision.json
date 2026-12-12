@@ -1,0 +1,187 @@
+{
+  "record_version": 1,
+  "dossier_version": "assessment-2026-12-12-v1",
+  "assessed_at_utc": "2026-12-12T09:44:24.876746+00:00",
+  "assessed_source_sha": "5a5f39d3cad3a29db640514c0405385712cf5de9",
+  "release_version": null,
+  "technical_readiness": "NO_GO",
+  "decision_kind": "AI-assisted technical readiness recommendation; not an accountable human sign-off",
+  "accountable_owner": "@nhungnt795",
+  "may_close_issue": false,
+  "may_promote_main": false,
+  "approved_scope_changes": [],
+  "approved_exceptions": [],
+  "accountable_decisions": [
+    {
+      "role": "release coordinator",
+      "person": null,
+      "decision": "NOT_SIGNED",
+      "signed_at_utc": null,
+      "release_identity": null,
+      "evidence": []
+    },
+    {
+      "role": "QA/business",
+      "person": null,
+      "decision": "NOT_SIGNED",
+      "signed_at_utc": null,
+      "release_identity": null,
+      "evidence": []
+    },
+    {
+      "role": "independent operations maintainers",
+      "person": null,
+      "decision": "NOT_SIGNED",
+      "signed_at_utc": null,
+      "release_identity": null,
+      "evidence": []
+    }
+  ],
+  "runtime_proposal": {
+    "status": "PROPOSED_NOT_APPROVED",
+    "profile": "https+observability",
+    "template_configuration_sha256": "6cf31cf10150957a251e10ff0fb2cd5a03feae7846b90b6cf6dbed2a1d490cce",
+    "api_processes": 1,
+    "worker_processes": 1,
+    "source_default_pool_per_process": 5,
+    "source_default_overflow_per_process": 5,
+    "proposal_pool_ceiling_before_other_clients": 20,
+    "approved_target": null,
+    "actual_replicas_processes": null,
+    "actual_resource_budget": null,
+    "effective_connection_budget": null,
+    "operational_access": null,
+    "alert_ownership": null,
+    "backup_schedule_store": null,
+    "recovery_key_custody": null,
+    "retention": null
+  },
+  "previous_stable": {
+    "manifest_reference": null,
+    "consumer_verification": "UNVERIFIED",
+    "bootstrap_approved": false,
+    "recovery_rehearsal_baseline": null
+  },
+  "candidate_freeze": {
+    "status": "NOT_APPROVED",
+    "source_sha": null,
+    "configuration_identity": null,
+    "can_precede_final_issue_closure": true,
+    "purpose": "Enable trusted publication, consumer verification and #149 collection once engineering/target/protocol prerequisites are approved; final GO consumes their evidence."
+  },
+  "blockers": [
+    {
+      "id": "B01",
+      "tickets": ["https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/125"],
+      "status": "BLOCKED",
+      "accountable_roles": ["@ngynneyu", "QA/business"],
+      "required_evidence": "Complete committed intake/triage/linked-booking acceptance or retain an explicit approved scope revision.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B02",
+      "tickets": [
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/148",
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"
+      ],
+      "status": "UNVERIFIED",
+      "accountable_roles": ["@ngynneyu", "repository administrator"],
+      "required_evidence": "Reuse merged PR #155's two producer contexts, then verify effective required-check/freshness/approval/bypass enforcement on develop and main plus publishing-environment policy through the existing administrator acceptance handoff. Merged tooling/closed #148 is not target-policy proof.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B03",
+      "tickets": ["https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"],
+      "status": "UNVERIFIED",
+      "accountable_roles": [
+        "release coordinator @nhungnt795",
+        "independent release maintainer/consumer"
+      ],
+      "required_evidence": "Approve the intermediate source/config/target freeze, verify the trusted publishing environment and exact-source checks, publish and independently consume actual manifest/image digests; record source/release-branch/main/tag relationships.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B04",
+      "tickets": [
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/126",
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"
+      ],
+      "status": "UNVERIFIED",
+      "accountable_roles": ["release coordinator @nhungnt795", "independent teammate"],
+      "required_evidence": "Fill I1/I2 with a real fresh-target UI/operator/worker/offline-reset/post-reset-booking run, actual commands/results and corrections; source approval does not replace it.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B05",
+      "tickets": [
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/149",
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"
+      ],
+      "status": "INSUFFICIENT_EVIDENCE",
+      "accountable_roles": ["@Duyhai2005", "independent QA", "SLI maintainer"],
+      "required_evidence": "Supply the approved complete 168-hour final-candidate report, population/probe reconciliation, independent recomputation and separate adequate SLO verdicts.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B06",
+      "tickets": [
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/53",
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"
+      ],
+      "status": "UNVERIFIED",
+      "accountable_roles": ["@ngoohung", "QA"],
+      "required_evidence": "Link final-candidate workload and post-load consistency evidence from the existing runner.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B07",
+      "tickets": ["https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/54"],
+      "status": "BLOCKED",
+      "accountable_roles": ["@Duyhai2005", "independent operations maintainers"],
+      "required_evidence": "Complete guarded fault/recovery, cleanup, delivery, data and selected RPO/RTO acceptance on declared disposable infrastructure.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B08",
+      "tickets": [
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/140",
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"
+      ],
+      "status": "UNVERIFIED",
+      "accountable_roles": ["performance reviewer", "release coordinator"],
+      "required_evidence": "Retain the export-lab source/configuration and final-candidate performance assessment; do not substitute it for seven-day SLO evidence.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B09",
+      "tickets": ["https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"],
+      "status": "UNVERIFIED",
+      "accountable_roles": ["release coordinator", "release/backup/monitoring maintainers"],
+      "required_evidence": "Record approved runtime/profile, actual replicas/processes, resource/connection budgets, access, alert owner, backup schedule/store/key custody and retention; verify them on the selected target.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B10",
+      "tickets": ["https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"],
+      "status": "UNVERIFIED",
+      "accountable_roles": ["release coordinator", "independent release/recovery maintainers"],
+      "required_evidence": "Verify retained compatible previous stable original artifacts and rehearsal, or approve explicit bootstrap and recovery baseline.",
+      "resolution_evidence": null
+    },
+    {
+      "id": "B11",
+      "tickets": ["https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150"],
+      "status": "NOT_SIGNED",
+      "accountable_roles": [
+        "@nhungnt795",
+        "QA/business representative",
+        "independent operations maintainers"
+      ],
+      "required_evidence": "Record actual dated/versioned QA/business/operations decisions, approved exceptions if any and completed agreed handover. Close only after GO.",
+      "resolution_evidence": null
+    }
+  ],
+  "integration_base_sha": "261c133e351e78345f075017ac69cc26c88d21c6",
+  "integration_application_tree": "cc7a6234faf5d24ec377398332f987b207897277",
+  "required_contexts": ["Required merge CI", "Immutable candidate verified"]
+}

@@ -15,12 +15,47 @@ PATH = "/api/v1/booking-context"
 
 
 async def sign_in(env):
-    response = await env.client.post(
-        "/api/v1/auth/login",
-        json={"email": "student@example.invalid", "password": "  Good-password!  "},
-        headers={"Origin": "http://localhost:3000"},
-    )
-    assert response.status_code == 200
+    original = env.app.state.settings
+    try:
+        # Login is a real-SQL prerequisite, not this module's timeout operation.
+        env.app.state.settings = original.model_copy(
+            update={
+                "db_query_timeout_seconds": 10.0,
+                "db_lock_timeout_seconds": 5.0,
+                "request_timeout_seconds": 20.0,
+            }
+        )
+        response = await env.client.post(
+            "/api/v1/auth/login",
+            json={"email": "student@example.invalid", "password": "  Good-password!  "},
+            headers={"Origin": "http://localhost:3000"},
+        )
+        assert response.status_code == 200, response.text
+    finally:
+        # Restore the exact settings before booking-context/deadline assertions.
+        env.app.state.settings = original
+
+
+async def test_context_preserves_deadlines_after_slow_login_setup(availability_env, monkeypatch):
+    from app.repositories import users
+
+    env = availability_env
+    original = env.app.state.settings
+    lock = users.lock_by_id
+
+    async def delayed_lock(db, user_id):
+        await asyncio.sleep(original.db_lock_timeout_seconds + 0.15)
+        return await lock(db, user_id)
+
+    with monkeypatch.context() as setup:
+        setup.setattr(users, "lock_by_id", delayed_lock)
+        await sign_in(env)
+
+    assert env.app.state.settings is original
+    assert original.request_timeout_seconds == 3
+    assert original.db_query_timeout_seconds == 1
+    assert original.db_lock_timeout_seconds == 0.5
+    assert_private(await env.client.get(PATH))
 
 
 def assert_private(response, *, status=200, code=None):
