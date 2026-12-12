@@ -67,7 +67,7 @@ def test_expected_owner_rejects_another_identity(expected_user: UUID, expected_r
         (("X-Expected-User-ID", str(OWNER)),),
         (("X-Expected-Role", "STUDENT"),),
         (("X-Expected-User-ID", "invalid"), ("X-Expected-Role", "STUDENT")),
-        (("X-Expected-User-ID", str(OWNER)), ("X-Expected-Role", "ADMIN")),
+        (("X-Expected-User-ID", str(OWNER)), ("X-Expected-Role", "UNKNOWN")),
         (
             ("X-Expected-User-ID", str(OWNER)),
             ("X-Expected-User-ID", str(OTHER)),

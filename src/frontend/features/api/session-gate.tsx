@@ -24,7 +24,9 @@ export function safeReturnPath(value: string | null): string {
     '/booking/result',
     '/appointments',
     '/notifications',
+    '/support-requests',
   ].includes(path) ||
+    /^\/(staff\/)?support-requests\/[a-f0-9-]{36}$/.test(path) ||
     /^\/appointments\/[a-zA-Z0-9-]+$/.test(path) ||
     [
       '/staff/profile',
@@ -32,6 +34,7 @@ export function safeReturnPath(value: string | null): string {
       '/staff/preferences',
       '/staff/unavailability',
     ].includes(path) ||
+    /^\/(staff\/)?support-requests\/[a-f0-9-]{36}$/.test(path) ||
     /^\/staff\/appointments\/[a-zA-Z0-9-]+$/.test(path)
     ? value
     : '/home';

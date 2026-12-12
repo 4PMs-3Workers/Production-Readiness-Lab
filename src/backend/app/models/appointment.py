@@ -69,6 +69,11 @@ class Appointment(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         TABLE_OPTIONS,
     )
 
+    support_request_id: Mapped[UUID | None] = mapped_column(
+        BinaryUUID(),
+        ForeignKey("support_requests.id", onupdate="RESTRICT", ondelete="RESTRICT"),
+        unique=True,
+    )
     student_id: Mapped[UUID] = mapped_column(
         BinaryUUID(), ForeignKey("users.id", ondelete="RESTRICT", onupdate="RESTRICT")
     )

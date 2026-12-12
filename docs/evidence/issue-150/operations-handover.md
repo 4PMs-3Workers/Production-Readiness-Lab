@@ -1,14 +1,16 @@
 # Operational acceptance and release handover
 
 Status: **proposed procedure; selected environment and operational acceptance are
-UNVERIFIED**. Use the [source record](source-identity.json) and
+UNVERIFIED**. Use the historical [source record](source-identity.json),
+[latest integration identity](integration-intake.json) and
 [decision/blockers](decision.json). The coordinator owns the dossier; existing
 release, backup, monitoring, workload and drill maintainers execute their work.
 
 ## Freeze, publication and promotion are separate stages
 
-1. Finish mandatory engineering scope, including #125 and verified #148 merge
-   gates, or retain an explicit reviewed scope change. Obtain source approval on
+1. Reconcile mandatory engineering scope, including the integrated #125
+   delivery and verified #148 merge gates, or retain an explicit reviewed scope
+   change. Obtain source approval on
    the actual merged head. Select the exact source/configuration and permitted
    target, then approve the intermediate candidate/configuration freeze.
 2. That freeze may enable trusted candidate publication, consumer verification
@@ -55,7 +57,7 @@ verified** on the actual PR merge checkout. Follow
 ordered H/B/M parents, suite applicability/source outputs and fresh verdicts after
 push/retarget. Workflow emission is implemented; effective GitHub requirements,
 approval/bypass enforcement and administrator acceptance remain independently
-unverified in [the latest observation](integration-update.json).
+unverified in [the latest observation](integration-intake.json).
 The workflows also subscribe to PR `edited` events; metadata/description edits can
 start another pair. Verify the latest applicable event rather than treating an
 older successful pair as its result.
@@ -94,7 +96,8 @@ controller for migration/deploy/recovery rather than switching images manually.
 Proposed operational profile: **HTTPS + observability, one API process and one
 worker process**, subject to operator/QA approval and target capacity. This is not
 a selected deployment. Its assessed public template hash is
-`6cf31cf10150957a251e10ff0fb2cd5a03feae7846b90b6cf6dbed2a1d490cce`;
+`fd70a21d3d2abd76838c17f05294f5c9aafa5e5894312d359d46e49db635449b`
+at `b55495c`, with schema `20261212_1200_support`;
 local HTTP is a loopback lab profile and cannot establish deployed TLS/SLO proof.
 
 | Template input        | Observed source default / cap                                                                                                                                         | Final runtime evidence required                                                                                                                                                                                                           |
@@ -104,7 +107,7 @@ local HTTP is a loopback lab profile and cannot establish deployed TLS/SLO proof
 | Gateway               | 128 MiB / 0.5 CPU                                                                                                                                                     | Approved TLS hostname/CA, origin/cookie checks and gateway smoke from outside the container                                                                                                                                               |
 | Observability         | Rotator 128 MiB/0.25 CPU; collector/Prometheus/Tempo/Grafana 512 MiB/1 CPU each; Loki 768 MiB/1 CPU; Alertmanager/local receiver/backup exporter 128 MiB/0.5 CPU each | Resolve enabled profiles/options; total steady/transient caps, storage/retention and OS reserve. Caps are not measured usage.                                                                                                             |
 | Connection pools      | API and worker each default to pool 5 + overflow 5                                                                                                                    | With one process each, pool ceilings alone total 20; add migration/schema, backup/recovery, health/admin/other clients and reserve. Record all effective values; do not assume the database limit or that a service has only one process. |
-| Public configuration  | Three source hashes in source-identity.json                                                                                                                           | Approved chosen profile plus reviewed nonsecret runtime configuration/attestation; template identity excludes private env.                                                                                                                |
+| Public configuration  | Three current template hashes in integration-intake.json; source-identity.json retains the earlier baseline                                                           | Approved chosen profile plus reviewed nonsecret runtime configuration/attestation; template identity excludes private env.                                                                                                                |
 
 The coordinator must retain the actual approved budget, not copy this proposal
 into a PASS. Preserve production deadlines/admission/security settings; capacity
@@ -144,6 +147,18 @@ dispatch. Follow [serialized rollback](../../tasks/serialized-release-rollback.m
 retain durable state/journals, respect routing-preparation checkpoints and guarded
 schema compatibility, and preserve forward recovery when destructive downgrade is
 refused. No blanket migration downgrade or erased recovery marker is authorized.
+
+The integrated #125 delivery adds the support schema and changes Compose, grants
+and gateway routing. Follow the existing
+[intake cutover runbook](../../tasks/support-intake-runbook.md#chuyển-tiếp-other-và-xử-lý-sự-cố):
+retain the reviewed OTHER appointment/proposal/receipt/audit/inbox inventory and
+verified backup, fence and drain old writers, migrate from the actual predecessor,
+apply grants, then verify every API/worker schema and reader before enabling
+writes. Existing OTHER history/replay/proposals keep their contracted behavior;
+new OTHER bookings/classifications are refused. Populated support history refuses
+destructive downgrade. Verify retained stable-reader/schema compatibility or
+approved bootstrap/recovery explicitly; an older routing-only release is not an
+assumed rollback target. No cutover has been executed by this dossier.
 
 ## Target and measurement sequence
 

@@ -17,9 +17,11 @@ both required producer contexts and the applicable NFR lab. Publication was
 skipped; the record is not a final candidate approval or runtime receipt. New
 pushes require current checks, not reuse of that historical result.
 
-- #125 and #54 remain open. Their existing owners retain implementation and
-  acceptance responsibility; this dossier does not duplicate their runners or
-  business changes.
+- At that snapshot, #125 and #54 were open. #125 subsequently merged in PR #158;
+  [the intake integration](integration-intake.json) records its changed source,
+  schema/configuration and still-unverified final-target acceptance. #54 remains
+  open. Existing owners retain their acceptance responsibility; this dossier does
+  not duplicate runners or business changes.
 - #148 producer implementation is merged, but effective administrator-confirmed
   branch/environment acceptance remains unverified. The fresh API observation
   still has no required-check rule in the returned effective branch rules; the

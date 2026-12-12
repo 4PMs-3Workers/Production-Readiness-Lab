@@ -22,9 +22,9 @@ riêng tư; cặp thiếu hoặc sai định dạng trả `422 VALIDATION_ERROR`
 hai header vẫn đọc theo session của chính mình. Kiểm tra `/auth/me` trước/sau GET tiếp tục
 phát hiện đổi cookie sau request, nhưng không được dùng để chứng minh chủ sở hữu của GET.
 
-`recipient_id` luôn lấy từ session. Chỉ STUDENT và STAFF được đọc hộp thư; STUDENT chỉ nhận
-liên kết lịch thuộc về mình và STAFF chỉ nhận liên kết lịch được giao. ADMIN không có quyền
-ngầm định. ID không tồn tại và ID của người khác trả cùng `404 NOT_FOUND`. POST cần session,
+`recipient_id` luôn lấy từ session. STUDENT nhận liên kết lịch và đề nghị thuộc về mình.
+STAFF chỉ nhận liên kết lịch được giao. ADMIN chỉ đọc thông báo gửi hoặc bổ sung đề nghị
+của chính hộp thư mình. Quyền xử lý hàng đợi không mở quyền đọc lịch tư vấn hay hộp thư khác. ID không tồn tại và ID của người khác trả cùng `404 NOT_FOUND`. POST cần session,
 same-origin và signed CSRF. Response API có `Cache-Control: private, no-store`, kể cả lỗi.
 
 Backend chỉ dựng summary từ event type đã biết:
@@ -93,9 +93,9 @@ hủy scope của phiên cũ.
 `NotificationBellLink` là phần giao diện dùng lại, nhận `href`, `count` (số hoặc
 `'loading'` / `'error'`) và `isCurrent`. Component này không đọc session, gọi API hoặc
 chọn đường dẫn theo role. Nó giữ accessible name, trạng thái unknown, link dùng được
-khi lỗi và badge 0/1–99/99+. Phase 8 của #125 dùng lại component này sau khi có contract
-inbox ADMIN; adapter ADMIN phải tự kiểm tra chủ sở hữu/quyền, tải số chưa đọc cá nhân,
-quản lý invalidation và cung cấp đường dẫn hợp lệ. PR #153 không thêm route/API ADMIN.
+khi lỗi và badge 0/1–99/99+. Sau merge #153, adapter [#125](support-intake.md) gắn chuông với
+`/admin/notifications`, dùng total chưa đọc của recipient và loại bỏ phản hồi cũ theo
+ID, role và session generation. Đọc tin không thay đổi quyền xử lý hàng đợi.
 
 ## Kiểm chứng
 

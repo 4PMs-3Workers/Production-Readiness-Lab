@@ -18,7 +18,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
-SCHEMA_REVISION = "20261211_1200_faculty_routing"
+SCHEMA_REVISION = "20261212_1200_support"
 HISTORICAL_SCHEMA_REVISION = "20261019_1200_proposal_replay"
 REVIEWED_SCHEMA_REVISIONS = {
     SCHEMA_REVISION,

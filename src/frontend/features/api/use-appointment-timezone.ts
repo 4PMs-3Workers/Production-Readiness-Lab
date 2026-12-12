@@ -16,18 +16,29 @@ export type AppointmentTimezoneState =
 
 export function useAppointmentTimezone(identityKey = '') {
   const { services, session } = useApi();
+  const adminId =
+    session.status === 'authenticated' && session.user.role === 'ADMIN' ? session.user.id : '';
+  const generation =
+    session.status === 'authenticated' && adminId ? session.user.sessionGeneration : '';
   const role =
     session.status === 'authenticated' && session.user.role === 'STAFF' ? 'STAFF' : 'STUDENT';
   const load = useCallback(
     async (signal: AbortSignal) => ({
-      timezone:
-        role === 'STAFF'
+      timezone: adminId
+        ? (
+            await services.getAdminBookingConfiguration({
+              signal,
+              expectedUserId: adminId,
+              expectedSessionGeneration: generation,
+            })
+          ).timezone
+        : role === 'STAFF'
           ? (await services.staffContext({ signal })).timezone
           : typeof services.serviceTimezone === 'function'
             ? await services.serviceTimezone({ signal })
             : (await services.context({ signal })).timezone,
     }),
-    [services, role],
+    [services, role, adminId, generation],
   );
   const { state, retry } = useApiResource(`appointment-timezone:${identityKey}`, load);
   let timezone: AppointmentTimezoneState;

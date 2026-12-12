@@ -56,15 +56,17 @@ export function PortalShell({
       ? adminSections[section in adminSections ? (section as AdminSection) : 'accounts'].title
       : audience === 'staff' && staffActive
         ? staffSections[section]
-        : section === 'home'
-          ? 'Không gian sinh viên'
-          : section === 'history'
-            ? 'Lịch đã đặt'
-            : section === 'profile'
-              ? 'Thông tin sinh viên'
-              : section === 'notifications'
-                ? 'Thông báo'
-                : 'Đặt lịch tư vấn';
+        : section === 'support'
+          ? 'Đề nghị hỗ trợ của tôi'
+          : section === 'home'
+            ? 'Không gian sinh viên'
+            : section === 'history'
+              ? 'Lịch đã đặt'
+              : section === 'profile'
+                ? 'Thông tin sinh viên'
+                : section === 'notifications'
+                  ? 'Thông báo'
+                  : 'Đặt lịch tư vấn';
   return (
     <div className={styles.portal}>
       <a className="skip-link" href="#main-content">
@@ -221,6 +223,15 @@ export function PortalShell({
                   ›
                 </span>
               </Link>
+              {!isMockMode() && (
+                <Link
+                  className={`${styles.navLink} ${section === 'support' ? styles.activeLink : ''}`}
+                  aria-current={section === 'support' ? 'page' : undefined}
+                  href="/support-requests"
+                >
+                  Đề nghị hỗ trợ
+                </Link>
+              )}
               <Link
                 className={`${styles.navLink} ${section === 'history' ? styles.activeLink : ''}`}
                 href="/appointments"

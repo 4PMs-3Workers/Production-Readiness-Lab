@@ -11,8 +11,10 @@ decisions. It prepares the agreed release acceptance; final freeze, publication,
 operational evidence, GO and handover are not inferred from repository CI.
 
 1. Reconcile committed scope and current dependency delivery. Preserve required
-   #125 and #148 unless an explicit reviewed scope change says otherwise; retain
-   the already merged #114 fix and its fresh 21 → 20 proof.
+   #125 and #148 unless an explicit reviewed scope change says otherwise. #125's
+   merged source/schema/configuration is recorded in the
+   [latest integration](../evidence/issue-150/integration-intake.json); final-target
+   acceptance is still required. Retain #114's fix and its historical 21 → 20 proof.
 2. Select and approve one integrated source/configuration and permitted runtime.
    Record PR head, checked-out CI source, actual merged/published source, release
    branch/main/tag relationship, schema, image and public configuration identities.

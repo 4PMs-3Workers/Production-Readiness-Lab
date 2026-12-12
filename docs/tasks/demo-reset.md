@@ -11,7 +11,7 @@ application startup and the operational backup/restore/drill platforms. Neither 
 calls reset. No shared or production database was reset to deliver this issue.
 
 Run from a reviewed repository checkout with the pinned backend dependencies installed,
-including `pip install -e .`. The schema pin is `20261211_1200_faculty_routing` and the
+including `pip install -e .`. The schema pin is `20261212_1200_support` and the
 default scenario component is `core/core-v1`; fresh opt-in provisioning can also bind the separately reviewed [routing component](demo-routing.md). Existing ordinary `prl`, test, load, recovery and
 system schemas are ineligible. No all-server reset, wildcard target or legacy adoption exists.
 
@@ -70,6 +70,11 @@ is needed to see incoming cross-schema foreign keys and routines; TRIGGER/EVENT 
 separate metadata visibility rules ([MySQL triggers](https://dev.mysql.com/doc/refman/8.4/en/information-schema-triggers-table.html),
 [routine visibility](https://dev.mysql.com/doc/refman/8.4/en/information-schema-routines-table.html)).
 These are operator privileges, never grants to the application runtime account.
+At this revision, the operator also needs INSERT and DELETE on
+`support_requests`, `support_decisions` and `support_receipts`, plus DELETE on
+`support_windows`. These tables are included in the reviewed reset inventory even
+when the optional intake starter examples are absent. Participant, decision,
+receipt and private ownership checks apply in both modes.
 Apply takes shared locking reads on preserved `service_settings`, `purposes` and
 `service_hours` and all normalized routing configuration/revision tables, including the initial policy lock; it retains exclusive locking reads
 on all rows that it will mutate. On MySQL 8.4, shared locking reads require SELECT,

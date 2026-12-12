@@ -121,3 +121,12 @@ def _register_routing() -> None:
 
 
 _register_routing()
+
+
+def _register_support() -> None:
+    from app.api.support import router
+
+    api_v1_router.include_router(router)
+
+
+_register_support()

@@ -93,8 +93,9 @@ function throwProposalFailure(
 }
 
 interface NotificationAccessOptions extends ServiceRequestOptions {
+  readonly expectedSessionGeneration?: string;
   readonly expectedUserId?: string;
-  readonly expectedRole?: 'STUDENT' | 'STAFF';
+  readonly expectedRole?: SessionUser['role'];
 }
 
 function notificationOwnerHeaders(options?: NotificationAccessOptions): Record<string, string> {
@@ -166,6 +167,7 @@ interface WireStaffAppointment {
   outcome_at: string | null;
 }
 interface WireStaffAppointmentDetail extends WireStaffAppointment {
+  support_request_id?: string | null;
   description: string | null;
   cancelled_by: string | null;
   cancel_reason: string | null;
@@ -182,6 +184,7 @@ interface WireStaffUnavailability {
   created_at: string;
 }
 interface WireNotification {
+  support_request_id?: string | null;
   id: string;
   event_type: string;
   summary: string;
@@ -357,6 +360,7 @@ function notification(data: WireNotification): NotificationItem {
     createdAt: data.created_at,
     readAt: data.read_at,
     appointmentId: data.appointment_id,
+    ...(data.support_request_id ? { supportRequestId: data.support_request_id } : {}),
     appointmentStartsAt: data.appointment_starts_at,
     appointmentStatus: data.appointment_status,
   };
@@ -958,6 +962,46 @@ export class ApiServices {
       cancelReason: data.cancel_reason,
     };
   }
+  async supportRead<T>(user: SessionUser, path: string, signal: AbortSignal): Promise<T> {
+    const options = { expectedUserId: user.id, expectedRole: user.role, signal };
+    const data = await this.request<T>(path, options, {
+      headers: notificationOwnerHeaders(options),
+    });
+    const live = await this.me(options);
+    if (
+      live.id !== user.id ||
+      live.role !== user.role ||
+      live.sessionGeneration !== user.sessionGeneration
+    ) {
+      this.invalidateSession();
+      throw new ApiError('ACCOUNT_CHANGED', 409);
+    }
+    return data;
+  }
+  async supportWrite(
+    user: SessionUser,
+    path: string,
+    body: object,
+    key: string,
+    signal: AbortSignal,
+  ) {
+    const data = await this.write<import('../support-contracts').Receipt>(
+      path,
+      body,
+      { signal },
+      {
+        'Idempotency-Key': key,
+        ...notificationOwnerHeaders({ expectedRole: user.role, expectedUserId: user.id }),
+      },
+      user.id,
+      undefined,
+      'POST',
+      user.role,
+      user.sessionGeneration,
+    );
+    requireContract(data && typeof data.id === 'string' && Number.isSafeInteger(data.version));
+    return data;
+  }
   async notificationPage(
     query: NotificationQuery,
     options?: NotificationAccessOptions,
@@ -980,7 +1024,12 @@ export class ApiServices {
   private async verifyNotificationOwner(options?: NotificationAccessOptions) {
     if (!options?.expectedUserId || !options.expectedRole) return;
     const currentUser = await this.me(options);
-    if (currentUser.id !== options.expectedUserId || currentUser.role !== options.expectedRole) {
+    if (
+      currentUser.id !== options.expectedUserId ||
+      currentUser.role !== options.expectedRole ||
+      (options.expectedSessionGeneration !== undefined &&
+        currentUser.sessionGeneration !== options.expectedSessionGeneration)
+    ) {
       this.invalidateSession();
       throw new ApiError('ACCOUNT_CHANGED', 401);
     }
@@ -989,13 +1038,14 @@ export class ApiServices {
     const currentUser = await this.me(options);
     if (
       options?.expectedUserId &&
-      (currentUser.id !== options.expectedUserId || currentUser.role !== options.expectedRole)
+      (currentUser.id !== options.expectedUserId ||
+        currentUser.role !== options.expectedRole ||
+        (options.expectedSessionGeneration !== undefined &&
+          currentUser.sessionGeneration !== options.expectedSessionGeneration))
     ) {
       this.invalidateSession();
       throw new ApiError('ACCOUNT_CHANGED', 401);
     }
-    if (currentUser.role !== 'STUDENT' && currentUser.role !== 'STAFF')
-      throw new ApiError('FORBIDDEN_ROLE', 403);
     const result = await this.write<{ id: string; read_at: string }>(
       `/notifications/${encodeURIComponent(id)}/read`,
       {},
@@ -1005,6 +1055,7 @@ export class ApiServices {
       undefined,
       'POST',
       currentUser.role,
+      options?.expectedSessionGeneration,
     );
     requireContract(result && result.id === id && typeof result.read_at === 'string');
     return { id: result.id, readAt: result.read_at };
@@ -1044,6 +1095,7 @@ export class ApiServices {
     );
     return {
       ...staffAppointment(data),
+      ...(data.support_request_id ? { supportRequestId: data.support_request_id } : {}),
       description: data.description,
       cancelledBy: data.cancelled_by,
       cancelReason: data.cancel_reason,

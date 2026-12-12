@@ -24,7 +24,7 @@ from app.services.routing_backfill import BackfillPlan, MappingRow, backfill, le
 
 pytestmark = pytest.mark.mysql
 OLD = "20261127_1200_quota_acct_merge"
-HEAD = "20261211_1200_faculty_routing"
+HEAD = "20261212_1200_support"
 
 
 async def revision(engine, direction, target):

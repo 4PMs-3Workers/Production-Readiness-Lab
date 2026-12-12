@@ -14,6 +14,7 @@ from tools.deploy.release_images import Registry, command
 from tools.deploy.release_manifest import (
     ACCOUNT_LIFECYCLE_TRANSITION,
     ADMIN_POLICY_TRANSITION,
+    INTAKE_TRANSITION,
     ROOT,
     ROUTING_TRANSITION,
     SCHEMA,
@@ -65,7 +66,12 @@ def reviewed_transition(
 ) -> ConfigurationTransition | None:
     current = configuration(overlay, observability, root)
     current_host = demo._configuration_identity(overlay, observability, selections, root=root)
-    for transition in (ROUTING_TRANSITION, ADMIN_POLICY_TRANSITION, ACCOUNT_LIFECYCLE_TRANSITION):
+    for transition in (
+        ROUTING_TRANSITION,
+        ADMIN_POLICY_TRANSITION,
+        ACCOUNT_LIFECYCLE_TRANSITION,
+        INTAKE_TRANSITION,
+    ):
         previous = previous_configuration(current, transition=transition)
         if previous is None:
             continue

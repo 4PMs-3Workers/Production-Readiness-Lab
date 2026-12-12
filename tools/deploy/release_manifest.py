@@ -14,10 +14,11 @@ from typing import Annotated, Literal, Self, TypeAlias, TypeVar
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ROOT = Path(__file__).resolve().parents[2]
-SCHEMA = "20261211_1200_faculty_routing"
+SCHEMA = "20261212_1200_support"
 ROUTING_PREDECESSOR_SCHEMA = "20261127_1200_quota_acct_merge"
 PREDECESSOR_SCHEMA = "20261019_1200_proposal_replay"
 REVIEWED_PREDECESSOR_SCHEMAS = {
+    "20261211_1200_faculty_routing",
     PREDECESSOR_SCHEMA,
     "20261127_1200_quota_acct_merge",
     "20261113_1200_booking_quota",
@@ -282,25 +283,25 @@ GRANTS_PATH = "tools/deploy/mysql/grants.sql"
 ACCOUNT_LIFECYCLE_TRANSITION = {
     GRANTS_PATH: (
         "8a7277032db2552dc45e9031dd0947d1b0aa363b0d1ebd445366225af3af038a",
-        "f724f5b5ce2c38c9075c38da65d33a0bc70acbb65c36011ae6c8ff13be9125dc",
+        "6b6dca8be138238ce63e7fa557f11aa6ad8ca3e99d50989373b2945bfa14514b",
     ),
     "tools/deploy/compose.yaml": (
         "1f9c939fb1496429e6870000e1e2c4ccb2a5773a402984d70b1bfd27ca15833e",
-        "6d9d65166efbf06edf15360a2facdfeab5147b6884ee234d924261a729e65caf",
+        "72bff564801fc0ece4be18204bfb19e14d84f030c27c8d00dcd623aa72477196",
     ),
     "tools/deploy/nginx/route-map.conf": (
         "47b24ed0346691dbc949d958fe351f29af893727bbecdde172793358a83fd90c",
-        "8c8ec24f1621c7d68c801fbe134a7824f3423b0164f9f7cc9df40413209981d1",
+        "ccf3dae0f68ebcce194aa4ea64831118259eeb7ea70a109fcdeec07489ee5c96",
     ),
 }
 ADMIN_POLICY_TRANSITION = {
     GRANTS_PATH: (
         "8a7277032db2552dc45e9031dd0947d1b0aa363b0d1ebd445366225af3af038a",
-        "f724f5b5ce2c38c9075c38da65d33a0bc70acbb65c36011ae6c8ff13be9125dc",
+        "6b6dca8be138238ce63e7fa557f11aa6ad8ca3e99d50989373b2945bfa14514b",
     ),
     "tools/deploy/compose.yaml": (
         "b47009b194b4be07186032126f4da0b78246b9f91905852602a61061d85869b9",
-        "6d9d65166efbf06edf15360a2facdfeab5147b6884ee234d924261a729e65caf",
+        "72bff564801fc0ece4be18204bfb19e14d84f030c27c8d00dcd623aa72477196",
     ),
 }
 
@@ -309,15 +310,35 @@ ADMIN_POLICY_TRANSITION = {
 ROUTING_TRANSITION = {
     "tools/deploy/mysql/grants.sql": (
         "bdede7d278ee16b114ed2da85ac9e350cfdacec1aa0b4f125237b2765229f3a3",
-        "f724f5b5ce2c38c9075c38da65d33a0bc70acbb65c36011ae6c8ff13be9125dc",
+        "6b6dca8be138238ce63e7fa557f11aa6ad8ca3e99d50989373b2945bfa14514b",
     ),
     "tools/deploy/compose.yaml": (
         "c80f638203edc844cac581a3b6ace78aa80eaa9cba35b19dcfc50ae2fac0a3e8",
-        "6d9d65166efbf06edf15360a2facdfeab5147b6884ee234d924261a729e65caf",
+        "72bff564801fc0ece4be18204bfb19e14d84f030c27c8d00dcd623aa72477196",
     ),
     "tools/deploy/nginx/route-map.conf": (
         "6cf73275201e4f740b85a9d4fc66e6654250808770cc9a60cd58b3a5af5fe950",
+        "ccf3dae0f68ebcce194aa4ea64831118259eeb7ea70a109fcdeec07489ee5c96",
+    ),
+}
+
+
+INTAKE_TRANSITION = {
+    "tools/deploy/compose.yaml": (
+        "6d9d65166efbf06edf15360a2facdfeab5147b6884ee234d924261a729e65caf",
+        "72bff564801fc0ece4be18204bfb19e14d84f030c27c8d00dcd623aa72477196",
+    ),
+    "tools/deploy/compose.env.yaml": (
+        "def88bfbb47e1d4197badca3d1190b88f20ad7fb5ff691c0539c2259eb3e386f",
+        "351bd07464dc48296f5101e9671c63da4e443738a85f32bb8c64530fc36c3523",
+    ),
+    "tools/deploy/mysql/grants.sql": (
+        "f724f5b5ce2c38c9075c38da65d33a0bc70acbb65c36011ae6c8ff13be9125dc",
+        "6b6dca8be138238ce63e7fa557f11aa6ad8ca3e99d50989373b2945bfa14514b",
+    ),
+    "tools/deploy/nginx/route-map.conf": (
         "8c8ec24f1621c7d68c801fbe134a7824f3423b0164f9f7cc9df40413209981d1",
+        "ccf3dae0f68ebcce194aa4ea64831118259eeb7ea70a109fcdeec07489ee5c96",
     ),
 }
 
@@ -344,7 +365,8 @@ def require_configuration(
     if config != current and (
         not allow_previous
         or (
-            config != previous_configuration(current, transition=ROUTING_TRANSITION)
+            config != previous_configuration(current, transition=INTAKE_TRANSITION)
+            and config != previous_configuration(current, transition=ROUTING_TRANSITION)
             and config != previous_configuration(current)
             and config != previous_configuration(current, transition=ACCOUNT_LIFECYCLE_TRANSITION)
         )

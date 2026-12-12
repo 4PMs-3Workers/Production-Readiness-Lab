@@ -20,6 +20,7 @@ from app.dependencies.staff import require_staff
 from app.domain.auth import AuthContext
 from app.factory import ResponseInterruptedError, create_app
 from app.models import AuditEvent, Notification
+from app.observability.http import route_templates
 from app.services import notifications
 from app.services import staff_appointments as service
 
@@ -198,34 +199,74 @@ async def test_delivery_failure_after_commit(auth_settings, caplog, monkeypatch,
     assert "do-not-log-test-payload" not in caplog.text
 
 
-async def test_post_response_delivery_outlives_request_deadline(auth_settings, caplog):
+@pytest.mark.parametrize("send_delay", [0, 0.15], ids=["immediate-send", "delayed-send"])
+async def test_post_response_delivery_outlives_request_deadline(
+    auth_settings, caplog, monkeypatch, send_delay
+):
     settings = auth_settings.model_copy(update={"request_timeout_seconds": 0.75})
-    h = Harness(settings, delivery_delay=0.18)
+    h = Harness(settings)
+    # Expand lazy routes before measuring the response/background boundary.
+    route_templates(h.app.router.routes)
+    released = asyncio.Event()
+    deadlines = []
+    delivery_starts = []
+    release_handles = []
+    original_delivery = notifications.deliver_no_show_notice
+
+    async def deliver_after_deadline(*args, **kwargs):
+        await released.wait()
+        delivery_starts.append(asyncio.get_running_loop().time())
+        return await original_delivery(*args, **kwargs)
+
+    monkeypatch.setattr(notifications, "deliver_no_show_notice", deliver_after_deadline)
 
     async def app(scope, receive, send):
-        async def send_near_deadline(message):
-            if message["type"] == "http.response.body" and not message.get("more_body", False):
-                loop = asyncio.get_running_loop()
-                remaining = scope["state"]["request_deadline"] - loop.time()
-                await asyncio.sleep(max(0, remaining - 0.09))
+        async def send_body(message):
+            final_body = message["type"] == "http.response.body" and not message.get(
+                "more_body", False
+            )
+            if final_body:
+                await asyncio.sleep(send_delay)
             await send(message)
+            if final_body:
+                deadline = scope["state"]["request_deadline"]
+                deadlines.append(deadline)
+                loop = asyncio.get_running_loop()
 
-        await h.asgi(scope, receive, send_near_deadline)
+                def release_after_deadline():
+                    # Timers may run slightly early on coarse clocks.
+                    if loop.time() > deadline:
+                        released.set()
+                    else:
+                        release_handles.append(loop.call_later(0.02, release_after_deadline))
 
-    with h.bind():
-        async with httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=app), base_url="http://test"
-        ) as client:
-            response = await client.post(PATH, json={"status": "NO_SHOW"})
+                release_handles.append(loop.call_at(deadline, release_after_deadline))
 
-    assert response.status_code == 200
+        await h.asgi(scope, receive, send_body)
+
+    try:
+        with h.bind():
+            async with httpx.AsyncClient(
+                transport=httpx.ASGITransport(app=app), base_url="http://test"
+            ) as client:
+                async with asyncio.timeout(2):
+                    response = await client.post(PATH, json={"status": "NO_SHOW"})
+    finally:
+        for handle in release_handles:
+            handle.cancel()
+
+    assert response.status_code == 200, response.text
     assert h.primary_commits == h.delivery_attempts == len(h.deliveries) == 1
+    assert len(deadlines) == len(delivery_starts) == 1
+    assert delivery_starts[0] > deadlines[0]
     assert "Unhandled application exception: TimeoutError" not in caplog.text
 
 
 async def test_stalled_final_body_send_remains_inside_request_deadline(auth_settings):
     settings = auth_settings.model_copy(update={"request_timeout_seconds": 0.75})
     h = Harness(settings)
+    # This case measures a stalled body after the outcome commit, not cold route expansion.
+    route_templates(h.app.router.routes)
 
     async def app(scope, receive, send):
         async def block_final_body(message):

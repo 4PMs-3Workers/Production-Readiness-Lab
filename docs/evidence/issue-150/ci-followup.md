@@ -72,8 +72,8 @@ files** with zero errors/warnings. The earlier 86-case run and this focused
 integration run overlap; they are not a summed unique test count. Raw logs, fixture
 credentials and private diagnostic files stay outside tracked evidence.
 
-PR #155 subsequently merged as `261c133`; the preparation branch integrates that
-base while retaining the initial failure records. Final PR checks must run on
+PR #155 subsequently merged as `261c133`; that stage of preparation integrated
+the base while retaining the initial failure records. Final PR checks must run on
 the updated H/B/M. Its `Pull request CI` preflight classifies the backend
 integration-test change as NFR-03 required; the final `Required merge CI` gate
 must consume that suite's successful matching-source output, alongside all other
@@ -113,7 +113,8 @@ retaining exact status/error/receipt assertions and the fresh-session one-lifecy
 bundle checks: one appointment, one booking audit, two correctly owned notices.
 No 503 is accepted as a conflict and no failed request is retried by the test.
 
-The full concurrency, [booking timeout](../../../tests/backend/integration/test_booking_timeouts.py),
+Before integrating the later PR #158, the full concurrency,
+[booking timeout](../../../tests/backend/integration/test_booking_timeouts.py),
 booking failure/rollback and authentication failure family passed **43 tests**,
 zero skips, on isolated MySQL 8.4.11. This includes the unchanged short-budget
 lock/query/request abort and cleanup checks; authentication still verifies the
@@ -122,3 +123,33 @@ and are not additional unique tests. Only owned fixtures were cleaned up.
 Black, Ruff, TOML parsing and full Pyright (567 files, zero errors/warnings) passed.
 The controlled probe and raw logs stay private; these remain author-run checks,
 not independent final-candidate, SLO or accountable GO evidence.
+
+## Integration after #158
+
+Develop advanced during diagnosis: PR #158 merged as
+`b55495cb9fca50ac7f179dec926d2d7b6ea35711`. The preparation branch integrates
+that reviewed intake delivery; the application tree, support schema, gateway/grants
+and all three public template hashes changed. The
+[new integration record](integration-intake.json) preserves those exact identities,
+the delivered #125 evidence and the separate local verification groups. Earlier
+source/configuration records and the failed `5edc3bc` attempt remain historical.
+Current CI must use the new H/B/M; neither a retry against the old base nor an old
+candidate artifact supplies a fresh verdict.
+
+The 0.65-second contention probe passes overlap and same-key replay on the new
+booking implementation (**two passed**). An initial private replay probe waited
+only for the student lock; UUID ordering can make the staff lock the first shared
+wait. That observer precondition was corrected to recognize either shared account,
+without changing production code or test assertions. Its failed diagnostic is
+retained outside Git alongside the successful ordered probe.
+
+The first combined SQL verification exceeded the private launcher's 600-second
+outer budget near its end and produced no complete JUnit report; it is not counted
+as passing. The booking-safety and intake/demo/reset groups therefore run under
+separate owned fixtures with the same bounded launcher and unchanged assertions.
+They passed **43 booking-safety** and **33 intake/demo/reset** tests, zero skips;
+complete results are in the integration record. Do not add overlapping probe/case
+counts. Release manifest/trust/controller/CLI checks passed **89 tests**,
+and full integrated Pyright analyzed **577 files**, zero errors/warnings. These
+checks do not establish a candidate freeze, published digest, independent target
+acceptance, seven-day SLO or GO signature.

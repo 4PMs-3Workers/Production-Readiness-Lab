@@ -19,9 +19,14 @@ from app.models.service_setting import ServiceSetting
 from app.models.session import Session
 from app.models.staff_purpose import StaffPurpose
 from app.models.staff_unavailability import StaffUnavailability
+from app.models.support import SupportDecision, SupportReceipt, SupportRequest, SupportWindow
 from app.models.user import User
 
 __all__ = [
+    "SupportRequest",
+    "SupportDecision",
+    "SupportReceipt",
+    "SupportWindow",
     "Appointment",
     "AuditEvent",
     "Base",

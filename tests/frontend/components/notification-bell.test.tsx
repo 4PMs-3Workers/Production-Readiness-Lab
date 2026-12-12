@@ -30,6 +30,38 @@ describe('NotificationBell', () => {
     api.services.notificationPage.mockReset();
   });
 
+  it('uses the personal ADMIN unread total and drops a late response on role change', async () => {
+    api.session = { status: 'authenticated', user: { id: 'admin', role: 'ADMIN' } };
+    api.pathname = '/admin/support-requests';
+    let finish!: (page: { total: number }) => void;
+    api.services.notificationPage
+      .mockResolvedValueOnce({ total: 104 })
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+      )
+      .mockResolvedValueOnce({ total: 1 });
+    const view = render(<NotificationBell />);
+    const link = await screen.findByRole('link', { name: 'Thông báo, 104 chưa đọc' });
+    expect(link).toHaveAttribute('href', '/admin/notifications');
+    expect(link).toHaveTextContent('99+');
+    expect(api.services.notificationPage).toHaveBeenCalledWith(
+      { page: 1, pageSize: 1, unreadOnly: true },
+      expect.objectContaining({ expectedUserId: 'admin', expectedRole: 'ADMIN' }),
+    );
+    api.pathname = '/admin/notifications';
+    view.rerender(<NotificationBell />);
+    api.session = { status: 'authenticated', user: { id: 'b', role: 'STAFF' } };
+    view.rerender(<NotificationBell />);
+    await screen.findByRole('link', { name: 'Thông báo, 1 chưa đọc' });
+    await act(async () => finish({ total: 40 }));
+    expect(screen.getByRole('link', { name: 'Thông báo, 1 chưa đọc' })).toHaveAttribute(
+      'href',
+      '/staff/notifications',
+    );
+  });
+
   it('exposes the bell view for another inbox without coupling it to the personal API', () => {
     api.session.status = 'anonymous';
     const view = render(<NotificationBellLink href="/another-inbox" count="error" isCurrent />);

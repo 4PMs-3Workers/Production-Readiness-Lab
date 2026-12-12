@@ -9,6 +9,7 @@ from uuid import UUID
 
 from sqlalchemy import select, true
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import InstrumentedAttribute
 
 from app.api.catalog_errors import catalog_error
 from app.api.errors import AppError, ServiceUnavailable
@@ -33,7 +34,7 @@ class AcademicRoute:
     major_name: str
 
 
-def academic_route_query(student_id: UUID):
+def academic_routes():
     return (
         select(
             Faculty.id.label("faculty_id"),
@@ -50,7 +51,6 @@ def academic_route_query(student_id: UUID):
         )
         .join(Faculty, Faculty.id == Major.faculty_id)
         .where(
-            StudentAcademicProfile.user_id == student_id,
             User.role == "STUDENT",
             User.is_active.is_(True),
             User.deleted_at.is_(None),
@@ -58,6 +58,10 @@ def academic_route_query(student_id: UUID):
             Faculty.is_active.is_(True),
         )
     )
+
+
+def academic_route_query(student_id: UUID):
+    return academic_routes().where(StudentAcademicProfile.user_id == student_id)
 
 
 def profile_required():
@@ -86,7 +90,7 @@ async def student_route(db: AsyncSession, student_id: UUID) -> AcademicRoute:
     return AcademicRoute(*row)
 
 
-def matching_scopes(route, purpose_id: UUID):
+def matching_scopes(route, purpose_id: UUID | InstrumentedAttribute[UUID | None]):
     """The same SQL predicate powers listing, slot previews and locked mutations."""
     return (
         select(StaffScope)

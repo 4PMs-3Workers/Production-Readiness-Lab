@@ -9,6 +9,7 @@ from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.demo.data import Consultation, SeedError, Window, overlaps, seed_id
+from app.demo.intake_demo import EXAMPLES
 from app.demo.loader import SCHEMA_REVISION
 from app.demo.reset_contract import OwnerProof
 from app.demo.reset_manifest import CoreManifest
@@ -18,7 +19,7 @@ from app.demo.routing_demo import CONFIGURATION, routing_plan_sha256
 from app.demo.routing_demo import RECEIPT_ID as ROUTING_RECEIPT_ID
 from app.demo.scenario_data import VERSION
 from app.demo.scenario_loader import RECEIPT_ID
-from app.demo.scenario_rows import ScenarioBundle
+from app.demo.scenario_rows import ScenarioBundle, scenario_id
 from app.demo.scenario_schedule import ScenarioContext
 from app.domain.availability import AvailabilityPolicy, ServiceWindow
 from app.models import (
@@ -39,10 +40,16 @@ from app.models import (
     StaffScope,
     StaffUnavailability,
     StudentAcademicProfile,
+    SupportDecision,
+    SupportReceipt,
+    SupportRequest,
+    SupportWindow,
     User,
 )
 
+INTAKE = (SupportRequest, SupportDecision, SupportReceipt, SupportWindow)
 MODELS = (
+    *INTAKE,
     User,
     Purpose,
     ServiceSetting,
@@ -56,9 +63,32 @@ MODELS = (
     AuditEvent,
     *CONFIGURATION,
 )
-PURGE = (Notification, ChangeProposal, Session, StaffUnavailability, Appointment, StaffPurpose)
+PURGE = (
+    Notification,
+    SupportReceipt,
+    SupportDecision,
+    SupportWindow,
+    ChangeProposal,
+    Session,
+    StaffUnavailability,
+    Appointment,
+    SupportRequest,
+    StaffPurpose,
+)
 PRESERVED_CONFIGURATION = (Purpose, ServiceSetting, ServiceHour, *CONFIGURATION)
 AUDIT_ACTIONS = {
+    "SUPPORT_REQUEST": {
+        "SUPPORT_" + a
+        for a in (
+            "SUBMIT",
+            "REQUEST_INFORMATION",
+            "RESUBMIT",
+            "CLASSIFY",
+            "CLOSE",
+            "WITHDRAW",
+            "BOOK",
+        )
+    },
     "ROUTING": {"ROUTING_UPDATED", "ROUTING_BACKFILLED"},
     "USER": {
         "ACCOUNT_CREATED",
@@ -269,6 +299,70 @@ async def inspect_inventory(
             ),
             "incompatible routing component receipt",
         )
+    # The optional component owns its starter examples. Ordinary intake activity,
+    # including read counters, belongs to the already verified application lab.
+    reserved = {scenario_id("support_requests", account) for account, *_ in EXAMPLES}
+    refuse(
+        not manifest.intake and any(r.id in reserved for r in rows[SupportRequest]),
+        "unregistered intake scenario",
+    )
+    requests = {r.id: r for r in rows[SupportRequest]}
+    refuse(
+        any(
+            r.owner_id not in students
+            or (r.staff_id and r.staff_id not in staff)
+            or (r.purpose_id and r.purpose_id not in purposes)
+            for r in requests.values()
+        ),
+        "unknown support participant",
+    )
+    refuse(any(w.actor_id not in users for w in rows[SupportWindow]), "unknown rate window")
+    support_audits = {a.id: a for a in rows[AuditEvent] if a.entity_type == "SUPPORT_REQUEST"}
+    decisions = {(d.support_request_id, d.version): d for d in rows[SupportDecision]}
+    support_receipts = {(r.support_request_id, r.result_version): r for r in rows[SupportReceipt]}
+    refuse(decisions.keys() != support_receipts.keys(), "missing support receipt")
+    for key, decision in decisions.items():
+        receipt = support_receipts[key]
+        refuse(
+            receipt.actor_id != decision.actor_id
+            or receipt.operation != decision.action
+            or receipt.receipt.get("id") != str(decision.support_request_id)
+            or receipt.receipt.get("version") != decision.version
+            or receipt.receipt.get("state") != decision.to_state,
+            "mismatched support receipt",
+        )
+        audit = support_audits.get(decision.audit_event_id)
+        refuse(
+            not audit
+            or audit.actor_id != decision.actor_id
+            or audit.entity_id != str(decision.support_request_id)
+            or audit.event_metadata.get("version") != decision.version,
+            "unknown decision",
+        )
+    refuse(
+        len(support_audits) != len(rows[SupportDecision])
+        or len(rows[SupportReceipt]) != len(rows[SupportDecision]),
+        "incomplete support history",
+    )
+    for request in requests.values():
+        current = decisions.get((request.id, request.version))
+        refuse(
+            current is None or current.to_state != request.state,
+            "unknown support version",
+        )
+    for n in rows[Notification]:
+        if n.support_request_id is None:
+            continue
+        request = requests[n.support_request_id]
+        known = (
+            n.event_type in {"SUPPORT_SUBMITTED", "SUPPORT_RESUBMITTED"}
+            and expected[n.recipient_id].role == "ADMIN"
+        ) or (
+            n.event_type
+            in {"SUPPORT_CLASSIFIED", "SUPPORT_INFORMATION_REQUESTED", "SUPPORT_CLOSED"}
+            and n.recipient_id == request.owner_id
+        )
+        refuse(not known, "unknown intake recipient")
     appointments = {a.id: a for a in rows[Appointment]}
     refuse(
         any(
@@ -306,6 +400,7 @@ async def inspect_inventory(
                 appointments[n.appointment_id].staff_id,
             )
             for n in rows[Notification]
+            if n.support_request_id is None
         ),
         "unknown notification scope",
     )
@@ -320,6 +415,7 @@ async def inspect_inventory(
         "missing or incompatible core scenario receipt",
     )
     allowed_entities = {
+        "SUPPORT_REQUEST": {str(key) for key in requests},
         "ROUTING": {"1"}
         | {str(key) for key in users}
         | {str(key) for key in faculties}

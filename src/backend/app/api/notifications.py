@@ -23,7 +23,7 @@ from app.schemas.notifications import (
 from app.services import notifications as notification_service
 
 router = APIRouter(tags=["notifications"])
-require_notification_user = require_roles("STUDENT", "STAFF")
+require_notification_user = require_roles("STUDENT", "STAFF", "ADMIN")
 EXPECTED_OWNER_PARAMETERS = [
     {
         "name": "X-Expected-User-ID",
@@ -37,7 +37,7 @@ EXPECTED_OWNER_PARAMETERS = [
         "in": "header",
         "required": False,
         "description": "Optional with X-Expected-User-ID; checked against this request's role.",
-        "schema": {"type": "string", "enum": ["STUDENT", "STAFF"]},
+        "schema": {"type": "string", "enum": ["STUDENT", "STAFF", "ADMIN"]},
     },
 ]
 
@@ -94,7 +94,7 @@ def check_expected_notification_owner(request: Request, context: AuthContext) ->
     except ValueError as exc:
         raise catalog_error("VALIDATION_ERROR") from exc
     expected_role = role_headers[0]
-    if expected_role not in {"STUDENT", "STAFF"}:
+    if expected_role not in {"STUDENT", "STAFF", "ADMIN"}:
         raise catalog_error("VALIDATION_ERROR")
     if expected_user_id != context.user_id or expected_role != context.role:
         raise auth_error("ACCOUNT_CHANGED")
@@ -106,7 +106,7 @@ def check_expected_notification_owner(request: Request, context: AuthContext) ->
     responses=_responses({200: PageResponse[NotificationListItem]}, 401, 403, 409, 422, 500, 503),
     summary="List the authenticated user's notifications",
     description=(
-        "Returns only the current STUDENT or STAFF recipient's notifications. Pages are "
+        "Returns only the current STUDENT, STAFF or ADMIN recipient's notifications. Pages are "
         "1-based with `page_size` from 1 to 100 and optional `unread_only` filtering. "
         "Rows use deterministic `created_at DESC, id DESC` ordering; `total` counts all "
         "matching rows even when the requested page is empty. A known event shows its safe "

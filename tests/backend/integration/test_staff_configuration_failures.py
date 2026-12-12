@@ -16,7 +16,7 @@ from tests.backend.integration.test_staff_configuration import (
 
 from app.core.errors import AppError
 from app.models import AuditEvent, StaffPurpose, StaffUnavailability
-from app.repositories import users
+from app.repositories import appointments, users
 from app.services import staff_availability as service
 
 pytestmark = pytest.mark.mysql
@@ -148,16 +148,32 @@ async def test_known_aborted_lock_failures_retry_the_complete_transaction(
     assert (await counts(env))["audit_events"] == 1
 
 
-async def test_deadlock_retry_budget_is_bounded(booking_env, monkeypatch):
+@pytest.mark.parametrize("policy_lock_delay", [0, 0.75], ids=["normal", "slow-second-policy-lock"])
+async def test_deadlock_retry_budget_is_bounded(
+    booking_env, policy_settings, monkeypatch, policy_lock_delay
+):
     env, _, start = booking_env
     calls = []
+    policy_calls = 0
+    original_policy_lock = appointments.lock_service_settings
+
+    async def policy_lock(db):
+        nonlocal policy_calls
+        policy_calls += 1
+        if policy_calls == 2:
+            await asyncio.sleep(policy_lock_delay)
+        return await original_policy_lock(db)
+
+    monkeypatch.setattr(appointments, "lock_service_settings", policy_lock)
 
     async def always_deadlocks(db, identifier):
         calls.append(identifier)
         raise OperationalError("lock", {}, Exception(1213, "deadlock"))
 
     monkeypatch.setattr(users, "lock_by_id", always_deadlocks)
-    settings = env.app.state.settings.model_copy(update={"max_deadlock_retries": 1})
+    # Count retry attempts independently of ordinary SQL latency; deadline tests below
+    # retain their deliberately short request/query/lock budgets.
+    settings = policy_settings.model_copy(update={"max_deadlock_retries": 1})
     with pytest.raises(AppError) as error:
         await mutate(env, "create", start, settings=settings)
     assert error.value.code == "SERVICE_UNAVAILABLE" and len(calls) == 2

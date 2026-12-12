@@ -13,9 +13,13 @@ from app.models import Base
 EXPECTED = {name: sorted(table.columns.keys()) for name, table in Base.metadata.tables.items()}
 EXPECTED["alembic_version"] = ["version_num"]
 # Freeze the previous merge-head catalog by removing only this additive migration.
+ROUTING_EXPECTED = {k: list(v) for k, v in EXPECTED.items() if not k.startswith("support_")}
+ROUTING_EXPECTED["appointments"].remove("support_request_id")
+ROUTING_EXPECTED["notifications"].remove("support_request_id")
+ROUTING_EXPECTED["notifications"].remove("support_version")
 MERGE_EXPECTED = {
     name: list(columns)
-    for name, columns in EXPECTED.items()
+    for name, columns in ROUTING_EXPECTED.items()
     if name
     not in {
         "faculties",
@@ -33,6 +37,7 @@ for column in ("deleted_at", "is_active_before_delete"):
     PREDECESSOR_EXPECTED["users"].remove(column)
 CATALOGS = {
     SCHEMA: EXPECTED,
+    "20261211_1200_faculty_routing": ROUTING_EXPECTED,
     "20261127_1200_quota_acct_merge": MERGE_EXPECTED,
     "20261019_1200_proposal_replay": PREDECESSOR_EXPECTED,
 }

@@ -1,6 +1,6 @@
 {
   "record_version": 1,
-  "dossier_version": "assessment-2026-12-12-v1",
+  "dossier_version": "assessment-2026-12-12-v2",
   "assessed_at_utc": "2026-12-12T09:44:24.876746+00:00",
   "assessed_source_sha": "5a5f39d3cad3a29db640514c0405385712cf5de9",
   "release_version": null,
@@ -40,7 +40,7 @@
   "runtime_proposal": {
     "status": "PROPOSED_NOT_APPROVED",
     "profile": "https+observability",
-    "template_configuration_sha256": "6cf31cf10150957a251e10ff0fb2cd5a03feae7846b90b6cf6dbed2a1d490cce",
+    "template_configuration_sha256": "fd70a21d3d2abd76838c17f05294f5c9aafa5e5894312d359d46e49db635449b",
     "api_processes": 1,
     "worker_processes": 1,
     "source_default_pool_per_process": 5,
@@ -54,7 +54,8 @@
     "alert_ownership": null,
     "backup_schedule_store": null,
     "recovery_key_custody": null,
-    "retention": null
+    "retention": null,
+    "source_sha": "b55495cb9fca50ac7f179dec926d2d7b6ea35711"
   },
   "previous_stable": {
     "manifest_reference": null,
@@ -73,10 +74,10 @@
     {
       "id": "B01",
       "tickets": ["https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/125"],
-      "status": "BLOCKED",
+      "status": "UNVERIFIED",
       "accountable_roles": ["@ngynneyu", "QA/business"],
-      "required_evidence": "Complete committed intake/triage/linked-booking acceptance or retain an explicit approved scope revision.",
-      "next_action": "@ngynneyu supplies the reviewed #125 delivery and merged-source acceptance links; QA/business confirms the committed behavior before candidate freeze. No scope waiver is currently approved.",
+      "required_evidence": "PR #158 delivers #125 at b55495c; complete final-candidate intake/triage/unique-linked-booking, identity/retry/inbox and OTHER-cutover acceptance on the approved target. Merged implementation does not establish that acceptance.",
+      "next_action": "The coordinator reconciles #158's delivered engineering scope for the intermediate freeze. @ngynneyu and QA/business then supply final-source/target-bound T01-T14 receipts and independent acceptance using the existing contract/runbook/evidence; reconcile effects and cutover compatibility before final GO.",
       "resolution_evidence": null
     },
     {
@@ -192,7 +193,9 @@
       "resolution_evidence": null
     }
   ],
-  "integration_base_sha": "261c133e351e78345f075017ac69cc26c88d21c6",
-  "integration_application_tree": "cc7a6234faf5d24ec377398332f987b207897277",
-  "required_contexts": ["Required merge CI", "Immutable candidate verified"]
+  "integration_base_sha": "b55495cb9fca50ac7f179dec926d2d7b6ea35711",
+  "integration_application_tree": "5d02138a2245376692fa373fcc06e9f446c2a0a6",
+  "required_contexts": ["Required merge CI", "Immutable candidate verified"],
+  "latest_integration_record": "integration-intake.json",
+  "latest_integration_observed_at_utc": "2026-12-12T14:48:02.348672+00:00"
 }

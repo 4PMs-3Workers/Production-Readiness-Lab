@@ -217,6 +217,171 @@ components:
       - expected_updated_at
       title: AccountUpdateRequest
       type: object
+    AdminDecision:
+      additionalProperties: false
+      properties:
+        action:
+          title: Action
+          type: string
+        actor_id:
+          format: uuid
+          title: Actor Id
+          type: string
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+        message:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Message
+        state:
+          enum:
+          - AWAITING_CLASSIFICATION
+          - AWAITING_INFORMATION
+          - CLASSIFIED
+          - BOOKED
+          - CLOSED
+          title: State
+          type: string
+        version:
+          title: Version
+          type: integer
+      required:
+      - version
+      - action
+      - state
+      - message
+      - created_at
+      - actor_id
+      title: AdminDecision
+      type: object
+    AdminDetail:
+      additionalProperties: false
+      properties:
+        close_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Close Reason
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+        current_profile:
+          anyOf:
+          - $ref: '#/components/schemas/Profile'
+          - type: 'null'
+        description:
+          title: Description
+          type: string
+        duration_minutes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Duration Minutes
+        faculty_id:
+          format: uuid
+          title: Faculty Id
+          type: string
+        faculty_name:
+          title: Faculty Name
+          type: string
+        guidance:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Guidance
+        history:
+          items:
+            $ref: '#/components/schemas/AdminDecision'
+          title: History
+          type: array
+        id:
+          format: uuid
+          title: Id
+          type: string
+        major_id:
+          format: uuid
+          title: Major Id
+          type: string
+        major_name:
+          title: Major Name
+          type: string
+        needs_review:
+          title: Needs Review
+          type: boolean
+        owner_name:
+          title: Owner Name
+          type: string
+        purpose_id:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Purpose Id
+        purpose_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Purpose Name
+        question:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Question
+        requires_free_text:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Requires Free Text
+        staff_id:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Staff Id
+        staff_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Staff Name
+        state:
+          enum:
+          - AWAITING_CLASSIFICATION
+          - AWAITING_INFORMATION
+          - CLASSIFIED
+          - BOOKED
+          - CLOSED
+          title: State
+          type: string
+        title:
+          title: Title
+          type: string
+        version:
+          title: Version
+          type: integer
+      required:
+      - id
+      - version
+      - state
+      - title
+      - created_at
+      - faculty_name
+      - major_name
+      - needs_review
+      - description
+      - question
+      - guidance
+      - close_reason
+      - faculty_id
+      - major_id
+      - owner_name
+      - current_profile
+      - history
+      title: AdminDetail
+      type: object
     AdminPurpose:
       properties:
         code:
@@ -479,6 +644,24 @@ components:
       - created_at
       title: AppointmentListItem
       type: object
+    Ask:
+      additionalProperties: false
+      properties:
+        expected_version:
+          maximum: 9007199254740991.0
+          minimum: 1.0
+          title: Expected Version
+          type: integer
+        question:
+          maxLength: 500
+          minLength: 1
+          title: Question
+          type: string
+      required:
+      - expected_version
+      - question
+      title: Ask
+      type: object
     AuthenticatedUser:
       properties:
         email:
@@ -544,6 +727,30 @@ components:
       - starts_at
       - ends_at
       title: AvailableSlot
+      type: object
+    Book:
+      additionalProperties: false
+      properties:
+        description:
+          anyOf:
+          - maxLength: 2000
+            minLength: 1
+            type: string
+          - type: 'null'
+          title: Description
+        expected_version:
+          maximum: 9007199254740991.0
+          minimum: 1.0
+          title: Expected Version
+          type: integer
+        starts_at:
+          format: date-time
+          title: Starts At
+          type: string
+      required:
+      - expected_version
+      - starts_at
+      title: Book
       type: object
     BookingConfiguration:
       properties:
@@ -653,6 +860,85 @@ components:
       - configuration_revision
       title: BookingContextResponse
       type: object
+    Candidate:
+      additionalProperties: false
+      properties:
+        id:
+          format: uuid
+          title: Id
+          type: string
+        name:
+          title: Name
+          type: string
+      required:
+      - id
+      - name
+      title: Candidate
+      type: object
+    Candidates:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/Candidate'
+          title: Items
+          type: array
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      required:
+      - items
+      - next_cursor
+      title: Candidates
+      type: object
+    Classify:
+      additionalProperties: false
+      properties:
+        expected_version:
+          maximum: 9007199254740991.0
+          minimum: 1.0
+          title: Expected Version
+          type: integer
+        guidance:
+          maxLength: 500
+          minLength: 1
+          title: Guidance
+          type: string
+        purpose_id:
+          format: uuid
+          title: Purpose Id
+          type: string
+        staff_id:
+          format: uuid
+          title: Staff Id
+          type: string
+      required:
+      - expected_version
+      - staff_id
+      - purpose_id
+      - guidance
+      title: Classify
+      type: object
+    Close:
+      additionalProperties: false
+      properties:
+        expected_version:
+          maximum: 9007199254740991.0
+          minimum: 1.0
+          title: Expected Version
+          type: integer
+        reason:
+          maxLength: 500
+          minLength: 1
+          title: Reason
+          type: string
+      required:
+      - expected_version
+      - reason
+      title: Close
+      type: object
     CsrfResponse:
       properties:
         csrf_token:
@@ -670,6 +956,41 @@ components:
       - user_id
       - session_generation
       title: CsrfResponse
+      type: object
+    Decision:
+      additionalProperties: false
+      properties:
+        action:
+          title: Action
+          type: string
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+        message:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Message
+        state:
+          enum:
+          - AWAITING_CLASSIFICATION
+          - AWAITING_INFORMATION
+          - CLASSIFIED
+          - BOOKED
+          - CLOSED
+          title: State
+          type: string
+        version:
+          title: Version
+          type: integer
+      required:
+      - version
+      - action
+      - state
+      - message
+      - created_at
+      title: Decision
       type: object
     ErrorDetail:
       properties:
@@ -917,6 +1238,12 @@ components:
           minLength: 1
           title: Summary
           type: string
+        support_request_id:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Support Request Id
       required:
       - id
       - event_type
@@ -950,6 +1277,128 @@ components:
       - id
       - read_at
       title: NotificationReadResponse
+      type: object
+    OwnerDetail:
+      additionalProperties: false
+      properties:
+        appointment_id:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Appointment Id
+        close_reason:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Close Reason
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+        description:
+          title: Description
+          type: string
+        duration_minutes:
+          anyOf:
+          - type: integer
+          - type: 'null'
+          title: Duration Minutes
+        faculty_id:
+          format: uuid
+          title: Faculty Id
+          type: string
+        faculty_name:
+          title: Faculty Name
+          type: string
+        guidance:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Guidance
+        history:
+          items:
+            $ref: '#/components/schemas/Decision'
+          title: History
+          type: array
+        id:
+          format: uuid
+          title: Id
+          type: string
+        major_id:
+          format: uuid
+          title: Major Id
+          type: string
+        major_name:
+          title: Major Name
+          type: string
+        needs_review:
+          title: Needs Review
+          type: boolean
+        purpose_id:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Purpose Id
+        purpose_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Purpose Name
+        question:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Question
+        requires_free_text:
+          anyOf:
+          - type: boolean
+          - type: 'null'
+          title: Requires Free Text
+        staff_id:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Staff Id
+        staff_name:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Staff Name
+        state:
+          enum:
+          - AWAITING_CLASSIFICATION
+          - AWAITING_INFORMATION
+          - CLASSIFIED
+          - BOOKED
+          - CLOSED
+          title: State
+          type: string
+        title:
+          title: Title
+          type: string
+        version:
+          title: Version
+          type: integer
+      required:
+      - id
+      - version
+      - state
+      - title
+      - created_at
+      - faculty_name
+      - major_name
+      - needs_review
+      - description
+      - question
+      - guidance
+      - close_reason
+      - faculty_id
+      - major_id
+      - history
+      title: OwnerDetail
       type: object
     PageResponse_AccountItem_:
       properties:
@@ -1212,6 +1661,30 @@ components:
       - expected_updated_at
       - password
       title: PasswordResetRequest
+      type: object
+    Profile:
+      additionalProperties: false
+      properties:
+        faculty_id:
+          format: uuid
+          title: Faculty Id
+          type: string
+        faculty_name:
+          title: Faculty Name
+          type: string
+        major_id:
+          format: uuid
+          title: Major Id
+          type: string
+        major_name:
+          title: Major Name
+          type: string
+      required:
+      - faculty_id
+      - faculty_name
+      - major_id
+      - major_name
+      title: Profile
       type: object
     ProposalContext:
       properties:
@@ -1533,6 +2006,53 @@ components:
       - status
       title: ReadyResponse
       type: object
+    Receipt:
+      additionalProperties: false
+      properties:
+        appointment:
+          anyOf:
+          - $ref: '#/components/schemas/AppointmentCreateResponse'
+          - type: 'null'
+        id:
+          format: uuid
+          title: Id
+          type: string
+        state:
+          enum:
+          - AWAITING_CLASSIFICATION
+          - AWAITING_INFORMATION
+          - CLASSIFIED
+          - BOOKED
+          - CLOSED
+          title: State
+          type: string
+        version:
+          title: Version
+          type: integer
+      required:
+      - id
+      - state
+      - version
+      title: Receipt
+      type: object
+    Reply:
+      additionalProperties: false
+      properties:
+        expected_version:
+          maximum: 9007199254740991.0
+          minimum: 1.0
+          title: Expected Version
+          type: integer
+        supplement:
+          maxLength: 2000
+          minLength: 1
+          title: Supplement
+          type: string
+      required:
+      - expected_version
+      - supplement
+      title: Reply
+      type: object
     RoutingCatalogItem:
       additionalProperties: false
       properties:
@@ -1703,6 +2223,12 @@ components:
         student_name:
           title: Student Name
           type: string
+        support_request_id:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Support Request Id
       required:
       - id
       - purpose_id
@@ -1845,6 +2371,29 @@ components:
       - timezone
       - business_date
       title: StaffContextResponse
+      type: object
+    StaffDetail:
+      additionalProperties: false
+      properties:
+        id:
+          format: uuid
+          title: Id
+          type: string
+        purpose_id:
+          format: uuid
+          title: Purpose Id
+          type: string
+        state:
+          enum:
+          - CLASSIFIED
+          - BOOKED
+          title: State
+          type: string
+      required:
+      - id
+      - state
+      - purpose_id
+      title: StaffDetail
       type: object
     StaffItem:
       properties:
@@ -2101,6 +2650,88 @@ components:
       - faculty_id
       - major_id
       title: StudentRoutingPut
+      type: object
+    Submit:
+      additionalProperties: false
+      properties:
+        description:
+          maxLength: 2000
+          minLength: 1
+          title: Description
+          type: string
+        title:
+          maxLength: 120
+          minLength: 1
+          title: Title
+          type: string
+      required:
+      - title
+      - description
+      title: Submit
+      type: object
+    SupportPage:
+      additionalProperties: false
+      properties:
+        items:
+          items:
+            $ref: '#/components/schemas/SupportSummary'
+          title: Items
+          type: array
+        next_cursor:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Next Cursor
+      required:
+      - items
+      - next_cursor
+      title: SupportPage
+      type: object
+    SupportSummary:
+      additionalProperties: false
+      properties:
+        created_at:
+          format: date-time
+          title: Created At
+          type: string
+        faculty_name:
+          title: Faculty Name
+          type: string
+        id:
+          format: uuid
+          title: Id
+          type: string
+        major_name:
+          title: Major Name
+          type: string
+        needs_review:
+          title: Needs Review
+          type: boolean
+        state:
+          enum:
+          - AWAITING_CLASSIFICATION
+          - AWAITING_INFORMATION
+          - CLASSIFIED
+          - BOOKED
+          - CLOSED
+          title: State
+          type: string
+        title:
+          title: Title
+          type: string
+        version:
+          title: Version
+          type: integer
+      required:
+      - id
+      - version
+      - state
+      - title
+      - created_at
+      - faculty_name
+      - major_name
+      - needs_review
+      title: SupportSummary
       type: object
     UnavailabilityCreateRequest:
       additionalProperties: false
@@ -5487,6 +6118,738 @@ paths:
       summary: Put Student
       tags:
       - academic routing
+  /api/v1/admin/support-requests:
+    get:
+      operationId: admin_requests_api_v1_admin_support_requests_get
+      parameters:
+      - in: query
+        name: state
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - AWAITING_CLASSIFICATION
+            - AWAITING_INFORMATION
+            - CLASSIFIED
+            - BOOKED
+            - CLOSED
+            type: string
+          - type: 'null'
+          title: State
+      - in: query
+        name: faculty_id
+        required: false
+        schema:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Faculty Id
+      - in: query
+        name: major_id
+        required: false
+        schema:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Major Id
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 20
+          maximum: 50
+          minimum: 1
+          title: Limit
+          type: integer
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          anyOf:
+          - maxLength: 1024
+            type: string
+          - type: 'null'
+          title: Cursor
+      - description: Optional with X-Expected-Role; checked against this request's
+          user.
+        in: header
+        name: X-Expected-User-ID
+        required: false
+        schema:
+          format: uuid
+          type: string
+      - description: Optional with X-Expected-User-ID; checked against this request's
+          role.
+        in: header
+        name: X-Expected-Role
+        required: false
+        schema:
+          enum:
+          - STUDENT
+          - STAFF
+          - ADMIN
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportPage'
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+      security:
+      - prl_session: []
+      summary: Admin Requests
+      tags:
+      - support requests
+  /api/v1/admin/support-requests/{request_id}:
+    get:
+      operationId: admin_detail_api_v1_admin_support_requests__request_id__get
+      parameters:
+      - in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          title: Request Id
+          type: string
+      - description: Optional with X-Expected-Role; checked against this request's
+          user.
+        in: header
+        name: X-Expected-User-ID
+        required: false
+        schema:
+          format: uuid
+          type: string
+      - description: Optional with X-Expected-User-ID; checked against this request's
+          role.
+        in: header
+        name: X-Expected-Role
+        required: false
+        schema:
+          enum:
+          - STUDENT
+          - STAFF
+          - ADMIN
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminDetail'
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+      security:
+      - prl_session: []
+      summary: Admin Detail
+      tags:
+      - support requests
+  /api/v1/admin/support-requests/{request_id}/candidates:
+    get:
+      operationId: candidates_api_v1_admin_support_requests__request_id__candidates_get
+      parameters:
+      - in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          title: Request Id
+          type: string
+      - in: query
+        name: purpose_id
+        required: true
+        schema:
+          format: uuid
+          title: Purpose Id
+          type: string
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 20
+          maximum: 50
+          minimum: 1
+          title: Limit
+          type: integer
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          anyOf:
+          - maxLength: 1024
+            type: string
+          - type: 'null'
+          title: Cursor
+      - description: Optional with X-Expected-Role; checked against this request's
+          user.
+        in: header
+        name: X-Expected-User-ID
+        required: false
+        schema:
+          format: uuid
+          type: string
+      - description: Optional with X-Expected-User-ID; checked against this request's
+          role.
+        in: header
+        name: X-Expected-Role
+        required: false
+        schema:
+          enum:
+          - STUDENT
+          - STAFF
+          - ADMIN
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Candidates'
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+      security:
+      - prl_session: []
+      summary: Candidates
+      tags:
+      - support requests
+  /api/v1/admin/support-requests/{request_id}/classify:
+    post:
+      operationId: classify_api_v1_admin_support_requests__request_id__classify_post
+      parameters:
+      - in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          title: Request Id
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          format: uuid4
+          title: Idempotency-Key
+          type: string
+      - description: Optional with X-Expected-Role; checked against this request's
+          user.
+        in: header
+        name: X-Expected-User-ID
+        required: false
+        schema:
+          format: uuid
+          type: string
+      - description: Optional with X-Expected-User-ID; checked against this request's
+          role.
+        in: header
+        name: X-Expected-Role
+        required: false
+        schema:
+          enum:
+          - STUDENT
+          - STAFF
+          - ADMIN
+          type: string
+      - in: header
+        name: X-CSRF-Token
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Classify'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+      security:
+      - prl_session: []
+      summary: Classify
+      tags:
+      - support requests
+  /api/v1/admin/support-requests/{request_id}/close:
+    post:
+      operationId: close_api_v1_admin_support_requests__request_id__close_post
+      parameters:
+      - in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          title: Request Id
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          format: uuid4
+          title: Idempotency-Key
+          type: string
+      - description: Optional with X-Expected-Role; checked against this request's
+          user.
+        in: header
+        name: X-Expected-User-ID
+        required: false
+        schema:
+          format: uuid
+          type: string
+      - description: Optional with X-Expected-User-ID; checked against this request's
+          role.
+        in: header
+        name: X-Expected-Role
+        required: false
+        schema:
+          enum:
+          - STUDENT
+          - STAFF
+          - ADMIN
+          type: string
+      - in: header
+        name: X-CSRF-Token
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Close'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+      security:
+      - prl_session: []
+      summary: Close
+      tags:
+      - support requests
+  /api/v1/admin/support-requests/{request_id}/history:
+    get:
+      operationId: admin_history_api_v1_admin_support_requests__request_id__history_get
+      parameters:
+      - in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          title: Request Id
+          type: string
+      - in: query
+        name: before_version
+        required: false
+        schema:
+          anyOf:
+          - minimum: 1
+            type: integer
+          - type: 'null'
+          title: Before Version
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 20
+          maximum: 50
+          minimum: 1
+          title: Limit
+          type: integer
+      - description: Optional with X-Expected-Role; checked against this request's
+          user.
+        in: header
+        name: X-Expected-User-ID
+        required: false
+        schema:
+          format: uuid
+          type: string
+      - description: Optional with X-Expected-User-ID; checked against this request's
+          role.
+        in: header
+        name: X-Expected-Role
+        required: false
+        schema:
+          enum:
+          - STUDENT
+          - STAFF
+          - ADMIN
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/AdminDecision'
+                title: Response Admin History Api V1 Admin Support Requests  Request
+                  Id  History Get
+                type: array
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+      security:
+      - prl_session: []
+      summary: Admin History
+      tags:
+      - support requests
+  /api/v1/admin/support-requests/{request_id}/request-information:
+    post:
+      operationId: request_information_api_v1_admin_support_requests__request_id__request_information_post
+      parameters:
+      - in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          title: Request Id
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          format: uuid4
+          title: Idempotency-Key
+          type: string
+      - description: Optional with X-Expected-Role; checked against this request's
+          user.
+        in: header
+        name: X-Expected-User-ID
+        required: false
+        schema:
+          format: uuid
+          type: string
+      - description: Optional with X-Expected-User-ID; checked against this request's
+          role.
+        in: header
+        name: X-Expected-Role
+        required: false
+        schema:
+          enum:
+          - STUDENT
+          - STAFF
+          - ADMIN
+          type: string
+      - in: header
+        name: X-CSRF-Token
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Ask'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+      security:
+      - prl_session: []
+      summary: Request Information
+      tags:
+      - support requests
   /api/v1/appointments:
     get:
       operationId: list_appointments_api_v1_appointments_get
@@ -7703,14 +9066,14 @@ paths:
       - booking-context
   /api/v1/notifications:
     get:
-      description: 'Returns only the current STUDENT or STAFF recipient''s notifications.
-        Pages are 1-based with `page_size` from 1 to 100 and optional `unread_only`
-        filtering. Rows use deterministic `created_at DESC, id DESC` ordering; `total`
-        counts all matching rows even when the requested page is empty. A known event
-        shows its safe summary and appointment link only while that appointment is
-        accessible to this recipient. An unknown event or inaccessible appointment
-        receives a generic summary and null appointment fields, with no actionable
-        link. Consultation text and internal replay data are never included.
+      description: 'Returns only the current STUDENT, STAFF or ADMIN recipient''s
+        notifications. Pages are 1-based with `page_size` from 1 to 100 and optional
+        `unread_only` filtering. Rows use deterministic `created_at DESC, id DESC`
+        ordering; `total` counts all matching rows even when the requested page is
+        empty. A known event shows its safe summary and appointment link only while
+        that appointment is accessible to this recipient. An unknown event or inaccessible
+        appointment receives a generic summary and null appointment fields, with no
+        actionable link. Consultation text and internal replay data are never included.
 
 
         Clients showing a known identity may send both `X-Expected-User-ID` and `X-Expected-Role`;
@@ -7766,6 +9129,7 @@ paths:
           enum:
           - STUDENT
           - STAFF
+          - ADMIN
           type: string
       responses:
         '200':
@@ -7948,6 +9312,7 @@ paths:
           enum:
           - STUDENT
           - STAFF
+          - ADMIN
           type: string
       - description: Signed token matching the prl_csrf cookie.
         in: header
@@ -10213,6 +11578,90 @@ paths:
       summary: Staff Self
       tags:
       - academic routing
+  /api/v1/staff/me/support-requests/{request_id}:
+    get:
+      operationId: staff_detail_api_v1_staff_me_support_requests__request_id__get
+      parameters:
+      - in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          title: Request Id
+          type: string
+      - description: Optional with X-Expected-Role; checked against this request's
+          user.
+        in: header
+        name: X-Expected-User-ID
+        required: false
+        schema:
+          format: uuid
+          type: string
+      - description: Optional with X-Expected-User-ID; checked against this request's
+          role.
+        in: header
+        name: X-Expected-Role
+        required: false
+        schema:
+          enum:
+          - STUDENT
+          - STAFF
+          - ADMIN
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffDetail'
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+      security:
+      - prl_session: []
+      summary: Staff Detail
+      tags:
+      - support requests
   /api/v1/staff/me/unavailability:
     get:
       description: 'Owned periods overlapping the optional aware [from, to) interval;
@@ -11013,6 +12462,832 @@ paths:
       summary: Student Self
       tags:
       - academic routing
+  /api/v1/support-requests:
+    get:
+      operationId: student_requests_api_v1_support_requests_get
+      parameters:
+      - in: query
+        name: state
+        required: false
+        schema:
+          anyOf:
+          - enum:
+            - AWAITING_CLASSIFICATION
+            - AWAITING_INFORMATION
+            - CLASSIFIED
+            - BOOKED
+            - CLOSED
+            type: string
+          - type: 'null'
+          title: State
+      - in: query
+        name: faculty_id
+        required: false
+        schema:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Faculty Id
+      - in: query
+        name: major_id
+        required: false
+        schema:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Major Id
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 20
+          maximum: 50
+          minimum: 1
+          title: Limit
+          type: integer
+      - in: query
+        name: cursor
+        required: false
+        schema:
+          anyOf:
+          - maxLength: 1024
+            type: string
+          - type: 'null'
+          title: Cursor
+      - description: Optional with X-Expected-Role; checked against this request's
+          user.
+        in: header
+        name: X-Expected-User-ID
+        required: false
+        schema:
+          format: uuid
+          type: string
+      - description: Optional with X-Expected-User-ID; checked against this request's
+          role.
+        in: header
+        name: X-Expected-Role
+        required: false
+        schema:
+          enum:
+          - STUDENT
+          - STAFF
+          - ADMIN
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SupportPage'
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+      security:
+      - prl_session: []
+      summary: Student Requests
+      tags:
+      - support requests
+    post:
+      operationId: submit_api_v1_support_requests_post
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          format: uuid4
+          title: Idempotency-Key
+          type: string
+      - description: Optional with X-Expected-Role; checked against this request's
+          user.
+        in: header
+        name: X-Expected-User-ID
+        required: false
+        schema:
+          format: uuid
+          type: string
+      - description: Optional with X-Expected-User-ID; checked against this request's
+          role.
+        in: header
+        name: X-Expected-Role
+        required: false
+        schema:
+          enum:
+          - STUDENT
+          - STAFF
+          - ADMIN
+          type: string
+      - in: header
+        name: X-CSRF-Token
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Submit'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          description: OK
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+      security:
+      - prl_session: []
+      summary: Submit
+      tags:
+      - support requests
+  /api/v1/support-requests/{request_id}:
+    get:
+      operationId: student_detail_api_v1_support_requests__request_id__get
+      parameters:
+      - in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          title: Request Id
+          type: string
+      - description: Optional with X-Expected-Role; checked against this request's
+          user.
+        in: header
+        name: X-Expected-User-ID
+        required: false
+        schema:
+          format: uuid
+          type: string
+      - description: Optional with X-Expected-User-ID; checked against this request's
+          role.
+        in: header
+        name: X-Expected-Role
+        required: false
+        schema:
+          enum:
+          - STUDENT
+          - STAFF
+          - ADMIN
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OwnerDetail'
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+      security:
+      - prl_session: []
+      summary: Student Detail
+      tags:
+      - support requests
+  /api/v1/support-requests/{request_id}/book:
+    post:
+      operationId: book_api_v1_support_requests__request_id__book_post
+      parameters:
+      - in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          title: Request Id
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          format: uuid4
+          title: Idempotency-Key
+          type: string
+      - description: Optional with X-Expected-Role; checked against this request's
+          user.
+        in: header
+        name: X-Expected-User-ID
+        required: false
+        schema:
+          format: uuid
+          type: string
+      - description: Optional with X-Expected-User-ID; checked against this request's
+          role.
+        in: header
+        name: X-Expected-Role
+        required: false
+        schema:
+          enum:
+          - STUDENT
+          - STAFF
+          - ADMIN
+          type: string
+      - in: header
+        name: X-CSRF-Token
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Book'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          description: OK
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+      security:
+      - prl_session: []
+      summary: Book
+      tags:
+      - support requests
+  /api/v1/support-requests/{request_id}/history:
+    get:
+      operationId: student_history_api_v1_support_requests__request_id__history_get
+      parameters:
+      - in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          title: Request Id
+          type: string
+      - in: query
+        name: before_version
+        required: false
+        schema:
+          anyOf:
+          - minimum: 1
+            type: integer
+          - type: 'null'
+          title: Before Version
+      - in: query
+        name: limit
+        required: false
+        schema:
+          default: 20
+          maximum: 50
+          minimum: 1
+          title: Limit
+          type: integer
+      - description: Optional with X-Expected-Role; checked against this request's
+          user.
+        in: header
+        name: X-Expected-User-ID
+        required: false
+        schema:
+          format: uuid
+          type: string
+      - description: Optional with X-Expected-User-ID; checked against this request's
+          role.
+        in: header
+        name: X-Expected-Role
+        required: false
+        schema:
+          enum:
+          - STUDENT
+          - STAFF
+          - ADMIN
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Decision'
+                title: Response Student History Api V1 Support Requests  Request Id  History
+                  Get
+                type: array
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+      security:
+      - prl_session: []
+      summary: Student History
+      tags:
+      - support requests
+  /api/v1/support-requests/{request_id}/resubmit:
+    post:
+      operationId: resubmit_api_v1_support_requests__request_id__resubmit_post
+      parameters:
+      - in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          title: Request Id
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          format: uuid4
+          title: Idempotency-Key
+          type: string
+      - description: Optional with X-Expected-Role; checked against this request's
+          user.
+        in: header
+        name: X-Expected-User-ID
+        required: false
+        schema:
+          format: uuid
+          type: string
+      - description: Optional with X-Expected-User-ID; checked against this request's
+          role.
+        in: header
+        name: X-Expected-Role
+        required: false
+        schema:
+          enum:
+          - STUDENT
+          - STAFF
+          - ADMIN
+          type: string
+      - in: header
+        name: X-CSRF-Token
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Reply'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+      security:
+      - prl_session: []
+      summary: Resubmit
+      tags:
+      - support requests
+  /api/v1/support-requests/{request_id}/slots:
+    get:
+      operationId: slots_api_v1_support_requests__request_id__slots_get
+      parameters:
+      - in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          title: Request Id
+          type: string
+      - in: query
+        name: expected_version
+        required: true
+        schema:
+          title: Expected Version
+          type: integer
+      - in: query
+        name: date
+        required: true
+        schema:
+          format: date
+          title: Date
+          type: string
+      - description: Optional with X-Expected-Role; checked against this request's
+          user.
+        in: header
+        name: X-Expected-User-ID
+        required: false
+        schema:
+          format: uuid
+          type: string
+      - description: Optional with X-Expected-User-ID; checked against this request's
+          role.
+        in: header
+        name: X-Expected-Role
+        required: false
+        schema:
+          enum:
+          - STUDENT
+          - STAFF
+          - ADMIN
+          type: string
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilityResponse'
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+      security:
+      - prl_session: []
+      summary: Slots
+      tags:
+      - support requests
+  /api/v1/support-requests/{request_id}/withdraw:
+    post:
+      operationId: withdraw_api_v1_support_requests__request_id__withdraw_post
+      parameters:
+      - in: path
+        name: request_id
+        required: true
+        schema:
+          format: uuid
+          title: Request Id
+          type: string
+      - in: header
+        name: Idempotency-Key
+        required: true
+        schema:
+          format: uuid4
+          title: Idempotency-Key
+          type: string
+      - description: Optional with X-Expected-Role; checked against this request's
+          user.
+        in: header
+        name: X-Expected-User-ID
+        required: false
+        schema:
+          format: uuid
+          type: string
+      - description: Optional with X-Expected-User-ID; checked against this request's
+          role.
+        in: header
+        name: X-Expected-Role
+        required: false
+        schema:
+          enum:
+          - STUDENT
+          - STAFF
+          - ADMIN
+          type: string
+      - in: header
+        name: X-CSRF-Token
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Close'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+          description: Successful Response
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Forbidden
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Conflict
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unprocessable Entity
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Too Many Requests
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Service Unavailable
+      security:
+      - prl_session: []
+      summary: Withdraw
+      tags:
+      - support requests
   /health/live:
     get:
       operationId: live_health_live_get

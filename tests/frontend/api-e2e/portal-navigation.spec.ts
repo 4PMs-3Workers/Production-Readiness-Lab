@@ -58,7 +58,7 @@ test('student mobile navigation starts compact and exposes every destination on 
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(navigation).toBeVisible();
   await expect(navigation).toHaveAttribute('id', (await toggle.getAttribute('aria-controls'))!);
-  await expect(navigation.getByRole('link')).toHaveCount(3);
+  await expect(navigation.getByRole('link')).toHaveCount(4);
   await expect(navigation.getByRole('link', { name: 'Đặt lịch tư vấn' })).toHaveAttribute(
     'aria-current',
     'page',
@@ -86,7 +86,7 @@ test('mobile disclosure supports keyboard focus, Escape and the skip link', asyn
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(toggle).toBeFocused();
   expect(await toggle.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
-  for (const name of ['Thông tin sinh viên', 'Đặt lịch tư vấn', 'Lịch đã đặt']) {
+  for (const name of ['Thông tin sinh viên', 'Đặt lịch tư vấn', 'Đề nghị hỗ trợ', 'Lịch đã đặt']) {
     await page.keyboard.press('Tab');
     await expect(navigation.getByRole('link', { name })).toBeFocused();
   }
@@ -173,6 +173,7 @@ const portals = [
     entries: [
       ['/profile', 'Thông tin sinh viên'],
       ['/booking', 'Đặt lịch tư vấn'],
+      ['/support-requests', 'Đề nghị hỗ trợ'],
       ['/appointments', 'Lịch đã đặt'],
     ],
   },
@@ -190,6 +191,8 @@ const portals = [
     role: 'admin',
     label: 'Điều hướng quản trị',
     entries: [
+      ['/admin/support-requests', 'Tiếp nhận đề nghị'],
+      ['/admin/notifications', 'Thông báo'],
       ['/admin/accounts', 'Quản lý tài khoản'],
       ['/admin/purposes', 'Danh mục tư vấn'],
       ['/admin/service-hours', 'Giờ phục vụ'],
@@ -216,7 +219,12 @@ for (const { role, label, entries } of portals) {
       await expect(page).toHaveURL(route);
       await expect(navigation).toBeHidden();
       await expect(
-        page.getByRole('complementary').getByText(title, { exact: true }).first(),
+        page
+          .getByRole('complementary')
+          .getByText(route === '/support-requests' ? 'Đề nghị hỗ trợ của tôi' : title, {
+            exact: true,
+          })
+          .first(),
       ).toBeVisible();
       await openPortalNavigation(page);
       await expect(navigation.getByRole('link', { name: title, exact: true })).toHaveAttribute(
@@ -230,21 +238,19 @@ for (const { role, label, entries } of portals) {
   test(`${role} navigation remains usable across the responsive viewport matrix`, async ({
     page,
   }) => {
-    if (role !== 'admin') {
-      // Exercise the widest badge while retaining the authenticated inbox response.
-      await page.route(
-        (url) =>
-          url.pathname === '/api/v1/notifications' && url.searchParams.get('page_size') === '1',
-        async (route) => {
-          const response = await route.fetch();
-          if (!response.ok()) {
-            await route.fulfill({ response });
-            return;
-          }
-          await route.fulfill({ response, json: { ...(await response.json()), total: 120 } });
-        },
-      );
-    }
+    // Exercise the widest badge while retaining the authenticated inbox response.
+    await page.route(
+      (url) =>
+        url.pathname === '/api/v1/notifications' && url.searchParams.get('page_size') === '1',
+      async (route) => {
+        const response = await route.fetch();
+        if (!response.ok()) {
+          await route.fulfill({ response });
+          return;
+        }
+        await route.fulfill({ response, json: { ...(await response.json()), total: 120 } });
+      },
+    );
     await login(page, role);
     await page.goto(role === 'student' ? '/booking' : entries[0][0]);
     for (const [width, height] of [
@@ -262,9 +268,7 @@ for (const { role, label, entries } of portals) {
         await page.setViewportSize({ width, height });
         const banner = page.getByRole('banner');
         const bell = banner.getByRole('link', { name: /^Thông báo,/ });
-        if (role === 'admin') {
-          await expect(bell).toHaveCount(0);
-        } else {
+        {
           await expect(bell).toHaveAccessibleName('Thông báo, 120 chưa đọc');
           const badge = bell.getByText('99+', { exact: true });
           await expect(badge).toBeVisible();

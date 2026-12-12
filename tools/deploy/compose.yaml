@@ -24,7 +24,7 @@ x-runtime: &runtime
     - path: ${PRL_RUNTIME_ENV_FILE:?Set external runtime env-file path}
       format: raw
   environment:
-    ACCEPTED_SCHEMA_REVISIONS: 20261211_1200_faculty_routing
+    ACCEPTED_SCHEMA_REVISIONS: 20261212_1200_support
   networks: [data]
 
 services:

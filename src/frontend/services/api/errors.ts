@@ -1,4 +1,8 @@
 const messages: Record<string, string> = {
+  STALE_VERSION: 'Đề nghị đã thay đổi. Tải lại và xem xét quyết định mới.',
+  INVALID_STATE: 'Trạng thái đề nghị đã thay đổi. Vui lòng tải lại.',
+  OTHER_INTAKE_REQUIRED: 'Vui lòng gửi đề nghị hỗ trợ để được phân loại.',
+  RATE_LIMITED: 'Bạn thao tác quá nhanh. Vui lòng thử lại sau.',
   STUDENT_ROUTING_PROFILE_REQUIRED:
     'Hồ sơ khoa/ngành chưa đầy đủ hoặc đã ngừng hoạt động. Vui lòng liên hệ quản trị viên để cập nhật.',
   STAFF_NOT_ELIGIBLE:

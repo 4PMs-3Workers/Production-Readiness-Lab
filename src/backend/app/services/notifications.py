@@ -20,7 +20,8 @@ from app.core.transactions import (
     rollback,
 )
 from app.domain.auth import AuthContext
-from app.models import Notification
+from app.models import Notification, User
+from app.repositories import appointments, users
 from app.repositories import notifications as notification_repository
 from app.schemas.common import PageResponse
 from app.schemas.notifications import (
@@ -28,6 +29,7 @@ from app.schemas.notifications import (
     NotificationListQuery,
     NotificationReadResponse,
 )
+from app.services.admin_access import lock_active_session, require_admin
 
 _NO_SHOW_EVENT = "APPOINTMENT_NO_SHOW"
 _LOGGER = logging.getLogger(__name__)
@@ -78,7 +80,7 @@ def _not_found() -> AppError:
 
 
 def _require_inbox_role(context: AuthContext) -> None:
-    if context.role not in {"STUDENT", "STAFF"}:
+    if context.role not in {"STUDENT", "STAFF", "ADMIN"}:
         raise AppError(403, "FORBIDDEN_ROLE", "This operation is not allowed", "business")
 
 
@@ -91,9 +93,13 @@ async def list_notifications(
 ) -> PageResponse[NotificationListItem]:
     _require_inbox_role(context)
     async with read_transaction(db, settings):
+        if context.role == "ADMIN":
+            require_admin(await users.lock_by_id(db, context.user_id))
+            await lock_active_session(db, context, settings)
         rows, total = await notification_repository.read_notification_page(
             db,
             recipient_id=context.user_id,
+            role=context.role,
             page=query.page,
             page_size=query.page_size,
             unread_only=query.unread_only,
@@ -101,6 +107,17 @@ async def list_notifications(
         items: list[NotificationListItem] = []
         for row in rows:
             notification = row[0]
+            support_summary = (
+                {
+                    "SUPPORT_SUBMITTED": "Có đề nghị hỗ trợ mới",
+                    "SUPPORT_RESUBMITTED": "Sinh viên đã bổ sung đề nghị",
+                    "SUPPORT_INFORMATION_REQUESTED": "Đề nghị cần bổ sung thông tin",
+                    "SUPPORT_CLASSIFIED": "Đề nghị đã được phân loại",
+                    "SUPPORT_CLOSED": "Đề nghị đã đóng",
+                }.get(notification.event_type)
+                if notification.support_request_id
+                else None
+            )
             known_event = notification.event_type in _EVENT_SUMMARIES
             if context.role == "STUDENT":
                 can_view_appointment = row.appointment_student_id == context.user_id
@@ -111,7 +128,9 @@ async def list_notifications(
                 NotificationListItem(
                     id=notification.id,
                     event_type=notification.event_type,
-                    summary=(
+                    support_request_id=notification.support_request_id if support_summary else None,
+                    summary=support_summary
+                    or (
                         _EVENT_SUMMARIES.get(notification.event_type, _GENERIC_SUMMARY)
                         if can_view_appointment
                         else _GENERIC_SUMMARY
@@ -146,14 +165,23 @@ async def mark_notification_read(
                 transaction = db.begin()
                 await transaction.start()
                 try:
+                    if context.role == "ADMIN":
+                        require_admin(await db.get(User, context.user_id))
+                        if await appointments.lock_service_settings(db) is None:
+                            raise ServiceUnavailable()
+                        require_admin(await users.lock_by_id(db, context.user_id))
+                        await lock_active_session(db, context, settings)
                     candidate_read_at = datetime.now(UTC)
-                    found, updated, persisted_read_at = (
-                        await notification_repository.mark_read_if_unread(
-                            db,
-                            notification_id=notification_id,
-                            recipient_id=context.user_id,
-                            read_at=candidate_read_at,
-                        )
+                    (
+                        found,
+                        updated,
+                        persisted_read_at,
+                    ) = await notification_repository.mark_read_if_unread(
+                        db,
+                        notification_id=notification_id,
+                        recipient_id=context.user_id,
+                        role=context.role,
+                        read_at=candidate_read_at,
                     )
                     if not found:
                         await transaction.rollback()
@@ -176,12 +204,14 @@ async def mark_notification_read(
                     )
                 except CommitOutcomeUnknown:
                     async with read_transaction(db, settings):
-                        found, persisted_read_at = (
-                            await notification_repository.read_notification_state(
-                                db,
-                                notification_id=notification_id,
-                                recipient_id=context.user_id,
-                            )
+                        (
+                            found,
+                            persisted_read_at,
+                        ) = await notification_repository.read_notification_state(
+                            db,
+                            notification_id=notification_id,
+                            recipient_id=context.user_id,
+                            role=context.role,
                         )
                     if not found:
                         raise _not_found() from None

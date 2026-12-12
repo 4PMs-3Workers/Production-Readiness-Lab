@@ -24,7 +24,7 @@ async def check_schema() -> None:
             await resources.check_compatibility(settings)
 
 
-SOFT_DELETE_SCHEMA = "20261211_1200_faculty_routing"
+SOFT_DELETE_SCHEMA = "20261212_1200_support"
 SOFT_DELETE_PREDECESSOR = "20261019_1200_proposal_replay"
 ROUTING_PREDECESSOR = "20261127_1200_quota_acct_merge"
 

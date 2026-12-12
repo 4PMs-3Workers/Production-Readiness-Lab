@@ -203,7 +203,7 @@ uncertain committed booking/proposal.
    `20261127_1200_quota_acct_merge`. Do not run this procedure against a shared or
    production target as part of a development test.
 2. Use the explicit migration job (`python -m app.deploy migrate` or `alembic upgrade head`).
-   Verify one head `20261211_1200_faculty_routing`, the complete reviewed table/column
+   Verify one head `20261212_1200_support` (routing predecessor `20261211_1200_faculty_routing`), the complete reviewed table/column
    catalog and unchanged quota/lifecycle/history. Normal completed re-upgrade is a no-op.
    API/worker startup never migrates. Release catalogs retain exact historical shapes;
    a revision stamp alone cannot authorize a partial migration.

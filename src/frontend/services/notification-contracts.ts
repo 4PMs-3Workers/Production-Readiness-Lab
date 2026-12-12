@@ -17,6 +17,7 @@ export interface NotificationItem {
   summary: string;
   createdAt: string;
   readAt: string | null;
+  supportRequestId?: string;
   appointmentId: string | null;
   appointmentStartsAt: string | null;
   appointmentStatus: AppointmentStatus | null;

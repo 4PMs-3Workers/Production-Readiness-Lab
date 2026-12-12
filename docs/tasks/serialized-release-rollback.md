@@ -82,7 +82,7 @@ manifest/state before updating source. Take and verify the owned pre-upgrade
 backup and reconcile quota, account lifecycle and consultation history.
 
 1. Deploy the candidate normally. The CLI verifies the complete predecessor
-   catalog, migrates to `20261211_1200_faculty_routing`, applies grants, starts the
+   catalog, migrates to `20261212_1200_support`, applies grants, starts the
    candidate and verifies readiness. Migration creates no guessed affiliations.
 2. If the smoke student's profile or eligible staff assignment is missing, the
    command exits **1** with `routing-preparation-required`. `status` records a
@@ -384,3 +384,17 @@ python -m pytest tests/backend/unit -q
 Backend MySQL, existing container/recovery, immutable-release candidate, frontend
 and security checks remain required independently. Keep the issue open until
 review, merge and acceptance are complete.
+
+## BIZ-04 intake transition
+
+The intake predecessor is develop `05b7c6fe8ae343d282dd82c19922980df1f193f2`
+with schema `20261211_1200_faculty_routing`. `INTAKE_TRANSITION` pins the exact
+previous Compose, grants and gateway bytes. The candidate requires
+`20261212_1200_support` throughout the API, workers, schema gate and release manifest.
+
+Follow the [intake cutover runbook](support-intake-runbook.md), including the OTHER
+inventory and reader compatibility checks. Preserve the host project, inputs and
+retained release evidence. Verify the owned backup before migration. Runtime
+privileges keep submission snapshots, decision history and receipts immutable.
+A populated intake schema refuses destructive downgrade. Rollback still requires
+a retained release whose accepted schema includes the current catalog.

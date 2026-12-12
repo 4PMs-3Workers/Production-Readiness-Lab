@@ -1,5 +1,6 @@
 """BIZ-03 shared policy: correct unit AND specialty AND purpose, never fallback."""
 
+import asyncio
 from datetime import timedelta
 from uuid import uuid4
 
@@ -23,6 +24,7 @@ from app.models import (
     StaffScope,
     StudentAcademicProfile,
 )
+from app.repositories import catalog
 
 pytestmark = pytest.mark.mysql
 
@@ -35,7 +37,14 @@ async def set_purposes(env):
         thesis.code, career.code = "THESIS_RESEARCH", "CAREER_INTERNSHIP"
 
 
-@pytest.mark.parametrize("career", [False, True])
+@pytest.mark.parametrize(
+    ("career", "read_delay"),
+    [
+        pytest.param(False, 0, id="academic"),
+        pytest.param(True, 0, id="career"),
+        pytest.param(True, 1.25, id="slow-catalog"),
+    ],
+)
 @pytest.mark.parametrize(
     "mismatch",
     [
@@ -48,9 +57,18 @@ async def set_purposes(env):
     ],
 )
 async def test_catalog_slots_booking_and_pending_acceptance_share_denial(
-    booking_env, policy_settings, career, mismatch
+    booking_env, policy_settings, career, mismatch, read_delay, monkeypatch
 ):
     env, day, start = booking_env
+    # HTTP and direct-service calls exercise the same correctness-test SQL budget.
+    monkeypatch.setattr(env.app.state, "settings", policy_settings)
+    original_page = catalog.read_staff_page
+
+    async def delayed_page(*args, **kwargs):
+        await asyncio.sleep(read_delay)
+        return await original_page(*args, **kwargs)
+
+    monkeypatch.setattr(catalog, "read_staff_page", delayed_page)
     await set_purposes(env)
     purpose_id = env.other_purpose_id if career else env.purpose_id
     original = _payload(env, start).model_copy(update={"purpose_id": purpose_id})
@@ -193,8 +211,9 @@ async def test_revoked_pending_proposal_stays_pending_without_side_effects(
         )
     assert caught.value.code == "STAFF_NOT_ELIGIBLE" and await counts(env) == before
     async with env.factory() as db:
-        row, pending = await db.get(Appointment, identifier), await db.get(
-            ChangeProposal, proposal.id
+        row, pending = (
+            await db.get(Appointment, identifier),
+            await db.get(ChangeProposal, proposal.id),
         )
         assert row is not None and pending is not None
         assert row.status == "CHANGE_PENDING" and row.starts_at == start
@@ -222,7 +241,9 @@ async def test_remaining_purposes_also_require_explicit_scope(booking_env, polic
     )
     with pytest.raises(AppError) as caught:
         await _create(env, body, policy_settings)
-    assert caught.value.code == "STAFF_NOT_ELIGIBLE"
+    assert caught.value.code == (
+        "OTHER_INTAKE_REQUIRED" if code == "OTHER" else "STAFF_NOT_ELIGIBLE"
+    )
     async with env.factory.begin() as db:
         scope = await db.scalar(
             select(StaffScope).where(
@@ -231,6 +252,11 @@ async def test_remaining_purposes_also_require_explicit_scope(booking_env, polic
         )
         assert scope is not None
         scope.is_active = True
+    if code == "OTHER":
+        with pytest.raises(AppError) as blocked:
+            await _create(env, body, policy_settings)
+        assert blocked.value.code == "OTHER_INTAKE_REQUIRED"
+        return
     receipt, replayed = await _create(env, body, policy_settings)
     assert not replayed
     async with env.factory() as db:

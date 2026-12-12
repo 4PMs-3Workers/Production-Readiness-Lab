@@ -91,9 +91,24 @@ def is_admin_booking_path(scope: Scope) -> bool:
     )
 
 
+def is_support_path(scope: Scope) -> bool:
+    if scope["type"] != "http":
+        return False
+    path = get_route_path(scope).rstrip("/")
+    return any(
+        path == p or path.startswith(p + "/")
+        for p in (
+            "/api/v1/support-requests",
+            "/api/v1/admin/support-requests",
+            "/api/v1/staff/me/support-requests",
+        )
+    )
+
+
 def uses_private_api_middleware(scope: Scope) -> bool:
     return (
-        is_catalog_path(scope)
+        is_support_path(scope)
+        or is_catalog_path(scope)
         or is_appointment_path(scope)
         or is_notification_path(scope)
         or is_student_profile_path(scope)
@@ -110,7 +125,8 @@ def requires_request_deadline(scope: Scope) -> bool:
         return False
     method = scope["method"]
     return (
-        ((is_catalog_path(scope) or is_student_profile_path(scope)) and method == "GET")
+        is_support_path(scope)
+        or ((is_catalog_path(scope) or is_student_profile_path(scope)) and method == "GET")
         or (is_appointment_path(scope) and method in {"GET", "POST"})
         or (is_notification_path(scope) and method in {"GET", "POST"})
         or (is_staff_appointment_path(scope) and method in {"GET", "POST"})

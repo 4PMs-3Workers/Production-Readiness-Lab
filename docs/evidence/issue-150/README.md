@@ -7,12 +7,14 @@ Its initial assessed baseline is `develop 5a5f39d3cad3a29db640514c0405385712cf5d
 the merged #114 fix and #126 guide. It does not declare a final candidate freeze,
 published release, approved exception or production promotion.
 
-Latest integration base: `261c133e351e78345f075017ac69cc26c88d21c6` after PR #155.
-[The integration update](integration-update.json) records the delivered producer
-contexts and a fresh policy observation. Production application tree, schema and
-all public configuration hashes match the initial assessment; CI/workflow and
-fixture changes are integrated. The initial snapshots/results below remain dated
-historical evidence, rather than claims about the new producer's final verdict.
+Latest integration base: `b55495cb9fca50ac7f179dec926d2d7b6ea35711` after PR #158.
+[The intake integration](integration-intake.json) records #125's merged delivery,
+the changed application tree, schema `20261212_1200_support` and three recomputed
+public configuration hashes. Final-target intake/cutover acceptance remains
+unverified. [The earlier #155 integration](integration-update.json) retains its
+`261c133` producer/policy observation. Initial snapshots/results remain dated
+historical evidence; neither old CI nor equal content in another revision is a
+final verdict for this new source/schema/configuration.
 
 | Record                                                    | Purpose                                                                                 |
 | --------------------------------------------------------- | --------------------------------------------------------------------------------------- |

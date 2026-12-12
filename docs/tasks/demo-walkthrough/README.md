@@ -7,7 +7,7 @@ Nguồn chuẩn là [base seed](../demo-seed.md), [core-v1](../demo-scenarios.md
 Mật khẩu được người vận hành chuyển riêng; không có mật khẩu mặc định trong tài liệu.
 
 Điểm tích hợp khi biên soạn: `develop 9cb5c60724266c9c6cf1a8f43c13b5e146ab6bfe`,
-sau PR #154. Schema hiện tại là `20261211_1200_faculty_routing`.
+sau PR #154. Schema hiện tại là `20261212_1200_support`.
 Hướng dẫn core không yêu cầu component `routing-v1` hay intake BIZ-04. Tuy nhiên,
 bản runtime hiện tại kiểm tra BIZ-03 khi đặt/đề xuất/chấp nhận lịch mới: ADMIN phải
 cấp phân công tường minh trước các bước đó. Seed lịch sử không cấp quyền tư vấn.
