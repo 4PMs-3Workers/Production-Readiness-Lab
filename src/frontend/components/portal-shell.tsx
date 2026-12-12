@@ -157,19 +157,6 @@ export function PortalShell({
                 </span>
               </Link>
               <Link
-                className={`${styles.navLink} ${section === 'notifications' ? styles.activeLink : ''}`}
-                href="/staff/notifications"
-                aria-current={section === 'notifications' ? 'page' : undefined}
-              >
-                <span className={styles.calendarIcon} aria-hidden="true">
-                  ♧
-                </span>
-                Thông báo
-                <span className={styles.chevron} aria-hidden="true">
-                  ›
-                </span>
-              </Link>
-              <Link
                 className={`${styles.navLink} ${section === 'preferences' ? styles.activeLink : ''}`}
                 href="/staff/preferences"
                 aria-current={section === 'preferences' ? 'page' : undefined}
@@ -247,19 +234,21 @@ export function PortalShell({
                   ›
                 </span>
               </Link>
-              <Link
-                className={`${styles.navLink} ${section === 'notifications' ? styles.activeLink : ''}`}
-                href="/notifications"
-                aria-current={section === 'notifications' ? 'page' : undefined}
-              >
-                <span className={styles.calendarIcon} aria-hidden="true">
-                  ♧
-                </span>
-                Thông báo
-                <span className={styles.chevron} aria-hidden="true">
-                  ›
-                </span>
-              </Link>
+              {isMockMode() && (
+                <Link
+                  className={`${styles.navLink} ${section === 'notifications' ? styles.activeLink : ''}`}
+                  href="/notifications"
+                  aria-current={section === 'notifications' ? 'page' : undefined}
+                >
+                  <span className={styles.calendarIcon} aria-hidden="true">
+                    ♧
+                  </span>
+                  Thông báo
+                  <span className={styles.chevron} aria-hidden="true">
+                    ›
+                  </span>
+                </Link>
+              )}
             </>
           )}
         </PortalNavigation>

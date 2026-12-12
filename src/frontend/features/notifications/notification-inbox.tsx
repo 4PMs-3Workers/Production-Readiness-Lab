@@ -11,6 +11,7 @@ import { errorMessage } from '@/services/api/errors';
 import type { NotificationPage } from '@/services/notification-contracts';
 import { formatBusinessDateTime } from '@/lib/business-time';
 import styles from './notification-inbox.module.css';
+import { useNotificationRefresh } from './notification-refresh';
 
 type InboxState =
   | { status: 'loading' }
@@ -19,32 +20,45 @@ type InboxState =
 type StoredInboxState = { key: string; value: Exclude<InboxState, { status: 'loading' }> };
 
 export function NotificationInbox() {
-  const { services, session, revision } = useApi();
-  const userKey =
-    session.status === 'authenticated'
-      ? `${session.user.id}:${session.user.role}:${revision ?? 0}`
-      : '';
-  const role =
-    session.status === 'authenticated' && session.user.role === 'STAFF' ? 'STAFF' : 'STUDENT';
-  const expectedUserId = session.status === 'authenticated' ? session.user.id : '';
+  const { session, revision } = useApi();
+  if (session.status !== 'authenticated' || session.user.role === 'ADMIN') return null;
+  const { id, role } = session.user;
+  return (
+    <OwnedNotificationInbox
+      key={JSON.stringify([id, role, revision])}
+      expectedUserId={id}
+      role={role}
+    />
+  );
+}
+
+function OwnedNotificationInbox({
+  expectedUserId,
+  role,
+}: {
+  expectedUserId: string;
+  role: 'STAFF' | 'STUDENT';
+}) {
+  const { services } = useApi();
+  const { refresh: refreshBell } = useNotificationRefresh();
   const [page, setPage] = useState(1);
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [refreshCount, setRefreshCount] = useState(0);
   const [storedState, setStoredState] = useState<StoredInboxState | null>(null);
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(() => new Set());
   const [readError, setReadError] = useState<string | null>(null);
-  const { state: timezone, retry: retryTimezone } = useAppointmentTimezone(userKey);
-  const activeUserKey = useRef<string | null>(null);
-  const requestKey = `${userKey}:${page}:${unreadOnly}:${refreshCount}`;
+  const { state: timezone, retry: retryTimezone } = useAppointmentTimezone(expectedUserId);
+  const mounted = useRef(false);
+  const requestKey = `${page}:${unreadOnly}:${refreshCount}`;
   const state: InboxState =
     storedState?.key === requestKey ? storedState.value : { status: 'loading' };
 
   useEffect(() => {
-    activeUserKey.current = userKey;
+    mounted.current = true;
     return () => {
-      if (activeUserKey.current === userKey) activeUserKey.current = null;
+      mounted.current = false;
     };
-  }, [userKey]);
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -76,22 +90,27 @@ export function NotificationInbox() {
       active = false;
       controller.abort();
     };
-  }, [services, userKey, expectedUserId, role, page, unreadOnly, refreshCount, requestKey]);
+  }, [services, expectedUserId, role, page, unreadOnly, refreshCount, requestKey]);
 
   function refresh() {
     setReadError(null);
+    refreshBell();
     setRefreshCount((value) => value + 1);
   }
 
   async function markRead(id: string) {
+    const signal = services.sessionSignal;
     setReadError(null);
     setPendingIds((current) => new Set(current).add(id));
     try {
       const result = await services.markNotificationRead(id, {
         expectedUserId,
         expectedRole: role,
+        signal,
       });
-      if (activeUserKey.current !== userKey) return;
+      if (signal.aborted) return;
+      refreshBell();
+      if (!mounted.current) return;
       if (!unreadOnly)
         setStoredState((current) => {
           if (current?.key !== requestKey || current.value.status !== 'success') return current;
@@ -110,9 +129,9 @@ export function NotificationInbox() {
         });
       setRefreshCount((value) => value + 1);
     } catch (error) {
-      if (activeUserKey.current === userKey) setReadError(errorMessage(error));
+      if (mounted.current) setReadError(errorMessage(error));
     } finally {
-      if (activeUserKey.current === userKey)
+      if (mounted.current)
         setPendingIds((current) => {
           const next = new Set(current);
           next.delete(id);

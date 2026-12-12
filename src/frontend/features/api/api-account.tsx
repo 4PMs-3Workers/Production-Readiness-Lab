@@ -2,10 +2,11 @@
 
 import Link from 'next/link';
 import { useApi } from './api-provider';
+import type { ReactNode } from 'react';
 import { ApiLogoutButton } from './api-logout-button';
 import styles from '@/components/portal-shell.module.css';
 
-export function ApiAccount() {
+export function ApiAccount({ children }: { children?: ReactNode }) {
   const { session } = useApi();
   if (session.status !== 'authenticated')
     return (
@@ -26,6 +27,7 @@ export function ApiAccount() {
       >
         Trang chủ
       </Link>
+      {children}
       <ApiLogoutButton />
     </div>
   );

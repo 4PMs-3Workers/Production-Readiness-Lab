@@ -58,7 +58,7 @@ test('student mobile navigation starts compact and exposes every destination on 
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(navigation).toBeVisible();
   await expect(navigation).toHaveAttribute('id', (await toggle.getAttribute('aria-controls'))!);
-  await expect(navigation.getByRole('link')).toHaveCount(4);
+  await expect(navigation.getByRole('link')).toHaveCount(3);
   await expect(navigation.getByRole('link', { name: 'Đặt lịch tư vấn' })).toHaveAttribute(
     'aria-current',
     'page',
@@ -76,13 +76,17 @@ test('mobile disclosure supports keyboard focus, Escape and the skip link', asyn
   const navigation = page.getByRole('navigation', { name: 'Điều hướng chính' });
   await page.getByRole('banner').getByRole('link', { name: 'Trang chủ', exact: true }).focus();
   await page.keyboard.press('Tab');
+  const bell = page.getByRole('banner').getByRole('link', { name: /^Thông báo,/ });
+  await expect(bell).toBeFocused();
+  expect(await bell.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
+  await page.keyboard.press('Tab');
   await page.keyboard.press('Tab');
   await expect(toggle).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(toggle).toBeFocused();
   expect(await toggle.evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
-  for (const name of ['Thông tin sinh viên', 'Đặt lịch tư vấn', 'Lịch đã đặt', 'Thông báo']) {
+  for (const name of ['Thông tin sinh viên', 'Đặt lịch tư vấn', 'Lịch đã đặt']) {
     await page.keyboard.press('Tab');
     await expect(navigation.getByRole('link', { name })).toBeFocused();
   }
@@ -170,7 +174,6 @@ const portals = [
       ['/profile', 'Thông tin sinh viên'],
       ['/booking', 'Đặt lịch tư vấn'],
       ['/appointments', 'Lịch đã đặt'],
-      ['/notifications', 'Thông báo'],
     ],
   },
   {
@@ -179,7 +182,6 @@ const portals = [
     entries: [
       ['/staff/profile', 'Hồ sơ cá nhân'],
       ['/staff/appointments', 'Lịch được giao'],
-      ['/staff/notifications', 'Thông báo'],
       ['/staff/preferences', 'Nhu cầu tiếp nhận'],
       ['/staff/unavailability', 'Thời gian không nhận'],
     ],
@@ -228,6 +230,21 @@ for (const { role, label, entries } of portals) {
   test(`${role} navigation remains usable across the responsive viewport matrix`, async ({
     page,
   }) => {
+    if (role !== 'admin') {
+      // Exercise the widest badge while retaining the authenticated inbox response.
+      await page.route(
+        (url) =>
+          url.pathname === '/api/v1/notifications' && url.searchParams.get('page_size') === '1',
+        async (route) => {
+          const response = await route.fetch();
+          if (!response.ok()) {
+            await route.fulfill({ response });
+            return;
+          }
+          await route.fulfill({ response, json: { ...(await response.json()), total: 120 } });
+        },
+      );
+    }
     await login(page, role);
     await page.goto(role === 'student' ? '/booking' : entries[0][0]);
     for (const [width, height] of [
@@ -243,6 +260,30 @@ for (const { role, label, entries } of portals) {
     ]) {
       await test.step(`${width} × ${height}`, async () => {
         await page.setViewportSize({ width, height });
+        const banner = page.getByRole('banner');
+        const bell = banner.getByRole('link', { name: /^Thông báo,/ });
+        if (role === 'admin') {
+          await expect(bell).toHaveCount(0);
+        } else {
+          await expect(bell).toHaveAccessibleName('Thông báo, 120 chưa đọc');
+          const badge = bell.getByText('99+', { exact: true });
+          await expect(badge).toBeVisible();
+          const bellBounds = (await bell.boundingBox())!;
+          const badgeBounds = (await badge.boundingBox())!;
+          const iconBounds = (await bell.locator('svg').boundingBox())!;
+          expect(iconBounds.x + iconBounds.width).toBeLessThanOrEqual(badgeBounds.x);
+          expect(badgeBounds.x + badgeBounds.width).toBeLessThanOrEqual(
+            bellBounds.x + bellBounds.width,
+          );
+          const logoutBounds = (await banner
+            .getByRole('button', { name: 'Đăng xuất' })
+            .boundingBox())!;
+          expect(bellBounds.width).toBeGreaterThanOrEqual(44);
+          expect(bellBounds.height).toBeGreaterThanOrEqual(44);
+          expect(bellBounds.x).toBeGreaterThanOrEqual(0);
+          expect(bellBounds.x + bellBounds.width).toBeLessThanOrEqual(logoutBounds.x);
+          expect(logoutBounds.x + logoutBounds.width).toBeLessThanOrEqual(width);
+        }
         const toggle = page.getByRole('button', { name: /^(Mở|Đóng) menu điều hướng$/ });
         const navigation = page.getByRole('navigation', { name: label });
         if (width <= 760) {

@@ -38,7 +38,7 @@ Không đổi `NOT_RUN` thành pass vì đã đọc tài liệu hay thấy CI xa
 | S2 quota                 | Q lịch chiếm chỗ; UI chặn hoặc server 409 ở giờ trống, không ghi thêm        | NOT_RUN             |
 | S3 khác owner            | Vy đọc foreign-upcoming; Nhiên 404; ADMIN không có quyền tư vấn ngầm         | NOT_RUN             |
 | S4 book/replay           | Một ID persisted, UPCOMING, cùng key/payload không thêm bundle               | NOT_RUN             |
-| S5 inbox                 | Riêng từng người, lọc/read/reload đúng, không đánh dấu thành công khi lỗi    | NOT_RUN             |
+| S5 inbox                 | Đúng owner, lọc/read/reload và tổng chuông header; lỗi không thành 0         | NOT_RUN             |
 | F1/F2 propose/accept     | Pending giữ giờ gốc; accept mới áp dụng, đúng người/giờ/duration             | NOT_RUN             |
 | F3 decline               | Proposal DECLINED, lịch CANCELLED, không trở lại UPCOMING                    | NOT_RUN             |
 | F4 expiry                | Ghi rõ live worker, seed history hay controlled lab; EXPIRED/CANCELLED       | NOT_RUN             |

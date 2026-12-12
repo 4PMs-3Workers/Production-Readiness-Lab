@@ -309,12 +309,16 @@ async def test_inactive_purpose_rules(booking_env, existing, accepting):
     assert missing.value.code == "NOT_FOUND"
 
 
-async def test_cross_day_utc_replay_precedes_conflict_and_keeps_receipt(booking_env):
+async def test_cross_day_utc_replay_precedes_conflict_and_keeps_receipt(
+    booking_env, policy_settings, monkeypatch
+):
     env, _, _ = booking_env
     await login(env)
+    # Use the bounded correctness-test budgets for the real SQL create and replay.
+    monkeypatch.setattr(env.app.state, "settings", policy_settings)
     body = {"starts_at": "2020-01-01T23:07:13+07:00", "ends_at": "2020-02-03T10:17:42+02:00"}
     first = await env.client.post(BASE + "/unavailability", json=body, headers=headers(env))
-    assert first.status_code == 201
+    assert first.status_code == 201, first.text
     receipt = first.json()
     assert receipt["starts_at"] == "2020-01-01T16:07:13Z"
     assert receipt["ends_at"] == "2020-02-03T08:17:42Z"
@@ -326,7 +330,8 @@ async def test_cross_day_utc_replay_precedes_conflict_and_keeps_receipt(booking_
         json={"starts_at": receipt["starts_at"], "ends_at": receipt["ends_at"]},
         headers=headers(env),
     )
-    assert retry.status_code == 200 and retry.json() == receipt
+    assert retry.status_code == 200, retry.text
+    assert retry.json() == receipt
     assert (await counts(env))["staff_unavailability"] == 1
     assert (await counts(env))["audit_events"] == 1
     assert (await counts(env))["notifications"] == 0

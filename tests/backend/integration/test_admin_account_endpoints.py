@@ -28,6 +28,19 @@ ORIGIN = {"Origin": "http://localhost:3000"}
 ADMIN_ACCOUNTS = "/api/v1/admin/accounts"
 
 
+@pytest.fixture
+def auth_settings(auth_settings):
+    # These account correctness tests exercise real SQL, rather than deadline behavior.
+    # Keep the larger budgets local to this module, matching policy_settings.
+    return auth_settings.model_copy(
+        update={
+            "db_query_timeout_seconds": 10.0,
+            "db_lock_timeout_seconds": 5.0,
+            "request_timeout_seconds": 20.0,
+        }
+    )
+
+
 @pytest_asyncio.fixture
 async def account_env(auth_env):
     async with auth_env[1].begin() as db:
@@ -36,11 +49,13 @@ async def account_env(auth_env):
 
 
 async def sign_in(client):
-    return await client.post(
+    response = await client.post(
         "/api/v1/auth/login",
         json={"email": "student@example.invalid", "password": "  Good-password!  "},
         headers=ORIGIN,
     )
+    assert response.status_code == 200, response.text
+    return response
 
 
 async def promote_to_admin(factory, user_id):

@@ -29,8 +29,12 @@ commit chưa, giữ nguyên key/payload để phục hồi; không tạo thêm p
 3. Kỳ vọng proposal ACCEPTED; A trở lại UPCOMING và nhận giờ/địa điểm đề nghị.
    Duration vẫn là snapshot của A. Reload cả hai context cho cùng kết quả.
 4. Không coi giờ xem trống trước đó là quyền giữ chỗ: server kiểm tra lại xung đột,
-   giờ phục vụ, quota và eligibility hiện tại trong transaction. Nếu điều kiện đã
-   thay đổi, ghi đúng lỗi; không coi proposal là ACCEPTED và không tự sửa lịch gốc.
+   giờ phục vụ và eligibility hiện tại trong transaction. Nếu điều kiện đã thay
+   đổi, ghi đúng lỗi; không coi proposal là ACCEPTED và không tự sửa lịch gốc.
+
+Accept cập nhật cùng lịch đang chiếm quota, không tạo thêm lịch và không kiểm tra
+lại hạn mức đặt lịch mới. Đầy quota tự nó không phải lý do từ chối accept; lịch
+CHANGE_PENDING trở lại UPCOMING vẫn tính là một lịch chiếm quota.
 
 Ở runtime BIZ-03, scope bị thu hồi hoặc hồ sơ thiếu làm quyết định mới bị từ chối;
 proposal vẫn PENDING nếu chưa hết hạn. ADMIN có thể khôi phục phân công đã review

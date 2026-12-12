@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiProvider, useApi } from '@/features/api/api-provider';
 import { SessionGate } from '@/features/api/session-gate';
+import { NotificationBell } from '@/features/notifications/notification-bell';
 import { NotificationInbox } from '@/features/notifications/notification-inbox';
 import { ApiServices } from '@/services/api/client';
 
@@ -23,7 +24,7 @@ function SessionIdentity() {
   );
 }
 
-function renderInbox() {
+function renderInbox({ bellOnly = false } = {}) {
   let cookieOwner = STUDENT_A;
   let delayList = false;
   let finishList!: () => void;
@@ -59,6 +60,7 @@ function renderInbox() {
         configuration_revision: '2026-10-22T09:08:07.123456Z',
       });
     if (url.includes('/notifications?')) {
+      if (bellOnly) return Response.json({ error: { code: 'INVALID_SESSION' } }, { status: 401 });
       const ownerAtRequest = cookieOwner;
       listOwners.push(ownerAtRequest);
       const expectedOwner = new Headers(init?.headers).get('X-Expected-User-ID');
@@ -99,9 +101,7 @@ function renderInbox() {
   render(
     <ApiProvider services={new ApiServices(fetcher)}>
       <SessionIdentity />
-      <SessionGate>
-        <NotificationInbox />
-      </SessionGate>
+      <SessionGate>{bellOnly ? <NotificationBell /> : <NotificationInbox />}</SessionGate>
     </ApiProvider>,
   );
   return {
@@ -127,6 +127,19 @@ function renderInbox() {
 }
 
 describe('notification inbox identity boundary', () => {
+  it('clears the bell and redirects after an unread-count 401', async () => {
+    router.replace.mockClear();
+    const { fetcher } = renderInbox({ bellOnly: true });
+    await waitFor(() =>
+      expect(router.replace).toHaveBeenCalledWith(expect.stringContaining('/login')),
+    );
+    expect(
+      fetcher.mock.calls.some(([url]) => String(url).includes('page_size=1&unread_only=true')),
+    ).toBe(true);
+    expect(screen.queryByRole('link', { name: /Thông báo/ })).not.toBeInTheDocument();
+    expect(screen.getByTestId('session-owner')).toHaveTextContent('anonymous');
+  });
+
   it('clears the rendered account when a mark-read preflight sees another cookie owner', async () => {
     const { switchCookieToB } = renderInbox();
     expect(await screen.findByText(`Private for ${STUDENT_A}`)).toBeVisible();

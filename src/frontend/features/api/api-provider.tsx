@@ -13,6 +13,7 @@ import {
 import { ApiServices } from '@/services/api/client';
 import { ApiError } from '@/services/api/errors';
 import { LogoutConfirmation } from '@/components/logout-confirmation';
+import { NotificationRefreshProvider } from '@/features/notifications/notification-refresh';
 import { BookingIntentStore } from '@/services/api/booking-intent';
 import { StaffChangeIntentStore } from '@/services/api/staff-change-intent';
 import { ProposalIntentStore } from '@/services/api/proposal-intent';
@@ -218,7 +219,7 @@ export function ApiProvider({
         },
       }}
     >
-      {children}
+      <NotificationRefreshProvider>{children}</NotificationRefreshProvider>
       {logoutRequest && (
         <LogoutConfirmation
           trigger={logoutRequest.trigger}

@@ -9,10 +9,17 @@ import { useDemo } from '@/features/demo/demo-provider';
 import styles from './portal-shell.module.css';
 import { isMockMode } from '@/lib/application-mode';
 import { ApiAccount, ApiProfile } from '@/features/api/api-account';
+import { NotificationBell } from '@/features/notifications/notification-bell';
 import { LogoutConfirmation } from './logout-confirmation';
 
 export function PortalAccount() {
-  return isMockMode() ? <MockPortalAccount /> : <ApiAccount />;
+  return isMockMode() ? (
+    <MockPortalAccount />
+  ) : (
+    <ApiAccount>
+      <NotificationBell />
+    </ApiAccount>
+  );
 }
 function MockPortalAccount() {
   const { student, logout } = useDemo();

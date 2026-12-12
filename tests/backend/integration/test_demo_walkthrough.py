@@ -4,9 +4,9 @@ import json
 import re
 from collections import Counter
 from contextlib import AsyncExitStack
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -189,13 +189,15 @@ async def test_representative_guide_accounts_business_flows_and_owned_reset(
         assert refusal["error"]["code"] == "BOOKING_QUOTA_EXCEEDED"
         assert await counts() == before
         receipt = await request(student, "POST", "/appointments", payload, 201, "guide-booking")
-        assert await counts() == tuple(
+        after_booking = await counts()
+        assert after_booking == tuple(
             value + delta for value, delta in zip(before, (1, 1, 2), strict=True)
         )
         assert (
             await request(student, "POST", "/appointments", payload, 200, "guide-booking")
             == receipt
         )
+        assert await counts() == after_booking
         identifier = receipt["id"]
         assert (
             await foreign_staff.get(f"/api/v1/staff/me/appointments/{identifier}")
@@ -320,31 +322,126 @@ async def test_representative_guide_accounts_business_flows_and_owned_reset(
         assert routing is not None and routing.revision == revision
         assert setting is not None and setting.max_active_appointments == current_quota
     restarted = create_app(settings, engine_factory=lambda *a, **kw: env.engine)
-    async with restarted.router.lifespan_context(restarted):
-        async with httpx.AsyncClient(
-            transport=httpx.ASGITransport(app=restarted), base_url=ORIGIN
-        ) as client:
-            client.cookies.update(old_cookie)
-            assert (await client.get("/api/v1/auth/me")).status_code == 401
-            for email in emails:
-                client.cookies.clear()
-                await login(
-                    client,
-                    email,
-                    env.config.seed.passwords[accounts[email].role],
-                    accounts[email].role,
-                )
+    async with restarted.router.lifespan_context(restarted), AsyncExitStack() as reset_clients:
+        client = await reset_clients.enter_async_context(
+            httpx.AsyncClient(transport=httpx.ASGITransport(app=restarted), base_url=ORIGIN)
+        )
+        client.cookies.update(old_cookie)
+        assert (await client.get("/api/v1/auth/me")).status_code == 401
+        for email in emails:
             client.cookies.clear()
             await login(
                 client,
-                "nhien.nguyen@demo.example.invalid",
-                env.config.seed.passwords["STUDENT"],
-                "STUDENT",
+                email,
+                env.config.seed.passwords[accounts[email].role],
+                accounts[email].role,
             )
-            assert (await client.get("/api/v1/appointments")).json()["total"] == 0
-            assert (await client.get("/api/v1/staff", params={"purpose_id": career})).json()[
-                "items"
-            ]
+        client.cookies.clear()
+        await login(
+            client,
+            "nhien.nguyen@demo.example.invalid",
+            env.config.seed.passwords["STUDENT"],
+            "STUDENT",
+        )
+        assert (await client.get("/api/v1/appointments")).json()["total"] == 0
+        advisers = await client.get("/api/v1/staff", params={"purpose_id": career})
+        assert advisers.status_code == 200, advisers.text
+        assert staff_id in {item["id"] for item in advisers.json()["items"]}
+        assigned_staff = await reset_clients.enter_async_context(
+            httpx.AsyncClient(transport=httpx.ASGITransport(app=restarted), base_url=ORIGIN)
+        )
+        await login(
+            assigned_staff,
+            "ha.le@demo.example.invalid",
+            env.config.seed.passwords["STAFF"],
+            "STAFF",
+        )
+
+        # R5 uses fresh availability after reset, not the pre-reset free-slot receipt.
+        selected = None
+        for offset in range(1, 8):
+            day = (
+                plan.anchor.astimezone(ZoneInfo("Asia/Ho_Chi_Minh")) + timedelta(days=offset)
+            ).date()
+            availability = await client.get(
+                "/api/v1/availability",
+                params={"date": day.isoformat(), "purpose_id": career, "staff_id": staff_id},
+            )
+            assert availability.status_code == 200, availability.text
+            if availability.json()["slots"]:
+                selected = availability.json()["slots"][0]
+                break
+        assert selected is not None
+        reset_payload = {
+            "purpose_id": career,
+            "staff_id": staff_id,
+            "starts_at": selected["starts_at"],
+            "description": None,
+        }
+        reset_before = await counts()
+        reset_receipt = await request(
+            client, "POST", "/appointments", reset_payload, 201, "guide-post-reset-booking"
+        )
+        reset_after = await counts()
+        assert reset_after == tuple(
+            value + delta for value, delta in zip(reset_before, (1, 1, 2), strict=True)
+        )
+        assert (
+            await request(
+                client, "POST", "/appointments", reset_payload, 200, "guide-post-reset-booking"
+            )
+            == reset_receipt
+        )
+        assert await counts() == reset_after
+        reset_id = reset_receipt["id"]
+        reloaded = await client.get(f"/api/v1/appointments/{reset_id}")
+        assert reloaded.status_code == 200, reloaded.text
+        detail = reloaded.json()
+        assert detail["id"] == reset_id and detail["status"] == "UPCOMING"
+        assert detail["staff_id"] == staff_id
+        assert datetime.fromisoformat(detail["starts_at"]) == datetime.fromisoformat(
+            selected["starts_at"]
+        )
+        listing = await client.get("/api/v1/appointments")
+        assert listing.status_code == 200, listing.text
+        assert listing.json()["total"] == 1
+        assert [item["id"] for item in listing.json()["items"]] == [reset_id]
+        assigned = await assigned_staff.get(f"/api/v1/staff/me/appointments/{reset_id}")
+        assert assigned.status_code == 200, assigned.text
+        assert assigned.json()["id"] == reset_id and assigned.json()["status"] == "UPCOMING"
+        student_id = seed_id("users", "nhien.nguyen@demo.example.invalid")
+        assert assigned.json()["student_id"] == str(student_id)
+        for participant in (client, assigned_staff):
+            inbox = await participant.get(
+                "/api/v1/notifications", params={"unread_only": "true", "page_size": 100}
+            )
+            assert inbox.status_code == 200, inbox.text
+            notices = [item for item in inbox.json()["items"] if item["appointment_id"] == reset_id]
+            assert len(notices) == 1
+            assert notices[0]["event_type"] == "APPOINTMENT_CREATED"
+            assert notices[0]["appointment_status"] == "UPCOMING"
+        async with factory() as db:
+            row = await db.get(Appointment, UUID(reset_id))
+            assert row is not None and row.status == "UPCOMING"
+            assert row.student_id == student_id and row.staff_id == UUID(staff_id)
+            audits = (
+                await db.scalars(
+                    select(AuditEvent).where(
+                        AuditEvent.entity_type == "APPOINTMENT", AuditEvent.entity_id == reset_id
+                    )
+                )
+            ).all()
+            assert len(audits) == 1 and audits[0].action == "APPOINTMENT_CREATED"
+            assert audits[0].actor_id == student_id
+            notices = (
+                await db.scalars(
+                    select(Notification).where(Notification.appointment_id == UUID(reset_id))
+                )
+            ).all()
+            assert len(notices) == 2
+            assert {notice.recipient_id for notice in notices} == {student_id, UUID(staff_id)}
+            assert all(notice.event_type == "APPOINTMENT_CREATED" for notice in notices)
+        assert await counts() == reset_after
     print(
         "DEMO_WALKTHROUGH_EVIDENCE "
         + json.dumps(
@@ -353,9 +450,11 @@ async def test_representative_guide_accounts_business_flows_and_owned_reset(
                 "all_roles_login_before_and_after_reset": True,
                 "manual_admin_routing_without_optional_component": True,
                 "booking_replay_quota_owner_proposal_accept_decline_cancel_inbox": True,
+                "booking_replay_preserves_persisted_counts": True,
                 "concurrent_admin_conflict": True,
                 "owned_reset_revokes_sessions": True,
                 "routing_and_quota_preserved": True,
+                "post_reset_booking_replay_and_both_participant_inboxes": True,
                 "schema_revision": SCHEMA_REVISION,
                 "scenario_identity": {
                     name: scenario[name]

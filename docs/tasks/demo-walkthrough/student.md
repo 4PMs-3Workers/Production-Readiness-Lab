@@ -100,14 +100,19 @@ giữ key và payload cũ, đọc lại kết quả trước khi tạo ý địn
 
 ## S5 — Hộp thư đã/chưa đọc
 
-Sau bước nghiệp vụ, mở `/notifications` của Nhiên và `/staff/notifications` của Hà:
+Sau bước nghiệp vụ, dùng chuông thông báo ở header hoặc mở `/notifications` của
+Nhiên và `/staff/notifications` của Hà:
 
 1. Đọc thông báo liên quan A và kiểm tra link mở đúng lịch được cấp quyền.
 2. Bật **Chỉ xem thông báo chưa đọc**, ghi tổng/số trang hiện tại.
 3. Chọn **Đánh dấu đã đọc** cho một mục. Mục biến khỏi bộ lọc chưa đọc; đổi sang
    tất cả và reload vẫn thấy trạng thái đã đọc. Nếu trang cuối rỗng, dùng phân
    trang phù hợp; không hiểu trang rỗng là chưa từng có thông báo.
-4. Đổi sang Vy: không thấy inbox của Nhiên. Một lỗi tải/read không được ghi nhận
+4. Khi API xác nhận đã đọc, điều hướng về trang lịch bằng link của thông báo hoặc
+   menu rồi đối chiếu chuông ở header và reload. Chuông phải làm mới tổng chưa đọc
+   của người hiện tại trên toàn bộ kết quả, không lấy số mục của trang inbox làm
+   tổng. Trạng thái đang tải/lỗi không được coi là tổng bằng 0.
+5. Đổi sang Vy: không thấy inbox của Nhiên. Một lỗi tải/read không được ghi nhận
    là đã đọc thành công. Không đưa response inbox có nội dung riêng vào evidence.
 
 Chỉ tiếp tục [nhánh STAFF](staff.md) đã chọn trong checklist; không dùng một lịch đã kết thúc

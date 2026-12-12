@@ -1,9 +1,13 @@
 # DEMO-04: bằng chứng tác giả và phần cần xác nhận độc lập
 
-Nguồn ứng dụng dùng để kiểm chứng là `develop 9cb5c60724266c9c6cf1a8f43c13b5e146ab6bfe`
+Nguồn ứng dụng dùng để kiểm chứng ban đầu là `develop 9cb5c60724266c9c6cf1a8f43c13b5e146ab6bfe`
 (sau PR #154). Delivery này bổ sung hướng dẫn và regression, không đổi manifest 42
 account, core-v1, schema hoặc hành vi production. [verification.json](verification.json)
 ghi Git blob ứng dụng/manifest/harness, cấu hình/scenario identity và các kết quả đã lọc bí mật.
+
+[Bổ sung sau review](review-followup.md) ghi bản sửa quota/replay/post-reset smoke
+và kiểm chứng trên integration với `develop 05b7c6f`, bao gồm inbox/chuông thông báo.
+Bản ghi ban đầu bên dưới và `verification.json` giữ đúng source/kết quả lịch sử.
 
 ## Đã quan sát tại lab tác giả — 12/12/2026
 
