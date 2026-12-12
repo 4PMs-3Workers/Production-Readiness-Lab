@@ -2,6 +2,9 @@ name: MySQL recovery
 
 on:
   workflow_call:
+    outputs:
+      mysql:
+        value: ${{ jobs.recovery.outputs.mysql }}
     inputs:
       source_sha:
         required: true
@@ -9,8 +12,6 @@ on:
       pr_head_sha:
         default: ''
         type: string
-  pull_request:
-    branches: [develop, main]
   push:
     branches: ['feature/**', 'fixbug/**', 'hotfix/**']
 
@@ -23,6 +24,8 @@ concurrency:
 
 jobs:
   recovery:
+    outputs:
+      mysql: ${{ steps.proof.outputs.mysql }}
     name: Verified isolated application recovery
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -68,3 +71,10 @@ jobs:
           path: build/recovery-review/rehearsal.json
           if-no-files-found: error
           retention-days: 14
+      - id: proof
+        shell: bash
+        run: |
+          actual=$(git rev-parse HEAD)
+          echo "checkout=$actual"
+          test "$actual" = "$GITHUB_SHA"
+          echo "mysql=$actual" >> "$GITHUB_OUTPUT"

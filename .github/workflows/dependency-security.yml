@@ -2,6 +2,9 @@ name: Dependency security
 
 on:
   workflow_call:
+    outputs:
+      audit:
+        value: ${{ jobs.dependency-advisories.outputs.audit }}
     inputs:
       source_sha:
         required: true
@@ -10,6 +13,7 @@ on:
         default: ''
         type: string
   pull_request:
+    branches-ignore: [develop, main]
   push:
 
 permissions:
@@ -17,6 +21,8 @@ permissions:
 
 jobs:
   dependency-advisories:
+    outputs:
+      audit: ${{ steps.proof.outputs.audit }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -89,3 +95,10 @@ jobs:
           path: build/security/*.json
           if-no-files-found: warn
           retention-days: 14
+      - id: proof
+        shell: bash
+        run: |
+          actual=$(git rev-parse HEAD)
+          echo "checkout=$actual"
+          test "$actual" = "$GITHUB_SHA"
+          echo "audit=$actual" >> "$GITHUB_OUTPUT"

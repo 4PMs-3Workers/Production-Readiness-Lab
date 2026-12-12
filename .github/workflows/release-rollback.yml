@@ -2,6 +2,9 @@ name: Serialized release rollback
 
 on:
   workflow_call:
+    outputs:
+      rehearsal:
+        value: ${{ jobs.rollback.outputs.rehearsal }}
     inputs:
       source_sha:
         required: true
@@ -9,8 +12,6 @@ on:
       pr_head_sha:
         default: ''
         type: string
-  pull_request:
-    branches: [develop, main]
   push:
     branches: ['feature/**', 'fixbug/**', 'hotfix/**']
 
@@ -23,6 +24,8 @@ concurrency:
 
 jobs:
   rollback:
+    outputs:
+      rehearsal: ${{ steps.proof.outputs.rehearsal }}
     name: Serialized deployment and verified rollback
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -66,3 +69,10 @@ jobs:
           path: build/rollback-review/failure.json
           if-no-files-found: warn
           retention-days: 7
+      - id: proof
+        shell: bash
+        run: |
+          actual=$(git rev-parse HEAD)
+          echo "checkout=$actual"
+          test "$actual" = "$GITHUB_SHA"
+          echo "rehearsal=$actual" >> "$GITHUB_OUTPUT"

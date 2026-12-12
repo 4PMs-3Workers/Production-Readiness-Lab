@@ -1,0 +1,98 @@
+name: Pull request CI
+
+on:
+  pull_request:
+    branches: [develop, main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.verify.outputs.sha }}
+      nfr: ${{ steps.verify.outputs.nfr }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - id: verify
+        run: python3 tools/scripts/merge_gate.py preflight
+
+  backend:
+    needs: preflight
+    uses: ./.github/workflows/backend-models.yml
+    with:
+      source_sha: ${{ needs.preflight.outputs.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha }}
+
+  frontend:
+    needs: preflight
+    uses: ./.github/workflows/frontend.yml
+    with:
+      source_sha: ${{ needs.preflight.outputs.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha }}
+
+  security:
+    needs: preflight
+    uses: ./.github/workflows/dependency-security.yml
+    with:
+      source_sha: ${{ needs.preflight.outputs.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha }}
+
+  containers:
+    needs: preflight
+    uses: ./.github/workflows/containerized-demo.yml
+    with:
+      source_sha: ${{ needs.preflight.outputs.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha }}
+
+  recovery:
+    needs: preflight
+    uses: ./.github/workflows/mysql-recovery.yml
+    with:
+      source_sha: ${{ needs.preflight.outputs.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha }}
+
+  offhost:
+    needs: preflight
+    uses: ./.github/workflows/offhost-backup.yml
+    with:
+      source_sha: ${{ needs.preflight.outputs.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha }}
+
+  rollback:
+    needs: preflight
+    uses: ./.github/workflows/release-rollback.yml
+    with:
+      source_sha: ${{ needs.preflight.outputs.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha }}
+
+  nfr:
+    needs: preflight
+    if: needs.preflight.outputs.nfr == 'required'
+    uses: ./.github/workflows/nfr03-export-lab.yml
+    with:
+      source_sha: ${{ needs.preflight.outputs.sha }}
+
+  required:
+    name: Required merge CI
+    if: always()
+    needs: [preflight, backend, frontend, security, containers, recovery, offhost, rollback, nfr]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Recheck identity, applicability and all suite results
+        env:
+          DEPENDENCIES: ${{ toJSON(needs) }}
+        run: python3 tools/scripts/merge_gate.py evaluate

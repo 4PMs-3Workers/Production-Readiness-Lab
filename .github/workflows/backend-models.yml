@@ -2,6 +2,9 @@ name: Backend models
 
 on:
   workflow_call:
+    outputs:
+      models:
+        value: ${{ jobs.models.outputs.models }}
     inputs:
       source_sha:
         required: true
@@ -9,8 +12,6 @@ on:
       pr_head_sha:
         default: ''
         type: string
-  pull_request:
-    branches: [develop, main]
   push:
     branches: ['feature/**', 'fixbug/**', 'hotfix/**']
 
@@ -19,6 +20,8 @@ permissions:
 
 jobs:
   models:
+    outputs:
+      models: ${{ steps.proof.outputs.models }}
     runs-on: ubuntu-24.04
     services:
       mysql:
@@ -60,8 +63,8 @@ jobs:
       - name: Verify worker module entry point without starting database resources
         run: .venv/bin/python -m app.worker --help
       - run: npm install --global pyright@1.1.407
-      - run: .venv/bin/python -m black --check src/backend tests/backend tests/load tools/load tools/slo tests/slo tools/scripts/export_openapi.py tools/scripts/seed_demo.py tools/scripts/seed_demo_scenarios.py tools/scripts/provision_demo_target.py tools/scripts/reset_demo.py tools/backup tools/infra/offhost
-      - run: .venv/bin/python -m ruff check src/backend tests/backend tests/load tools/load tools/slo tests/slo tools/scripts/export_openapi.py tools/scripts/seed_demo.py tools/scripts/seed_demo_scenarios.py tools/scripts/provision_demo_target.py tools/scripts/reset_demo.py tools/backup tools/infra/offhost
+      - run: .venv/bin/python -m black --check src/backend tests/backend tests/load tools/load tools/slo tests/slo tools/scripts/merge_gate.py tools/scripts/export_openapi.py tools/scripts/seed_demo.py tools/scripts/seed_demo_scenarios.py tools/scripts/provision_demo_target.py tools/scripts/reset_demo.py tools/backup tools/infra/offhost
+      - run: .venv/bin/python -m ruff check src/backend tests/backend tests/load tools/load tools/slo tests/slo tools/scripts/merge_gate.py tools/scripts/export_openapi.py tools/scripts/seed_demo.py tools/scripts/seed_demo_scenarios.py tools/scripts/provision_demo_target.py tools/scripts/reset_demo.py tools/backup tools/infra/offhost
       - name: Release tooling quality checks
         run: |
           .venv/bin/python -m black --check tools/deploy/release*.py tests/backend/unit/test_release*.py tests/release
@@ -143,3 +146,10 @@ jobs:
 
       - name: Notification query-plan and concurrent-read evidence
         run: .venv/bin/python -m pytest tests/backend/integration/test_notifications.py::test_recipient_query_plans_and_concurrent_read_with_large_history -q -s --require-mysql
+      - id: proof
+        shell: bash
+        run: |
+          actual=$(git rev-parse HEAD)
+          echo "checkout=$actual"
+          test "$actual" = "$GITHUB_SHA"
+          echo "models=$actual" >> "$GITHUB_OUTPUT"
