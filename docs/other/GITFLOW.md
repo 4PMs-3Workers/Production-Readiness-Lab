@@ -82,6 +82,14 @@ git checkout -b hotfix/hotfix-name
 - Create a Pull Request from `hotfix/hotfix-name` to `main`.
 - After the hotfix is merged into `main`, create a Pull Request from `hotfix/hotfix-name` back to `develop`. Both PRs require the same gates.
 
+## Policy verification
+
+The [current #148 evidence](../tasks/ci-merge-gates.md) distinguishes emitted PR checks,
+effective GitHub merge requirements and release publication. Successful PR
+checks alone do not establish that repository rules require them. Admins must
+verify both explicit target refs and complete the approved isolated acceptance
+matrix before issue closure.
+
 ## Notes
 
 - Direct pushes to `main` and `develop` are prohibited.

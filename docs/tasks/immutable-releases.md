@@ -66,6 +66,16 @@ of its actual head from a collaborator/member/owner other than the PR author, an
 no effective changes-requested review. Missing/inaccessible review data fails closed.
 Branch protection and environment policy must also be configured by repository admins.
 
+## Dated PR verification and publication boundary
+
+PR #155 at head `d306945` produced successful merge-CI and immutable-candidate
+verdicts on actual test merge `34fc8b3` against develop `05b7c6f`.
+The [dated gate evidence](ci-merge-gates.md) records job/check IDs, App 15368
+and exact source/artifact identity. OCI candidate artifact 16603735007 is
+build/test evidence. Publish job 150530769773 was skipped. There is no
+published-release proof from these PR runs. Effective merge policy and
+release-publish provisioning still need admin confirmation.
+
 ## Run a release
 
 Merge the reviewed implementation into `develop` before dispatch. GitHub must make
