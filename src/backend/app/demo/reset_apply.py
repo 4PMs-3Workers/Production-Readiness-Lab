@@ -58,7 +58,6 @@ async def _rebuild(
     bundle: ScenarioBundle,
 ) -> dict[str, object]:
     keep_audits = [plan.owner_id] + ([ROUTING_RECEIPT_ID] if manifest.routing else [])
-    await db.execute(delete(AuditEvent).where(AuditEvent.id.not_in(keep_audits)))
     retained_pairs = {(s.staff_id, s.purpose_id) for s in inventory.rows[StaffScope]}
     for model in PURGE:
         statement = delete(model)
@@ -67,6 +66,7 @@ async def _rebuild(
                 tuple_(StaffPurpose.staff_id, StaffPurpose.purpose_id).not_in(retained_pairs)
             )
         await db.execute(statement)
+    await db.execute(delete(AuditEvent).where(AuditEvent.id.not_in(keep_audits)))
     retained = {
         (p.staff_id, p.purpose_id): p
         for p in inventory.rows[StaffPurpose]
@@ -112,6 +112,10 @@ async def _rebuild(
             ]
         )
         await db.flush()
+    if manifest.intake:
+        from app.demo.intake_demo import initialize_intake
+
+        await initialize_intake(db)
     scenario_metadata = {
         "version": manifest.scenarios.version,
         "anchor": plan.anchor.isoformat(),
@@ -147,8 +151,9 @@ async def _rebuild(
         "inserted": {
             "appointments": len(bundle.appointments),
             "proposals": len(bundle.proposals),
-            "notifications": len(bundle.notifications),
-            "audits": len(bundle.audits) + 1,
+            **({"support_requests": 2} if manifest.intake else {}),
+            "notifications": len(bundle.notifications) + (4 if manifest.intake else 0),
+            "audits": len(bundle.audits) + 1 + (2 if manifest.intake else 0),
         },
     }
     inventory.marker.event_metadata = {

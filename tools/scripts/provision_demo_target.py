@@ -21,12 +21,19 @@ def main() -> int:
         action="store_true",
         help="Register and initialize the optional reviewed BIZ-03 component on this fresh target",
     )
+    parser.add_argument(
+        "--with-intake",
+        action="store_true",
+        help="Register fictional intake examples with routing on a fresh target",
+    )
     args = parser.parse_args()
     load_dotenv()
     try:
         result = asyncio.run(
             provision_target(
-                ResetConfig.from_env(args.database, args.ownership_file), routing=args.with_routing
+                ResetConfig.from_env(args.database, args.ownership_file),
+                routing=args.with_routing,
+                intake=args.with_intake,
             )
         )
     except SeedError as error:

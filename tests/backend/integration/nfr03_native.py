@@ -14,6 +14,14 @@ from uuid import uuid4
 import httpx
 
 
+def _emit_diagnostic(record):
+    # The application publisher shares stdout and writes complete records directly.
+    # One write keeps its records from landing between this JSON and its newline.
+    payload = (json.dumps(record) + "\n").encode("utf-8")
+    if os.write(sys.stdout.fileno(), payload) != len(payload):
+        raise OSError("Incomplete diagnostic write")
+
+
 @asynccontextmanager
 async def native_api(settings):
     with socket.socket() as listener:
@@ -131,17 +139,14 @@ def diagnostic_app():
                         stop.set()
                         await bounded(sampler, 1)
                         checked_out = application.state.engine.pool.checkedout()
-                        print(
-                            json.dumps(
-                                {
-                                    "event": "nfr03.runtime",
-                                    "pool": pool_metrics,
-                                    "actual_checked_out": checked_out,
-                                    "api_lag_samples": len(lag),
-                                    "api_lag_p95_seconds": p95([value for _, value in lag]),
-                                }
-                            ),
-                            flush=True,
+                        _emit_diagnostic(
+                            {
+                                "event": "nfr03.runtime",
+                                "pool": pool_metrics,
+                                "actual_checked_out": checked_out,
+                                "api_lag_samples": len(lag),
+                                "api_lag_p95_seconds": p95([value for _, value in lag]),
+                            }
                         )
         finally:
             patch.undo()
@@ -165,7 +170,7 @@ def diagnostic_app():
             finally:
                 record.pop("_acquire_started", None)
                 record["request_id"] = scope.get("state", {}).get("request_id")
-                print(json.dumps(record), flush=True)
+                _emit_diagnostic(record)
                 SAMPLE.reset(token)
 
     return Probe()
