@@ -8,13 +8,44 @@ import { useNotificationRefresh } from './notification-refresh';
 
 export function NotificationBell() {
   const { session, revision } = useApi();
-  if (session.status !== 'authenticated' || session.verifying || session.user.role === 'ADMIN')
-    return null;
+  if (session.status !== 'authenticated' || session.verifying) return null;
   const { id, role } = session.user;
-  return <OwnedNotificationBell key={JSON.stringify([id, role, revision])} id={id} role={role} />;
+  const generation = session.user.sessionGeneration;
+  const identity = JSON.stringify([id, role, generation, revision]);
+  if (role === 'ADMIN')
+    return <AdminNotificationBell key={identity} id={id} generation={generation} />;
+  return (
+    <OwnedNotificationBell
+      key={identity}
+      id={id}
+      role={role}
+      href={role === 'STAFF' ? '/staff/notifications' : '/notifications'}
+    />
+  );
 }
 
-function OwnedNotificationBell({ id, role }: { id: string; role: 'STUDENT' | 'STAFF' }) {
+function AdminNotificationBell({ id, generation }: { id: string; generation: string }) {
+  return (
+    <OwnedNotificationBell
+      id={id}
+      role="ADMIN"
+      generation={generation}
+      href="/admin/notifications"
+    />
+  );
+}
+
+function OwnedNotificationBell({
+  id,
+  role,
+  generation,
+  href,
+}: {
+  id: string;
+  role: 'STUDENT' | 'STAFF' | 'ADMIN';
+  generation?: string;
+  href: string;
+}) {
   const { services } = useApi();
   const pathname = usePathname();
   const { revision } = useNotificationRefresh();
@@ -25,7 +56,12 @@ function OwnedNotificationBell({ id, role }: { id: string; role: 'STUDENT' | 'ST
     services
       .notificationPage(
         { page: 1, pageSize: 1, unreadOnly: true },
-        { expectedUserId: id, expectedRole: role, signal: controller.signal },
+        {
+          expectedUserId: id,
+          expectedRole: role,
+          ...(generation ? { expectedSessionGeneration: generation } : {}),
+          signal: controller.signal,
+        },
       )
       .then(
         ({ total }) => {
@@ -36,8 +72,7 @@ function OwnedNotificationBell({ id, role }: { id: string; role: 'STUDENT' | 'ST
         },
       );
     return () => controller.abort();
-  }, [services, id, role, pathname, revision]);
+  }, [services, id, role, generation, pathname, revision]);
 
-  const href = role === 'STAFF' ? '/staff/notifications' : '/notifications';
   return <NotificationBellLink href={href} count={count} isCurrent={pathname === href} />;
 }

@@ -28,6 +28,7 @@ export interface StaffAppointment {
 }
 
 export interface StaffAppointmentDetail extends StaffAppointment {
+  supportRequestId?: string;
   readonly description: string | null;
   readonly cancelledBy: string | null;
   readonly cancelReason: string | null;

@@ -21,13 +21,14 @@ type StoredInboxState = { key: string; value: Exclude<InboxState, { status: 'loa
 
 export function NotificationInbox() {
   const { session, revision } = useApi();
-  if (session.status !== 'authenticated' || session.user.role === 'ADMIN') return null;
+  if (session.status !== 'authenticated') return null;
   const { id, role } = session.user;
   return (
     <OwnedNotificationInbox
-      key={JSON.stringify([id, role, revision])}
+      key={JSON.stringify([id, role, session.user.sessionGeneration, revision])}
       expectedUserId={id}
       role={role}
+      generation={role === 'ADMIN' ? session.user.sessionGeneration : undefined}
     />
   );
 }
@@ -35,9 +36,11 @@ export function NotificationInbox() {
 function OwnedNotificationInbox({
   expectedUserId,
   role,
+  generation,
 }: {
   expectedUserId: string;
-  role: 'STAFF' | 'STUDENT';
+  generation?: string;
+  role: 'STAFF' | 'STUDENT' | 'ADMIN';
 }) {
   const { services } = useApi();
   const { refresh: refreshBell } = useNotificationRefresh();
@@ -66,7 +69,12 @@ function OwnedNotificationInbox({
     services
       .notificationPage(
         { page, pageSize: 20, unreadOnly },
-        { signal: controller.signal, expectedUserId, expectedRole: role },
+        {
+          signal: controller.signal,
+          expectedUserId,
+          expectedRole: role,
+          ...(generation ? { expectedSessionGeneration: generation } : {}),
+        },
       )
       .then(
         (data) => {
@@ -90,7 +98,7 @@ function OwnedNotificationInbox({
       active = false;
       controller.abort();
     };
-  }, [services, expectedUserId, role, page, unreadOnly, refreshCount, requestKey]);
+  }, [services, expectedUserId, role, generation, page, unreadOnly, refreshCount, requestKey]);
 
   function refresh() {
     setReadError(null);
@@ -106,6 +114,7 @@ function OwnedNotificationInbox({
       const result = await services.markNotificationRead(id, {
         expectedUserId,
         expectedRole: role,
+        ...(generation ? { expectedSessionGeneration: generation } : {}),
         signal,
       });
       if (signal.aborted) return;
@@ -242,6 +251,14 @@ function OwnedNotificationInbox({
                   </p>
                 )}
                 <div className={styles.actions}>
+                  {item.supportRequestId && (
+                    <Link
+                      className={styles.appointmentLink}
+                      href={`${role === 'ADMIN' ? '/admin' : ''}/support-requests/${encodeURIComponent(item.supportRequestId)}`}
+                    >
+                      Xem đề nghị
+                    </Link>
+                  )}
                   {item.appointmentId && (
                     <Link href={appointmentPath} className={styles.appointmentLink}>
                       Xem lịch hẹn

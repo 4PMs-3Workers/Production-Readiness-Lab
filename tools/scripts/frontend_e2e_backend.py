@@ -48,6 +48,10 @@ from app.models import (
     StaffScope,
     StaffUnavailability,
     StudentAcademicProfile,
+    SupportDecision,
+    SupportReceipt,
+    SupportRequest,
+    SupportWindow,
     User,
 )
 from app.worker.models import Outcome
@@ -97,7 +101,7 @@ def settings_for(fixture):
             "APPLICATION_ORIGIN": "http://127.0.0.1:3101",
             "COOKIE_SECRET": "frontend-e2e-only-cookie-secret",
             "CSRF_SECRET": "frontend-e2e-only-csrf-secret",
-            "ACCEPTED_SCHEMA_REVISIONS": "20261211_1200_faculty_routing",
+            "ACCEPTED_SCHEMA_REVISIONS": "20261212_1200_support",
             "COOKIE_SECURE": False,
             "ENVIRONMENT": "test",
             "LOGIN_IP_ATTEMPTS": 200,
@@ -382,9 +386,13 @@ async def operate(args):
                 clear_settings_snapshot = await restore_service_settings(db)
                 for model in (
                     Notification,
-                    AuditEvent,
+                    SupportReceipt,
+                    SupportDecision,
                     ChangeProposal,
                     Appointment,
+                    SupportRequest,
+                    SupportWindow,
+                    AuditEvent,
                     StaffUnavailability,
                     Session,
                 ):
@@ -486,6 +494,17 @@ async def operate(args):
                             "duration_minutes": appointment.duration_minutes,
                         }
                     )
+                )
+            elif args.action == "intake-faculty":
+                faculty, major = uuid4(), uuid4()
+                db.add(Faculty(id=faculty, code="E2E_B", name="Khoa thứ hai"))
+                await db.flush()
+                db.add(Major(id=major, faculty_id=faculty, code="E2E_MAJOR_B", name="Ngành B"))
+                await db.flush()
+                await db.execute(
+                    update(StudentAcademicProfile)
+                    .where(StudentAcademicProfile.user_id == UUID(fixture["other"]))
+                    .values(faculty_id=faculty, major_id=major)
                 )
             elif args.action == "seed-admin":
                 baseline = await db.get(User, UUID(fixture["student"]))
@@ -1194,6 +1213,7 @@ def main():
         choices=(
             "serve",
             "reset",
+            "intake-faculty",
             "seed-admin",
             "inspect-admin",
             "inspect-admin-catalog",

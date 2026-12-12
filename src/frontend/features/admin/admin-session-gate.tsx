@@ -10,7 +10,8 @@ import { adminSections } from './admin-routes';
 export function safeAdminReturnPath(value: string | null): string {
   if (!value || value.includes('\\') || Array.from(value).some((c) => c.charCodeAt(0) <= 32))
     return '/admin/accounts';
-  return value === '/admin' ||
+  return /^\/admin\/support-requests\/[a-f0-9-]{36}$/.test(value) ||
+    value === '/admin' ||
     Object.values(adminSections).some((section) => section.path === value)
     ? value
     : '/admin/accounts';

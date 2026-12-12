@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
 import { useApi } from './api-provider';
 import { useApiResource } from './use-api-resource';
@@ -87,35 +88,40 @@ export function ApiPurposeStep({
       <fieldset className={styles.fieldset}>
         <legend className={styles.srOnly}>Chọn nhu cầu tư vấn</legend>
         <div className={styles.choiceGrid}>
-          {state.data.items.map((purpose) => (
-            <label
-              key={purpose.id}
-              className={`${styles.choice} ${selection.purpose?.id === purpose.id ? styles.selected : ''}`}
-            >
-              <input
-                type="radio"
-                name="purpose"
-                checked={selection.purpose?.id === purpose.id}
-                onChange={() => onSelect(purpose)}
-              />
-              <span className={styles.purposeIcon} aria-hidden="true">
-                ▤
-              </span>
-              <span className={styles.choiceContent}>
-                <strong>{purpose.name}</strong>
-                <span>
-                  {purpose.requiresFreeText
-                    ? 'Chia sẻ điều bạn đang cần hỗ trợ'
-                    : 'Trao đổi cùng cố vấn'}
+          {state.data.items
+            .filter((purpose) => purpose.code !== 'OTHER')
+            .map((purpose) => (
+              <label
+                key={purpose.id}
+                className={`${styles.choice} ${selection.purpose?.id === purpose.id ? styles.selected : ''}`}
+              >
+                <input
+                  type="radio"
+                  name="purpose"
+                  checked={selection.purpose?.id === purpose.id}
+                  onChange={() => onSelect(purpose)}
+                />
+                <span className={styles.purposeIcon} aria-hidden="true">
+                  ▤
                 </span>
-                <small>{purpose.durationMinutes} phút / buổi</small>
-              </span>
-              <span className={styles.radioMark} aria-hidden="true" />
-            </label>
-          ))}
+                <span className={styles.choiceContent}>
+                  <strong>{purpose.name}</strong>
+                  <span>
+                    {purpose.requiresFreeText
+                      ? 'Chia sẻ điều bạn đang cần hỗ trợ'
+                      : 'Trao đổi cùng cố vấn'}
+                  </span>
+                  <small>{purpose.durationMinutes} phút / buổi</small>
+                </span>
+                <span className={styles.radioMark} aria-hidden="true" />
+              </label>
+            ))}
         </div>
       </fieldset>
       <Pagination page={state.data} onPage={setPage} />
+      <p>
+        <Link href="/support-requests">Chưa tìm thấy nhu cầu phù hợp? Gửi đề nghị hỗ trợ</Link>
+      </p>
       {selection.purpose?.requiresFreeText && (
         <div className={styles.descriptionField}>
           <label htmlFor="api-description">Bạn muốn trao đổi về điều gì? *</label>
