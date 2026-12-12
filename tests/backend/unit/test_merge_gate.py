@@ -163,12 +163,39 @@ def test_retarget_event_and_wrong_trigger(monkeypatch, tmp_path, target):
     monkeypatch.setenv("GITHUB_EVENT_NAME", "pull_request")
     monkeypatch.setenv("GITHUB_OUTPUT", str(output))
     monkeypatch.setenv("GITHUB_REF", "refs/pull/42/merge")
+    monkeypatch.setenv("GITHUB_BASE_REF", target)
     monkeypatch.setenv("GITHUB_SHA", MERGE)
-    monkeypatch.setattr(
-        gate, "git", Mock(side_effect=[MERGE.encode(), f"{BASE} {HEAD}".encode(), b"docs/x\0"])
+    # PR #155 retained its opening base SHA after develop advanced.
+    tip = "d" * 40
+    git = Mock(
+        side_effect=[
+            tip.encode(),
+            BASE.encode(),
+            MERGE.encode(),
+            f"{tip} {HEAD}".encode(),
+            b"docs/x\0",
+        ]
     )
+    monkeypatch.setattr(gate, "git", git)
     gate.main("preflight")
     assert output.read_text() == f"sha={MERGE}\nnfr=not-applicable\n"
+    assert git.call_args_list[0].args == ("rev-parse", "--verify", f"refs/remotes/origin/{target}")
+    assert git.call_args_list[1].args == ("merge-base", BASE, tip)
+    git.assert_called_with("diff", "--no-renames", "--name-only", "-z", tip, MERGE, "--")
+
+    # The old event merge is stale even though its two parents match the payload.
+    git.side_effect = [tip.encode(), BASE.encode(), MERGE.encode(), f"{BASE} {HEAD}".encode()]
+    with pytest.raises(ValueError, match="ordered"):
+        gate.main("identity")
+    git.side_effect = [tip.encode(), HEAD.encode()]
+    with pytest.raises(ValueError, match="ancestor"):
+        gate.main("preflight")
+    git.side_effect = [BASE.encode(), MERGE.encode(), f"{BASE} {HEAD}".encode()]
+    gate.main("identity")
+    monkeypatch.setenv("GITHUB_BASE_REF", "main" if target == "develop" else "develop")
+    with pytest.raises(ValueError):
+        gate.main("identity")
+    monkeypatch.setenv("GITHUB_BASE_REF", target)
     for trigger in ("push", "workflow_dispatch"):
         monkeypatch.setenv("GITHUB_EVENT_NAME", trigger)
         with pytest.raises(ValueError):
@@ -184,6 +211,11 @@ def test_gate_wiring_and_unique_pr_triggers():
         assert set(trigger["branches"]) == {"main", "develop"}
         assert {"opened", "synchronize", "reopened", "edited"} <= set(trigger["types"])
         assert "paths" not in trigger
+    for job in (ci["jobs"]["preflight"], ci["jobs"]["required"], release["jobs"]["source"]):
+        checkout = job["steps"][0]["with"]
+        assert checkout["fetch-depth"] == "0"
+        assert checkout["ref"] == "${{ github.sha }}"
+        assert checkout["persist-credentials"] == "false"
     jobs = ci["jobs"]
     assert set(jobs["required"]["needs"]) == set(evidence())
     assert jobs["required"]["if"] == "always()"

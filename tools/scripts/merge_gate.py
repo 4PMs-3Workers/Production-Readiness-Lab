@@ -50,11 +50,24 @@ def git(*args: str) -> bytes:
     return subprocess.check_output(["git", *args])
 
 
+def target_tip(target: str, reported: str) -> str:
+    # GitHub can retain the PR's opening base SHA after the target advances.
+    # Never accept that older commit as the base for checkout or path policy.
+    tip = git("rev-parse", "--verify", f"refs/remotes/origin/{target}").decode().strip()
+    if not all(re.fullmatch("[0-9a-f]{40}", sha) for sha in (reported, tip)):
+        raise ValueError("missing or invalid base identity")
+    print(f"target={target} reported_base={reported} fetched_base={tip}")
+    if reported != tip and git("merge-base", reported, tip).decode().strip() != reported:
+        raise ValueError("reported base is not an ancestor of the target")
+    return tip
+
+
 def verify_merge(base: str, head: str, merge: str) -> str:
     if not all(re.fullmatch("[0-9a-f]{40}", sha) for sha in (base, head, merge)):
         raise ValueError("missing or invalid event identity")
     actual = git("rev-parse", "HEAD").decode().strip()
     parents = git("show", "-s", "--format=%P", "HEAD").decode().split()
+    print(f"event_merge={merge} checkout={actual} parents={parents}")
     if actual != merge or parents != [base, head]:
         raise ValueError("expected event merge checkout with ordered base and head parents")
     print(f"base={base} head={head} merge={merge} checkout={actual}")
@@ -101,10 +114,11 @@ def main(mode: str) -> None:
     if (
         env["GITHUB_EVENT_NAME"] != "pull_request"
         or pr["base"]["ref"] not in {"develop", "main"}
+        or pr["base"]["ref"] != env["GITHUB_BASE_REF"]
         or env["GITHUB_REF"] != f"refs/pull/{event['number']}/merge"
     ):
         raise ValueError("expected a protected-target PR merge event")
-    base = pr["base"]["sha"]
+    base = target_tip(pr["base"]["ref"], pr["base"]["sha"])
     merge = verify_merge(base, pr["head"]["sha"], env["GITHUB_SHA"])
     if mode == "identity":
         return

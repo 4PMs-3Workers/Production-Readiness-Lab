@@ -58,7 +58,7 @@ reusable job or path-filtered check should be selected in their place.
 
 All rows below use that App. P = pull_request to develop or main on opened,
 synchronize, reopened, edited (including retarget), or ready_for_review.
-H and B are the event head and base commit IDs. M is the event GitHub SHA
+H is the event head. B is the target commit in the test merge. M is the event GitHub SHA
 at `refs/pull/<number>/merge`. P rows require H/B and actual checkout M,
 including called workflows. Verdict-only jobs use their dependencies' proof.
 F = push on feature/**, fixbug/** or hotfix/**. D = release dispatch.
@@ -80,7 +80,17 @@ The table lists job IDs within files under `.github/workflows/`.
 | release.yml | source and OCI candidate, verified verdict | D with separate summary name | H / B / M for both stages |
 
 Preflight and release source compare actual HEAD and ordered parents [B, H]
-before accepting M. Each suite reports actual HEAD after successful execution.
+before accepting M. Full checkout history supplies the remote-tracking ref for
+the event target. Its tip must equal the first parent of M during preflight,
+release source verification and final CI evaluation. The payload base SHA can
+lag after another PR lands. For example, #155 still reported `1e7b5cf` while
+merge `823a8b2` had parents `9cb5c60` (develop tip) and `81a7687` (PR head).
+Log both base IDs. Accept a lagging value only with Git ancestry proof and
+always diff from the verified first parent. Reject missing history, divergent
+bases, wrong targets and stale test merges. Strict branch protection remains
+necessary if the base moves after these checks.
+
+Each suite reports actual HEAD after successful execution.
 The aggregate requires exact success and matching outputs even for inner jobs
 and both matrix legs. It runs with `always()` and repeats the diff. Missing
 outputs or errors block success. The release verdict runs with `always()`
