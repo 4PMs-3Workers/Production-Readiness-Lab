@@ -177,8 +177,9 @@ def test_retarget_event_and_wrong_trigger(monkeypatch, tmp_path, target):
 
 def test_gate_wiring_and_unique_pr_triggers():
     ci = workflow("merge-ci.yml")
+    release = workflow("release.yml")
     assert set(ci["on"]) == {"pull_request"}
-    for config in (ci,):
+    for config in (ci, release):
         trigger = config["on"]["pull_request"]
         assert set(trigger["branches"]) == {"main", "develop"}
         assert {"opened", "synchronize", "reopened", "edited"} <= set(trigger["types"])
@@ -203,3 +204,8 @@ def test_gate_wiring_and_unique_pr_triggers():
         for job in suite["jobs"].values():
             assert job["steps"][0]["with"]["ref"] == "${{ inputs.source_sha || github.sha }}"
             assert job["steps"][-1]["id"] == "proof"
+    verified = release["jobs"]["verified"]
+    assert verified["needs"] == ["source", "candidate"]
+    assert verified["if"] == "always() && github.event_name == 'pull_request'"
+    assert "&& 'Immutable candidate verified' || 'Dispatch candidate summary'" in verified["name"]
+    assert release["jobs"]["publish"]["environment"] == "release-publish"
