@@ -1,0 +1,75 @@
+{
+  "status": "passed",
+  "globalErrors": 0,
+  "expected": [
+    {
+      "caseId": "routing.spec.ts:67:5:efefdf26e842faea3021168d60102eb35e8b12372286c46d11aec65b03aca1bb",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "routing.spec.ts:185:7:b73a6e22fdc46283a5217e3d4cc627c8399c123ca458e1be916fa84eedebdda3",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "routing.spec.ts:185:7:64b565f904974c4210ef324688949f67d09cc2a6eec1a9c7fe38b37bf327f8d4",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "routing.spec.ts:67:5:97abfbb8c9bacb6eafaff47f81f5e9464fe54d0d9b43e2be1513d1adac4c77ce",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "routing.spec.ts:185:7:3ab87e12c7a9c4f175fd9d12147d611f0d556cafefd62ac80859a9abf80becd6",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "routing.spec.ts:185:7:1d501900e6dc756be83e4d22a2e22292c120eb0938d4423f1665f30cca880d2e",
+      "project": "api-mobile"
+    }
+  ],
+  "complete": true,
+  "attempts": [
+    {
+      "index": 1,
+      "caseId": "routing.spec.ts:67:5:efefdf26e842faea3021168d60102eb35e8b12372286c46d11aec65b03aca1bb",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 2,
+      "caseId": "routing.spec.ts:185:7:b73a6e22fdc46283a5217e3d4cc627c8399c123ca458e1be916fa84eedebdda3",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 3,
+      "caseId": "routing.spec.ts:185:7:64b565f904974c4210ef324688949f67d09cc2a6eec1a9c7fe38b37bf327f8d4",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 4,
+      "caseId": "routing.spec.ts:67:5:97abfbb8c9bacb6eafaff47f81f5e9464fe54d0d9b43e2be1513d1adac4c77ce",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 5,
+      "caseId": "routing.spec.ts:185:7:3ab87e12c7a9c4f175fd9d12147d611f0d556cafefd62ac80859a9abf80becd6",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 6,
+      "caseId": "routing.spec.ts:185:7:1d501900e6dc756be83e4d22a2e22292c120eb0938d4423f1665f30cca880d2e",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    }
+  ]
+}

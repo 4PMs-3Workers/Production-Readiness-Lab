@@ -9,7 +9,7 @@ explains each expected result and separates live operations from seeded history.
 insert-once initializer. Run the [base seed](demo-seed.md) first. The base command
 still inserts only accounts, catalog, associations and weekly service configuration;
 it neither initializes scenarios nor resets data. Core scenarios use the delivered
-schema `20261211_1200_faculty_routing`, with a pre-routing core manifest and no intake
+schema `20261212_1200_support`, with a pre-routing core manifest and no intake
 features. Implementation started from `develop 4027eef0b91be3796908be7b81d71881f49d5272`,
 after #112/PR #128 and the status filter PR #129 were merged.
 
@@ -214,3 +214,7 @@ the local run; current GitHub checks must be read on the final PR head.
 ## Optional normalized routing
 
 BIZ-03 is registered separately as `routing-v1` on fresh opt-in targets. See [demo-routing.md](demo-routing.md). Core seed/reset and historical consultations remain independently runnable; new booking/proposal decisions use the current approved routing policy and need an explicit Admin assignment or that optional fixture.
+
+## Optional intake walkthrough
+
+Use [the BIZ-04 runbook](support-intake-runbook.md) for a fresh owned lab with `--with-intake`. This registers routing and two fictional requests in different faculties. Keep core-only labs independent.

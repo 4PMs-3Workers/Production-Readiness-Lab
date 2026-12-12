@@ -1,0 +1,75 @@
+{
+  "status": "passed",
+  "globalErrors": 0,
+  "expected": [
+    {
+      "caseId": "notification-inbox.spec.ts:222:5:e80df0f471ed373ff875a961e4b3fb8b948a7748c29c4ba2b44257df8ee4056f",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "support-intake.spec.ts:13:5:9ab0d6136bde55d5fa7eedc01c87dff76ca65b8fcc0aadcfb021215cd83533f2",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "support-intake.spec.ts:115:5:bd436e63067c4e6b88b53c36310cdeb4c76c55ea93b6c5df51ba2468e5ddf8c2",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:222:5:c1cfa5886fa4eec5a266e24e0e1ee51719821f3e4121abed0b88b6978d381770",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "support-intake.spec.ts:13:5:af7ac8d40dac93ec43d8b3622c3989f04e65b7228bad075a19222bd24289abdd",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "support-intake.spec.ts:115:5:207ce89d2719f4a5d7f2ea7f6a816b2456b0c83aca8464450189a881d180f466",
+      "project": "api-mobile"
+    }
+  ],
+  "complete": true,
+  "attempts": [
+    {
+      "index": 1,
+      "caseId": "notification-inbox.spec.ts:222:5:e80df0f471ed373ff875a961e4b3fb8b948a7748c29c4ba2b44257df8ee4056f",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 2,
+      "caseId": "support-intake.spec.ts:13:5:9ab0d6136bde55d5fa7eedc01c87dff76ca65b8fcc0aadcfb021215cd83533f2",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 3,
+      "caseId": "support-intake.spec.ts:115:5:bd436e63067c4e6b88b53c36310cdeb4c76c55ea93b6c5df51ba2468e5ddf8c2",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 4,
+      "caseId": "notification-inbox.spec.ts:222:5:c1cfa5886fa4eec5a266e24e0e1ee51719821f3e4121abed0b88b6978d381770",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 5,
+      "caseId": "support-intake.spec.ts:13:5:af7ac8d40dac93ec43d8b3622c3989f04e65b7228bad075a19222bd24289abdd",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 6,
+      "caseId": "support-intake.spec.ts:115:5:207ce89d2719f4a5d7f2ea7f6a816b2456b0c83aca8464450189a881d180f466",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    }
+  ]
+}

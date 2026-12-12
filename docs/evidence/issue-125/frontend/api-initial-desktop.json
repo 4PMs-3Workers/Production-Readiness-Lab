@@ -1,0 +1,1456 @@
+{
+  "status": "failed",
+  "globalErrors": 0,
+  "expected": [
+    {
+      "caseId": "admin-booking-configuration.spec.ts:22:5:a911cf61431cb210e1a903d17333d2d980f0108f55a2665f6e93836db6be7b60",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-booking-configuration.spec.ts:95:5:d3a10edddaa999b0df363e61b86c264d54502d26dfff02ce58134b26dfde17a3",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-booking-configuration.spec.ts:160:5:7e01b84a13ed07919486b6a6f1e5dd854ec2a105ba2e3e4e73de6968e1198e18",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-booking-configuration.spec.ts:201:5:631b5d5c6b8f9f59a08940577db9544a61ca2469ebc2daebde810dfb6056531c",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-booking-configuration.spec.ts:251:5:8408e8c4bbbc98aca298f964d7ff48f7962473e2402199dbe05c9869e66c832b",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-booking-configuration.spec.ts:285:5:0f767b5362929bd300b744e4efd7d7ace337a6aa6a324e14a88115881bfb2642",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-booking-configuration.spec.ts:322:5:85b670505cd20804ada54a9434d0963580d07f3b63bf7d41c9a3810c67fc7cad",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-booking-configuration.spec.ts:345:5:a2f6b470a54cc5447341b0b685b57c36019067357e93d4d2fd41f6712186cc22",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-booking-configuration.spec.ts:393:5:fb4a0ee2913c8c4f479c3ece113bd275cb01d6898b8089b0e976e5b0ef4d5bee",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-booking-configuration.spec.ts:429:5:735c001e77ed23a8c8abf896e16874b2505a3f598e0ded7cdf58986ba1fbc6ca",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-catalog.spec.ts:23:5:1b941bb0fb9009f6ed251e6603ba047f11195b8cf7583a787a96ab38323a7ffb",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-catalog.spec.ts:49:5:e77b00b17452f168e8950e01b1d91a1771318bf9e49e88aceda460486b31424e",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-catalog.spec.ts:81:5:4ad2f62ef991775fa8af5731b2e0e502690c80932bf57f0e4050936677b2e49f",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-catalog.spec.ts:114:5:94dac0b73568be372e1194b25d8791d0ea176f1943ef45a84edec18a44a6f8d9",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-catalog.spec.ts:140:7:4c0ed7c79a8f5074391abcb376d7bf7a46b1a15163b581d19d8d4d262c556576",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-catalog.spec.ts:140:7:ded6a6f5d1b7a386adf53d0402ad5a0b6278ebd6a0206dd71d26c3611a0e36d1",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-catalog.spec.ts:173:5:1659ccc2dda482a94a8c2addaa503dc800f23a526192b8b207794c19cd2b37eb",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-catalog.spec.ts:204:7:afea6d16fd141ab5655714d102cfc91b75d4d65df8988bcc6829dac83861325a",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-catalog.spec.ts:204:7:985486bf3511ff9985517a76ca269118b84fb02ed77f7a58d5e48f2e2adc09cc",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-catalog.spec.ts:220:5:1d4095d89f785a3f983a2d793f924707bb0db4a10602a439854fdc587462b54f",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-catalog.spec.ts:233:5:ba93650aba65436dbca6abcced8101e0523ff8d3e48e9a88cfc94f8db3ca3a75",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:85:5:a4d1d4bd624a5772a684d0d48649820e260b661c422735b8df1595f1a9c8f308",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:131:5:e6038a1d1e0c2a455e4f1c21da7ea65226f34fcf23b0a5ed96b1541c701633d9",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:159:5:40da04891c77118ae19a6323292bca3bbec54d2a1068d3b30cb89d7897971650",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:188:5:1d2455a8e2ae0c62b6c62d9e9b2df49fa696aec12e0ae451352fe76da7ec55fc",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:216:5:a16716fa868fa48e0d07fdd29fc23b7a60e79fbd58d845d340fa6f6d4162b27b",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:229:5:d2ac194b735c7be5269bc52f56ab44a94bbabd5322758a9998056c6315320282",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:274:5:eebd0b564252496cf0a00a7bffff6fc9c3fa11d37663dbf8d2a6cedecc995783",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:318:7:fade5aeb372fb30335251a22d493fbee00b1a6afea28eb3f52e2787f9405a822",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:318:7:bda2554c77ed9182aa9927c82c486a83f13ab78bd6060eb3fddcf8b862340687",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:318:7:55f1f20a40bd3c2179e06ac5868cd823fc25cfd6a97a7485c2d3e896d931d769",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:318:7:1873e290884f790e5b8b9e036b11097e34aa8f3740c7664435e79e3ed69d9083",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:318:7:bc9841f77013f9e20e6847389230a28e056ccb318af5c815703fe8b723a84fe0",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:368:5:939670eb7fa074bd103f4577ab55a6ec8393213413de966a309572d4daa5757c",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:397:5:388790b57e88add242d33a8d41fbf0600a7193b26e9a010adb8ef3965a77bc91",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:425:5:5a350c96541534434000e4863b7f96b99076237fabc152f4ff9217a5bb26f78f",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:434:7:a0e8c3f3fbdb1c31fe720ed9e3e21f24e241c68f1ea9194811543669bd5d535c",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:434:7:60bc8eb245d5c0d4689d44812c869ad31f967bebaed1d90808a486b27a59e633",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:434:7:4f5247941dc0ee58750668107c00c28d922dc726245dc77b2c839f9a54bdac1e",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:473:5:60f75234a185b141819f4595bf2139a33cf64951327ce6a4f79b4fd9be79d7ba",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:512:5:389c93d66bbb60330b71a6a69fd7a8bf0930391bc8dbfca4507f039d27c7d1d0",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:534:5:2aa30c484741f38589d21f87ea0fcd0b89388b4a199fa86dc3a070244eba695f",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "appointment-time-precision.spec.ts:25:7:c083363cd5b2111bcd0a5f49e6f513a88d67ae86aa1e9800e7add3724497cd8e",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "appointment-time-precision.spec.ts:25:7:66d23af9cd1347e44c7d898c33099e2752488f0f43fc1e84edc6ec823658dd22",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "change-proposals.spec.ts:149:5:7067e4ffd888b04cb82b063e876a05ea9ed4201808fcb35a5efbb5eb96f10560",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "change-proposals.spec.ts:240:5:8b63abdc7292c8caa1e91c3b083ba0ce3e68d5c58dac691f064dd56a98620213",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "change-proposals.spec.ts:298:5:f4f654eed1614af794553ccc39eea274cf57c0157e8e5187b208ffd7de3ed094",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "change-proposals.spec.ts:349:5:13aa1e9d6faa835511934746661268f7f8cc26dee446782742dad87ecefa5cc0",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "change-proposals.spec.ts:381:5:cd65b8434571785425ee7bdaf8849d4a368e622ee5f5f5d2d6f5931693d1a158",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "change-proposals.spec.ts:413:5:307238aaf8dd0a7d42131187b9272ef657f4ba099894c27b5f13c3a6c7a365cb",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "change-proposals.spec.ts:460:5:d2dbac97dee7236b9174613f0fa6fa00630a81355eebe97dde9531a4657cd546",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:b1fc41005aa1473debe7179244c2c9a992b5b3786fc9832d987087cdc7613201",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:38ca23c4d0d774b5c47c119a2b1e450ebb9ad6a64352da108dbdfb6e102bfdf5",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:60468c1e440dbdae12cf197db73b1ad16a11ab0bc746c1c60d42b7d340886842",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:105:7:69f4fa806e646262868772ff378ae47e0f467da8adf34bf29e0c2da9665e8347",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:ae231a4c51ecb3dccff97a4415e8b4b4144e615800385f64481468d6c997dc50",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:a33478973881852624bc49e8f6dc190afc6b0cc47b12dc63d4d6d40a250821be",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:5187a5f849a63d2e88dbdff0335b18521db185706cf548130595d3ae310b2469",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:105:7:e4f4a10d5ebb8eb812c46028175c0060a1c2c68a73b3287bb5bbe4693db20a10",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:5ef52844d2f2e3b33187871688d11a3aba9e65e7afc7aee76f043701d6a77fc3",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:bc944f0188653dcdb47b6f15dec9b79acd83100ea39597ce056d9d15a0a15319",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:270d596fe1ddde2c923b9ca14a4cd0bdd739d3ad18233aa67ac55403efe476bf",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:105:7:8dc7e3d55763378fff807515e3e1b20bfca23eaf23ea5a2886d3ed9ff6674eb0",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:123:5:aafa9cb9fb046933c1369ddcac17f21872d0327155c50dd2bee5af7233864017",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:154:5:85a2ce9fe76d4faf28c6e6b5175491cdf94a2a480bbe5bd9fd6c22f5caf3f2bd",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-identity.spec.ts:8:7:f164eaae2f17f6886e80b78673dabbd89490326df8ba774c4301ec8d28c3814f",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-identity.spec.ts:8:7:9482f0541f4b6227d161886a812e5465ffee1b2548e5076ac9194e3f48597813",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-identity.spec.ts:65:5:5eca42be265915c72fb5aad973b5e08632a8b44b41403c7f0296a3684c8b2451",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-identity.spec.ts:83:5:c7e9695ed98a6073715e83f7296c11d94f75ddff4a88e76f4bdc1b1716b4839a",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:59:5:5a33b7d90a26c0377ca701985dc175870105dc1c1168611f6a39973e18b4174f",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:123:7:4d0f4af6cad3fed9768d0c1fc1372f2f6d67878fd055aa52b8b0b9ae2f505eb2",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:123:7:970cd83189049fcb1f70b4611f8bebe928bc307a6001d6ebf76a3f29043d9801",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:195:5:3f03ca7c8b5646a7e773aa537f36d9c107afef09e6557dc5bf4819029c3c7087",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:288:5:9fe5e4fce1a3b30b5239d36e6dd17ac69c94bfa62f853cb2c44538599498d5f7",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:322:5:cc8600ead4df4a3755d466d25812868f9a4fc574f728ccecb8606a0fd1d133b1",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:339:7:8dd6307573ea428284e8d28526f61ab223c0ebf0bab09001c367213067010ff2",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:339:7:aa78718358ba43b56966c909ac95c0f37e96754f3957de3d07641753f4ace09e",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal-navigation.spec.ts:7:5:fdd167a0c997585e8443b956cf32c81dcba02cdb983acec766bf2c08cd58ab3b",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal-navigation.spec.ts:38:5:b20482884b1dfe0fdafb7ffa13722c8d6e003175bca0eff498490fe8a64a721f",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal-navigation.spec.ts:70:5:80e66bdabdeea8adcfb86c62c3de1092970492686e8019ff01f4842a3f80bfe7",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal-navigation.spec.ts:111:5:184c83adc10168a2fa792d27fc069bce8d9d61d14b7226d2647b86ee5fa44fe0",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal-navigation.spec.ts:145:5:49e9292b5b5db3e2247231624238c7a0e4194bfdf2165117440d0a693eab040c",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal-navigation.spec.ts:203:7:dd4e75e58a99390d12aeee75bb6f17d045ca7d33a0e7b6727e1a9d4db85ac721",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal-navigation.spec.ts:230:7:eb0245f0944ad64997b411af28e9f4d1e6284091dd0f8408c70f3f4f09257dd5",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal-navigation.spec.ts:203:7:4498765ee91d768fafc8080712c48738871e6f3f2a09deb9851f65ed370ef3b7",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal-navigation.spec.ts:230:7:1940355ab8765d47cc4e4815ee2dac2373f372fef43b62ad460522edbe3c90dc",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal-navigation.spec.ts:203:7:4ba30054cc06580e309e85617be2bd08fc8d36a25256409511ec96e2ec55a867",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal-navigation.spec.ts:230:7:e21c01f185c1efef71089fd4893414127dcfbf849095e94025adfa5b8c9e5413",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal-navigation.spec.ts:324:5:46ed01e4aa73c4214e4ec8c45cc04d73967627ccb1102a3cbd5855d9ab357ab2",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:76:5:3cfe866c027390b9b4236d44322fbe199adc208d9e999f9d8d584b284d88b466",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:113:7:5726caf679861404db568f8637245d5a022ced4b6596d0731b26d0c1e64cc094",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:113:7:3088632870fe99a4a10205325eb5552a62f7dc8e5aa089eed44c39aeb899dd29",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:178:5:06e7c9e4b75952c3d03d317a26069d7f9ea5e04ce302951ebd1e8e5dc397668f",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:219:5:c79051e92e7593249162a3e9574b23c56cf6478730eef32b6592c067746d8ba3",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:304:5:6b5bf618e59709aff3e51edaaa99559afa124443f61ef50ee1203d5d4bf991be",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:359:7:bf1ca803c2f076bead46337e22cbea67a9a02c679d6c5c9bcbdb3d006366c2f3",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:359:7:055a55552be38f8240afbc173fc569782ee0d9c331ea33ac4323aa5401c1e452",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:454:7:fb3e4963f2ba4c57381d9e7dc2c20598c3562111c50eb3aef633a435140b3717",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:454:7:05d057d170c4714bd83cbb343b53d781783a774e1d90c5dee87fe5c67a23939c",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:502:5:fde2072daddccd30b543769358859b2f954959554116a5193c7e070cc384d00a",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:542:5:b60f9c8617ec914b084e9315880739a003d341d3ed36368988ee7e87435d4be5",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:591:5:478631f955579e3185655caae123f09d741370019d3f274adf635eeadc1f63af",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:614:5:2d958fc878063360046dfb7805815313f2e4b890225daa418399da7c66c5ffa6",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:642:5:ac4661b7c7a2c01348b6954f7a3fced638ad846c578d07c4efb01baf47f6e8dc",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:661:7:53449215c35482ce3173ebfdb7040f5403673643058049487398ab0bb572a119",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:670:5:d81de56815edc46fb58279a047416fbb96faf855860ff94796e693766dd98c78",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:714:5:71e9fbeea1c4ba5d14c62a4c89b0cb933b418a6f433fb8a10ce9fd95a09c3977",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:741:7:25bd281ca569eda256b4b6d58541b0f9769a65d10963cb9c873b67ee0501bd9c",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:794:7:fa4bc879941bf35bfe790e1ab080e667986467b2ce81b1ff5754926652dca6ad",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:794:7:e89b1841d09c02e503f01b375bdf9acd94aeac384e76c9321fa6d111d11a11d2",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:794:7:cb1cdee64920d939101509f0cbcf47923305245289d604c8565b96a1da3a9f2b",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:794:7:43ddb9cb0e843659ce6682c17a8a7b14ce83767e70a155885f028b32246b5b2b",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "readability.spec.ts:16:5:52b9b7c2943b4a160cf3d73c96a28a58a27a2ff4350ff3128d465b246b10fd7c",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "readability.spec.ts:61:5:a96fc50fa2f027d2520a83fc46965d4994b182800a31af72b85580b9fca6864e",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "routing.spec.ts:67:5:efefdf26e842faea3021168d60102eb35e8b12372286c46d11aec65b03aca1bb",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "routing.spec.ts:185:7:b73a6e22fdc46283a5217e3d4cc627c8399c123ca458e1be916fa84eedebdda3",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "routing.spec.ts:185:7:64b565f904974c4210ef324688949f67d09cc2a6eec1a9c7fe38b37bf327f8d4",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "staff-detail-layout.spec.ts:15:5:b6f2b906bf502294d9fa60b883d77fc5887b14397b8ce1f3a1f011fdcf7b9e33",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "staff-portal.spec.ts:49:5:73f35e16710d604e9de555e2bc3a01dd8b2e39c062d819fefc11d84eb3f5f987",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "staff-portal.spec.ts:87:5:09a9ddc3fc5c8b62b3209b126bb713e1addf2a369a86a972ca50517f7e13d161",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "staff-portal.spec.ts:116:5:536e1e1728ae7e3cd2ca36cf7088e6d4e5facfa68c62522a1b7851a801ad6d74",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "staff-portal.spec.ts:136:5:c563e7472663b872088aa1a61bb1ce92b3654c96b52a7dc716bf66b4815fe9d5",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "staff-portal.spec.ts:260:5:ecb76673f6c36a67a5d327a151fda7aefa5ed71fcc8b7c60a36eba520780bdbd",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "staff-portal.spec.ts:291:5:58cd9c312a3d95b52e6f97331b7838008a8e4a4841c682cc562eb90ca76831af",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "staff-profile.spec.ts:25:5:0ea24c740665004f2859e9b150fc630eb8390c5a80a8ebda55d4353f2b57557d",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "staff-profile.spec.ts:113:5:e084357349bb2d23e729c7adcab5b1f7b5c30e1b80f4c8f9320ac8cf867ff76d",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "staff-profile.spec.ts:131:5:3830e4d44a77f1046eed07c8e56a553d91d75f382008dbda1dee5b6fc1490d72",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "staff-profile.spec.ts:149:7:8d29179112a90bad14c335191f4e7be3073a5dda3ac2b182a3585e42009a516a",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "staff-profile.spec.ts:149:7:c860be0494c3affbdee79a614e03d1df45d639ba5c94296cc4aaeff95b583853",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "staff-profile.spec.ts:161:7:7bd64dbf751a8414651c28db956763e5cd74ad80d675545a62ef3982197c224b",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "staff-profile.spec.ts:161:7:875109b13e38e99cf9423ad0bdfc0a52ff9d9f2b169b79f2a4b2a16e6450f14f",
+      "project": "api-desktop"
+    }
+  ],
+  "complete": false,
+  "attempts": [
+    {
+      "index": 1,
+      "caseId": "admin-booking-configuration.spec.ts:22:5:a911cf61431cb210e1a903d17333d2d980f0108f55a2665f6e93836db6be7b60",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 2,
+      "caseId": "admin-booking-configuration.spec.ts:95:5:d3a10edddaa999b0df363e61b86c264d54502d26dfff02ce58134b26dfde17a3",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 3,
+      "caseId": "admin-booking-configuration.spec.ts:160:5:7e01b84a13ed07919486b6a6f1e5dd854ec2a105ba2e3e4e73de6968e1198e18",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 4,
+      "caseId": "admin-booking-configuration.spec.ts:201:5:631b5d5c6b8f9f59a08940577db9544a61ca2469ebc2daebde810dfb6056531c",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 5,
+      "caseId": "admin-booking-configuration.spec.ts:251:5:8408e8c4bbbc98aca298f964d7ff48f7962473e2402199dbe05c9869e66c832b",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 6,
+      "caseId": "admin-booking-configuration.spec.ts:285:5:0f767b5362929bd300b744e4efd7d7ace337a6aa6a324e14a88115881bfb2642",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 7,
+      "caseId": "admin-booking-configuration.spec.ts:322:5:85b670505cd20804ada54a9434d0963580d07f3b63bf7d41c9a3810c67fc7cad",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 8,
+      "caseId": "admin-booking-configuration.spec.ts:345:5:a2f6b470a54cc5447341b0b685b57c36019067357e93d4d2fd41f6712186cc22",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 9,
+      "caseId": "admin-booking-configuration.spec.ts:393:5:fb4a0ee2913c8c4f479c3ece113bd275cb01d6898b8089b0e976e5b0ef4d5bee",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 10,
+      "caseId": "admin-booking-configuration.spec.ts:429:5:735c001e77ed23a8c8abf896e16874b2505a3f598e0ded7cdf58986ba1fbc6ca",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 11,
+      "caseId": "admin-catalog.spec.ts:23:5:1b941bb0fb9009f6ed251e6603ba047f11195b8cf7583a787a96ab38323a7ffb",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 12,
+      "caseId": "admin-catalog.spec.ts:49:5:e77b00b17452f168e8950e01b1d91a1771318bf9e49e88aceda460486b31424e",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 13,
+      "caseId": "admin-catalog.spec.ts:81:5:4ad2f62ef991775fa8af5731b2e0e502690c80932bf57f0e4050936677b2e49f",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 14,
+      "caseId": "admin-catalog.spec.ts:114:5:94dac0b73568be372e1194b25d8791d0ea176f1943ef45a84edec18a44a6f8d9",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 15,
+      "caseId": "admin-catalog.spec.ts:140:7:4c0ed7c79a8f5074391abcb376d7bf7a46b1a15163b581d19d8d4d262c556576",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 16,
+      "caseId": "admin-catalog.spec.ts:140:7:ded6a6f5d1b7a386adf53d0402ad5a0b6278ebd6a0206dd71d26c3611a0e36d1",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 17,
+      "caseId": "admin-catalog.spec.ts:173:5:1659ccc2dda482a94a8c2addaa503dc800f23a526192b8b207794c19cd2b37eb",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 18,
+      "caseId": "admin-catalog.spec.ts:204:7:afea6d16fd141ab5655714d102cfc91b75d4d65df8988bcc6829dac83861325a",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 19,
+      "caseId": "admin-catalog.spec.ts:204:7:985486bf3511ff9985517a76ca269118b84fb02ed77f7a58d5e48f2e2adc09cc",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 20,
+      "caseId": "admin-catalog.spec.ts:220:5:1d4095d89f785a3f983a2d793f924707bb0db4a10602a439854fdc587462b54f",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 21,
+      "caseId": "admin-catalog.spec.ts:233:5:ba93650aba65436dbca6abcced8101e0523ff8d3e48e9a88cfc94f8db3ca3a75",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 22,
+      "caseId": "admin-portal.spec.ts:85:5:a4d1d4bd624a5772a684d0d48649820e260b661c422735b8df1595f1a9c8f308",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 23,
+      "caseId": "admin-portal.spec.ts:131:5:e6038a1d1e0c2a455e4f1c21da7ea65226f34fcf23b0a5ed96b1541c701633d9",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 24,
+      "caseId": "admin-portal.spec.ts:159:5:40da04891c77118ae19a6323292bca3bbec54d2a1068d3b30cb89d7897971650",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 25,
+      "caseId": "admin-portal.spec.ts:188:5:1d2455a8e2ae0c62b6c62d9e9b2df49fa696aec12e0ae451352fe76da7ec55fc",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 26,
+      "caseId": "admin-portal.spec.ts:216:5:a16716fa868fa48e0d07fdd29fc23b7a60e79fbd58d845d340fa6f6d4162b27b",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 27,
+      "caseId": "admin-portal.spec.ts:229:5:d2ac194b735c7be5269bc52f56ab44a94bbabd5322758a9998056c6315320282",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 28,
+      "caseId": "admin-portal.spec.ts:274:5:eebd0b564252496cf0a00a7bffff6fc9c3fa11d37663dbf8d2a6cedecc995783",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 29,
+      "caseId": "admin-portal.spec.ts:318:7:fade5aeb372fb30335251a22d493fbee00b1a6afea28eb3f52e2787f9405a822",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 30,
+      "caseId": "admin-portal.spec.ts:318:7:bda2554c77ed9182aa9927c82c486a83f13ab78bd6060eb3fddcf8b862340687",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 31,
+      "caseId": "admin-portal.spec.ts:318:7:55f1f20a40bd3c2179e06ac5868cd823fc25cfd6a97a7485c2d3e896d931d769",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 32,
+      "caseId": "admin-portal.spec.ts:318:7:1873e290884f790e5b8b9e036b11097e34aa8f3740c7664435e79e3ed69d9083",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 33,
+      "caseId": "admin-portal.spec.ts:318:7:bc9841f77013f9e20e6847389230a28e056ccb318af5c815703fe8b723a84fe0",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 34,
+      "caseId": "admin-portal.spec.ts:368:5:939670eb7fa074bd103f4577ab55a6ec8393213413de966a309572d4daa5757c",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 35,
+      "caseId": "admin-portal.spec.ts:397:5:388790b57e88add242d33a8d41fbf0600a7193b26e9a010adb8ef3965a77bc91",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 36,
+      "caseId": "admin-portal.spec.ts:425:5:5a350c96541534434000e4863b7f96b99076237fabc152f4ff9217a5bb26f78f",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 37,
+      "caseId": "admin-portal.spec.ts:434:7:a0e8c3f3fbdb1c31fe720ed9e3e21f24e241c68f1ea9194811543669bd5d535c",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 38,
+      "caseId": "admin-portal.spec.ts:434:7:60bc8eb245d5c0d4689d44812c869ad31f967bebaed1d90808a486b27a59e633",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 39,
+      "caseId": "admin-portal.spec.ts:434:7:4f5247941dc0ee58750668107c00c28d922dc726245dc77b2c839f9a54bdac1e",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 40,
+      "caseId": "admin-portal.spec.ts:473:5:60f75234a185b141819f4595bf2139a33cf64951327ce6a4f79b4fd9be79d7ba",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 41,
+      "caseId": "admin-portal.spec.ts:512:5:389c93d66bbb60330b71a6a69fd7a8bf0930391bc8dbfca4507f039d27c7d1d0",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 42,
+      "caseId": "admin-portal.spec.ts:534:5:2aa30c484741f38589d21f87ea0fcd0b89388b4a199fa86dc3a070244eba695f",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 43,
+      "caseId": "appointment-time-precision.spec.ts:25:7:c083363cd5b2111bcd0a5f49e6f513a88d67ae86aa1e9800e7add3724497cd8e",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 44,
+      "caseId": "appointment-time-precision.spec.ts:25:7:66d23af9cd1347e44c7d898c33099e2752488f0f43fc1e84edc6ec823658dd22",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 45,
+      "caseId": "change-proposals.spec.ts:149:5:7067e4ffd888b04cb82b063e876a05ea9ed4201808fcb35a5efbb5eb96f10560",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 46,
+      "caseId": "change-proposals.spec.ts:240:5:8b63abdc7292c8caa1e91c3b083ba0ce3e68d5c58dac691f064dd56a98620213",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 47,
+      "caseId": "change-proposals.spec.ts:298:5:f4f654eed1614af794553ccc39eea274cf57c0157e8e5187b208ffd7de3ed094",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 48,
+      "caseId": "change-proposals.spec.ts:349:5:13aa1e9d6faa835511934746661268f7f8cc26dee446782742dad87ecefa5cc0",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 49,
+      "caseId": "change-proposals.spec.ts:381:5:cd65b8434571785425ee7bdaf8849d4a368e622ee5f5f5d2d6f5931693d1a158",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 50,
+      "caseId": "change-proposals.spec.ts:413:5:307238aaf8dd0a7d42131187b9272ef657f4ba099894c27b5f13c3a6c7a365cb",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 51,
+      "caseId": "change-proposals.spec.ts:460:5:d2dbac97dee7236b9174613f0fa6fa00630a81355eebe97dde9531a4657cd546",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 52,
+      "caseId": "logout-confirmation.spec.ts:17:9:b1fc41005aa1473debe7179244c2c9a992b5b3786fc9832d987087cdc7613201",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 53,
+      "caseId": "logout-confirmation.spec.ts:17:9:38ca23c4d0d774b5c47c119a2b1e450ebb9ad6a64352da108dbdfb6e102bfdf5",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 54,
+      "caseId": "logout-confirmation.spec.ts:17:9:60468c1e440dbdae12cf197db73b1ad16a11ab0bc746c1c60d42b7d340886842",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 55,
+      "caseId": "logout-confirmation.spec.ts:105:7:69f4fa806e646262868772ff378ae47e0f467da8adf34bf29e0c2da9665e8347",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 56,
+      "caseId": "logout-confirmation.spec.ts:17:9:ae231a4c51ecb3dccff97a4415e8b4b4144e615800385f64481468d6c997dc50",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 57,
+      "caseId": "logout-confirmation.spec.ts:17:9:a33478973881852624bc49e8f6dc190afc6b0cc47b12dc63d4d6d40a250821be",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 58,
+      "caseId": "logout-confirmation.spec.ts:17:9:5187a5f849a63d2e88dbdff0335b18521db185706cf548130595d3ae310b2469",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 59,
+      "caseId": "logout-confirmation.spec.ts:105:7:e4f4a10d5ebb8eb812c46028175c0060a1c2c68a73b3287bb5bbe4693db20a10",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 60,
+      "caseId": "logout-confirmation.spec.ts:17:9:5ef52844d2f2e3b33187871688d11a3aba9e65e7afc7aee76f043701d6a77fc3",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 61,
+      "caseId": "logout-confirmation.spec.ts:17:9:bc944f0188653dcdb47b6f15dec9b79acd83100ea39597ce056d9d15a0a15319",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 62,
+      "caseId": "logout-confirmation.spec.ts:17:9:270d596fe1ddde2c923b9ca14a4cd0bdd739d3ad18233aa67ac55403efe476bf",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 63,
+      "caseId": "logout-confirmation.spec.ts:105:7:8dc7e3d55763378fff807515e3e1b20bfca23eaf23ea5a2886d3ed9ff6674eb0",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 64,
+      "caseId": "logout-confirmation.spec.ts:123:5:aafa9cb9fb046933c1369ddcac17f21872d0327155c50dd2bee5af7233864017",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 65,
+      "caseId": "logout-confirmation.spec.ts:154:5:85a2ce9fe76d4faf28c6e6b5175491cdf94a2a480bbe5bd9fd6c22f5caf3f2bd",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 66,
+      "caseId": "logout-identity.spec.ts:8:7:f164eaae2f17f6886e80b78673dabbd89490326df8ba774c4301ec8d28c3814f",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 67,
+      "caseId": "logout-identity.spec.ts:8:7:9482f0541f4b6227d161886a812e5465ffee1b2548e5076ac9194e3f48597813",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 68,
+      "caseId": "logout-identity.spec.ts:65:5:5eca42be265915c72fb5aad973b5e08632a8b44b41403c7f0296a3684c8b2451",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 69,
+      "caseId": "logout-identity.spec.ts:83:5:c7e9695ed98a6073715e83f7296c11d94f75ddff4a88e76f4bdc1b1716b4839a",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 70,
+      "caseId": "notification-inbox.spec.ts:59:5:5a33b7d90a26c0377ca701985dc175870105dc1c1168611f6a39973e18b4174f",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 71,
+      "caseId": "notification-inbox.spec.ts:123:7:4d0f4af6cad3fed9768d0c1fc1372f2f6d67878fd055aa52b8b0b9ae2f505eb2",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 72,
+      "caseId": "notification-inbox.spec.ts:123:7:970cd83189049fcb1f70b4611f8bebe928bc307a6001d6ebf76a3f29043d9801",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 73,
+      "caseId": "notification-inbox.spec.ts:195:5:3f03ca7c8b5646a7e773aa537f36d9c107afef09e6557dc5bf4819029c3c7087",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 74,
+      "caseId": "notification-inbox.spec.ts:288:5:9fe5e4fce1a3b30b5239d36e6dd17ac69c94bfa62f853cb2c44538599498d5f7",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 75,
+      "caseId": "notification-inbox.spec.ts:322:5:cc8600ead4df4a3755d466d25812868f9a4fc574f728ccecb8606a0fd1d133b1",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 76,
+      "caseId": "notification-inbox.spec.ts:339:7:8dd6307573ea428284e8d28526f61ab223c0ebf0bab09001c367213067010ff2",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 77,
+      "caseId": "notification-inbox.spec.ts:339:7:aa78718358ba43b56966c909ac95c0f37e96754f3957de3d07641753f4ace09e",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 78,
+      "caseId": "portal-navigation.spec.ts:7:5:fdd167a0c997585e8443b956cf32c81dcba02cdb983acec766bf2c08cd58ab3b",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 79,
+      "caseId": "portal-navigation.spec.ts:38:5:b20482884b1dfe0fdafb7ffa13722c8d6e003175bca0eff498490fe8a64a721f",
+      "project": "api-desktop",
+      "status": "failed",
+      "retry": 0,
+      "failureLines": [61]
+    },
+    {
+      "index": 80,
+      "caseId": "portal-navigation.spec.ts:70:5:80e66bdabdeea8adcfb86c62c3de1092970492686e8019ff01f4842a3f80bfe7",
+      "project": "api-desktop",
+      "status": "failed",
+      "retry": 0,
+      "failureLines": [91]
+    },
+    {
+      "index": 81,
+      "caseId": "portal-navigation.spec.ts:111:5:184c83adc10168a2fa792d27fc069bce8d9d61d14b7226d2647b86ee5fa44fe0",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 82,
+      "caseId": "portal-navigation.spec.ts:145:5:49e9292b5b5db3e2247231624238c7a0e4194bfdf2165117440d0a693eab040c",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 83,
+      "caseId": "portal-navigation.spec.ts:203:7:dd4e75e58a99390d12aeee75bb6f17d045ca7d33a0e7b6727e1a9d4db85ac721",
+      "project": "api-desktop",
+      "status": "failed",
+      "retry": 0,
+      "failureLines": [209]
+    },
+    {
+      "index": 84,
+      "caseId": "portal-navigation.spec.ts:230:7:eb0245f0944ad64997b411af28e9f4d1e6284091dd0f8408c70f3f4f09257dd5",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 85,
+      "caseId": "portal-navigation.spec.ts:203:7:4498765ee91d768fafc8080712c48738871e6f3f2a09deb9851f65ed370ef3b7",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 86,
+      "caseId": "portal-navigation.spec.ts:230:7:1940355ab8765d47cc4e4815ee2dac2373f372fef43b62ad460522edbe3c90dc",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 87,
+      "caseId": "portal-navigation.spec.ts:203:7:4ba30054cc06580e309e85617be2bd08fc8d36a25256409511ec96e2ec55a867",
+      "project": "api-desktop",
+      "status": "failed",
+      "retry": 0,
+      "failureLines": [209]
+    },
+    {
+      "index": 88,
+      "caseId": "portal-navigation.spec.ts:230:7:e21c01f185c1efef71089fd4893414127dcfbf849095e94025adfa5b8c9e5413",
+      "project": "api-desktop",
+      "status": "failed",
+      "retry": 0,
+      "failureLines": [266]
+    },
+    {
+      "index": 89,
+      "caseId": "portal-navigation.spec.ts:324:5:46ed01e4aa73c4214e4ec8c45cc04d73967627ccb1102a3cbd5855d9ab357ab2",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 90,
+      "caseId": "portal.spec.ts:76:5:3cfe866c027390b9b4236d44322fbe199adc208d9e999f9d8d584b284d88b466",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 91,
+      "caseId": "portal.spec.ts:113:7:5726caf679861404db568f8637245d5a022ced4b6596d0731b26d0c1e64cc094",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 92,
+      "caseId": "portal.spec.ts:113:7:3088632870fe99a4a10205325eb5552a62f7dc8e5aa089eed44c39aeb899dd29",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 93,
+      "caseId": "portal.spec.ts:178:5:06e7c9e4b75952c3d03d317a26069d7f9ea5e04ce302951ebd1e8e5dc397668f",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 94,
+      "caseId": "portal.spec.ts:219:5:c79051e92e7593249162a3e9574b23c56cf6478730eef32b6592c067746d8ba3",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 95,
+      "caseId": "portal.spec.ts:304:5:6b5bf618e59709aff3e51edaaa99559afa124443f61ef50ee1203d5d4bf991be",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 96,
+      "caseId": "portal.spec.ts:359:7:bf1ca803c2f076bead46337e22cbea67a9a02c679d6c5c9bcbdb3d006366c2f3",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 97,
+      "caseId": "portal.spec.ts:359:7:055a55552be38f8240afbc173fc569782ee0d9c331ea33ac4323aa5401c1e452",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 98,
+      "caseId": "portal.spec.ts:454:7:fb3e4963f2ba4c57381d9e7dc2c20598c3562111c50eb3aef633a435140b3717",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 99,
+      "caseId": "portal.spec.ts:454:7:05d057d170c4714bd83cbb343b53d781783a774e1d90c5dee87fe5c67a23939c",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 100,
+      "caseId": "portal.spec.ts:502:5:fde2072daddccd30b543769358859b2f954959554116a5193c7e070cc384d00a",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 101,
+      "caseId": "portal.spec.ts:542:5:b60f9c8617ec914b084e9315880739a003d341d3ed36368988ee7e87435d4be5",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 102,
+      "caseId": "portal.spec.ts:591:5:478631f955579e3185655caae123f09d741370019d3f274adf635eeadc1f63af",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 103,
+      "caseId": "portal.spec.ts:614:5:2d958fc878063360046dfb7805815313f2e4b890225daa418399da7c66c5ffa6",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 104,
+      "caseId": "portal.spec.ts:642:5:ac4661b7c7a2c01348b6954f7a3fced638ad846c578d07c4efb01baf47f6e8dc",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 105,
+      "caseId": "portal.spec.ts:661:7:53449215c35482ce3173ebfdb7040f5403673643058049487398ab0bb572a119",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 106,
+      "caseId": "portal.spec.ts:670:5:d81de56815edc46fb58279a047416fbb96faf855860ff94796e693766dd98c78",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 107,
+      "caseId": "portal.spec.ts:714:5:71e9fbeea1c4ba5d14c62a4c89b0cb933b418a6f433fb8a10ce9fd95a09c3977",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 108,
+      "caseId": "portal.spec.ts:741:7:25bd281ca569eda256b4b6d58541b0f9769a65d10963cb9c873b67ee0501bd9c",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 109,
+      "caseId": "portal.spec.ts:794:7:fa4bc879941bf35bfe790e1ab080e667986467b2ce81b1ff5754926652dca6ad",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 110,
+      "caseId": "portal.spec.ts:794:7:e89b1841d09c02e503f01b375bdf9acd94aeac384e76c9321fa6d111d11a11d2",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 111,
+      "caseId": "portal.spec.ts:794:7:cb1cdee64920d939101509f0cbcf47923305245289d604c8565b96a1da3a9f2b",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 112,
+      "caseId": "portal.spec.ts:794:7:43ddb9cb0e843659ce6682c17a8a7b14ce83767e70a155885f028b32246b5b2b",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 113,
+      "caseId": "readability.spec.ts:16:5:52b9b7c2943b4a160cf3d73c96a28a58a27a2ff4350ff3128d465b246b10fd7c",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 114,
+      "caseId": "readability.spec.ts:61:5:a96fc50fa2f027d2520a83fc46965d4994b182800a31af72b85580b9fca6864e",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 115,
+      "caseId": "routing.spec.ts:67:5:efefdf26e842faea3021168d60102eb35e8b12372286c46d11aec65b03aca1bb",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 116,
+      "caseId": "routing.spec.ts:185:7:b73a6e22fdc46283a5217e3d4cc627c8399c123ca458e1be916fa84eedebdda3",
+      "project": "api-desktop",
+      "status": "timedOut",
+      "retry": 0
+    },
+    {
+      "index": 117,
+      "caseId": "routing.spec.ts:185:7:64b565f904974c4210ef324688949f67d09cc2a6eec1a9c7fe38b37bf327f8d4",
+      "project": "api-desktop",
+      "status": "timedOut",
+      "retry": 0,
+      "failureLines": [33]
+    },
+    {
+      "index": 118,
+      "caseId": "staff-detail-layout.spec.ts:15:5:b6f2b906bf502294d9fa60b883d77fc5887b14397b8ce1f3a1f011fdcf7b9e33",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 119,
+      "caseId": "staff-portal.spec.ts:49:5:73f35e16710d604e9de555e2bc3a01dd8b2e39c062d819fefc11d84eb3f5f987",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 120,
+      "caseId": "staff-portal.spec.ts:87:5:09a9ddc3fc5c8b62b3209b126bb713e1addf2a369a86a972ca50517f7e13d161",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 121,
+      "caseId": "staff-portal.spec.ts:116:5:536e1e1728ae7e3cd2ca36cf7088e6d4e5facfa68c62522a1b7851a801ad6d74",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 122,
+      "caseId": "staff-portal.spec.ts:136:5:c563e7472663b872088aa1a61bb1ce92b3654c96b52a7dc716bf66b4815fe9d5",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 123,
+      "caseId": "staff-portal.spec.ts:260:5:ecb76673f6c36a67a5d327a151fda7aefa5ed71fcc8b7c60a36eba520780bdbd",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 124,
+      "caseId": "staff-portal.spec.ts:291:5:58cd9c312a3d95b52e6f97331b7838008a8e4a4841c682cc562eb90ca76831af",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 125,
+      "caseId": "staff-profile.spec.ts:25:5:0ea24c740665004f2859e9b150fc630eb8390c5a80a8ebda55d4353f2b57557d",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 126,
+      "caseId": "staff-profile.spec.ts:113:5:e084357349bb2d23e729c7adcab5b1f7b5c30e1b80f4c8f9320ac8cf867ff76d",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 127,
+      "caseId": "staff-profile.spec.ts:131:5:3830e4d44a77f1046eed07c8e56a553d91d75f382008dbda1dee5b6fc1490d72",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 128,
+      "caseId": "staff-profile.spec.ts:149:7:8d29179112a90bad14c335191f4e7be3073a5dda3ac2b182a3585e42009a516a",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 129,
+      "caseId": "staff-profile.spec.ts:149:7:c860be0494c3affbdee79a614e03d1df45d639ba5c94296cc4aaeff95b583853",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 130,
+      "caseId": "staff-profile.spec.ts:161:7:7bd64dbf751a8414651c28db956763e5cd74ad80d675545a62ef3982197c224b",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 131,
+      "caseId": "staff-profile.spec.ts:161:7:875109b13e38e99cf9423ad0bdfc0a52ff9d9f2b169b79f2a4b2a16e6450f14f",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    }
+  ]
+}

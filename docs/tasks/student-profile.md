@@ -23,7 +23,7 @@ Migration `20261017_2350_student_profile` nối tiếp `20261016_1200_audit_reqi
 thêm bốn cột nullable vào users và ràng buộc giá trị giới tính. Upgrade không thay
 thông tin tài khoản cũ; downgrade từ chối nếu đã có dữ liệu hồ sơ để tránh mất dữ liệu.
 Chạy Alembic upgrade head trước khi khởi động và đặt
-`ACCEPTED_SCHEMA_REVISIONS=20261211_1200_faculty_routing` theo `.env.example` hiện tại.
+`ACCEPTED_SCHEMA_REVISIONS=20261212_1200_support` theo `.env.example` hiện tại.
 Đây là head hợp nhất quota và vòng đời tài khoản, bao gồm migration hồ sơ.
 
 Với demo mới, manifest có đủ 30 hồ sơ hư cấu mang mã `DEMO-SV-`, được tích hợp từ
