@@ -1,0 +1,40 @@
+# Final release acceptance dossier — #150
+
+**Readiness recommendation: NO-GO. Accountable QA/business/operations sign-off is pending.**
+This is the integrated release preparation record for the requirements in
+[issue #150](https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150).
+Its assessed baseline is `develop 5a5f39d3cad3a29db640514c0405385712cf5de9`, including
+the merged #114 fix and #126 guide. It does not declare a final candidate freeze,
+published release, approved exception or production promotion.
+
+| Record                                                    | Purpose                                                                                 |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [Mandatory scope](scope.md)                               | Required deliveries, owners, scope-change rules and remaining blockers                  |
+| [Source identity](source-identity.json)                   | Exact assessed source/tree/schema, public template hashes and unverified release fields |
+| [Publication policy observation](publication-policy.json) | Dated, read-only GitHub workflow/protection/environment observations                    |
+
+The source record distinguishes PR head `f40f898`, checked-out CI source
+`26f1b703` and actual merge `5a5f39d`. Their repository trees match, but OCI source
+labels bind the source SHA used to build an image. A PR candidate cannot be
+relabelled as publication proof for a different SHA. Unknown final image digests,
+manifest reference, runtime profile, release branch and tag remain `null`.
+
+Read-only inspection found the release workflow active on the default branch,
+with publishing restricted to a trusted `workflow_dispatch` on `develop`. The
+`release-publish` environment and classic develop protection reads returned HTTP 404. Visible rulesets do not list required-status-check rules; the ruleset named
+"Protect main" targets `~DEFAULT_BRANCH`, which currently resolves to `develop`,
+and the main branch metadata reports `protected=false`. Effective policy and
+publishing usability therefore remain unverified under #148. No GitHub release,
+tag or dispatch run was returned; an external/private registry remains unverified.
+
+Issue closure requires the agreed final source/artifact/configuration identities,
+all mandatory evidence, actual GO approvals and completed handover. A closed
+implementation ticket, source review or successful short lab run has its own
+evidence scope; it does not fill missing operational acceptance. Keep the delivery
+PR in draft while the NO-GO blockers remain.
+
+Reuse [immutable releases](../../tasks/immutable-releases.md),
+[serialized deployment/rollback](../../tasks/serialized-release-rollback.md) and
+the [system release contract](../../architecture/system-design.md#92-quy-trình-phát-hành).
+No release, deployment, fault injection, external notification or repository
+protection change is performed by this dossier.
