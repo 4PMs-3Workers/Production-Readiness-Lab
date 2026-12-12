@@ -118,6 +118,41 @@ test('admin manages stable catalogs and multi-unit scopes with compact keyboard 
   await expect(page.getByRole('checkbox', { name: 'Phạm vi hoạt động', exact: true })).toHaveCount(
     2,
   );
+  const assignedScope = stored.scopes.find((s) => s.faculty_name === 'Khoa Kinh tế kiểm thử')!;
+  await page.getByRole('checkbox', { name: 'Khoa Kinh tế kiểm thử', exact: true }).uncheck();
+  const replacement = page.waitForRequest(
+    (request) =>
+      request.method() === 'PUT' &&
+      request.url().endsWith(`/admin/routing/staff/${fixture().staff}`),
+  );
+  await page.getByRole('button', { name: 'Lưu phân công nhân viên', exact: true }).click();
+  const activeBody = (await replacement).postDataJSON() as {
+    memberships: { is_active: boolean }[];
+    scopes: { is_active: boolean }[];
+  };
+  expect(activeBody.memberships).toHaveLength(1);
+  expect(activeBody.scopes).toHaveLength(1);
+  expect([...activeBody.memberships, ...activeBody.scopes].every((r) => r.is_active)).toBe(true);
+  await saved(page);
+  const withdrawn = await profile(page);
+  expect(withdrawn.memberships).toHaveLength(2);
+  expect(withdrawn.scopes).toHaveLength(2);
+  expect(withdrawn.scopes.find((s) => s.id === assignedScope.id)?.is_active).toBe(false);
+  // The inactive row stays visible and can be reactivated without a new scope ID.
+  await expect(page.getByRole('checkbox', { name: 'Phạm vi hoạt động', exact: true })).toHaveCount(
+    2,
+  );
+  await page.getByRole('checkbox', { name: 'Khoa Kinh tế kiểm thử', exact: true }).check();
+  await page
+    .getByRole('listitem')
+    .filter({ hasText: 'Ngành Kinh tế kiểm thử' })
+    .getByRole('checkbox', { name: 'Phạm vi hoạt động', exact: true })
+    .check();
+  await page.getByRole('button', { name: 'Lưu phân công nhân viên', exact: true }).click();
+  await saved(page);
+  const reactivated = await profile(page);
+  expect(reactivated.scopes).toHaveLength(2);
+  expect(reactivated.scopes.find((s) => s.id === assignedScope.id)?.is_active).toBe(true);
   for (const width of [1280, 320, 390]) {
     await page.setViewportSize({ width, height: 900 });
     const toggle = page.getByRole('button', { name: 'Mở menu điều hướng' });

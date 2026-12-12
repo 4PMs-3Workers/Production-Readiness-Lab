@@ -162,6 +162,12 @@ Stable-key changes return `ROUTING_ID_IMMUTABLE`; conflicting codes return
 `ROUTING_ASSIGNMENT_INVALID`. Invalid JSON fields/types return 422. Body limits
 remain enforced with 413 and no mutation.
 
+The staff form retains inactive assignment rows for display but counts only active
+assignments toward its 50-faculty and 200-scope limits. It submits the desired active
+configuration with the current revision; omitted assignments become inactive on the
+server, preserving their original IDs/history. Reactivation reuses the existing scope
+instead of creating another historical row. HTTP request-array limits remain unchanged.
+
 Catalog deactivation can leave an existing scope dormant. Keeping that exact
 already-active assignment while editing another scope is allowed; it remains
 ineligible while its catalog is inactive. New/reactivated grants still require an

@@ -11,7 +11,17 @@ from tests.backend.integration.test_admin_account_endpoints import (
     write_headers,
 )
 
-from app.models import AuditEvent, StaffPurpose, StudentAcademicProfile, User
+from app.models import (
+    AuditEvent,
+    Faculty,
+    Major,
+    Purpose,
+    StaffFaculty,
+    StaffPurpose,
+    StaffScope,
+    StudentAcademicProfile,
+    User,
+)
 
 pytestmark = pytest.mark.mysql
 ROOT = "/api/v1/admin/routing"
@@ -312,3 +322,123 @@ async def test_normalized_assignments_guard_account_role_changes(routing_admin, 
         headers=write_headers(client),
     )
     assert result.status_code == 409 and result.json()["error"]["code"] == "ROLE_CHANGE_REFERENCED"
+
+
+@pytest.mark.parametrize("memberships", [49, 50])
+@pytest.mark.parametrize("scopes", [199, 200])
+async def test_active_only_reassignment_preserves_history_and_reactivates_same_ids(
+    routing_admin, memberships, scopes
+):
+    client, factory, _, staff = routing_admin
+    faculties = [uuid4() for _ in range(memberships)]
+    majors = [uuid4() for _ in range(scopes)]
+    scope_ids = [uuid4() for _ in range(scopes)]
+    new_faculty, new_major, purpose = uuid4(), uuid4(), uuid4()
+    async with factory.begin() as db:
+        db.add_all(
+            [
+                Faculty(id=identifier, code=f"HISTORY_{i}", name=f"Historical Faculty {i}")
+                for i, identifier in enumerate(faculties)
+            ]
+        )
+        db.add(Faculty(id=new_faculty, code="NEW_FACULTY", name="New Faculty"))
+        db.add(Purpose(id=purpose, code="CAREER", name="Career", duration_minutes=30))
+        await db.flush()
+        db.add_all(
+            [
+                Major(id=identifier, faculty_id=faculties[0], code=f"MAJOR_{i}", name=f"Major {i}")
+                for i, identifier in enumerate(majors)
+            ]
+        )
+        db.add(Major(id=new_major, faculty_id=new_faculty, code="NEW_MAJOR", name="New Major"))
+        db.add_all(
+            [
+                StaffFaculty(staff_id=staff, faculty_id=identifier, is_active=False)
+                for identifier in faculties
+            ]
+        )
+        db.add(StaffPurpose(staff_id=staff, purpose_id=purpose, is_accepting=True))
+        await db.flush()
+        db.add_all(
+            [
+                StaffScope(
+                    id=identifier,
+                    staff_id=staff,
+                    faculty_id=faculties[0],
+                    major_id=major,
+                    purpose_id=purpose,
+                    is_active=False,
+                )
+                for identifier, major in zip(scope_ids, majors, strict=True)
+            ]
+        )
+    before = (await client.get(f"{ROOT}/staff/{staff}")).json()
+    assert len(before["memberships"]) == memberships
+    assert len(before["scopes"]) == scopes
+    assert not any(row["is_active"] for row in before["memberships"] + before["scopes"])
+    revision = (await catalog(client))["revision"]
+    async with factory() as db:
+        audit_count = await db.scalar(select(func.count()).select_from(AuditEvent))
+        assert audit_count is not None
+        retained = {
+            row.id: (row.created_at, row.updated_at)
+            for row in (await db.scalars(select(StaffScope))).all()
+        }
+    body = {
+        "expected_revision": revision,
+        "memberships": [{"faculty_id": str(new_faculty), "is_active": True}],
+        "scopes": [
+            {
+                "faculty_id": str(new_faculty),
+                "major_id": str(new_major),
+                "purpose_id": str(purpose),
+                "is_active": True,
+            }
+        ],
+    }
+    revision = (await put(client, f"/staff/{staff}", body))["revision"]
+    assert revision == before["revision"] + 1
+    after = (await client.get(f"{ROOT}/staff/{staff}")).json()
+    assert len(after["memberships"]) == memberships + 1
+    assert len(after["scopes"]) == scopes + 1
+    assert [r["faculty_id"] for r in after["memberships"] if r["is_active"]] == [str(new_faculty)]
+    assert [r["major_id"] for r in after["scopes"] if r["is_active"]] == [str(new_major)]
+    assert {r["id"] for r in after["scopes"] if not r["is_active"]} == set(map(str, scope_ids))
+    # Current-version replay/no-op neither erases history nor duplicates its audit.
+    assert (await put(client, f"/staff/{staff}", {**body, "expected_revision": revision}))[
+        "revision"
+    ] == revision
+    async with factory() as db:
+        assert await db.scalar(select(func.count()).select_from(AuditEvent)) == audit_count + 1
+        rows = (await db.scalars(select(StaffScope))).all()
+        assert {
+            row.id: (row.created_at, row.updated_at) for row in rows if row.id in retained
+        } == retained
+        acceptance = await db.get(StaffPurpose, (staff, purpose))
+        assert acceptance is not None and acceptance.is_accepting
+    # Reactivation reuses the original scope ID; omission deactivates the new grant.
+    await put(
+        client,
+        f"/staff/{staff}",
+        {
+            "expected_revision": revision,
+            "memberships": [{"faculty_id": str(faculties[0]), "is_active": True}],
+            "scopes": [
+                {
+                    "faculty_id": str(faculties[0]),
+                    "major_id": str(majors[0]),
+                    "purpose_id": str(purpose),
+                    "is_active": True,
+                }
+            ],
+        },
+    )
+    restored = (await client.get(f"{ROOT}/staff/{staff}")).json()
+    assert len(restored["memberships"]) == memberships + 1
+    assert len(restored["scopes"]) == scopes + 1
+    assert [r["id"] for r in restored["scopes"] if r["is_active"]] == [str(scope_ids[0])]
+    assert [r["faculty_id"] for r in restored["memberships"] if r["is_active"]] == [
+        str(faculties[0])
+    ]
+    async with factory() as db:
+        assert await db.scalar(select(func.count()).select_from(AuditEvent)) == audit_count + 2

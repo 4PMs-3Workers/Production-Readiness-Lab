@@ -3,6 +3,8 @@
 The [rollout review follow-up](rollout-review-followup.md) covers the actual-base
 CLI transition, explicit ADMIN preparation checkpoint and guarded recovery added
 after the initial acceptance below.
+The [assignment history follow-up](assignment-history-review.md) covers active-only
+staff form limits, retained history and reassignment across the form/API/database.
 
 Observed locally on 11 December 2026 against the current source identified in
 [verification.json](verification.json). The integration predecessor is develop
