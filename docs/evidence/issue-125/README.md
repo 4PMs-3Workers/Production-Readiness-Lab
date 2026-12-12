@@ -51,3 +51,11 @@ Frontend checks used locked `npm ci`, formatting, lint, TypeScript, Vitest and N
 Release, rollout, recovery and off-host acceptance reached missing-prerequisite failures in the separate lab container. Required Docker/OCI/encryption tools and attested release inputs were unavailable. These rehearsals remain unverified. Automatic approval review rejected a separate frontend container with the reason “blocked by policy”, so frontend verification used Windows. A native diagnostic on Windows also cannot collect graceful-shutdown records from a forcibly terminated process. Its Linux counterpart passed.
 
 D1–D7 are approved. Implementation and local checks are delivered for review. Remote CI, independent acceptance, review and merge remain pending. No push, remote PR, comment, deployment or issue closure was performed by this task. Lab results provide functional evidence and do not establish deployed SLOs. Validate the complete D5 inventory and release prerequisites before any authorized cutover.
+
+## CI follow-up
+
+The first remote Backend models run stopped at Black before tests began. The [formatting correction](ci-format-followup.md) records the exact failure, local reproduction and successful full formatting checks. Earlier local Ruff formatting checks did not cover Black's separate gate.
+
+The subsequent PR backend run exposed two correctness-test budget assumptions. The [budget correction](ci-budget-followup.md) records controlled red/green reproductions, the 104-case related run and the unchanged production/deadline settings.
+
+The next merged CI run exposed cold-route and send-timing assumptions in the VT-070 response-deadline unit tests. The [response-deadline correction](ci-vt070-followup.md) records exact CI failures, controlled cold-route reproduction, final family results and a deadline-disarm mutation check.

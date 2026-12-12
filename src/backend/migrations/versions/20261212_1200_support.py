@@ -56,10 +56,8 @@ def upgrade():
     CONSTRAINT fk_support_requests_purpose_id_purposes FOREIGN KEY(purpose_id)
         REFERENCES purposes (id)
 )CHARSET=utf8mb4 ENGINE=InnoDB COLLATE utf8mb4_0900_ai_ci""")
-    op.execute(
-        """CREATE INDEX ix_support_route ON support_requests (submitted_faculty_id,
-        submitted_major_id, created_at DESC, id DESC)"""
-    )
+    op.execute("""CREATE INDEX ix_support_route ON support_requests (submitted_faculty_id,
+        submitted_major_id, created_at DESC, id DESC)""")
     op.execute(
         """CREATE INDEX ix_support_state ON support_requests (state, created_at DESC, id DESC)"""
     )
@@ -67,10 +65,8 @@ def upgrade():
     op.execute(
         """CREATE INDEX ix_support_owner ON support_requests (owner_id, created_at DESC, id DESC)"""
     )
-    op.execute(
-        """CREATE INDEX ix_support_filtered ON support_requests (state, submitted_faculty_id,
-        submitted_major_id, created_at DESC, id DESC)"""
-    )
+    op.execute("""CREATE INDEX ix_support_filtered ON support_requests (state, submitted_faculty_id,
+        submitted_major_id, created_at DESC, id DESC)""")
     op.execute("""CREATE TABLE support_decisions (
     support_request_id BINARY(16) NOT NULL,
     version BIGINT NOT NULL,

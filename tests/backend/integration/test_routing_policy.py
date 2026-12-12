@@ -1,5 +1,6 @@
 """BIZ-03 shared policy: correct unit AND specialty AND purpose, never fallback."""
 
+import asyncio
 from datetime import timedelta
 from uuid import uuid4
 
@@ -23,6 +24,7 @@ from app.models import (
     StaffScope,
     StudentAcademicProfile,
 )
+from app.repositories import catalog
 
 pytestmark = pytest.mark.mysql
 
@@ -35,7 +37,14 @@ async def set_purposes(env):
         thesis.code, career.code = "THESIS_RESEARCH", "CAREER_INTERNSHIP"
 
 
-@pytest.mark.parametrize("career", [False, True])
+@pytest.mark.parametrize(
+    ("career", "read_delay"),
+    [
+        pytest.param(False, 0, id="academic"),
+        pytest.param(True, 0, id="career"),
+        pytest.param(True, 1.25, id="slow-catalog"),
+    ],
+)
 @pytest.mark.parametrize(
     "mismatch",
     [
@@ -48,9 +57,18 @@ async def set_purposes(env):
     ],
 )
 async def test_catalog_slots_booking_and_pending_acceptance_share_denial(
-    booking_env, policy_settings, career, mismatch
+    booking_env, policy_settings, career, mismatch, read_delay, monkeypatch
 ):
     env, day, start = booking_env
+    # HTTP and direct-service calls exercise the same correctness-test SQL budget.
+    monkeypatch.setattr(env.app.state, "settings", policy_settings)
+    original_page = catalog.read_staff_page
+
+    async def delayed_page(*args, **kwargs):
+        await asyncio.sleep(read_delay)
+        return await original_page(*args, **kwargs)
+
+    monkeypatch.setattr(catalog, "read_staff_page", delayed_page)
     await set_purposes(env)
     purpose_id = env.other_purpose_id if career else env.purpose_id
     original = _payload(env, start).model_copy(update={"purpose_id": purpose_id})
