@@ -115,14 +115,45 @@ function Commands({
   const [active] = useState(requestGate);
   const [busy, setBusy] = useState(false);
   const [uncertain, setUncertain] = useState<Command | null>(null);
+  // Only a create has no existing resource/version to reconcile after navigation.
+  const slot = row ? null : `prl:support-submit:${user.id}:${user.sessionGeneration}`;
+  const [pending, setPending] = useState(() => {
+    if (!slot) return null;
+    try {
+      return sessionStorage.getItem(slot);
+    } catch {
+      return null;
+    }
+  });
   const [error, setError] = useState('');
   const [stale, setStale] = useState(false);
   useEffect(() => () => active.cancel(), [active]);
+  function forget(key: string) {
+    if (!slot) return;
+    try {
+      if (sessionStorage.getItem(slot) === key) sessionStorage.removeItem(slot);
+      setPending(null);
+    } catch {
+      setError('Không thể xóa mã gửi. Hãy kiểm tra danh sách đề nghị và quyền lưu trữ.');
+    }
+  }
   async function run(command: Command) {
     const controller = active.start();
     if (!controller) return;
     setBusy(true);
     setError('');
+    if (slot) {
+      try {
+        const stored = sessionStorage.getItem(slot);
+        if (stored !== null && stored !== command.key) throw new Error();
+        sessionStorage.setItem(slot, command.key);
+      } catch {
+        active.clear();
+        setBusy(false);
+        setError('Chưa gửi. Hãy kiểm tra quyền lưu trữ của trình duyệt và tải lại trang.');
+        return;
+      }
+    }
     let navigating = false;
     try {
       const receipt = await services.supportWrite(
@@ -133,6 +164,7 @@ function Commands({
         controller.signal,
       );
       if (controller.signal.aborted) return;
+      forget(command.key);
       setUncertain(null);
       if (row) reload?.();
       else {
@@ -152,6 +184,8 @@ function Commands({
         setUncertain(command);
         setError('Chưa xác nhận kết quả. Thử lại cùng yêu cầu để tránh tạo bản ghi trùng.');
       } else {
+        if (!pending && !uncertain) forget(command.key);
+        else if (slot) setPending(command.key);
         setUncertain(null);
         setStale(['STALE_VERSION', 'INVALID_STATE', 'STAFF_NOT_ELIGIBLE'].includes(e.code));
         setError(errorMessage(e));
@@ -166,7 +200,7 @@ function Commands({
   const send: Send = (action, fields) => {
     if (!uncertain && !busy && !stale)
       void run({
-        key: crypto.randomUUID(),
+        key: pending ?? crypto.randomUUID(),
         path: row ? root + '/' + row.id + '/' + action : root,
         body: row ? { ...fields, expected_version: row.version } : fields,
       });
@@ -181,6 +215,23 @@ function Commands({
         />
       )}
       {busy && <p role="status">Đang lưu…</p>}
+      {pending && !uncertain && !busy && (
+        <div role="status">
+          <p>
+            Lần gửi trước chưa rõ kết quả. Kiểm tra danh sách đề nghị bên dưới hoặc nhập lại đúng
+            nội dung để gửi với cùng mã.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              forget(pending);
+              setError('');
+            }}
+          >
+            Đã kiểm tra danh sách, bắt đầu đề nghị mới
+          </button>
+        </div>
+      )}
       <fieldset disabled={busy || !!uncertain || stale}>{children(send)}</fieldset>
     </>
   );

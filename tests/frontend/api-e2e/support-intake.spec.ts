@@ -10,6 +10,60 @@ test.beforeEach(() => {
   harness('reset');
   harness('seed-admin');
 });
+
+async function submitIntake(page: Page) {
+  await page.locator('summary').filter({ hasText: 'Gửi đề nghị hỗ trợ' }).click();
+  await page.getByLabel('Tiêu đề').fill('Hướng học chuyên ngành');
+  await page.getByLabel('Mô tả ngắn').fill('Nội dung riêng của sinh viên');
+  await page.getByRole('button', { name: 'Gửi đề nghị', exact: true }).click();
+}
+
+for (const changeAccount of [false, true]) {
+  test(`lost support response after commit and ${changeAccount ? 'account switch' : 'reload'}`, async ({
+    page,
+    context,
+  }) => {
+    await login(page, 'student');
+    await page.goto('/support-requests');
+    const keys: string[] = [];
+    let saved = '';
+    await page.route('**/api/v1/support-requests', async (route) => {
+      if (route.request().method() !== 'POST') return route.continue();
+      keys.push(route.request().headers()['idempotency-key']);
+      if (keys.length > 1) return route.continue();
+      const committed = await route.fetch();
+      expect(committed.ok()).toBe(true);
+      saved = (await committed.json()).id;
+      await route.abort('failed');
+    });
+    await submitIntake(page);
+    await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible();
+    expect(saved).toBeTruthy();
+    const inspect = () => JSON.parse(harness('inspect-intake'));
+    const once = { requests: 1, audits: 1, admins: 2, exactly_once: true };
+    expect(inspect()).toEqual(once);
+    const storage = await page.evaluate(() => JSON.stringify([sessionStorage, localStorage]));
+    expect(storage).not.toContain('Hướng học chuyên ngành');
+    expect(storage).not.toContain('Nội dung riêng của sinh viên');
+    if (changeAccount) {
+      await context.clearCookies();
+      await login(page, 'other');
+      await page.goto('/support-requests');
+    } else await page.reload();
+    await submitIntake(page);
+    await expect(page).toHaveURL(/support-requests\/[\da-f-]+$/);
+    expect(keys).toHaveLength(2);
+    expect(keys.every(Boolean)).toBe(true);
+    if (changeAccount) {
+      expect(keys[1] === keys[0]).toBe(false);
+      expect(page.url().endsWith(saved)).toBe(false);
+    } else {
+      expect(inspect()).toEqual(once);
+      expect(keys[1] === keys[0]).toBe(true);
+      expect(page.url().endsWith(saved)).toBe(true);
+    }
+  });
+}
 test('support intake, information, independent inboxes and one booking', async ({
   page,
   context,

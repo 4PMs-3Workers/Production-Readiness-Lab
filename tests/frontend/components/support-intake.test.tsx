@@ -31,6 +31,7 @@ vi.mock('@/features/api/api-provider', () => ({ useApi: () => state }));
 describe('Support intake identity and replay', () => {
   beforeEach(() => {
     vi.resetAllMocks();
+    sessionStorage.clear();
     state.params = {};
     state.session.verifying = false;
     state.session.user = { id: 'owner', role: 'STUDENT', sessionGeneration: 'first' };
@@ -71,6 +72,46 @@ describe('Support intake identity and replay', () => {
     const calls = state.services.supportWrite.mock.calls;
     expect(calls).toHaveLength(2);
     expect(calls[0].slice(0, 4)).toEqual(calls[1].slice(0, 4));
+  });
+  it('pins the key before dispatch, even on unmount and conflicting re-entry', async () => {
+    state.services.supportWrite
+      .mockReturnValueOnce(new Promise(() => {}))
+      .mockRejectedValueOnce(new ApiError('IDEMPOTENCY_CONFLICT', 409))
+      .mockResolvedValueOnce({ id: 'saved' });
+    async function send(title: string) {
+      const view = render(<Support />);
+      fireEvent.click(screen.getByText('Gửi đề nghị hỗ trợ'));
+      fireEvent.change(await screen.findByLabelText('Tiêu đề'), { target: { value: title } });
+      fireEvent.change(screen.getByLabelText('Mô tả ngắn'), { target: { value: 'Private' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Gửi đề nghị' }));
+      return view;
+    }
+    (await send('First')).unmount();
+    const retry = await send('Different');
+    await screen.findByText(/Mã yêu cầu đã gắn/);
+    retry.unmount();
+    await send('First');
+    await waitFor(() => expect(state.push).toHaveBeenCalled());
+    const keys = state.services.supportWrite.mock.calls.map((call) => call[3]);
+    expect(keys).toHaveLength(3);
+    expect(new Set(keys).size).toBe(1);
+    expect(sessionStorage.length).toBe(0);
+  });
+  it('blocks dispatch if the recovery key cannot be persisted', async () => {
+    const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error();
+    });
+    try {
+      render(<Support />);
+      fireEvent.click(screen.getByText('Gửi đề nghị hỗ trợ'));
+      fireEvent.change(await screen.findByLabelText('Tiêu đề'), { target: { value: 'Title' } });
+      fireEvent.change(screen.getByLabelText('Mô tả ngắn'), { target: { value: 'Private' } });
+      fireEvent.click(screen.getByRole('button', { name: 'Gửi đề nghị' }));
+      await screen.findByText(/quyền lưu trữ/);
+      expect(state.services.supportWrite).not.toHaveBeenCalled();
+    } finally {
+      write.mockRestore();
+    }
   });
   it.each(['😀'.repeat(120), 'e\u0301'.repeat(120)])(
     'accepts a valid Unicode title without browser truncation',

@@ -2,6 +2,25 @@
 
 Refs #125 · 12 December 2026 · [Contract](../../tasks/support-intake.md) · [Acceptance matrix](../../tasks/support-intake-acceptance.md) · [Walkthrough](../../tasks/support-intake-runbook.md) · [Machine-readable results](verification.json)
 
+## PR #158 review follow-up · 12 December 2026
+
+Refs #125. Local Windows lab, Python 3.12, Node 24, MySQL 8.4.11. Source before review fixes was `2cfb3ae`, target `261c133`, previous GitHub merge `603a243`. Backend tree `ca4c7289d90c00df7a2209f63f0d562ecf510cd3` was identical on that merge and during rehearsal. Updated support UI blob `22e1b292bab0cc78ea7cd436ba0524af2697fd67`. The new merge requires its own checks.
+
+- `pytest tests/backend/unit/test_rollout_cli_transition.py` passed 3/3 with an independent two-POST assertion after crash/resume.
+- The production API build with the original UI failed the desktop reload test. Playwright forwarded the POST to the real API, saw success and discarded the response. Resubmitting after reload produced two MySQL requests, two create audits and duplicate notices. The account-switch control passed.
+- After the fix, `vitest run --config vitest.config.ts support-intake` passed 7/7 and `playwright test --config playwright.api.config.ts support-intake` passed 8/8 across desktop and mobile, no skips. The harness compared the exact recipient multiset against both active, non-deleted admins. One request, one creation audit, one notice each, same key and receipt ID. Another account used a different key and ID. Neither input was written to browser storage. Recovery requires the original tab, session and retained session storage.
+
+### Isolated cutover rehearsal
+
+A local pytest probe used the fictional legacy OTHER fixture from `test_legacy_other_replay_proposal_and_direct_cutover[False]`. The fixture was prepared by downgrading an empty intake schema to `20261211_1200_faculty_routing` with legacy data present. The deployment exercise began on a fresh MySQL instance restored from that routing snapshot. No shared database or external deployment was involved.
+
+1. Create isolated MySQL instances using `10-identities.sh`. Restore a second copy of the pre-migration logical dump and compare revision and inventory. Dumps used `mysqldump --single-transaction --hex-blob --set-gtid-purged=OFF --no-tablespaces` with writers stopped.
+2. Run `python -m app.deploy migrate` as the migration identity, `bash /opt/prl/apply-grants.sh` inside MySQL, then `python -m app.deploy schema` as runtime. Verified `20261212_1200_support`. Before and after, one OTHER appointment each was COMPLETED, CANCELLED, UPCOMING and CHANGE_PENDING. Compared ordered IDs, lifecycle, start, duration, purpose and creation key/hash, two audits, four notices, two purposes, one proposal and the quota setting. All selected values matched.
+3. Submit via ASGI using the restricted runtime connection. Both ADMIN inboxes returned the linked notice with a null appointment. Run `python -m app.worker --once` against the same schema. The worker is a proposal scanner. The inbox API reads these notices. The deployment rollback command returned nonzero and the revision and inventory stayed unchanged.
+4. Restore the post-intake dump into a fresh instance, reapply grants and verify schema. The first local probe incorrectly expected HTTP 201 on replay and failed on HTTP 200. The corrected probe distinguishes creation (201) and replay (200), compares the receipt, checks both inboxes and runs the worker again. The corrected rehearsal passed in 117.92 seconds with one request and unchanged inventory after replay.
+
+This is a functional lab exercise with clean snapshots. Production cutover, reconciliation of writes after a backup, and independent acceptance remain outstanding.
+
 ## Source and environment
 
 The branch incorporates develop `5a5f39d3cad3a29db640514c0405385712cf5de9`, the #156 walkthrough merge. It retains the shared bell merged by #153 at `05b7c6fe8ae343d282dd82c19922980df1f193f2`. The initial #154 handoff was `9cb5c60724266c9c6cf1a8f43c13b5e146ab6bfe`.

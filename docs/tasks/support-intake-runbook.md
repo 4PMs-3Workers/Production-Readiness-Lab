@@ -25,6 +25,12 @@ Dùng quy trình preview, đối chiếu scope và xác nhận trong DEMO-02 khi
 4. Sinh viên khác không xem được chi tiết. Cố vấn được chỉ định chỉ đọc mã, trạng thái và mã nhu cầu. Đổi cố vấn và xác nhận người cũ mất quyền. Chọn **Chọn giờ tư vấn** bằng tài khoản chủ sở hữu. Kiểm tra múi giờ và khoảng thời gian, nhập nội dung tư vấn riêng nếu cần. Đặt và kiểm tra chỉ một lịch liên kết. Khi mất phản hồi, dùng Thử lại với cùng key và payload. Không đổi key để giải quyết commit chưa rõ.
 5. Đổi hoặc hủy lịch bằng workflow lịch hiện tại. Đề nghị vẫn Đã đặt lịch. Với hai đề nghị còn mở, thử rút một từ phía sinh viên và đóng một từ phía ADMIN, ghi lý do và kiểm tra lịch sử cùng hộp thư.
 
+## Khi chưa nhận được phản hồi tạo đề nghị
+
+- Nếu còn ở form, chọn **Thử lại**. Nếu đã tải lại hoặc rời trang, mở **Gửi đề nghị hỗ trợ** trong cùng tab và phiên đăng nhập. Kiểm tra danh sách trước. Có thể nhập lại đúng tiêu đề và mô tả để lấy kết quả bằng mã cũ. Nếu nội dung khác với bản đã lưu, API trả `IDEMPOTENCY_CONFLICT`.
+- Chỉ chọn **Đã kiểm tra danh sách, bắt đầu đề nghị mới** khi thực sự muốn tạo đề nghị khác. Tab chỉ lưu mã ngẫu nhiên theo tài khoản và phiên trong `sessionStorage`. Nội dung không được lưu. Nếu không ghi được mã thì form không gửi.
+- Sau khi đóng tab, xóa dữ liệu trình duyệt hoặc đăng nhập lại, kiểm tra lịch sử của tài khoản gốc trước khi gửi mới. Không chuyển mã giữa các phiên.
+
 ## Chuyển tiếp OTHER và xử lý sự cố
 
 - Trước cutover, kiểm kê theo ID và status các lịch OTHER quá khứ, tương lai, đề xuất pending, quota, audit, tin và receipt. Lưu bản sao đã kiểm tra khôi phục. Đối chiếu [ma trận D5](support-intake.md) trước và sau nâng cấp.
