@@ -11,6 +11,7 @@ runs:
       run: |
         python -m pip install -r requirements-dev.txt
         python -m pip install -e .
+        source tools/scripts/ubuntu-ci-apt.sh
         sudo apt-get update -q
         sudo apt-get install -y --no-install-recommends skopeo=1.13.3+ds1-2ubuntu0.24.04.3
     - uses: oras-project/setup-oras@5e2f2482b30b0cb3e14e67f89a80c88c659a7c63 # v2.0.3
