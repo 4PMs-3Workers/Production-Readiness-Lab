@@ -13,6 +13,10 @@ published release, approved exception or production promotion.
 | [Source identity](source-identity.json)                   | Exact assessed source/tree/schema, public template hashes and unverified release fields |
 | [Publication policy observation](publication-policy.json) | Dated, read-only GitHub workflow/protection/environment observations                    |
 
+The [role acceptance matrix](acceptance.md) maps the criteria to actual evidence.
+[Observed verification](verification.md) and its [machine record](verification.json)
+retain fresh pagination results and the exact baseline CI run inventory.
+
 The source record distinguishes PR head `f40f898`, checked-out CI source
 `26f1b703` and actual merge `5a5f39d`. Their repository trees match, but OCI source
 labels bind the source SHA used to build an image. A PR candidate cannot be
