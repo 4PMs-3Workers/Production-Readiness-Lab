@@ -1,5 +1,8 @@
 # Guarded owned-demo reset — DEMO-03 / issue #123
 
+For the representative demo sequence and its offline reset checklist, see
+[DEMO-04](demo-walkthrough/README.md) and [reset/recovery steps](demo-walkthrough/reset-and-recovery.md).
+
 ## Contract and target ownership
 
 This is an explicit operator workflow for a disposable, exclusively owned local demo.

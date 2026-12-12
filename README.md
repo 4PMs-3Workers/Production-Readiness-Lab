@@ -488,6 +488,9 @@ Bài cạnh tranh kiểm tra 50 sinh viên cùng đặt một khoảng giờ c�
 
 ## Nạp dữ liệu demo (issue #8)
 
+Buổi demo theo tám persona hiện hữu, thao tác/kết quả mong đợi và reset có ownership:
+[walkthrough core DEMO-04/#126](docs/tasks/demo-walkthrough/README.md).
+
 Sau khi cài dependency (`python -m pip install -r requirements-dev.txt` và
 `python -m pip install -e .`), nhờ tài khoản migration chạy `alembic upgrade head`.
 Trong `.env` không commit, đặt `ENVIRONMENT=local` hoặc `demo`, `DATABASE_URL`,

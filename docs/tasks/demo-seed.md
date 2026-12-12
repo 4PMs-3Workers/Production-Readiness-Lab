@@ -1,5 +1,8 @@
 # Demo seed — issue #8
 
+Để chạy buổi demo với tám persona đã có và kết quả mong đợi từng bước, xem
+[walkthrough core DEMO-04/#126](demo-walkthrough/README.md). Không cần tạo lại danh sách tài khoản.
+
 For the separate opt-in appointment/history fixture, see
 [workflow scenarios (DEMO-02/#122)](demo-scenarios.md). It requires a dedicated target
 after this base command; rerunning `seed_demo.py` never initializes or resets scenarios.
