@@ -281,6 +281,16 @@ function StaffAppointmentDetailContent({ appointmentId }: { appointmentId: strin
             <dt>Nội dung trao đổi</dt>
             <dd>{appointment.description ?? 'Sinh viên chưa cung cấp nội dung.'}</dd>
           </div>
+          {appointment.supportRequestId && (
+            <div>
+              <dt>Đề nghị hỗ trợ</dt>
+              <dd>
+                <Link href={'/staff/support-requests/' + appointment.supportRequestId}>
+                  Xem đề nghị
+                </Link>
+              </dd>
+            </div>
+          )}
           {appointment.cancelReason && (
             <div className={staffStyles.description}>
               <dt>Lý do hủy</dt>

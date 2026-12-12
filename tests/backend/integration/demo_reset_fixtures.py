@@ -60,7 +60,11 @@ async def owned_demo(mysql_engine, tmp_path, request):
             == 0
         )
     try:
-        report = await provision_target(config, routing=bool(getattr(request, "param", False)))
+        report = await provision_target(
+            config,
+            routing=bool(getattr(request, "param", False)),
+            intake=getattr(request, "param", None) == "intake",
+        )
         yield OwnedDemo(engine, mysql_engine, config, report)
     finally:
         await engine.dispose()

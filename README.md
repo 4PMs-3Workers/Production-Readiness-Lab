@@ -42,6 +42,11 @@ Quyền vận hành hạ tầng được quản lý riêng với vai trò quản
 - Lịch hẹn, đề nghị, audit và thông báo liên quan được ghi trong cùng transaction.
 - Thời điểm được lưu theo UTC và hiển thị theo múi giờ nghiệp vụ `Asia/Ho_Chi_Minh`.
 
+Nếu chưa có nhu cầu phù hợp, sinh viên [gửi đề nghị hỗ trợ](docs/tasks/support-intake.md)
+tại `/support-requests`. ADMIN tiếp nhận tại `/admin/support-requests`, hỏi thêm hoặc
+phân loại theo hồ sơ hiện tại. Chỉ bước đặt giờ mới tạo lịch. Xem [hướng dẫn demo và chuyển tiếp OTHER](docs/tasks/support-intake-runbook.md).
+ADMIN xem tin tiếp nhận cá nhân tại `/admin/notifications`.
+
 Sinh viên và nhân viên xem hộp thư riêng tại `/notifications` và `/staff/notifications`.
 Inbox phân trang, lọc thông báo chưa đọc và lưu trạng thái đọc qua API; quyền đọc/link lịch
 được xác minh theo session ở backend. Xem [hợp đồng hộp thư thông báo](docs/tasks/notification-inbox.md).
@@ -287,14 +292,14 @@ không hỏi database; `/health/ready` kiểm tra `SELECT 1` và phiên bản tr
 Chạy migration theo `docs/tasks/database-migrations.md` trước khi mong readiness trả 200.
 <!-- current-schema-revision:start -->
 
-Release hiện tại chấp nhận schema revision `20261211_1200_faculty_routing` theo `.env.example`.
+Release hiện tại chấp nhận schema revision `20261212_1200_support` theo `.env.example`.
 `/health/ready` chỉ trả 200 khi database có đúng một revision và revision đó nằm trong
 `ACCEPTED_SCHEMA_REVISIONS`. Chỉ liệt kê nhiều revision khi đã xác nhận release tương thích với tất cả.
 <!-- current-schema-revision:end -->
 
 **Lịch sử:** schema ban đầu là `a1b2c3d4e5f6`. Các revision `20261016_1200_audit_reqid128`,
 `20261017_2350_student_profile` và `20261019_1200_proposal_replay` là các mốc lịch sử
-trước migration hiện tại `20261211_1200_faculty_routing`; không dùng các revision cũ này cho release hiện tại.
+trước migration hiện tại `20261212_1200_support`; không dùng các revision cũ này cho release hiện tại.
 
 Ba API đọc catalog/availability mới là `GET /api/v1/purposes`,
 `GET /api/v1/staff?purpose_id=...` và

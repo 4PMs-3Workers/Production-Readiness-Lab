@@ -47,11 +47,14 @@ def _upgrade(connection: Connection) -> None:
     command.upgrade(config, "head")
 
 
-async def provision_target(config: ResetConfig, *, routing: bool = False) -> dict[str, object]:
+async def provision_target(
+    config: ResetConfig, *, routing: bool = False, intake: bool = False
+) -> dict[str, object]:
     """Only CREATE a fresh UUID target; failures retain an incomplete private proof."""
     config.validate(config.seed.url)
     migration_config()  # Refuse incompatible source before creating any target/file.
-    manifest = reviewed_manifest(routing=routing)
+    manifest = reviewed_manifest(routing=routing, intake=intake)
+    intake_report = None
     admin = create_database_engine(
         URL.create(
             config.seed.url.drivername,
@@ -114,6 +117,10 @@ async def provision_target(config: ResetConfig, *, routing: bool = False) -> dic
                             db.begin(),
                         ):
                             routing_report = await initialize_routing(db, manifest.routing)
+                            if intake:
+                                from app.demo.intake_demo import initialize_intake
+
+                                intake_report = await initialize_intake(db)
             async with engine.connect() as connection:
                 async with schema_lifecycle(connection):
                     async with AsyncSession(bind=connection) as db, db.begin():
@@ -143,7 +150,8 @@ async def provision_target(config: ResetConfig, *, routing: bool = False) -> dic
                 "target": proof.target.model_dump(mode="json"),
                 "owner_id": str(proof.owner_id),
                 "scenario": scenario,
-                **({"routing": routing_report} if routing else {}),
+                **({"routing": routing_report} if manifest.routing else {}),
+                **({"intake": intake_report} if intake else {}),
             }
     finally:
         await engine.dispose()

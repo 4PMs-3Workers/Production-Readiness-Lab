@@ -257,7 +257,11 @@ class RolloutController:
             if (
                 manifest.configuration == self.transition.previous_release
                 and manifest.accepted_schema_revisions
-                in ([PREDECESSOR_SCHEMA], [ROUTING_PREDECESSOR_SCHEMA])
+                in (
+                    [PREDECESSOR_SCHEMA],
+                    [ROUTING_PREDECESSOR_SCHEMA],
+                    ["20261211_1200_faculty_routing"],
+                )
             ):
                 return [SCHEMA, *manifest.accepted_schema_revisions]
         return [SCHEMA]

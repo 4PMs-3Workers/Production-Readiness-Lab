@@ -16,6 +16,8 @@ from app.models import (
     StaffScope,
     StaffUnavailability,
     StudentAcademicProfile,
+    SupportDecision,
+    SupportRequest,
     User,
 )
 from app.schemas.admin_accounts import AccountQuery
@@ -97,6 +99,8 @@ async def count_active_role(db: AsyncSession, role: str) -> int:
 
 async def has_role_references(db: AsyncSession, user_id: UUID) -> bool:
     references = or_(
+        exists().where(or_(SupportRequest.owner_id == user_id, SupportRequest.staff_id == user_id)),
+        exists().where(SupportDecision.actor_id == user_id),
         exists().where(
             or_(
                 Appointment.student_id == user_id,

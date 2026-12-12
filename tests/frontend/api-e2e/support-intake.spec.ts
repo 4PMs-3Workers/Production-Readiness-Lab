@@ -1,0 +1,206 @@
+import { expect, test, type Page } from '@playwright/test';
+import { fixture, harness, login, secondAdmin } from './admin-configuration-helpers';
+
+async function open(page: Page, path: string) {
+  await page.goto(path);
+  await expect(page.locator('h1').last()).toBeVisible();
+}
+test.use({ actionTimeout: 6500 });
+test.beforeEach(() => {
+  harness('reset');
+  harness('seed-admin');
+});
+
+async function submitIntake(page: Page) {
+  await page.locator('summary').filter({ hasText: 'Gửi đề nghị hỗ trợ' }).click();
+  await page.getByLabel('Tiêu đề').fill('Hướng học chuyên ngành');
+  await page.getByLabel('Mô tả ngắn').fill('Nội dung riêng của sinh viên');
+  await page.getByRole('button', { name: 'Gửi đề nghị', exact: true }).click();
+}
+
+for (const changeAccount of [false, true]) {
+  test(`lost support response after commit and ${changeAccount ? 'account switch' : 'reload'}`, async ({
+    page,
+    context,
+  }) => {
+    await login(page, 'student');
+    await page.goto('/support-requests');
+    const keys: string[] = [];
+    let saved = '';
+    await page.route('**/api/v1/support-requests', async (route) => {
+      if (route.request().method() !== 'POST') return route.continue();
+      keys.push(route.request().headers()['idempotency-key']);
+      if (keys.length > 1) return route.continue();
+      const committed = await route.fetch();
+      expect(committed.ok()).toBe(true);
+      saved = (await committed.json()).id;
+      await route.abort('failed');
+    });
+    await submitIntake(page);
+    await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible();
+    expect(saved).toBeTruthy();
+    const inspect = () => JSON.parse(harness('inspect-intake'));
+    const once = { requests: 1, audits: 1, admins: 2, exactly_once: true };
+    expect(inspect()).toEqual(once);
+    const storage = await page.evaluate(() => JSON.stringify([sessionStorage, localStorage]));
+    expect(storage).not.toContain('Hướng học chuyên ngành');
+    expect(storage).not.toContain('Nội dung riêng của sinh viên');
+    if (changeAccount) {
+      await context.clearCookies();
+      await login(page, 'other');
+      await page.goto('/support-requests');
+    } else await page.reload();
+    await submitIntake(page);
+    await expect(page).toHaveURL(/support-requests\/[\da-f-]+$/);
+    expect(keys).toHaveLength(2);
+    expect(keys.every(Boolean)).toBe(true);
+    if (changeAccount) {
+      expect(keys[1] === keys[0]).toBe(false);
+      expect(page.url().endsWith(saved)).toBe(false);
+    } else {
+      expect(inspect()).toEqual(once);
+      expect(keys[1] === keys[0]).toBe(true);
+      expect(page.url().endsWith(saved)).toBe(true);
+    }
+  });
+}
+test('support intake, information, independent inboxes and one booking', async ({
+  page,
+  context,
+}, info) => {
+  if (info.project.name === 'api-mobile') await page.setViewportSize({ width: 320, height: 800 });
+  await login(page, 'student');
+  await page.goto('/support-requests');
+  const summary = page.locator('summary').filter({ hasText: 'Gửi đề nghị hỗ trợ' });
+  await summary.focus();
+  await page.keyboard.press('Enter');
+  await page.getByLabel('Tiêu đề').fill('Tư vấn chọn hướng học');
+  await page.getByLabel('Mô tả ngắn').fill('Tìm hiểu ngành học');
+  const verification = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === '/api/v1/auth/me',
+  );
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await verification;
+  await expect(page.getByLabel('Tiêu đề')).toHaveValue('Tư vấn chọn hướng học');
+  await expect(page.getByLabel('Mô tả ngắn')).toHaveValue('Tìm hiểu ngành học');
+  await page.getByRole('button', { name: 'Gửi đề nghị', exact: true }).click();
+  await expect(page).toHaveURL(/support-requests\/[\da-f-]+$/);
+  const path = new URL(page.url()).pathname;
+  const admin = await context
+    .browser()!
+    .newContext({ baseURL: new URL(page.url()).origin, viewport: page.viewportSize() });
+  try {
+    const a = await admin.newPage();
+    await login(a);
+    const bell = a.getByRole('link', { name: 'Thông báo, 1 chưa đọc' });
+    await expect(bell).toHaveAttribute('href', '/admin/notifications');
+    await bell.focus();
+    await a.keyboard.press('Enter');
+    await a.getByRole('button', { name: 'Đánh dấu đã đọc' }).first().click();
+    await expect(a.getByRole('link', { name: 'Thông báo, 0 chưa đọc' })).toBeVisible();
+    await a.getByRole('link', { name: 'Xem đề nghị' }).first().click();
+    await a.locator('summary').filter({ hasText: 'Yêu cầu bổ sung' }).click();
+    await a.getByLabel('Thông tin cần bổ sung').fill('Em muốn tìm hiểu ngành nào?');
+    await a.getByRole('button', { name: 'Yêu cầu bổ sung' }).click();
+    await expect(a.getByText('Chờ bổ sung').first()).toBeVisible();
+    await open(page, path);
+    await page.locator('summary').filter({ hasText: 'Bổ sung và gửi lại' }).click();
+    await page.getByLabel('Thông tin bổ sung').fill('Ngành kiểm thử');
+    await page.getByRole('button', { name: 'Bổ sung và gửi lại' }).click();
+    await expect(page.locator('summary').filter({ hasText: 'Bổ sung và gửi lại' })).toHaveCount(0);
+    const second = await secondAdmin(a, admin);
+    try {
+      const b = second.tab;
+      if (info.project.name === 'api-mobile') await b.setViewportSize({ width: 390, height: 844 });
+      await b.goto('/admin/support-requests');
+      await b.getByRole('link', { name: /Tư vấn chọn hướng học/ }).click();
+      await b
+        .getByRole('combobox', { name: 'Nhu cầu', exact: true })
+        .selectOption(fixture().purpose);
+      await b
+        .getByRole('combobox', { name: 'Người tư vấn', exact: true })
+        .selectOption(fixture().staff);
+      await b.getByLabel('Lý do và hướng dẫn').fill('Chọn giờ phù hợp');
+      await expect
+        .poll(() => b.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        .toBe(true);
+      await b.screenshot({ path: info.outputPath('triage.png'), fullPage: true });
+      await b.getByRole('button', { name: 'Lưu phân loại' }).click();
+      await expect(b.getByText('Đã phân loại').first()).toBeVisible();
+    } finally {
+      await second.browser.close();
+    }
+    await open(page, path);
+    await page.locator('summary').filter({ hasText: 'Chọn giờ tư vấn' }).click();
+    await page.getByLabel('Ngày tư vấn').fill(fixture().date);
+    await page.getByLabel(/Giờ trống/).selectOption({ index: 1 });
+    await page.getByLabel('Nội dung gửi người tư vấn').fill('Tư vấn học tập');
+    await page.getByRole('button', { name: 'Xác nhận đặt lịch' }).click();
+    await expect(page.getByRole('link', { name: 'Xem lịch hẹn' })).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+      .toBe(true);
+    await page.screenshot({ path: info.outputPath('booked.png'), fullPage: true });
+    for (const account of ['staff', 'otherstaff']) {
+      const ctx = await context
+        .browser()!
+        .newContext({ baseURL: new URL(page.url()).origin, viewport: page.viewportSize() });
+      try {
+        const tab = await ctx.newPage();
+        await login(tab, account);
+        const target = '/staff/me' + path;
+        const res = await tab.request.get('/api/v1' + target);
+        expect(res.status()).toBe(account === 'staff' ? 200 : 404);
+        if (account === 'staff') {
+          expect(await res.json()).not.toHaveProperty('description');
+          await tab.goto('/staff' + path);
+          await expect(tab.getByText(/Mã nhu cầu/)).toBeVisible();
+          await expect(tab.getByText('Tìm hiểu ngành học')).toHaveCount(0);
+        }
+      } finally {
+        await ctx.close();
+      }
+    }
+  } finally {
+    await admin.close();
+  }
+});
+
+test('second faculty, owner isolation, withdrawal and admin closure', async ({ page, browser }) => {
+  harness('intake-faculty');
+  await login(page, 'other');
+  const peer = await browser.newContext({
+    baseURL: new URL(page.url()).origin,
+    viewport: page.viewportSize(),
+  });
+  try {
+    const student = await peer.newPage();
+    await login(student, 'student');
+    for (const withdraw of [true, false]) {
+      await page.goto('/support-requests');
+      await page.locator('summary').filter({ hasText: 'Gửi đề nghị hỗ trợ' }).click();
+      await page.getByLabel('Tiêu đề').fill('Hỗ trợ khoa thứ hai');
+      await page.getByLabel('Mô tả ngắn').fill('Tìm hiểu ngành B');
+      await page.getByRole('button', { name: 'Gửi đề nghị', exact: true }).click();
+      await expect(page).toHaveURL(/support-requests\/[\da-f-]+$/);
+      await expect(page.getByText(/Khoa thứ hai.*lúc gửi/)).toBeVisible();
+      const path = new URL(page.url()).pathname;
+      expect((await student.request.get('/api/v1' + path)).status()).toBe(404);
+      const actor = withdraw ? page : await peer.newPage();
+      if (!withdraw) {
+        await peer.clearCookies();
+        await login(actor);
+        await actor.goto('/admin' + path);
+      }
+      const label = withdraw ? 'Rút đề nghị' : 'Đóng đề nghị';
+      await actor.locator('summary').filter({ hasText: label }).click();
+      await actor.getByLabel('Lý do', { exact: true }).fill('Không cần tư vấn thêm');
+      await actor.getByRole('button', { name: label }).click();
+      await expect(actor.getByText('Đã đóng').first()).toBeVisible();
+      await page.reload();
+      await expect(page.getByText(/Lý do đóng.*Không cần tư vấn thêm/)).toBeVisible();
+    }
+  } finally {
+    await peer.close();
+  }
+});

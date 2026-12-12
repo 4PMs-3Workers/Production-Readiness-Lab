@@ -1,0 +1,190 @@
+{
+  "refs": "#125",
+  "recorded_at": "2026-12-12T17:00:32.922638+07:00",
+  "branch": "feature/issue-125-support-intake",
+  "base_sha": "5a5f39d3cad3a29db640514c0405385712cf5de9",
+  "bell_merge_sha": "05b7c6fe8ae343d282dd82c19922980df1f193f2",
+  "initial_handoff_sha": "9cb5c60724266c9c6cf1a8f43c13b5e146ab6bfe",
+  "bulk_runtime_source_sha": "1d30fbbd196b0b2c85a6e5c4eb7e28b770fe9302",
+  "post_fix_source_sha": "51334974ca246030810788bb77d2c6ca2b6d21ef",
+  "runtime_delta_after_bulk_run": [
+    "src/backend/app/api/support.py",
+    "src/backend/app/services/support.py"
+  ],
+  "schema": "20261212_1200_support",
+  "schema_predecessor": "20261211_1200_faculty_routing",
+  "mysql": "8.4.11",
+  "test_schema_namespaces": [
+    "prl_models_test_<uuid>",
+    "prl_demo_scenarios_<uuid>",
+    "prl_frontend_e2e_<uuid>"
+  ],
+  "environments": {
+    "bulk_backend": "Linux, Python 3.11.18",
+    "targeted_backend": "Windows, Python 3.12.14",
+    "frontend": "Windows, Node 24.19.0, npm 12.2.0, Chromium"
+  },
+  "backend": {
+    "bulk_reports": [
+      {
+        "report": "integration-0.xml",
+        "tests": 64,
+        "passed": 64,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "failures": []
+      },
+      {
+        "report": "integration-1.xml",
+        "tests": 63,
+        "passed": 63,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "failures": []
+      },
+      {
+        "report": "integration-2.xml",
+        "tests": 63,
+        "passed": 63,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "failures": []
+      },
+      {
+        "report": "integration-sequential.xml",
+        "tests": 951,
+        "passed": 946,
+        "failed": 5,
+        "error": 0,
+        "skipped": 0,
+        "failures": [
+          {
+            "class": "tests.backend.integration.observability.test_business",
+            "function": "test_proposal_create_accept_noop_and_decline_have_safe_business_outcomes",
+            "case_sha256": "dd26f41738b7ffec0f45da08aa70ad2f9b332e3d16a5f006fed0e66c272ae609"
+          },
+          {
+            "class": "tests.backend.integration.test_booking_failures",
+            "function": "test_notification_insert_failure_rolls_back_http_booking_bundle",
+            "case_sha256": "4b11e56a87266e6b94d8535d5d3a2b9a2ba91c979ef7231d10e69122ee0295e6"
+          },
+          {
+            "class": "tests.backend.integration.test_nfr03_pool_diagnostics",
+            "function": "test_native_pool_diagnostics_preserves_readiness",
+            "case_sha256": "71bcce7b4285b55b27e08f3b496486ad12fb1de86fca4a6ef1c6018a80b1ebcf"
+          },
+          {
+            "class": "tests.backend.integration.test_staff_configuration",
+            "function": "test_preference_noop_toggle_creation_audit_and_history_preservation",
+            "case_sha256": "5bd326359259b97bcd0bdb739a28eddf2915e793e80f0acace1cc4949be18952"
+          },
+          {
+            "class": "tests.backend.integration.test_support_intake",
+            "function": "test_failure_rollback_unknown_commit_and_recovery",
+            "case_sha256": "3fa113a01b8048e0d20d3499615aaba5cddcc71e7a1c32af7849a6f0a65804e4"
+          }
+        ]
+      },
+      {
+        "report": "unit.xml",
+        "tests": 2047,
+        "passed": 2047,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "failures": []
+      }
+    ],
+    "bulk_totals": {
+      "tests": 3188,
+      "passed": 3183,
+      "failed": 5,
+      "error": 0,
+      "skipped": 0
+    },
+    "followup_reports": [
+      {
+        "report": "final-recheck.xml",
+        "tests": 56,
+        "passed": 56,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "failures": []
+      },
+      {
+        "report": "demo126.xml",
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "failures": []
+      },
+      {
+        "report": "key-postfix-unit.xml",
+        "tests": 93,
+        "passed": 93,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "failures": []
+      },
+      {
+        "report": "key-postfix-integration.xml",
+        "tests": 51,
+        "passed": 51,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "failures": []
+      }
+    ],
+    "distinct_cases_with_passing_result": 3191,
+    "unresolved_cases": 0,
+    "bulk_run_was_green": false
+  },
+  "frontend": {
+    "vitest_tests": 693,
+    "vitest_files": 57,
+    "mock_cases": 124,
+    "api_cases_covered_across_runs": 268,
+    "api_reconciliation": "Retain unaffected initial cases. Replace complete navigation and routing files with full-file reruns. Add the deliberately excluded staff-notification cases and the current support file. Initial failed runs are retained.",
+    "initial_api_failures": 14,
+    "post_fix_intake_e2e_cases": 4
+  },
+  "quality_exit_codes": {
+    "format-pinned": 0,
+    "lint-pinned": 0,
+    "type-pinned": 0,
+    "vitest-pinned": 0,
+    "navigation-build": 0,
+    "key-postfix-ruff": 0,
+    "key-postfix-type": 0
+  },
+  "release_acceptance": {
+    "published_or_deployed": false,
+    "remote_ci_run_by_this_task": false,
+    "operator_prerequisite_attempt": {
+      "failed": 11,
+      "errors": 10,
+      "reason": "Missing required release/off-host tools, attested images and release inputs in the separate lab container"
+    },
+    "independent_teammate_acceptance": false,
+    "ready_to_close_issue": false
+  },
+  "source_content": {
+    "src_tree": "85becc5f4ca4e9759b28e351826612489bbd3a99",
+    "backend_app_tree": "421fb84765560ad8e983cbe9bab7b2360d6c6b0b",
+    "frontend_tree": "a30d07121e27ebd4973734d26b29478e61a38dcf",
+    "migration_tree": "8e38929487fec6d4561ffe66cd13f1a8e08ee815",
+    "package_lock_blob": "04ee4a03a83f9524d6e820749359e7b90008e23a",
+    "support_tests_blob": "4aaa0629c3890024f728c4bce768885e63f9d760",
+    "native_diagnostics_blob": "5cc3a2050382c9eee9c1f0562c5f159272f2587b",
+    "walkthrough_tests_blob": "f060939eb8f705d3882052b73bf32f32104e0850"
+  },
+  "history_reorganization": "Six review commits retain exactly the pre-rewrite file tree. The original history is retained in a local backup branch and bundle. Git tree/blob IDs above identify the tested content independently of commit IDs."
+}

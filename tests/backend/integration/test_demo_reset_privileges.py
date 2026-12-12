@@ -50,10 +50,14 @@ async def test_documented_operator_can_reset_without_configuration_write_privile
                 "users": "UPDATE",
                 "audit_events": "INSERT, UPDATE, DELETE",
                 "sessions": "DELETE",
+                "support_windows": "DELETE",
                 **{
                     table: "INSERT, DELETE"
                     for table in (
                         "staff_purposes",
+                        "support_requests",
+                        "support_decisions",
+                        "support_receipts",
                         "appointments",
                         "change_proposals",
                         "notifications",

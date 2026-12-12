@@ -51,6 +51,7 @@ class StaffAppointmentListItem(BaseModel):
 class StaffAppointmentDetailResponse(StaffAppointmentListItem):
     """Authorized detail including consultation and transition metadata."""
 
+    support_request_id: UUID | None = None
     description: str | None
     cancelled_by: UUID | None
     cancel_reason: str | None

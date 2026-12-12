@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 from datetime import timedelta
+from uuid import uuid4
 
 import pytest
 from sqlalchemy import event, select
@@ -166,3 +167,106 @@ async def test_business_midnight_crossing_after_writes_rolls_back(owned_demo, mo
     with pytest.raises(SeedError, match="expired"):
         await apply(env, plan)
     assert calls == 2 and await snapshot(env.engine) == before
+
+
+@pytest.mark.parametrize("owned_demo", ["intake"], indirect=True)
+async def test_opt_in_intake_receipts_and_reset(owned_demo):
+    from app.demo.intake_demo import initialize_intake
+    from app.models import SupportRequest
+
+    env = owned_demo
+    async with async_sessionmaker(env.engine).begin() as db:
+        assert (await initialize_intake(db))["requests"] == 2
+        original = set(await db.scalars(select(SupportRequest.id)))
+        assert len(original) == 2
+    plan = await preview_reset(env.engine, env.config)
+    assert plan.scope["delete.support_requests"] == 2
+    result = await apply(env, plan)
+    inserted = result["inserted"]
+    assert isinstance(inserted, dict) and inserted["support_requests"] == 2
+    assert (await apply(env, plan))["replayed"]
+    async with async_sessionmaker(env.engine).begin() as db:
+        assert original == set(await db.scalars(select(SupportRequest.id)))
+    from app.models import SupportReceipt
+
+    async with async_sessionmaker(env.engine).begin() as db:
+        receipt = await db.scalar(select(SupportReceipt).limit(1))
+        assert receipt
+        receipt.operation = "close"
+    with pytest.raises(SeedError, match="mismatched support receipt"):
+        await preview_reset(env.engine, env.config)
+
+
+async def test_core_reset_clears_owned_intake_read_counters_without_examples(owned_demo):
+    from app.models import SupportRequest, SupportWindow
+
+    env = owned_demo
+    async with async_sessionmaker(env.engine).begin() as db:
+        owner = await db.scalar(select(User.id).where(User.role == "STUDENT").limit(1))
+        assert owner
+        db.add(SupportWindow(actor_id=owner, bucket="read", hits=[1.0]))
+    plan = await preview_reset(env.engine, env.config)
+    assert plan.scope["delete.support_windows"] == 1
+    result = await apply(env, plan)
+    inserted = result["inserted"]
+    assert isinstance(inserted, dict) and "support_requests" not in inserted
+    async with async_sessionmaker(env.engine).begin() as db:
+        assert not list(await db.scalars(select(SupportWindow)))
+        assert not list(await db.scalars(select(SupportRequest)))
+
+
+@pytest.mark.parametrize("owned_demo", ["routing"], indirect=True)
+async def test_core_reset_refuses_an_unregistered_intake_scenario(owned_demo):
+    from app.demo.intake_demo import initialize_intake
+
+    env = owned_demo
+    async with async_sessionmaker(env.engine).begin() as db:
+        await initialize_intake(db)
+    with pytest.raises(SeedError, match="unregistered intake"):
+        await preview_reset(env.engine, env.config)
+
+
+@pytest.mark.parametrize("owned_demo", ["routing"], indirect=True)
+async def test_owned_manual_intake_resets_without_installing_the_optional_examples(
+    owned_demo, auth_settings
+):
+    import httpx
+
+    from app.factory import create_app
+    from app.models import StudentAcademicProfile, SupportRequest
+
+    env = owned_demo
+    async with async_sessionmaker(env.engine).begin() as db:
+        email = await db.scalar(
+            select(User.email)
+            .join(StudentAcademicProfile, StudentAcademicProfile.user_id == User.id)
+            .limit(1)
+        )
+        assert email
+    app = create_app(auth_settings, engine_factory=lambda *args, **kwargs: env.engine)
+    origin = "http://localhost:3000"
+    async with app.router.lifespan_context(app):
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url=origin
+        ) as client:
+            logged_in = await client.post(
+                "/api/v1/auth/login",
+                json={"email": email, "password": env.config.seed.passwords["STUDENT"]},
+                headers={"Origin": origin},
+            )
+            assert logged_in.status_code == 200, logged_in.text
+            submitted = await client.post(
+                "/api/v1/support-requests",
+                json={"title": "Academic guidance", "description": "Fictional request"},
+                headers={
+                    "Origin": origin,
+                    "X-CSRF-Token": client.cookies["prl_csrf"],
+                    "Idempotency-Key": str(uuid4()),
+                },
+            )
+            assert submitted.status_code == 201, submitted.text
+    plan = await preview_reset(env.engine, env.config)
+    assert plan.scope["delete.support_requests"] == 1
+    await apply(env, plan)
+    async with async_sessionmaker(env.engine).begin() as db:
+        assert not list(await db.scalars(select(SupportRequest)))

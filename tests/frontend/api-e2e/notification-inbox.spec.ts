@@ -281,7 +281,8 @@ test('staff proposal notification is visible to the assigned staff and student',
   await logout(page);
   await login(page, 'admin');
   const adminInbox = await context.request.get('/api/v1/notifications');
-  expect(adminInbox.status()).toBe(403);
+  expect(adminInbox.status()).toBe(200);
+  expect(await adminInbox.json()).toMatchObject({ items: [], total: 0 });
 });
 
 test('inbox paginates real records and recovers from a failed list request', async ({ page }) => {

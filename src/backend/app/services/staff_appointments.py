@@ -92,6 +92,9 @@ async def get_staff_appointment(
         raise AppError(404, "NOT_FOUND", "Requested booking data was not found", "input")
     return StaffAppointmentDetailResponse(
         **{name: getattr(row, name) for name in StaffAppointmentListItem.model_fields},
+        support_request_id=(
+            row.support_request_id if row.status in ("UPCOMING", "CHANGE_PENDING") else None
+        ),
         description=row.other_reason,
         cancelled_by=row.cancelled_by,
         cancel_reason=row.cancel_reason,

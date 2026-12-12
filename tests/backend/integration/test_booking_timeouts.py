@@ -351,8 +351,10 @@ async def test_query_timeout_during_commit_invalidates_without_retrying_writes(
         setup_completed.set()
         return await original_lock(db)
 
-    def mark_write_connection(session):
-        if any(isinstance(row, Appointment) for row in session.identity_map.values()):
+    def mark_write_connection(session, _flush_context):
+        # Observe the actual INSERT while the row is still staged. A commit-free
+        # primitive can release its ORM row after flush, and identity_map is weak.
+        if any(isinstance(row, Appointment) for row in session.new):
             targets.add(id(session.connection().connection.dbapi_connection))
 
     def pause_commit(connection):
@@ -378,7 +380,7 @@ async def test_query_timeout_during_commit_invalidates_without_retrying_writes(
         if not server_committed:
             original_commit(connection)
 
-    event.listen(Session, "before_commit", mark_write_connection)
+    event.listen(Session, "after_flush", mark_write_connection)
     try:
         with monkeypatch.context() as patch:
             patch.setattr(booking.appointments, "lock_service_settings", delayed_setup)
@@ -407,7 +409,7 @@ async def test_query_timeout_during_commit_invalidates_without_retrying_writes(
                 assert not db.in_transaction()
                 await _assert_booking_locks_released(env)
     finally:
-        event.remove(Session, "before_commit", mark_write_connection)
+        event.remove(Session, "after_flush", mark_write_connection)
 
     await _assert_bundle_counts(env.factory, (1, 1, 2) if server_committed else (0, 0, 0))
     async with env.factory() as fresh:

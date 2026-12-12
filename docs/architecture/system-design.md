@@ -764,3 +764,9 @@ cancellation/outcome vẫn theo hợp đồng cũ.
 [demo routing tùy chọn](../tasks/demo-routing.md) và bằng chứng acceptance issue #124
 mô tả các biên kiểm chứng. BIZ-04 dùng kết quả eligibility từ authenticated profile,
 không được tin khoa/ngành do client gửi hoặc tự giữ chỗ qua một support request.
+
+### BIZ-04 · Tiếp nhận hỗ trợ
+
+[Hợp đồng và quyết định](../tasks/support-intake.md) tách ảnh chụp lúc gửi, version của đề nghị và bằng chứng routing. ADMIN dùng hàng đợi chung, mỗi người đọc thông báo của mình. Quyền đọc lịch tư vấn vẫn thuộc các bên của lịch.
+
+Một transaction giữ khóa cấu hình, người tham gia theo ID, session, receipt rồi đề nghị. Bước đặt đọc lại phân công và dùng primitive đặt lịch chung. Khóa duy nhất trên `appointments.support_request_id` giới hạn một lịch, kể cả sau hủy. Mỗi quyết định liên kết audit và receipt. Tin tiếp nhận tham chiếu quyết định theo ID và version. [Runbook](../tasks/support-intake-runbook.md) mô tả thứ tự nâng cấp và giới hạn phục hồi.
