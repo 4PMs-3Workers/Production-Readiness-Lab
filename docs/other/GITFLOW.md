@@ -49,8 +49,12 @@ git push origin feature/feature-name
 ### 3. Merge feature into develop
 
 - Create a Pull Request from `feature/feature-name` to `develop`.
-- Require review and approval before merging.
-- CI/CD will run automatically after the Pull Request is merged.
+- Follow the [merge gate runbook](../tasks/ci-merge-gates.md) before merging.
+  Require an independent current approval including approval by someone other
+  than the last pusher. Resolve review threads and refresh a stale branch.
+- Check **Required merge CI** and **Immutable candidate verified** on the current
+  PR merge candidate. Repeat review after reviewable pushes. Verify a fresh pair
+  after retargeting. Stop if either is missing, inconclusive or from another event.
 
 ### 4. Prepare a release
 
@@ -61,9 +65,11 @@ git checkout -b release/release-name
 ```
 
 - Perform final validation and release preparation on this branch.
-- Create a Pull Request from `release/release-name` to `main` for production deployment.
+- Create a Pull Request from `release/release-name` to `main` for production release review. Apply the same PR gates as on `develop`.
 - After the release is merged into `main`, create another Pull Request from `release/release-name` back to `develop` to sync release fixes.
-- CI/CD will run automatically after each Pull Request merge.
+- Post-merge push checks provide additional feedback. Publication requires a
+  separate [trusted dispatch on develop](../tasks/immutable-releases.md).
+  Deployment is a separate operator decision.
 
 ### 5. Handle a hotfix
 
@@ -74,7 +80,15 @@ git checkout -b hotfix/hotfix-name
 ```
 
 - Create a Pull Request from `hotfix/hotfix-name` to `main`.
-- After the hotfix is merged into `main`, create a Pull Request from `hotfix/hotfix-name` back to `develop`.
+- After the hotfix is merged into `main`, create a Pull Request from `hotfix/hotfix-name` back to `develop`. Both PRs require the same gates.
+
+## Policy verification
+
+The [current #148 evidence](../tasks/ci-merge-gates.md) distinguishes emitted PR checks,
+effective GitHub merge requirements and release publication. Successful PR
+checks alone do not establish that repository rules require them. Admins must
+verify both explicit target refs and complete the approved isolated acceptance
+matrix before issue closure.
 
 ## Notes
 

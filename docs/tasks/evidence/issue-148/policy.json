@@ -1,0 +1,274 @@
+[
+  {
+    "utc": "2026-12-12T07:29:22Z",
+    "url": "https://api.github.com/repos/4PMs-3Workers/Production-Readiness-Lab/rulesets?includes_parents=true&per_page=100",
+    "http": 200,
+    "data": [
+      {
+        "id": 24726339,
+        "name": "Protect develop",
+        "target": "branch",
+        "source_type": "Repository",
+        "source": "4PMs-3Workers/Production-Readiness-Lab",
+        "enforcement": "active",
+        "node_id": "RRS_lACqUmVwb3NpdG9yec5TxP6FzgF5S0M",
+        "_links": {
+          "self": {
+            "href": "https://api.github.com/repos/4PMs-3Workers/Production-Readiness-Lab/rulesets/24726339"
+          },
+          "html": {
+            "href": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/rules/24726339"
+          }
+        },
+        "created_at": "2026-10-08T20:42:35.714+07:00",
+        "updated_at": "2026-12-09T20:07:44.099+07:00"
+      },
+      {
+        "id": 24492531,
+        "name": "Protect main",
+        "target": "branch",
+        "source_type": "Repository",
+        "source": "4PMs-3Workers/Production-Readiness-Lab",
+        "enforcement": "active",
+        "node_id": "RRS_lACqUmVwb3NpdG9yec5TxP6FzgF1ufM",
+        "_links": {
+          "self": {
+            "href": "https://api.github.com/repos/4PMs-3Workers/Production-Readiness-Lab/rulesets/24492531"
+          },
+          "html": {
+            "href": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/rules/24492531"
+          }
+        },
+        "created_at": "2026-10-05T16:22:58.299+07:00",
+        "updated_at": "2026-10-13T03:01:30.035+07:00"
+      }
+    ]
+  },
+  {
+    "utc": "2026-12-12T07:29:22Z",
+    "url": "https://api.github.com/repos/4PMs-3Workers/Production-Readiness-Lab/rulesets/24492531",
+    "http": 200,
+    "data": {
+      "id": 24492531,
+      "name": "Protect main",
+      "target": "branch",
+      "source_type": "Repository",
+      "source": "4PMs-3Workers/Production-Readiness-Lab",
+      "enforcement": "active",
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": ["~DEFAULT_BRANCH"]
+        }
+      },
+      "rules": [
+        {
+          "type": "deletion"
+        },
+        {
+          "type": "non_fast_forward"
+        },
+        {
+          "type": "pull_request",
+          "parameters": {
+            "required_approving_review_count": 1,
+            "dismiss_stale_reviews_on_push": false,
+            "required_reviewers": [],
+            "require_code_owner_review": false,
+            "dismissal_restriction": {
+              "enabled": false,
+              "allowed_actors": []
+            },
+            "require_last_push_approval": true,
+            "required_review_thread_resolution": true,
+            "require_extra_approval_for_unattributed_changes": true,
+            "allowed_merge_methods": ["merge", "squash", "rebase"]
+          }
+        }
+      ],
+      "current_user_can_bypass": "never"
+    }
+  },
+  {
+    "utc": "2026-12-12T07:29:23Z",
+    "url": "https://api.github.com/repos/4PMs-3Workers/Production-Readiness-Lab/rulesets/24726339",
+    "http": 200,
+    "data": {
+      "id": 24726339,
+      "name": "Protect develop",
+      "target": "branch",
+      "source_type": "Repository",
+      "source": "4PMs-3Workers/Production-Readiness-Lab",
+      "enforcement": "active",
+      "conditions": {
+        "ref_name": {
+          "exclude": [],
+          "include": ["refs/heads/develop"]
+        }
+      },
+      "rules": [
+        {
+          "type": "deletion"
+        },
+        {
+          "type": "non_fast_forward"
+        },
+        {
+          "type": "pull_request",
+          "parameters": {
+            "required_approving_review_count": 1,
+            "dismiss_stale_reviews_on_push": true,
+            "required_reviewers": [],
+            "require_code_owner_review": false,
+            "dismissal_restriction": {
+              "enabled": true,
+              "allowed_actors": [
+                {
+                  "id": 144946600,
+                  "type": "User"
+                }
+              ]
+            },
+            "require_last_push_approval": false,
+            "required_review_thread_resolution": true,
+            "require_extra_approval_for_unattributed_changes": true,
+            "allowed_merge_methods": ["merge", "squash", "rebase"]
+          }
+        }
+      ],
+      "current_user_can_bypass": "never"
+    }
+  },
+  {
+    "utc": "2026-12-12T07:29:24Z",
+    "url": "https://api.github.com/repos/4PMs-3Workers/Production-Readiness-Lab/rules/branches/develop",
+    "http": 200,
+    "data": [
+      {
+        "type": "deletion",
+        "ruleset_source_type": "Repository",
+        "ruleset_source": "4PMs-3Workers/Production-Readiness-Lab",
+        "ruleset_id": 24726339
+      },
+      {
+        "type": "non_fast_forward",
+        "ruleset_source_type": "Repository",
+        "ruleset_source": "4PMs-3Workers/Production-Readiness-Lab",
+        "ruleset_id": 24726339
+      },
+      {
+        "type": "pull_request",
+        "parameters": {
+          "required_approving_review_count": 1,
+          "dismiss_stale_reviews_on_push": true,
+          "required_reviewers": [],
+          "require_code_owner_review": false,
+          "dismissal_restriction": {
+            "enabled": true,
+            "allowed_actors": [
+              {
+                "id": 144946600,
+                "type": "User"
+              }
+            ]
+          },
+          "require_last_push_approval": false,
+          "required_review_thread_resolution": true,
+          "require_extra_approval_for_unattributed_changes": true,
+          "allowed_merge_methods": ["merge", "squash", "rebase"]
+        },
+        "ruleset_source_type": "Repository",
+        "ruleset_source": "4PMs-3Workers/Production-Readiness-Lab",
+        "ruleset_id": 24726339
+      },
+      {
+        "type": "deletion",
+        "ruleset_source_type": "Repository",
+        "ruleset_source": "4PMs-3Workers/Production-Readiness-Lab",
+        "ruleset_id": 24492531
+      },
+      {
+        "type": "non_fast_forward",
+        "ruleset_source_type": "Repository",
+        "ruleset_source": "4PMs-3Workers/Production-Readiness-Lab",
+        "ruleset_id": 24492531
+      },
+      {
+        "type": "pull_request",
+        "parameters": {
+          "required_approving_review_count": 1,
+          "dismiss_stale_reviews_on_push": false,
+          "required_reviewers": [],
+          "require_code_owner_review": false,
+          "dismissal_restriction": {
+            "enabled": false,
+            "allowed_actors": []
+          },
+          "require_last_push_approval": true,
+          "required_review_thread_resolution": true,
+          "require_extra_approval_for_unattributed_changes": true,
+          "allowed_merge_methods": ["merge", "squash", "rebase"]
+        },
+        "ruleset_source_type": "Repository",
+        "ruleset_source": "4PMs-3Workers/Production-Readiness-Lab",
+        "ruleset_id": 24492531
+      }
+    ]
+  },
+  {
+    "utc": "2026-12-12T07:29:24Z",
+    "url": "https://api.github.com/repos/4PMs-3Workers/Production-Readiness-Lab/rules/branches/main",
+    "http": 200,
+    "data": []
+  },
+  {
+    "utc": "2026-12-12T07:29:25Z",
+    "url": "https://api.github.com/repos/4PMs-3Workers/Production-Readiness-Lab/branches/develop/protection",
+    "http": 404,
+    "data": {
+      "message": "Not Found",
+      "status": "404",
+      "documentation_url": "https://docs.github.com/rest/branches/branch-protection#get-branch-protection"
+    }
+  },
+  {
+    "utc": "2026-12-12T07:29:25Z",
+    "url": "https://api.github.com/repos/4PMs-3Workers/Production-Readiness-Lab/branches/main/protection",
+    "http": 404,
+    "data": {
+      "message": "Not Found",
+      "status": "404",
+      "documentation_url": "https://docs.github.com/rest/branches/branch-protection#get-branch-protection"
+    }
+  },
+  {
+    "utc": "2026-12-12T07:29:26Z",
+    "url": "https://api.github.com/repos/4PMs-3Workers/Production-Readiness-Lab/environments/release-publish",
+    "http": 404,
+    "data": {
+      "message": "Not Found",
+      "status": "404",
+      "documentation_url": "https://docs.github.com/rest/deployments/environments#get-an-environment"
+    }
+  },
+  {
+    "utc": "2026-12-12T07:29:26Z",
+    "url": "https://api.github.com/repos/4PMs-3Workers/Production-Readiness-Lab/environments/release-publish/deployment-branch-policies",
+    "http": 404,
+    "data": {
+      "message": "Not Found",
+      "status": "404",
+      "documentation_url": "https://docs.github.com/rest/deployments/branch-policies#list-deployment-branch-policies"
+    }
+  },
+  {
+    "utc": "2026-12-12T07:29:27Z",
+    "url": "https://api.github.com/orgs/4PMs-3Workers/rulesets?per_page=100",
+    "http": 404,
+    "data": {
+      "message": "Not Found",
+      "status": "404",
+      "documentation_url": "https://docs.github.com/rest/orgs/rules#get-all-organization-repository-rulesets"
+    }
+  }
+]

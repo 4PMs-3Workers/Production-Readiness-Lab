@@ -2,6 +2,13 @@ name: Containerized demo
 
 on:
   workflow_call:
+    outputs:
+      linux:
+        value: ${{ jobs.env-fixture-contracts.outputs.linux }}
+      windows:
+        value: ${{ jobs.env-fixture-contracts.outputs.windows }}
+      acceptance:
+        value: ${{ jobs.compose-acceptance.outputs.acceptance }}
     inputs:
       source_sha:
         required: true
@@ -9,8 +16,6 @@ on:
       pr_head_sha:
         default: ''
         type: string
-  pull_request:
-    branches: [develop, main]
   push:
     branches: ['feature/**', 'fixbug/**', 'hotfix/**']
 
@@ -23,6 +28,9 @@ concurrency:
 
 jobs:
   env-fixture-contracts:
+    outputs:
+      linux: ${{ steps.proof.outputs.linux }}
+      windows: ${{ steps.proof.outputs.windows }}
     name: Compose fixture encoding (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
@@ -66,8 +74,17 @@ jobs:
           suites = list(ElementTree.parse('build/compose-fixture-tests.xml').getroot().iter('testsuite'));
           assert sum(int(s.get('tests', '0')) for s in suites) >= 4;
           assert sum(int(s.get('skipped', '0')) for s in suites) == 0"
+      - id: proof
+        shell: bash
+        run: |
+          actual=$(git rev-parse HEAD)
+          echo "checkout=$actual"
+          test "$actual" = "$GITHUB_SHA"
+          echo "${{ matrix.os == 'ubuntu-24.04' && 'linux' || 'windows' }}=$actual" >> "$GITHUB_OUTPUT"
 
   compose-acceptance:
+    outputs:
+      acceptance: ${{ steps.proof.outputs.acceptance }}
     name: Container, business, telemetry, and lifecycle acceptance
     runs-on: ubuntu-24.04
     # Acceptance takes about 39 minutes; cold browser/tool setup can take 9 more.
@@ -148,3 +165,10 @@ jobs:
             build/observability-review/**/*.png
           if-no-files-found: warn
           retention-days: 7
+      - id: proof
+        shell: bash
+        run: |
+          actual=$(git rev-parse HEAD)
+          echo "checkout=$actual"
+          test "$actual" = "$GITHUB_SHA"
+          echo "acceptance=$actual" >> "$GITHUB_OUTPUT"

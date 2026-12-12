@@ -2,6 +2,9 @@ name: Encrypted off-host recovery
 
 on:
   workflow_call:
+    outputs:
+      encrypted:
+        value: ${{ jobs.offhost.outputs.encrypted }}
     inputs:
       source_sha:
         required: true
@@ -9,8 +12,6 @@ on:
       pr_head_sha:
         default: ''
         type: string
-  pull_request:
-    branches: [develop, main]
   push:
     branches: ['feature/**', 'fixbug/**', 'hotfix/**']
 
@@ -23,6 +24,8 @@ concurrency:
 
 jobs:
   offhost:
+    outputs:
+      encrypted: ${{ steps.proof.outputs.encrypted }}
     name: Required encrypted transport and remote-only application recovery
     runs-on: ubuntu-24.04
     timeout-minutes: 40
@@ -67,3 +70,10 @@ jobs:
           path: build/offhost-review/rehearsal.json
           if-no-files-found: error
           retention-days: 14
+      - id: proof
+        shell: bash
+        run: |
+          actual=$(git rev-parse HEAD)
+          echo "checkout=$actual"
+          test "$actual" = "$GITHUB_SHA"
+          echo "encrypted=$actual" >> "$GITHUB_OUTPUT"

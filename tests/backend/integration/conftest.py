@@ -124,7 +124,17 @@ async def auth_env(mysql_engine, auth_settings, request):
             is_active=True,
         )
         db.add(user)
-    app = create_app(settings, engine_factory=lambda *a, **kw: mysql_engine)
+    if getattr(request, "param", None) == "pooled":
+        # Use the API's normal pool and timeouts against this test's migrated schema.
+        # The app lifespan owns this pool. Setup and observers keep independent connections.
+        app = create_app(
+            settings,
+            engine_factory=lambda _url, **options: create_database_engine(
+                mysql_engine.url, **options
+            ),
+        )
+    else:
+        app = create_app(settings, engine_factory=lambda *a, **kw: mysql_engine)
     async with app.router.lifespan_context(app):
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://localhost:3000"

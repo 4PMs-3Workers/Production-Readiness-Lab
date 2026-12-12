@@ -2,6 +2,9 @@ name: Backend models
 
 on:
   workflow_call:
+    outputs:
+      models:
+        value: ${{ jobs.models.outputs.models }}
     inputs:
       source_sha:
         required: true
@@ -9,8 +12,6 @@ on:
       pr_head_sha:
         default: ''
         type: string
-  pull_request:
-    branches: [develop, main]
   push:
     branches: ['feature/**', 'fixbug/**', 'hotfix/**']
 
@@ -19,6 +20,8 @@ permissions:
 
 jobs:
   models:
+    outputs:
+      models: ${{ steps.proof.outputs.models }}
     runs-on: ubuntu-24.04
     services:
       mysql:
@@ -68,6 +71,10 @@ jobs:
           .venv/bin/python -m ruff check tools/deploy/release*.py tests/backend/unit/test_release*.py tests/release
           .venv/bin/python -m black --check tools/deploy/rollout*.py tests/backend/unit/test_rollout*.py tests/backend/unit/rollout_fixtures.py tests/backend/unit/smoke_fixtures.py tests/rollout
           .venv/bin/python -m ruff check tools/deploy/rollout*.py tests/backend/unit/test_rollout*.py tests/backend/unit/rollout_fixtures.py tests/backend/unit/smoke_fixtures.py tests/rollout
+      - name: Check merge gate tooling
+        run: |
+          .venv/bin/python -m black --check tools/scripts/merge_gate.py
+          .venv/bin/python -m ruff check tools/scripts/merge_gate.py
       - run: pyright
       - name: Verify Linux monitor installer syntax and CLI packaging
         run: |
@@ -143,3 +150,10 @@ jobs:
 
       - name: Notification query-plan and concurrent-read evidence
         run: .venv/bin/python -m pytest tests/backend/integration/test_notifications.py::test_recipient_query_plans_and_concurrent_read_with_large_history -q -s --require-mysql
+      - id: proof
+        shell: bash
+        run: |
+          actual=$(git rev-parse HEAD)
+          echo "checkout=$actual"
+          test "$actual" = "$GITHUB_SHA"
+          echo "models=$actual" >> "$GITHUB_OUTPUT"

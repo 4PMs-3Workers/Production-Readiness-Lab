@@ -3,6 +3,7 @@ name: Immutable application release
 on:
   pull_request:
     branches: [develop, main]
+    types: [opened, synchronize, reopened, edited, ready_for_review]
   workflow_dispatch:
     inputs:
       overlay:
@@ -22,7 +23,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
 
 concurrency:
   group: release-${{ github.event_name }}-${{ github.ref }}
@@ -30,6 +30,9 @@ concurrency:
 
 jobs:
   source:
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
@@ -40,15 +43,18 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+      - if: github.event_name == 'pull_request'
+        run: python tools/scripts/merge_gate.py identity
       - run: python -m pip install -r requirements.txt
       - name: Establish exact source and reviewed merge identity
         id: identity
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
@@ -144,6 +150,11 @@ jobs:
         with:
           ref: ${{ needs.source.outputs.sha }}
           persist-credentials: false
+      - name: Verify candidate checkout
+        run: |
+          actual=$(git rev-parse HEAD)
+          echo "checkout=$actual"
+          test "$actual" = "$GITHUB_SHA"
       - uses: ./.github/actions/release-tools
       - uses: actions/download-artifact@v8
         with:
@@ -220,7 +231,37 @@ jobs:
             docker buildx rm prl-release-builder
           fi
 
+  verified:
+    # Even a skipped dispatch job must never emit the PR context.
+    name: ${{ github.event_name == 'pull_request' && 'Immutable candidate verified' || 'Dispatch candidate summary' }}
+    needs: [source, candidate]
+    if: always() && github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require both PR stages and their artifacts
+        env:
+          SOURCE: ${{ needs.source.result }}
+          CANDIDATE: ${{ needs.candidate.result }}
+          SHA: ${{ needs.source.outputs.sha }}
+          HEAD_SHA: ${{ needs.source.outputs.pr_head }}
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+          SOURCE_ID: ${{ needs.source.outputs.artifact_id }}
+          CANDIDATE_ID: ${{ needs.candidate.outputs.artifact_id }}
+        run: |
+          test "$SOURCE" = success
+          test "$CANDIDATE" = success
+          test "$SHA" = "$GITHUB_SHA"
+          test -n "$EXPECTED_HEAD"
+          test "$HEAD_SHA" = "$EXPECTED_HEAD"
+          test "$SOURCE_ID" -gt 0
+          test "$CANDIDATE_ID" -gt 0
+
   publish:
+    permissions:
+      contents: read
+      pull-requests: read
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop'
     needs: [source, backend, frontend, security, containers, recovery, candidate]
     runs-on: ubuntu-24.04

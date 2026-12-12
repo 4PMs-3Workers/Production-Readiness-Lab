@@ -372,8 +372,15 @@ async def test_period_conflicts_only_with_occupying_intervals_and_allows_adjacen
     await mutate(env, "create", start + timedelta(minutes=30))
 
 
+# Reuse the API connection across login and the sequential page/delete requests.
+# Dedicated auth failure tests still exercise fresh connections and lock deadlines.
+@pytest.mark.parametrize("auth_env", ["pooled"], indirect=True)
 async def test_period_list_overlap_filters_order_pagination_and_owned_deletion(booking_env):
+    from sqlalchemy.pool import AsyncAdaptedQueuePool
+
     env, _, start = booking_env
+    pool = env.app.state.engine.pool
+    assert isinstance(pool, AsyncAdaptedQueuePool)
     identifiers = [UUID(int=i) for i in range(31, 36)]
     async with env.factory.begin() as db:
         db.add_all(
@@ -449,10 +456,17 @@ async def test_period_list_overlap_filters_order_pagination_and_owned_deletion(b
         assert audit.request_id == deleted.headers["X-Request-ID"]
         assert await db.get(StaffUnavailability, identifiers[4]) is not None
     assert (await counts(env))["audit_events"] == 1
+    assert pool.checkedout() == 0
 
 
+# Preview semantics should use the API pool, not repeat TCP handshakes per read.
+@pytest.mark.parametrize("auth_env", ["pooled"], indirect=True)
 async def test_overlapping_absence_union_and_delete_keep_remaining_availability_rules(booking_env):
+    from sqlalchemy.pool import AsyncAdaptedQueuePool
+
     env, date, start = booking_env
+    pool = env.app.state.engine.pool
+    assert isinstance(pool, AsyncAdaptedQueuePool)
     first, _ = await mutate(env, "create", start, end=start + timedelta(hours=1))
     second, _ = await mutate(
         env, "create", start + timedelta(minutes=30), end=start + timedelta(minutes=90)
@@ -466,7 +480,8 @@ async def test_overlapping_absence_union_and_delete_keep_remaining_availability_
 
     async def slots():
         response = await env.client.get("/api/v1/availability", params=params)
-        assert response.status_code == 200
+        assert response.status_code == 200, response.text
+        assert pool.checkedout() == 0
         return [row["starts_at"] for row in response.json()["slots"]]
 
     expected = (start + timedelta(minutes=90)).isoformat().replace("+00:00", "Z")

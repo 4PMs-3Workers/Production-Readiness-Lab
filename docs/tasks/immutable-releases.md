@@ -43,7 +43,9 @@ is explicit; unrelated files or secrets in the mounted directory are not read.
 
 ## Provisioning once, outside the repository
 
-1. Protect `develop`: require reviewed PRs, current-head approval and required CI.
+1. Protect `develop` with reviewed PRs, current-head approval and strict required CI.
+   Follow the [#148 rollout and verification checklist](ci-merge-gates.md) for
+   both branches. Confirm the effective policy before relying on it.
 2. Create GitHub environment **`release-publish`**, restrict it to `develop`, require
    a reviewer, and prevent self-review/bypass according to the team's access policy.
 3. In that environment set `RELEASE_REGISTRY_USERNAME` and secret
@@ -63,6 +65,16 @@ The code checks a merged PR for the exact dispatch SHA, with an effective approv
 of its actual head from a collaborator/member/owner other than the PR author, and
 no effective changes-requested review. Missing/inaccessible review data fails closed.
 Branch protection and environment policy must also be configured by repository admins.
+
+## Dated PR verification and publication boundary
+
+PR #155 at head `d306945` produced successful merge-CI and immutable-candidate
+verdicts on actual test merge `34fc8b3` against develop `05b7c6f`.
+The [dated gate evidence](ci-merge-gates.md) records job/check IDs, App 15368
+and exact source/artifact identity. OCI candidate artifact 16603735007 is
+build/test evidence. Publish job 150530769773 was skipped. There is no
+published-release proof from these PR runs. Effective merge policy and
+release-publish provisioning still need admin confirmation.
 
 ## Run a release
 
@@ -86,7 +98,12 @@ digest. `release-config.example.json` is a nonsecret example of dispatch inputs.
 There is no implicit choice of stable or `latest`; bootstrap must be explicit.
 
 Dispatch reruns the five existing backend/frontend/security/container/recovery
-workflows on the exact merged source. Their historical PR triggers remain.
+workflows on the exact merged source. For protected-target PRs, `merge-ci.yml`
+calls those suites once on the verified test merge plus off-host recovery,
+rollback and applicable NFR-03. In parallel `release.yml` checks the same
+ordered parents and requires source and OCI candidate acceptance for
+**Immutable candidate verified**. Dispatch uses a separate job name.
+The PR test merge can differ from the eventual merged commit.
 It also requires the isolated serialized deployment/rollback rehearsal before
 publication. See [the deployment and recovery runbook](serialized-release-rollback.md).
 PR-head SHA, checkout SHA and merged SHA are recorded separately. PR candidate jobs

@@ -16,6 +16,7 @@ from tests.backend.integration import nfr03_native as native
 from tests.backend.integration import test_appointment_export_nfr03 as probe
 from tests.backend.integration.test_appointment_export import COLUMNS
 from tools.load.export_probe import save_report
+from tools.scripts.merge_gate import NFR_PATHS
 
 
 def fake_workload(
@@ -301,7 +302,8 @@ def test_workflow_tracks_direct_inputs():
     config = yaml.load(
         (root / ".github/workflows/nfr03-export-lab.yml").read_text(), Loader=yaml.BaseLoader
     )
-    paths = config["on"]["pull_request"]["paths"]
+    assert set(config["on"]) == {"workflow_call", "workflow_dispatch"}
+    paths = NFR_PATHS
     assert {
         "requirements*.txt",
         "pyproject.toml",

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+source tools/scripts/ubuntu-ci-apt.sh
+
 # Hosted-runner APT/CDN requests can fail transiently before browser tests start.
 # Retry only installation; preserve the last failure after three attempts.
 for attempt in 1 2 3; do

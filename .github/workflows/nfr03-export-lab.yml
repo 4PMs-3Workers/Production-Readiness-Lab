@@ -2,22 +2,14 @@ name: NFR-03 isolated HTTP lab
 
 on:
   workflow_dispatch:
-  pull_request:
-    branches: [develop, main]
-    paths:
-      - '.github/workflows/nfr03-export-lab.yml'
-      - 'src/backend/**'
-      - 'tests/backend/integration/**'
-      - 'tests/backend/conftest.py'
-      - 'requirements*.txt'
-      - 'pyproject.toml'
-      - 'alembic.ini'
-      - 'tools/infra/offhost/**'
-      - 'tools/deploy/release_manifest.py'
-      - 'tests/backend/unit/test_nfr03*.py'
-      - 'tests/load/**'
-      - 'tools/load/**'
-      - 'tools/deploy/profiles/**'
+  workflow_call:
+    outputs:
+      lab:
+        value: ${{ jobs.http-lab.outputs.lab }}
+    inputs:
+      source_sha:
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -28,6 +20,8 @@ concurrency:
 
 jobs:
   http-lab:
+    outputs:
+      lab: ${{ steps.proof.outputs.lab }}
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     services:
@@ -50,7 +44,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ inputs.source_sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v7
@@ -80,12 +74,13 @@ jobs:
           set -e
           test "$code" -le 1
           .venv/bin/python - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
           reports = [json.loads(p.read_text()) for p in Path('build/nfr03').rglob('report.json')]
           assert len(reports) == 1
           report = reports[0]
           assert report['profile'] == 'default' and report['completed'] and not report['source_dirty']
+          assert report['source_sha'] == os.environ['GITHUB_SHA']
           assert report['protocol'] == 'nfr03-export-v4'
           assert sum(len(b['samples']) for b in report['bursts']) == 560
           PY
@@ -97,11 +92,12 @@ jobs:
             .venv/bin/python -m pytest 'tests/backend/integration/test_appointment_export_nfr03.py::test_export_nfr03[production]' -q --require-mysql --junitxml="build/nfr03/candidate-${attempt}.xml"
           done
           .venv/bin/python - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
           reports = [json.loads(p.read_text()) for p in Path('build/nfr03').rglob('report.json')]
           candidates = [r for r in reports if r['profile'] == 'candidate40']
           assert len(candidates) == 3
+          assert all(r['source_sha'] == os.environ['GITHUB_SHA'] for r in candidates)
           assert all(r['passed'] and r['completed'] and not r['source_dirty'] for r in candidates)
           assert all(r['protocol'] == 'nfr03-export-v4' for r in candidates)
           PY
@@ -116,3 +112,10 @@ jobs:
             build/nfr03/*.xml
           if-no-files-found: error
           retention-days: 30
+      - id: proof
+        shell: bash
+        run: |
+          actual=$(git rev-parse HEAD)
+          echo "checkout=$actual"
+          test "$actual" = "$GITHUB_SHA"
+          echo "lab=$actual" >> "$GITHUB_OUTPUT"

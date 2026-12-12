@@ -2,6 +2,11 @@ name: Frontend
 
 on:
   workflow_call:
+    outputs:
+      mock:
+        value: ${{ jobs.frontend.outputs.mock }}
+      api:
+        value: ${{ jobs.frontend-api.outputs.api }}
     inputs:
       source_sha:
         required: true
@@ -9,8 +14,6 @@ on:
       pr_head_sha:
         default: ''
         type: string
-  pull_request:
-    branches: [develop, main]
   push:
     branches: [develop, main, 'feature/**', 'fixbug/**', 'hotfix/**']
 
@@ -23,6 +26,8 @@ concurrency:
 
 jobs:
   frontend:
+    outputs:
+      mock: ${{ steps.proof.outputs.mock }}
     name: Frontend checks
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -67,8 +72,17 @@ jobs:
           path: playwright-report/frontend-safe/summary.json
           if-no-files-found: error
           retention-days: 7
+      - id: proof
+        shell: bash
+        run: |
+          actual=$(git rev-parse HEAD)
+          echo "checkout=$actual"
+          test "$actual" = "$GITHUB_SHA"
+          echo "mock=$actual" >> "$GITHUB_OUTPUT"
 
   frontend-api:
+    outputs:
+      api: ${{ steps.proof.outputs.api }}
     name: Frontend real API checks
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -126,3 +140,10 @@ jobs:
           path: playwright-report/frontend-api-safe/summary.json
           if-no-files-found: error
           retention-days: 7
+      - id: proof
+        shell: bash
+        run: |
+          actual=$(git rev-parse HEAD)
+          echo "checkout=$actual"
+          test "$actual" = "$GITHUB_SHA"
+          echo "api=$actual" >> "$GITHUB_OUTPUT"
