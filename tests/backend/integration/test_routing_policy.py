@@ -193,8 +193,9 @@ async def test_revoked_pending_proposal_stays_pending_without_side_effects(
         )
     assert caught.value.code == "STAFF_NOT_ELIGIBLE" and await counts(env) == before
     async with env.factory() as db:
-        row, pending = await db.get(Appointment, identifier), await db.get(
-            ChangeProposal, proposal.id
+        row, pending = (
+            await db.get(Appointment, identifier),
+            await db.get(ChangeProposal, proposal.id),
         )
         assert row is not None and pending is not None
         assert row.status == "CHANGE_PENDING" and row.starts_at == start
@@ -222,7 +223,9 @@ async def test_remaining_purposes_also_require_explicit_scope(booking_env, polic
     )
     with pytest.raises(AppError) as caught:
         await _create(env, body, policy_settings)
-    assert caught.value.code == "STAFF_NOT_ELIGIBLE"
+    assert caught.value.code == (
+        "OTHER_INTAKE_REQUIRED" if code == "OTHER" else "STAFF_NOT_ELIGIBLE"
+    )
     async with env.factory.begin() as db:
         scope = await db.scalar(
             select(StaffScope).where(
@@ -231,6 +234,11 @@ async def test_remaining_purposes_also_require_explicit_scope(booking_env, polic
         )
         assert scope is not None
         scope.is_active = True
+    if code == "OTHER":
+        with pytest.raises(AppError) as blocked:
+            await _create(env, body, policy_settings)
+        assert blocked.value.code == "OTHER_INTAKE_REQUIRED"
+        return
     receipt, replayed = await _create(env, body, policy_settings)
     assert not replayed
     async with env.factory() as db:

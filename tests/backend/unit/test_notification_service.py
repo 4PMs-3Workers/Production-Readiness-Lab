@@ -91,6 +91,7 @@ async def test_inbox_projects_orm_rows_before_read_transaction_rolls_back(monkey
         id = uuid4()
         created_at = datetime(2026, 10, 22, 3, tzinfo=UTC)
         read_at = None
+        support_request_id = None
         appointment_id = appointment_identifier
 
         @property

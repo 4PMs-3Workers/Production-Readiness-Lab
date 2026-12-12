@@ -144,7 +144,7 @@ def test_upgrade_checks_predecessor_schema_until_migration_completes(tmp_path, m
         host.runtime.calls.append("migrate")
         host.runtime.snapshot = SchemaSnapshot(
             tables=EXPECTED,
-            revisions=["20261211_1200_faculty_routing"],
+            revisions=["20261212_1200_support"],
             unsupported_objects=0,
             nontransactional_tables=0,
         )
@@ -190,7 +190,7 @@ def test_resume_after_migration_uses_and_validates_the_candidate_catalog(tmp_pat
         host.runtime.calls.append("migrate")
         host.runtime.snapshot = SchemaSnapshot(
             tables=EXPECTED,
-            revisions=["20261211_1200_faculty_routing"],
+            revisions=["20261212_1200_support"],
             unsupported_objects=0,
             nontransactional_tables=0,
         )
@@ -212,7 +212,7 @@ def test_resume_after_migration_uses_and_validates_the_candidate_catalog(tmp_pat
     interrupted = host.deploy(candidate_ref)
     assert interrupted.operation is not None and interrupted.operation.phase == "failed"
     assert interrupted.operation.requires_recovery
-    assert host.runtime.snapshot.revisions == ["20261211_1200_faculty_routing"]
+    assert host.runtime.snapshot.revisions == ["20261212_1200_support"]
 
     monkeypatch.setattr(host.runtime, "apply_grants", original_grants)
     resumed = host.deploy(candidate_ref, resume=True)
@@ -249,7 +249,7 @@ def test_resume_preflight_retry_preserves_migration_history(tmp_path, monkeypatc
         host.runtime.calls.append("migrate")
         host.runtime.snapshot = SchemaSnapshot(
             tables=EXPECTED,
-            revisions=["20261211_1200_faculty_routing"],
+            revisions=["20261212_1200_support"],
             unsupported_objects=0,
             nontransactional_tables=0,
         )
@@ -316,7 +316,7 @@ def test_resume_is_allowed_when_automatic_fallback_was_refused_at_preflight(tmp_
         host.runtime.calls.append("migrate")
         host.runtime.snapshot = SchemaSnapshot(
             tables=EXPECTED,
-            revisions=["20261211_1200_faculty_routing"],
+            revisions=["20261212_1200_support"],
             unsupported_objects=0,
             nontransactional_tables=0,
         )
@@ -384,7 +384,7 @@ def test_refused_rollback_does_not_block_a_later_compatible_deploy(tmp_path):
         host.runtime.calls.append("migrate")
         host.runtime.snapshot = SchemaSnapshot(
             tables=EXPECTED,
-            revisions=["20261211_1200_faculty_routing"],
+            revisions=["20261212_1200_support"],
             unsupported_objects=0,
             nontransactional_tables=0,
         )

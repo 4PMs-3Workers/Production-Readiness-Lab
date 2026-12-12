@@ -25,6 +25,7 @@ class NotificationListItem(BaseModel):
     summary: Annotated[str, Field(min_length=1, max_length=200)]
     created_at: UtcTimestamp
     read_at: UtcTimestamp | None
+    support_request_id: UUID | None = None
     appointment_id: UUID | None
     appointment_starts_at: UtcTimestamp | None
     appointment_status: AppointmentStatus | None

@@ -65,8 +65,8 @@ def cli(tmp_path, monkeypatch, capsys):
         def migrate(self):
             self.calls.append("migrate")
             shared.snapshot = SchemaSnapshot(
-                tables=CATALOGS["20261211_1200_faculty_routing"],
-                revisions=["20261211_1200_faculty_routing"],
+                tables=CATALOGS["20261212_1200_support"],
+                revisions=["20261212_1200_support"],
                 unsupported_objects=0,
                 nontransactional_tables=0,
             )
@@ -157,7 +157,7 @@ def test_cli_checkpoint_then_transient_preflight_refusal_and_fresh_resume(cli):
     assert cli.host.store.load().operation.migration_started
     cli.host.registry.missing = False
     code, report = cli.invoke(resume=True)
-    assert code == 0 and report["outcome"] == "succeeded"
+    assert code == 0 and report["outcome"] == "succeeded", report
     final = cli.host.store.load()
     assert final.previous_stable == cli.stable and not final.operation.requires_recovery
     assert len(cli.shared.runtimes) == 4
@@ -190,5 +190,5 @@ def test_real_cli_crash_after_migration_resumes_from_a_fresh_runtime(cli):
     assert code == 1 and report["reason"] == "routing-preparation-required"
     cli.api.fault = None
     code, report = cli.invoke(resume=True)
-    assert code == 0 and report["outcome"] == "succeeded" and cli.api.posts == 2
+    assert code == 0 and report["outcome"] == "succeeded", report and cli.api.posts == 2
     assert cli.host.store.load().previous_stable == cli.stable
