@@ -6,6 +6,14 @@ from app.models.base import Base
 from app.models.change_proposal import ChangeProposal
 from app.models.notification import Notification
 from app.models.purpose import Purpose
+from app.models.routing import (
+    Faculty,
+    Major,
+    RoutingSetting,
+    StaffFaculty,
+    StaffScope,
+    StudentAcademicProfile,
+)
 from app.models.service_hour import ServiceHour
 from app.models.service_setting import ServiceSetting
 from app.models.session import Session
@@ -20,6 +28,12 @@ __all__ = [
     "ChangeProposal",
     "Notification",
     "Purpose",
+    "Faculty",
+    "Major",
+    "RoutingSetting",
+    "StaffFaculty",
+    "StaffScope",
+    "StudentAcademicProfile",
     "ServiceHour",
     "ServiceSetting",
     "Session",

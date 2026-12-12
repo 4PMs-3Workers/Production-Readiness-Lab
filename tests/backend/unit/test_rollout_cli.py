@@ -1,7 +1,11 @@
+import hashlib
 import json
+import shutil
 import subprocess
 import sys
+from pathlib import Path
 
+import pytest
 from tests.backend.unit.rollout_fixtures import controller as fixture_controller
 from tests.backend.unit.rollout_fixtures import reference
 from tools.deploy import demo, rollout
@@ -9,14 +13,62 @@ from tools.deploy.release_manifest import (
     ACCOUNT_LIFECYCLE_TRANSITION,
     ADMIN_POLICY_TRANSITION,
     ROOT,
+    ROUTING_TRANSITION,
+    configuration,
 )
 from tools.deploy.rollout_store import StateStore
+
+
+@pytest.mark.parametrize(
+    "overlay,observability", [("local", False), ("https", False), ("https", True)]
+)
+def test_routing_transition_matches_exact_develop_tree(tmp_path, overlay, observability):
+    # Captured Git blob bytes from 1e7b5cf; works in shallow CI checkouts too.
+    baseline = Path(__file__).parents[1] / "fixtures/routing-predecessor"
+    current = configuration(overlay, observability)
+    for item in current.files:
+        target = tmp_path / item.path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / item.path, target)
+    for relative, (before, _) in ROUTING_TRANSITION.items():
+        captured = (baseline / relative).read_bytes()
+        assert hashlib.sha256(captured).hexdigest() == before
+        (tmp_path / relative).write_bytes(captured)
+    selections: dict[str, object] = {"http_port": 8080}
+    old_hash = demo._configuration_identity(overlay, observability, selections, root=tmp_path)
+    selected = rollout.reviewed_transition(
+        overlay, observability, selections, previous_host_sha256=old_hash
+    )
+    assert selected is not None
+    assert selected.previous_host_sha256 == old_hash
+    assert selected.previous_release == configuration(overlay, observability, tmp_path)
+    # An unreviewed edit must not inherit the exact-source transition.
+    with (tmp_path / "tools/deploy/compose.yaml").open("ab") as changed:
+        changed.write(b"\n# unreviewed host configuration\n")
+    unknown = demo._configuration_identity(overlay, observability, selections, root=tmp_path)
+    assert (
+        rollout.reviewed_transition(
+            overlay, observability, selections, previous_host_sha256=unknown
+        )
+        is None
+    )
+    rebound = demo._configuration_identity(overlay, observability, selections, root=ROOT)
+    assert (
+        rollout.reviewed_transition(
+            overlay,
+            observability,
+            selections,
+            previous_host_sha256=rebound,
+            stable_configuration=selected.previous_release,
+        )
+        == selected
+    )
 
 
 def test_transition_is_selected_from_the_persisted_host_identity():
     selections: dict[str, object] = {"http_port": 8080}
     identities = []
-    for transition in (ADMIN_POLICY_TRANSITION, ACCOUNT_LIFECYCLE_TRANSITION):
+    for transition in (ROUTING_TRANSITION, ADMIN_POLICY_TRANSITION, ACCOUNT_LIFECYCLE_TRANSITION):
         expected = demo._configuration_identity(
             "local",
             False,
@@ -32,7 +84,7 @@ def test_transition_is_selected_from_the_persisted_host_identity():
             previous_host_sha256=expected,
         )
         assert selected is not None and selected.previous_host_sha256 == expected
-    assert len(set(identities)) == 2
+    assert len(set(identities)) == 3
     assert (
         rollout.reviewed_transition(
             "local",

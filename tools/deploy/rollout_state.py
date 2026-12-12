@@ -50,6 +50,7 @@ Reason = Literal[
     "rollout-failed",
     "readiness-failed",
     "smoke-failed",
+    "routing-preparation-required",
     "smoke-cleanup-failed",
     "rollback-unavailable",
     "rollback-incompatible",

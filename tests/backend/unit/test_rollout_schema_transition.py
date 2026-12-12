@@ -6,6 +6,8 @@ import pytest
 from tests.backend.unit.rollout_fixtures import controller, reference, release
 from tools.deploy.release_manifest import (
     ACCOUNT_LIFECYCLE_TRANSITION,
+    ROUTING_PREDECESSOR_SCHEMA,
+    ROUTING_TRANSITION,
     SCHEMA,
     canonical,
     configuration,
@@ -13,33 +15,38 @@ from tools.deploy.release_manifest import (
 )
 from tools.deploy.rollout_controller import ConfigurationTransition
 from tools.deploy.rollout_runtime import PredecessorPolicy
-from tools.deploy.rollout_schema import PREDECESSOR_EXPECTED, SchemaSnapshot
+from tools.deploy.rollout_schema import CATALOGS, SchemaSnapshot
 from tools.deploy.rollout_state import RolloutError
 
 OLD_REVISION = "20261019_1200_proposal_replay"
 
 
-def historical_host(tmp_path, monkeypatch):
+def historical_host(tmp_path, monkeypatch, *, revision=OLD_REVISION):
     host = controller(tmp_path)
     state = host.deploy(reference())
     previous = previous_configuration(
-        configuration("local", False), transition=ACCOUNT_LIFECYCLE_TRANSITION
+        configuration("local", False),
+        transition=(
+            ROUTING_TRANSITION
+            if revision == ROUTING_PREDECESSOR_SCHEMA
+            else ACCOUNT_LIFECYCLE_TRANSITION
+        ),
     )
     assert previous is not None and state.operation is not None
-    old = release(125, deployed_configuration=previous, schema_revision=OLD_REVISION)
+    old = release(125, deployed_configuration=previous, schema_revision=revision)
     old_ref = reference(3)
     host.registry.releases[old_ref] = old
     old_selection = host.store.remember(old_ref, old)
     data = state.model_dump(mode="json")
     data.update(stable=old_selection.model_dump(mode="json"), configuration_sha256="d" * 64)
     data["operation"]["target"] = data["stable"]
-    data["operation"]["verification"]["schema_revision"] = OLD_REVISION
+    data["operation"]["verification"]["schema_revision"] = revision
     host.store.path.write_bytes(canonical(data))
     host.control.transition = ConfigurationTransition("d" * 64, previous)
     host.registry.releases[reference(2)] = release(124, old_ref)
     old_schema = SchemaSnapshot(
-        tables=PREDECESSOR_EXPECTED,
-        revisions=[OLD_REVISION],
+        tables=CATALOGS[revision],
+        revisions=[revision],
         unsupported_objects=0,
         nontransactional_tables=0,
     )
@@ -61,12 +68,88 @@ def historical_host(tmp_path, monkeypatch):
 
     monkeypatch.setattr(host.runtime, "migrate", migrate)
     monkeypatch.setattr(host.runtime, "downgrade_soft_delete", downgrade, raising=False)
+    monkeypatch.setattr(host.runtime, "downgrade_routing", downgrade, raising=False)
+    monkeypatch.setattr(host.runtime, "require_reversible_routing", lambda: None, raising=False)
     monkeypatch.setattr(host.runtime, "require_reversible_soft_delete", lambda: None, raising=False)
     monkeypatch.setattr(host.runtime, "predecessor_policy_guard", nullcontext)
     monkeypatch.setattr(
         host.runtime, "prepare_predecessor_policy", lambda: PredecessorPolicy({}, False)
     )
     return host, old_selection
+
+
+@pytest.mark.parametrize("failure", [None, "readiness", "migration"])
+def test_actual_merge_predecessor_upgrade_and_automatic_recovery(tmp_path, monkeypatch, failure):
+    host, old = historical_host(tmp_path, monkeypatch, revision=ROUTING_PREDECESSOR_SCHEMA)
+
+    def forbidden():
+        pytest.fail(
+            "Routing-only recovery must preserve quota, tombstones and current booking policy"
+        )
+
+    monkeypatch.setattr(host.runtime, "require_reversible_soft_delete", forbidden)
+    monkeypatch.setattr(host.runtime, "prepare_predecessor_policy", forbidden)
+    if failure == "readiness":
+
+        def readiness(runtime):
+            if runtime.manifest == host.registry.releases[reference(2)]:
+                raise RolloutError("readiness-failed")
+
+        host.control.readiness = readiness
+    elif failure == "migration":
+
+        def grants():
+            raise RolloutError("migration-failed")
+
+        monkeypatch.setattr(host.runtime, "apply_grants", grants)
+    after = host.deploy(reference(2))
+    assert after.operation is not None and after.operation.verification is not None
+    assert host.runtime.calls.count("upgrade") == 1
+    if failure:
+        assert after.operation.phase == "rolled_back"
+        assert after.operation.verification.schema_revision == ROUTING_PREDECESSOR_SCHEMA
+        assert after.stable == old and not after.operation.requires_recovery
+        assert host.runtime.calls.count("downgrade") == 1
+        assert host.runtime.snapshot.revisions == [ROUTING_PREDECESSOR_SCHEMA]
+    else:
+        assert after.operation.phase == "succeeded"
+        assert after.operation.verification.schema_revision == SCHEMA
+        assert after.previous_stable == old and host.runtime.snapshot.revisions == [SCHEMA]
+
+
+def test_merge_recovery_refusal_retains_candidate_and_can_resume(tmp_path, monkeypatch):
+    host, old = historical_host(tmp_path, monkeypatch, revision=ROUTING_PREDECESSOR_SCHEMA)
+
+    def unavailable(runtime):
+        raise RolloutError("readiness-failed")
+
+    def configured():
+        raise RolloutError("rollback-incompatible")
+
+    host.control.readiness = unavailable
+    monkeypatch.setattr(host.runtime, "require_reversible_routing", configured)
+    failed = host.deploy(reference(2))
+    assert failed.operation is not None and failed.operation.requires_recovery
+    assert failed.operation.target.reference == reference(2) and failed.stable == old
+    assert host.runtime.snapshot.revisions == [SCHEMA] and "downgrade" not in host.runtime.calls
+    refused = host.rollback()
+    assert refused.refusal is not None and refused.refusal.reason == "rollback-incompatible"
+    assert refused.operation == failed.operation and refused.stable == old
+    monkeypatch.setattr(host.runtime, "migrate", lambda: None)
+    host.control.readiness = lambda runtime: None
+    resumed = host.deploy(reference(2), resume=True)
+    assert resumed.operation is not None and resumed.operation.phase == "succeeded"
+    assert not resumed.operation.requires_recovery and resumed.previous_stable == old
+
+
+def test_partial_routing_catalog_is_rejected_before_merge_host_migration(tmp_path, monkeypatch):
+    host, old = historical_host(tmp_path, monkeypatch, revision=ROUTING_PREDECESSOR_SCHEMA)
+    data = host.runtime.snapshot.model_dump()
+    data["tables"]["faculties"] = ["id"]
+    host.runtime.snapshot = SchemaSnapshot.model_validate(data)
+    result = host.deploy(reference(2))
+    assert result.refusal is not None and result.refusal.reason == "schema-partial"
+    assert result.stable == old and "upgrade" not in host.runtime.calls
 
 
 def test_existing_host_reaches_migration_and_records_new_schema(tmp_path, monkeypatch):

@@ -4,6 +4,7 @@ from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import (
+    JSON,
     BigInteger,
     CheckConstraint,
     ForeignKey,
@@ -75,6 +76,7 @@ class Appointment(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     purpose_id: Mapped[UUID] = mapped_column(BinaryUUID())
     duration_minutes: Mapped[int] = mapped_column(SmallInteger)
     other_reason: Mapped[str | None] = mapped_column(String(2000))
+    routing_snapshot: Mapped[dict | None] = mapped_column(JSON(none_as_null=True))
     starts_at: Mapped[datetime] = mapped_column(UTCDateTime())
     ends_at: Mapped[datetime] = mapped_column(UTCDateTime())
     location: Mapped[str | None] = mapped_column(String(500))

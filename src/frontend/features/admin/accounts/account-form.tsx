@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import type { AccountFields, AdminAccount, AccountGender } from '@/services/admin-contracts';
 import {
@@ -146,6 +147,11 @@ export function AccountForm({
               </label>
               {fields.role === 'STUDENT' && (
                 <>
+                  <p>
+                    Phân công khoa/ngành đã xác minh dùng cho tư vấn được quản lý tại{' '}
+                    <Link href="/admin/routing">Khoa và phân công tư vấn</Link>. Các trường văn bản
+                    dưới đây không cấp quyền tư vấn.
+                  </p>
                   <label>
                     Mã sinh viên
                     <input

@@ -11,14 +11,21 @@ NOTIFICATION_COLLECTION_PATH = "/api/v1/notifications"
 STUDENT_PROFILE_PATH = "/api/v1/students/me"
 STAFF_APPOINTMENT_PREFIX = "/api/v1/staff/me/appointments"
 STAFF_CONTEXT_PATH = "/api/v1/staff/me/context"
-STAFF_CONFIGURATION_PREFIXES = ("/api/v1/staff/me/purposes", "/api/v1/staff/me/unavailability")
+STAFF_CONFIGURATION_PREFIXES = (
+    "/api/v1/staff/me/purposes",
+    "/api/v1/staff/me/unavailability",
+    "/api/v1/staff/me/routing",
+)
 ADMIN_ACCOUNT_PREFIX = "/api/v1/admin/accounts"
 ADMIN_PURPOSE_PREFIX = "/api/v1/admin/purposes"
 ADMIN_BOOKING_CONFIGURATION_PATH = "/api/v1/admin/booking-configuration"
 
 
 def is_student_profile_path(scope: Scope) -> bool:
-    return scope["type"] == "http" and get_route_path(scope).rstrip("/") == STUDENT_PROFILE_PATH
+    return scope["type"] == "http" and get_route_path(scope).rstrip("/") in {
+        STUDENT_PROFILE_PATH,
+        STUDENT_PROFILE_PATH + "/routing",
+    }
 
 
 def is_catalog_path(scope: Scope) -> bool:
@@ -77,6 +84,8 @@ def is_admin_booking_path(scope: Scope) -> bool:
     if scope["type"] != "http":
         return False
     path = get_route_path(scope).rstrip("/")
+    if path == "/api/v1/admin/routing" or path.startswith("/api/v1/admin/routing/"):
+        return True
     return path in {ADMIN_PURPOSE_PREFIX, ADMIN_BOOKING_CONFIGURATION_PATH} or path.startswith(
         ADMIN_PURPOSE_PREFIX + "/"
     )

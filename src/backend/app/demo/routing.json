@@ -1,0 +1,537 @@
+{
+  "version": "routing-v1",
+  "faculties": [
+    {
+      "code": "SCI",
+      "name": "Khoa Toán - Cơ - Tin học"
+    },
+    {
+      "code": "CHEM",
+      "name": "Khoa Hóa học"
+    },
+    {
+      "code": "PHYS",
+      "name": "Khoa Vật lý"
+    },
+    {
+      "code": "BIO",
+      "name": "Khoa Sinh học"
+    },
+    {
+      "code": "ENV",
+      "name": "Khoa Môi trường"
+    },
+    {
+      "code": "GEO",
+      "name": "Khoa Địa chất"
+    },
+    {
+      "code": "GEOG",
+      "name": "Khoa Địa lý"
+    }
+  ],
+  "majors": [
+    {
+      "code": "CS",
+      "faculty_code": "SCI",
+      "name": "Khoa học máy tính"
+    },
+    {
+      "code": "MATH",
+      "faculty_code": "SCI",
+      "name": "Toán học"
+    },
+    {
+      "code": "DS",
+      "faculty_code": "SCI",
+      "name": "Khoa học dữ liệu"
+    },
+    {
+      "code": "MATHIT",
+      "faculty_code": "SCI",
+      "name": "Toán tin"
+    },
+    {
+      "code": "CHEMISTRY",
+      "faculty_code": "CHEM",
+      "name": "Hóa học"
+    },
+    {
+      "code": "CHEMENG",
+      "faculty_code": "CHEM",
+      "name": "Công nghệ kỹ thuật hóa học"
+    },
+    {
+      "code": "PHARMCHEM",
+      "faculty_code": "CHEM",
+      "name": "Hóa dược"
+    },
+    {
+      "code": "PHYSICS",
+      "faculty_code": "PHYS",
+      "name": "Vật lý học"
+    },
+    {
+      "code": "ELECIT",
+      "faculty_code": "PHYS",
+      "name": "Kỹ thuật điện tử và tin học"
+    },
+    {
+      "code": "BIOLOGY",
+      "faculty_code": "BIO",
+      "name": "Sinh học"
+    },
+    {
+      "code": "BIOTECH",
+      "faculty_code": "BIO",
+      "name": "Công nghệ sinh học"
+    },
+    {
+      "code": "ENVSCI",
+      "faculty_code": "ENV",
+      "name": "Khoa học môi trường"
+    },
+    {
+      "code": "ENVENG",
+      "faculty_code": "ENV",
+      "name": "Công nghệ kỹ thuật môi trường"
+    },
+    {
+      "code": "GEOLOGY",
+      "faculty_code": "GEO",
+      "name": "Địa chất học"
+    },
+    {
+      "code": "GEOENG",
+      "faculty_code": "GEO",
+      "name": "Kỹ thuật địa chất"
+    },
+    {
+      "code": "GEOGRAPHY",
+      "faculty_code": "GEOG",
+      "name": "Địa lý học"
+    },
+    {
+      "code": "NATGEOG",
+      "faculty_code": "GEOG",
+      "name": "Địa lý tự nhiên"
+    },
+    {
+      "code": "LANDMGMT",
+      "faculty_code": "GEOG",
+      "name": "Quản lý đất đai"
+    }
+  ],
+  "students": [
+    {
+      "email": "nhien.nguyen@demo.example.invalid",
+      "faculty_code": "SCI",
+      "major_code": "CS",
+      "expected_faculty": "Khoa Toán - Cơ - Tin học",
+      "expected_major": "Khoa học máy tính"
+    },
+    {
+      "email": "linh.tran@demo.example.invalid",
+      "faculty_code": "CHEM",
+      "major_code": "CHEMISTRY",
+      "expected_faculty": "Khoa Hóa học",
+      "expected_major": "Hóa học"
+    },
+    {
+      "email": "minh.le@demo.example.invalid",
+      "faculty_code": "PHYS",
+      "major_code": "PHYSICS",
+      "expected_faculty": "Khoa Vật lý",
+      "expected_major": "Vật lý học"
+    },
+    {
+      "email": "vy.pham@demo.example.invalid",
+      "faculty_code": "BIO",
+      "major_code": "BIOLOGY",
+      "expected_faculty": "Khoa Sinh học",
+      "expected_major": "Sinh học"
+    },
+    {
+      "email": "hung.vo@demo.example.invalid",
+      "faculty_code": "SCI",
+      "major_code": "MATH",
+      "expected_faculty": "Khoa Toán - Cơ - Tin học",
+      "expected_major": "Toán học"
+    },
+    {
+      "email": "chi.dang@demo.example.invalid",
+      "faculty_code": "ENV",
+      "major_code": "ENVSCI",
+      "expected_faculty": "Khoa Môi trường",
+      "expected_major": "Khoa học môi trường"
+    },
+    {
+      "email": "phuoc.bui@demo.example.invalid",
+      "faculty_code": "GEO",
+      "major_code": "GEOLOGY",
+      "expected_faculty": "Khoa Địa chất",
+      "expected_major": "Địa chất học"
+    },
+    {
+      "email": "nhi.hoang@demo.example.invalid",
+      "faculty_code": "GEOG",
+      "major_code": "GEOGRAPHY",
+      "expected_faculty": "Khoa Địa lý",
+      "expected_major": "Địa lý học"
+    },
+    {
+      "email": "dat.do@demo.example.invalid",
+      "faculty_code": "PHYS",
+      "major_code": "ELECIT",
+      "expected_faculty": "Khoa Vật lý",
+      "expected_major": "Kỹ thuật điện tử và tin học"
+    },
+    {
+      "email": "huong.duong@demo.example.invalid",
+      "faculty_code": "CHEM",
+      "major_code": "CHEMENG",
+      "expected_faculty": "Khoa Hóa học",
+      "expected_major": "Công nghệ kỹ thuật hóa học"
+    },
+    {
+      "email": "an.ho@demo.example.invalid",
+      "faculty_code": "BIO",
+      "major_code": "BIOTECH",
+      "expected_faculty": "Khoa Sinh học",
+      "expected_major": "Công nghệ sinh học"
+    },
+    {
+      "email": "nghia.ngo@demo.example.invalid",
+      "faculty_code": "SCI",
+      "major_code": "DS",
+      "expected_faculty": "Khoa Toán - Cơ - Tin học",
+      "expected_major": "Khoa học dữ liệu"
+    },
+    {
+      "email": "my.dinh@demo.example.invalid",
+      "faculty_code": "ENV",
+      "major_code": "ENVENG",
+      "expected_faculty": "Khoa Môi trường",
+      "expected_major": "Công nghệ kỹ thuật môi trường"
+    },
+    {
+      "email": "long.vu@demo.example.invalid",
+      "faculty_code": "GEO",
+      "major_code": "GEOENG",
+      "expected_faculty": "Khoa Địa chất",
+      "expected_major": "Kỹ thuật địa chất"
+    },
+    {
+      "email": "uyen.mai@demo.example.invalid",
+      "faculty_code": "GEOG",
+      "major_code": "LANDMGMT",
+      "expected_faculty": "Khoa Địa lý",
+      "expected_major": "Quản lý đất đai"
+    },
+    {
+      "email": "an.ly@demo.example.invalid",
+      "faculty_code": "SCI",
+      "major_code": "MATHIT",
+      "expected_faculty": "Khoa Toán - Cơ - Tin học",
+      "expected_major": "Toán tin"
+    },
+    {
+      "email": "quan.phan@demo.example.invalid",
+      "faculty_code": "PHYS",
+      "major_code": "PHYSICS",
+      "expected_faculty": "Khoa Vật lý",
+      "expected_major": "Vật lý học"
+    },
+    {
+      "email": "diep.trinh@demo.example.invalid",
+      "faculty_code": "CHEM",
+      "major_code": "PHARMCHEM",
+      "expected_faculty": "Khoa Hóa học",
+      "expected_major": "Hóa dược"
+    },
+    {
+      "email": "dung.ta@demo.example.invalid",
+      "faculty_code": "BIO",
+      "major_code": "BIOLOGY",
+      "expected_faculty": "Khoa Sinh học",
+      "expected_major": "Sinh học"
+    },
+    {
+      "email": "duong.cao@demo.example.invalid",
+      "faculty_code": "ENV",
+      "major_code": "ENVSCI",
+      "expected_faculty": "Khoa Môi trường",
+      "expected_major": "Khoa học môi trường"
+    },
+    {
+      "email": "duy.ha@demo.example.invalid",
+      "faculty_code": "SCI",
+      "major_code": "CS",
+      "expected_faculty": "Khoa Toán - Cơ - Tin học",
+      "expected_major": "Khoa học máy tính"
+    },
+    {
+      "email": "ngan.lam@demo.example.invalid",
+      "faculty_code": "GEOG",
+      "major_code": "NATGEOG",
+      "expected_faculty": "Khoa Địa lý",
+      "expected_major": "Địa lý tự nhiên"
+    },
+    {
+      "email": "chau.doan@demo.example.invalid",
+      "faculty_code": "GEO",
+      "major_code": "GEOLOGY",
+      "expected_faculty": "Khoa Địa chất",
+      "expected_major": "Địa chất học"
+    },
+    {
+      "email": "hoang.chu@demo.example.invalid",
+      "faculty_code": "PHYS",
+      "major_code": "ELECIT",
+      "expected_faculty": "Khoa Vật lý",
+      "expected_major": "Kỹ thuật điện tử và tin học"
+    },
+    {
+      "email": "phuong.to@demo.example.invalid",
+      "faculty_code": "BIO",
+      "major_code": "BIOTECH",
+      "expected_faculty": "Khoa Sinh học",
+      "expected_major": "Công nghệ sinh học"
+    },
+    {
+      "email": "viet.kieu@demo.example.invalid",
+      "faculty_code": "CHEM",
+      "major_code": "CHEMISTRY",
+      "expected_faculty": "Khoa Hóa học",
+      "expected_major": "Hóa học"
+    },
+    {
+      "email": "tam.dao@demo.example.invalid",
+      "faculty_code": "SCI",
+      "major_code": "MATH",
+      "expected_faculty": "Khoa Toán - Cơ - Tin học",
+      "expected_major": "Toán học"
+    },
+    {
+      "email": "han.tang@demo.example.invalid",
+      "faculty_code": "ENV",
+      "major_code": "ENVENG",
+      "expected_faculty": "Khoa Môi trường",
+      "expected_major": "Công nghệ kỹ thuật môi trường"
+    },
+    {
+      "email": "son.quach@demo.example.invalid",
+      "faculty_code": "GEO",
+      "major_code": "GEOENG",
+      "expected_faculty": "Khoa Địa chất",
+      "expected_major": "Kỹ thuật địa chất"
+    },
+    {
+      "email": "yen.la@demo.example.invalid",
+      "faculty_code": "GEOG",
+      "major_code": "GEOGRAPHY",
+      "expected_faculty": "Khoa Địa lý",
+      "expected_major": "Địa lý học"
+    }
+  ],
+  "scopes": [
+    {
+      "staff_email": "ha.le@demo.example.invalid",
+      "faculty_code": "SCI",
+      "major_code": "CS",
+      "purpose_code": "CAREER_INTERNSHIP"
+    },
+    {
+      "staff_email": "ha.le@demo.example.invalid",
+      "faculty_code": "SCI",
+      "major_code": "MATHIT",
+      "purpose_code": "CAREER_INTERNSHIP"
+    },
+    {
+      "staff_email": "ha.le@demo.example.invalid",
+      "faculty_code": "SCI",
+      "major_code": "CS",
+      "purpose_code": "GENERAL_ADVICE"
+    },
+    {
+      "staff_email": "ha.le@demo.example.invalid",
+      "faculty_code": "SCI",
+      "major_code": "MATHIT",
+      "purpose_code": "GENERAL_ADVICE"
+    },
+    {
+      "staff_email": "huy.pham@demo.example.invalid",
+      "faculty_code": "CHEM",
+      "major_code": "CHEMISTRY",
+      "purpose_code": "CAREER_INTERNSHIP"
+    },
+    {
+      "staff_email": "huy.pham@demo.example.invalid",
+      "faculty_code": "CHEM",
+      "major_code": "PHARMCHEM",
+      "purpose_code": "CAREER_INTERNSHIP"
+    },
+    {
+      "staff_email": "lan.vo@demo.example.invalid",
+      "faculty_code": "SCI",
+      "major_code": "CS",
+      "purpose_code": "THESIS_RESEARCH"
+    },
+    {
+      "staff_email": "lan.vo@demo.example.invalid",
+      "faculty_code": "SCI",
+      "major_code": "MATH",
+      "purpose_code": "THESIS_RESEARCH"
+    },
+    {
+      "staff_email": "nam.dang@demo.example.invalid",
+      "faculty_code": "PHYS",
+      "major_code": "PHYSICS",
+      "purpose_code": "THESIS_RESEARCH"
+    },
+    {
+      "staff_email": "nam.dang@demo.example.invalid",
+      "faculty_code": "PHYS",
+      "major_code": "ELECIT",
+      "purpose_code": "THESIS_RESEARCH"
+    },
+    {
+      "staff_email": "nam.dang@demo.example.invalid",
+      "faculty_code": "PHYS",
+      "major_code": "PHYSICS",
+      "purpose_code": "ACADEMIC_ADVISOR"
+    },
+    {
+      "staff_email": "nam.dang@demo.example.invalid",
+      "faculty_code": "PHYS",
+      "major_code": "ELECIT",
+      "purpose_code": "ACADEMIC_ADVISOR"
+    },
+    {
+      "staff_email": "truc.bui@demo.example.invalid",
+      "faculty_code": "BIO",
+      "major_code": "BIOLOGY",
+      "purpose_code": "ACADEMIC_ADVISOR"
+    },
+    {
+      "staff_email": "truc.bui@demo.example.invalid",
+      "faculty_code": "BIO",
+      "major_code": "BIOTECH",
+      "purpose_code": "ACADEMIC_ADVISOR"
+    },
+    {
+      "staff_email": "khanh.hoang@demo.example.invalid",
+      "faculty_code": "ENV",
+      "major_code": "ENVSCI",
+      "purpose_code": "ACADEMIC_ADVISOR"
+    },
+    {
+      "staff_email": "khanh.hoang@demo.example.invalid",
+      "faculty_code": "ENV",
+      "major_code": "ENVENG",
+      "purpose_code": "ACADEMIC_ADVISOR"
+    },
+    {
+      "staff_email": "khanh.hoang@demo.example.invalid",
+      "faculty_code": "ENV",
+      "major_code": "ENVSCI",
+      "purpose_code": "CAREER_INTERNSHIP"
+    },
+    {
+      "staff_email": "khanh.hoang@demo.example.invalid",
+      "faculty_code": "ENV",
+      "major_code": "ENVENG",
+      "purpose_code": "CAREER_INTERNSHIP"
+    },
+    {
+      "staff_email": "anh.do@demo.example.invalid",
+      "faculty_code": "GEOG",
+      "major_code": "GEOGRAPHY",
+      "purpose_code": "GENERAL_ADVICE"
+    },
+    {
+      "staff_email": "anh.do@demo.example.invalid",
+      "faculty_code": "GEOG",
+      "major_code": "NATGEOG",
+      "purpose_code": "GENERAL_ADVICE"
+    },
+    {
+      "staff_email": "kiet.duong@demo.example.invalid",
+      "faculty_code": "GEO",
+      "major_code": "GEOLOGY",
+      "purpose_code": "CAREER_INTERNSHIP"
+    },
+    {
+      "staff_email": "kiet.duong@demo.example.invalid",
+      "faculty_code": "GEO",
+      "major_code": "GEOENG",
+      "purpose_code": "CAREER_INTERNSHIP"
+    },
+    {
+      "staff_email": "kiet.duong@demo.example.invalid",
+      "faculty_code": "GEO",
+      "major_code": "GEOLOGY",
+      "purpose_code": "THESIS_RESEARCH"
+    },
+    {
+      "staff_email": "kiet.duong@demo.example.invalid",
+      "faculty_code": "GEO",
+      "major_code": "GEOENG",
+      "purpose_code": "THESIS_RESEARCH"
+    },
+    {
+      "staff_email": "ngoc.ho@demo.example.invalid",
+      "faculty_code": "SCI",
+      "major_code": "CS",
+      "purpose_code": "GENERAL_ADVICE"
+    },
+    {
+      "staff_email": "ngoc.ho@demo.example.invalid",
+      "faculty_code": "SCI",
+      "major_code": "DS",
+      "purpose_code": "GENERAL_ADVICE"
+    },
+    {
+      "staff_email": "ngoc.ho@demo.example.invalid",
+      "faculty_code": "SCI",
+      "major_code": "CS",
+      "purpose_code": "OTHER"
+    },
+    {
+      "staff_email": "ngoc.ho@demo.example.invalid",
+      "faculty_code": "SCI",
+      "major_code": "DS",
+      "purpose_code": "OTHER"
+    },
+    {
+      "staff_email": "dang.ngo@demo.example.invalid",
+      "faculty_code": "CHEM",
+      "major_code": "CHEMISTRY",
+      "purpose_code": "OTHER"
+    },
+    {
+      "staff_email": "dang.ngo@demo.example.invalid",
+      "faculty_code": "CHEM",
+      "major_code": "PHARMCHEM",
+      "purpose_code": "OTHER"
+    },
+    {
+      "staff_email": "dang.ngo@demo.example.invalid",
+      "faculty_code": "CHEM",
+      "major_code": "CHEMISTRY",
+      "purpose_code": "ACADEMIC_ADVISOR"
+    },
+    {
+      "staff_email": "dang.ngo@demo.example.invalid",
+      "faculty_code": "CHEM",
+      "major_code": "PHARMCHEM",
+      "purpose_code": "ACADEMIC_ADVISOR"
+    },
+    {
+      "staff_email": "nam.dang@demo.example.invalid",
+      "faculty_code": "SCI",
+      "major_code": "CS",
+      "purpose_code": "ACADEMIC_ADVISOR"
+    }
+  ]
+}

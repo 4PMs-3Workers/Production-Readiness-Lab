@@ -48,6 +48,7 @@ from app.schemas.change_proposals import (
 )
 from app.schemas.common import UtcTimestamp
 from app.services.availability_rules import business_day_bounds, generate_slots, validate_policy
+from app.services.routing_policy import require_eligible
 
 T = TypeVar("T")
 ExpiryTransition = Literal["EXPIRED", "NOT_DUE", "TERMINAL", "NOT_FOUND", "INCONSISTENT"]
@@ -90,6 +91,7 @@ class _Locked:
     appointment: Appointment
     policy: ServiceSetting
     accounts: dict[UUID, User | None]
+    routing_evidence: dict | None = None
 
 
 async def _lock(value: Awaitable[T], settings: Settings) -> T:
@@ -176,8 +178,11 @@ def _effects(
     actor_id: UUID | None,
     request_id: str,
     superseded_id: UUID | None = None,
+    routing_evidence: dict | None = None,
 ) -> None:
-    metadata = {"appointment_id": str(row.id), "proposal_id": str(proposal.id)}
+    metadata: dict = {"appointment_id": str(row.id), "proposal_id": str(proposal.id)}
+    if routing_evidence is not None:
+        metadata["routing"] = routing_evidence
     if superseded_id is not None:
         metadata["superseded_id"] = str(superseded_id)
     db.add_all(
@@ -213,6 +218,9 @@ async def _validate_interval(
         raise _not_found()
     if await catalog.find_accepting_staff(db, row.purpose_id, row.staff_id) is None:
         raise _not_found()
+    locked.routing_evidence = await require_eligible(
+        db, student_id=row.student_id, staff_id=row.staff_id, purpose_id=row.purpose_id
+    )
     policy = AvailabilityPolicy(
         timezone=setting.timezone,
         start_step_minutes=setting.start_step_minutes,
@@ -428,7 +436,14 @@ async def _create_proposal_impl(
         row.status = "CHANGE_PENDING"
         action = "CHANGE_PROPOSAL_REPLACED" if pending else "CHANGE_PROPOSAL_CREATED"
         _effects(
-            db, row, proposal, action, context.user_id, request_id, pending.id if pending else None
+            db,
+            row,
+            proposal,
+            action,
+            context.user_id,
+            request_id,
+            pending.id if pending else None,
+            routing_evidence=locked.routing_evidence,
         )
         return _receipt(proposal), True
 
@@ -550,7 +565,15 @@ async def _decide_proposal_impl(
             row.status, row.cancelled_at, row.cancelled_by = "CANCELLED", now, context.user_id
             row.cancel_reason = "CHANGE_PROPOSAL_DECLINED"
         proposal.status, proposal.resolved_at, proposal.resolved_by = decision, now, context.user_id
-        _effects(db, row, proposal, f"CHANGE_PROPOSAL_{decision}", context.user_id, request_id)
+        _effects(
+            db,
+            row,
+            proposal,
+            f"CHANGE_PROPOSAL_{decision}",
+            context.user_id,
+            request_id,
+            routing_evidence=locked.routing_evidence,
+        )
         return _resolution(proposal, context.user_id), True
 
     return await _write(

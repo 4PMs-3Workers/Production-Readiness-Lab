@@ -10,7 +10,7 @@ from app.core.schema_lifecycle import schema_lifecycle
 from app.demo.loader import SCHEMA_REVISION
 from app.demo.reset_contract import ResetConfig, ResetPlan
 from app.demo.reset_inventory import inspect_inventory
-from app.demo.reset_manifest import reviewed_manifest
+from app.demo.reset_manifest import manifest_for_owner
 from app.demo.scenario_rows import bundle_digest
 from app.repositories.users import utc_now
 
@@ -18,7 +18,7 @@ from app.repositories.users import utc_now
 async def preview_reset(engine: AsyncEngine, config: ResetConfig) -> ResetPlan:
     config.validate(engine.url)
     proof = config.read_owner()
-    manifest = reviewed_manifest()
+    manifest = manifest_for_owner(proof)
     async with asyncio.timeout(60), engine.connect() as connection:
         async with schema_lifecycle(connection):
             await connection.execute(text("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ"))

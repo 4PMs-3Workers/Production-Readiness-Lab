@@ -180,7 +180,16 @@ describe('booking recovery boundaries', () => {
           });
         if (url.includes('/staff?'))
           return json({
-            items: [{ id: 's', name: 'Advisor' }],
+            items: [
+              {
+                id: 's',
+                name: 'Advisor',
+                faculty_id: 'faculty',
+                faculty_name: 'Science',
+                major_id: 'major',
+                major_name: 'CS',
+              },
+            ],
             page: 1,
             page_size: 20,
             total: 1,
@@ -250,7 +259,21 @@ describe('booking recovery boundaries', () => {
             total: 1,
           });
         if (url.includes('/staff?'))
-          return json({ items: [{ id: 's', name: 'Advisor' }], page: 1, page_size: 20, total: 1 });
+          return json({
+            items: [
+              {
+                id: 's',
+                name: 'Advisor',
+                faculty_id: 'faculty',
+                faculty_name: 'Science',
+                major_id: 'major',
+                major_name: 'CS',
+              },
+            ],
+            page: 1,
+            page_size: 20,
+            total: 1,
+          });
         if (url.includes('/availability?')) {
           availabilityReads += 1;
           return json({
@@ -326,7 +349,21 @@ describe('booking recovery boundaries', () => {
             total: 1,
           });
         if (url.includes('/staff?'))
-          return json({ items: [{ id: 's', name: 'Advisor' }], page: 1, page_size: 20, total: 1 });
+          return json({
+            items: [
+              {
+                id: 's',
+                name: 'Advisor',
+                faculty_id: 'faculty',
+                faculty_name: 'Science',
+                major_id: 'major',
+                major_name: 'CS',
+              },
+            ],
+            page: 1,
+            page_size: 20,
+            total: 1,
+          });
         if (url.includes('/availability?')) {
           availabilityReads += 1;
           return json({
@@ -421,7 +458,16 @@ describe('booking recovery boundaries', () => {
             });
           if (url.includes('/staff?'))
             return json({
-              items: [{ id: 's', name: 'Advisor' }],
+              items: [
+                {
+                  id: 's',
+                  name: 'Advisor',
+                  faculty_id: 'faculty',
+                  faculty_name: 'Science',
+                  major_id: 'major',
+                  major_name: 'CS',
+                },
+              ],
               page: 1,
               page_size: 20,
               total: 1,
@@ -561,7 +607,16 @@ describe('booking recovery boundaries', () => {
             });
           if (url.includes('/staff?'))
             return json({
-              items: [{ id: 's', name: 'Advisor' }],
+              items: [
+                {
+                  id: 's',
+                  name: 'Advisor',
+                  faculty_id: 'faculty',
+                  faculty_name: 'Science',
+                  major_id: 'major',
+                  major_name: 'CS',
+                },
+              ],
               page: 1,
               page_size: 20,
               total: 1,
@@ -658,7 +713,21 @@ describe('booking recovery boundaries', () => {
             total: 1,
           });
         if (url.includes('/staff?'))
-          return json({ items: [{ id: 's', name: 'Advisor' }], page: 1, page_size: 20, total: 1 });
+          return json({
+            items: [
+              {
+                id: 's',
+                name: 'Advisor',
+                faculty_id: 'faculty',
+                faculty_name: 'Science',
+                major_id: 'major',
+                major_name: 'CS',
+              },
+            ],
+            page: 1,
+            page_size: 20,
+            total: 1,
+          });
         if (url.includes('/availability?')) {
           availabilityReads += 1;
           return json({
@@ -745,7 +814,21 @@ describe('booking recovery boundaries', () => {
             total: 1,
           });
         if (url.includes('/staff?'))
-          return json({ items: [{ id: 's', name: 'Advisor' }], page: 1, page_size: 20, total: 1 });
+          return json({
+            items: [
+              {
+                id: 's',
+                name: 'Advisor',
+                faculty_id: 'faculty',
+                faculty_name: 'Science',
+                major_id: 'major',
+                major_name: 'CS',
+              },
+            ],
+            page: 1,
+            page_size: 20,
+            total: 1,
+          });
         if (url.includes('/availability?')) {
           availabilityReads += 1;
           const startsAt = availabilityReads === 1 ? body.starts_at : '2026-10-19T02:00:00Z';
@@ -895,7 +978,16 @@ describe('booking recovery boundaries', () => {
             });
           if (url.includes('/staff?'))
             return json({
-              items: [{ id: 's', name: 'Advisor' }],
+              items: [
+                {
+                  id: 's',
+                  name: 'Advisor',
+                  faculty_id: 'faculty',
+                  faculty_name: 'Science',
+                  major_id: 'major',
+                  major_name: 'CS',
+                },
+              ],
               page: 1,
               page_size: 20,
               total: 1,

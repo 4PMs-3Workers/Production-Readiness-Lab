@@ -11,6 +11,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
+from tests.containers.routing_fixtures import routing_sql
 from tools.backup.recovery_config import render as recovery_configuration
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -151,8 +152,9 @@ def test_single_env_migration_grants_seed_booking_and_database_persistence(tmp_p
         compose("--profile", "operations", "run", "--rm", "-T", "migrate")
         compose("exec", "-T", "mysql", "bash", "/opt/prl/apply-grants.sh")
         compose("--profile", "seed", "run", "--rm", "-T", "seed")
-        assert sql("SELECT version_num FROM alembic_version;") == "20261127_1200_quota_acct_merge"
+        assert sql("SELECT version_num FROM alembic_version;") == "20261211_1200_faculty_routing"
         assert sql("SELECT COUNT(*) FROM users;") == "42"
+        sql(routing_sql())
         compose("up", "-d", "--wait", "api", "worker")
         receipt = json.loads(
             compose(

@@ -55,7 +55,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: release-rollback-${{ github.run_id }}-${{ github.run_attempt }}
-          path: build/rollback-review/rehearsal.json
+          path: |
+            build/rollback-review/rehearsal.json
+            build/rollback-review/routing-transition.json
           if-no-files-found: error
           retention-days: 14
       - name: Preserve sanitized failure decisions

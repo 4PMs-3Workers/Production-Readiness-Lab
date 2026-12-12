@@ -21,7 +21,7 @@ def worker_environment(env):
             "CSRF_SECRET": "test-only-worker-csrf-secret",
             "COOKIE_SECURE": "false",
             "ENVIRONMENT": "test",
-            "ACCEPTED_SCHEMA_REVISIONS": "20261127_1200_quota_acct_merge",
+            "ACCEPTED_SCHEMA_REVISIONS": "20261211_1200_faculty_routing",
             "WORKER_POLL_INTERVAL_SECONDS": "0.05",
             "WORKER_HEARTBEAT_INTERVAL_SECONDS": "0.05",
             "WORKER_GRACE_SECONDS": "1",

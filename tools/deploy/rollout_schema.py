@@ -12,16 +12,35 @@ from app.models import Base
 # Revision stamps alone cannot prove that a partially applied DDL is usable.
 EXPECTED = {name: sorted(table.columns.keys()) for name, table in Base.metadata.tables.items()}
 EXPECTED["alembic_version"] = ["version_num"]
-PREDECESSOR_EXPECTED = {name: list(columns) for name, columns in EXPECTED.items()}
+# Freeze the previous merge-head catalog by removing only this additive migration.
+MERGE_EXPECTED = {
+    name: list(columns)
+    for name, columns in EXPECTED.items()
+    if name
+    not in {
+        "faculties",
+        "majors",
+        "student_academic_profiles",
+        "staff_faculties",
+        "staff_scopes",
+        "routing_settings",
+    }
+}
+MERGE_EXPECTED["appointments"].remove("routing_snapshot")
+PREDECESSOR_EXPECTED = {name: list(columns) for name, columns in MERGE_EXPECTED.items()}
 PREDECESSOR_EXPECTED["service_settings"].remove("max_active_appointments")
 for column in ("deleted_at", "is_active_before_delete"):
     PREDECESSOR_EXPECTED["users"].remove(column)
-CATALOGS = {SCHEMA: EXPECTED, "20261019_1200_proposal_replay": PREDECESSOR_EXPECTED}
+CATALOGS = {
+    SCHEMA: EXPECTED,
+    "20261127_1200_quota_acct_merge": MERGE_EXPECTED,
+    "20261019_1200_proposal_replay": PREDECESSOR_EXPECTED,
+}
 for revision, missing in (
     ("20261113_1200_booking_quota", "users"),
     ("20261114_1200_soft_delete", "service_settings"),
 ):
-    CATALOGS[revision] = {name: list(columns) for name, columns in EXPECTED.items()}
+    CATALOGS[revision] = {name: list(columns) for name, columns in MERGE_EXPECTED.items()}
     CATALOGS[revision][missing] = list(PREDECESSOR_EXPECTED[missing])
 
 

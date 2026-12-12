@@ -78,7 +78,12 @@ export function ApiPurposeStep({
     );
   return (
     <>
-      {!state.data.items.length && <ApiFeedback />}
+      {!state.data.items.length && (
+        <ApiFeedback
+          message="Chưa có nhân viên được phân công phù hợp với khoa, chuyên môn và nhu cầu của bạn. Hãy liên hệ quản trị viên hoặc chọn nhu cầu khác."
+          retry={retry}
+        />
+      )}
       <fieldset className={styles.fieldset}>
         <legend className={styles.srOnly}>Chọn nhu cầu tư vấn</legend>
         <div className={styles.choiceGrid}>
@@ -155,7 +160,12 @@ export function ApiStaffStep({
     );
   return (
     <>
-      {!state.data.items.length && <ApiFeedback />}
+      {!state.data.items.length && (
+        <ApiFeedback
+          message="Chưa có nhân viên được phân công phù hợp với khoa, chuyên môn và nhu cầu của bạn. Hãy liên hệ quản trị viên hoặc chọn nhu cầu khác."
+          retry={retry}
+        />
+      )}
       <fieldset className={styles.fieldset}>
         <legend className={styles.srOnly}>Chọn người tư vấn</legend>
         <div className={styles.staffGrid}>
@@ -176,7 +186,9 @@ export function ApiStaffStep({
               <span className={styles.choiceContent}>
                 <strong>{staff.displayName}</strong>
                 <span>{purpose.name}</span>
-                <small>Nhân viên tư vấn</small>
+                <small>
+                  {staff.facultyName} · {staff.specialtyName}
+                </small>
               </span>
               <span className={styles.radioMark} aria-hidden="true" />
             </label>
