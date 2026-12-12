@@ -190,5 +190,6 @@ def test_real_cli_crash_after_migration_resumes_from_a_fresh_runtime(cli):
     assert code == 1 and report["reason"] == "routing-preparation-required"
     cli.api.fault = None
     code, report = cli.invoke(resume=True)
-    assert code == 0 and report["outcome"] == "succeeded", report and cli.api.posts == 2
+    assert code == 0 and report["outcome"] == "succeeded", report
+    assert cli.api.posts == 2
     assert cli.host.store.load().previous_stable == cli.stable
