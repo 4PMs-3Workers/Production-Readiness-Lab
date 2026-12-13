@@ -18,6 +18,7 @@ import { BookingIntentStore } from '@/services/api/booking-intent';
 import { StaffChangeIntentStore } from '@/services/api/staff-change-intent';
 import { ProposalIntentStore } from '@/services/api/proposal-intent';
 import type { LoginCredentials, ServiceRequestOptions } from '@/services/contracts';
+import { reconcileSupportStorage } from '@/features/support/support-storage';
 import type { SessionUser } from '@/types/api';
 
 type Session =
@@ -55,6 +56,7 @@ export function ApiProvider({
     trigger: HTMLButtonElement;
     user: SessionUser;
   } | null>(null);
+  const [storageWarning, setStorageWarning] = useState(false);
   const previousUser = useRef<SessionUser | null>(null);
   const focusAfterVerification = useRef(false);
   useEffect(() => {
@@ -102,6 +104,7 @@ export function ApiProvider({
             : undefined,
         );
       }
+      setStorageWarning(!reconcileSupportStorage(user));
       previousUser.current = user;
       if (user.role === 'STUDENT' || user.role === 'STAFF')
         proposalIntents.bindAccount(user.id, user.role);
@@ -129,6 +132,7 @@ export function ApiProvider({
   useEffect(() => {
     services.setInvalidSessionHandler(() => {
       setLogoutRequest(null);
+      setStorageWarning(!reconcileSupportStorage());
       clearPrivate(true);
       setSession({ status: 'anonymous' });
     });
@@ -190,6 +194,7 @@ export function ApiProvider({
     setSession({ status: 'loading' });
     try {
       await services.logout(undefined, expectedUser);
+      setStorageWarning(!reconcileSupportStorage());
       setSession({ status: 'anonymous' });
     } catch (error) {
       // Private UI stays cleared. A failure is never reported as successful revocation.
@@ -219,6 +224,12 @@ export function ApiProvider({
         },
       }}
     >
+      {storageWarning && (
+        <p role="alert">
+          Không thể kiểm tra mã gửi đề nghị. Hãy kiểm tra quyền lưu trữ, tải lại trang và xem danh
+          sách đề nghị trước khi gửi lại.
+        </p>
+      )}
       <NotificationRefreshProvider>{children}</NotificationRefreshProvider>
       {logoutRequest && (
         <LogoutConfirmation

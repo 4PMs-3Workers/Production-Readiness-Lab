@@ -420,6 +420,7 @@ export class ApiServices {
       signal.throwIfAborted();
       if (!response.ok) {
         const body = await response.json().catch(() => null);
+        signal.throwIfAborted();
         const code =
           typeof body?.error?.code === 'string' ? body.error.code : 'SERVICE_UNAVAILABLE';
         const requestId = response.headers.get('X-Request-ID') ?? undefined;
