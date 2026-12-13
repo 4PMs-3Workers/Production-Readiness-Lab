@@ -50,3 +50,26 @@ was rerun. It is not treated as an application regression.
 
 These are local lab results. Full repository CI and independent PR review remain
 required before merge. No release promotion or production SLO claim is made.
+
+## CI follow-up — PR #164
+
+The first required merge CI run (49062653907) failed in two backend cases.
+Every other component suite passed, including real API E2E, container acceptance,
+recovery, off-host recovery, rollback and export performance. The final merge
+gate correctly refused the failed backend result.
+
+The overlap race expected 201/409 under a 0.5-second lock budget. Delaying its
+first lock-owning writer by 0.65 seconds reproduced 201/503 with the original
+fixture. The test now uses the existing booking_stress correctness fixture,
+asserts its pre-middleware request/query/lock settings and retains both immediate
+and delayed races with the original committed-bundle assertions.
+
+The booking-context error case failed during prerequisite login, before its
+injected endpoint failure. A real SELECT SLEEP(0.65) during the login lock
+reproduced that setup failure. Reuse the login_setup helper proposed by the
+release workstream in PR #157, only for this prerequisite. A finally block restores
+the identical Settings object. New tests check successful delayed login and failed
+login restoration. Auth and booking deadline tests keep their original settings.
+
+The three initial controlled cases passed after the fixture corrections.
+Production application code and timeout defaults are unchanged by this follow-up.
