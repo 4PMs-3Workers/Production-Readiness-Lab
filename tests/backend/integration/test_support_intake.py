@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 import httpx
 import pytest
 from sqlalchemy import func, select
+from tests.backend.integration.login_setup import sign_in_for_setup
 from tests.backend.integration.test_catalog_endpoints import CREDENTIALS, ORIGIN
 
 from app.models import (
@@ -68,12 +69,9 @@ async def people(booking_env):
                 transport=httpx.ASGITransport(app=env.app), base_url=ORIGIN["Origin"]
             )
             clients.append(c)
-            login = await c.post(
-                "/api/v1/auth/login",
-                json={**CREDENTIALS, "email": name + "@example.invalid"},
-                headers=ORIGIN,
-            )
-            assert login.status_code == 200, login.text
+            original_settings = env.app.state.settings
+            await sign_in_for_setup(env.app, c, {**CREDENTIALS, "email": name + "@example.invalid"})
+            assert env.app.state.settings is original_settings
         yield env, start, clients
     finally:
         for c in clients:
@@ -179,13 +177,18 @@ async def test_intake_roundtrip_and_two_tabs(people):
         )
 
 
+@pytest.mark.booking_stress
+@pytest.mark.parametrize("slow_first", [False, True])
 @pytest.mark.parametrize("change", ["revoke", "reclassify"])
 @pytest.mark.parametrize("book_first", [True, False])
-async def test_policy_and_request_lock_order(people, monkeypatch, change, book_first):
+async def test_policy_and_request_lock_order(people, monkeypatch, change, book_first, slow_first):
     from app.repositories import appointments
     from app.services import support
 
     env, start, (s, a, b, *_) = people
+    assert env.app.state.settings.request_timeout_seconds == 20
+    assert env.app.state.settings.db_query_timeout_seconds == 10
+    assert env.app.state.settings.db_lock_timeout_seconds == 5
     r = await submit(s)
     path = QUEUE + r + "/classify"
     assert (await post(a, path, classification(env, 1))).status_code == 200
@@ -225,6 +228,8 @@ async def test_policy_and_request_lock_order(people, monkeypatch, change, book_f
     async def observe(db, ctx, settings, request_id, k, action, *args):
         if (action == "book") == book_first:
             result = await original(db, ctx, settings, request_id, k, action, *args)
+            if slow_first:
+                await asyncio.sleep(1.15)
             first_locked.set()
             await observe_waiter()
             return result

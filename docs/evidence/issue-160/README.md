@@ -73,3 +73,22 @@ login restoration. Auth and booking deadline tests keep their original settings.
 
 The three initial controlled cases passed after the fixture corrections.
 Production application code and timeout defaults are unchanged by this follow-up.
+
+## Push-workflow follow-up
+
+The pull-request runs on 01dea65 passed, but the separate push Backend models
+run 49067190083 failed with one error in support login setup and one failure in
+the support policy/request lock-order test. A statement that every check was
+green at that point was incorrect.
+
+The support fixture now reuses sign_in_for_setup and asserts the original
+Settings object is restored after each of its six prerequisite logins.
+The policy/request ordering test uses the existing booking_stress fixture.
+Adding a controlled 1.15-second delay while the winner holds its transaction
+reproduced the original timeout before applying that fixture correction.
+After correction, all ten targeted policy-order/requirements cases passed on
+MySQL 8.4.11, and Pyright reported zero errors/warnings. The persisted-state and
+lock-wait observations remain mandatory. Production code/defaults are unchanged.
+
+Both push and pull_request workflow results must be checked on the same final
+SHA before describing the complete CI result as green.
