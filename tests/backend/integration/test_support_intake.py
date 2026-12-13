@@ -24,7 +24,9 @@ from app.models import (
     User,
 )
 
-pytestmark = pytest.mark.mysql
+# These cases assert committed state/replay/ownership, not production latency.
+# Explicit short-budget behavior is covered in test_support_timeouts.py.
+pytestmark = [pytest.mark.mysql, pytest.mark.booking_stress]
 BASE = "/api/v1/support-requests"
 QUEUE = "/api/v1/admin/support-requests"
 INBOX = "/api/v1/notifications"
@@ -177,7 +179,6 @@ async def test_intake_roundtrip_and_two_tabs(people):
         )
 
 
-@pytest.mark.booking_stress
 @pytest.mark.parametrize("slow_first", [False, True])
 @pytest.mark.parametrize("change", ["revoke", "reclassify"])
 @pytest.mark.parametrize("book_first", [True, False])
@@ -730,13 +731,28 @@ async def test_lost_http_response_recovers_only_the_committed_receipt(people):
         assert await appointments.count_blocking_for_student(db, student_id=env.student_id) == 1
 
 
+@pytest.mark.parametrize("slow_submit", [False, True])
 @pytest.mark.parametrize("normal_first", [True, False])
-async def test_booking_key_scope_keeps_original_header_text(people, policy_settings, normal_first):
+async def test_booking_key_scope_keeps_original_header_text(
+    people, policy_settings, normal_first, slow_submit, monkeypatch
+):
     from tests.backend.integration.test_booking_service import _create, _payload
 
     from app.core.errors import AppError
 
     env, start, (student, admin, *_) = people
+    if slow_submit:
+        from sqlalchemy import text
+
+        from app.services import support
+
+        original_route = support.student_route
+
+        async def delayed_route(db, owner):
+            await db.execute(text("SELECT SLEEP(1.15)"))
+            return await original_route(db, owner)
+
+        monkeypatch.setattr(support, "student_route", delayed_route)
     rid = await submit(student)
     assert (await post(admin, QUEUE + rid + "/classify", classification(env, 1))).status_code == 200
     key = "A0000000-0000-4000-8000-000000000001"

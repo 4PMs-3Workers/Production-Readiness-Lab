@@ -92,3 +92,23 @@ lock-wait observations remain mandatory. Production code/defaults are unchanged.
 
 Both push and pull_request workflow results must be checked on the same final
 SHA before describing the complete CI result as green.
+
+## Complete workflow audit after a192f42
+
+All PR-event workflows passed on a192f42, but push Backend models run
+49072145312 failed in test_booking_key_scope_keeps_original_header_text[True].
+Creating its support prerequisite returned 503 in 1.036 seconds. A controlled
+1.15-second SQL delay in that creation path reproduced the same failure before
+the fixture correction.
+
+The support integration module tests state, ownership, replay and lock order.
+It now consistently uses the existing bounded booking_stress fixture, rather
+than mixing correctness assertions with a one-second production query deadline.
+The original status, side-effect and database-state assertions are preserved.
+Both directions of the opaque-key collision case also run with delayed SQL.
+
+The separate test_support_timeouts module uses the original default policy,
+explicitly asserts the original 3/1/0.5-second budgets, then selects a short
+query budget for a controlled delayed SQL statement after the actual support
+writes. It passed, verifying 503, private error headers, unchanged row counts
+after rollback and a successful next request. Application code is unchanged.
