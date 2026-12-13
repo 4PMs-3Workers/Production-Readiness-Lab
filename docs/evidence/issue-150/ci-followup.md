@@ -288,3 +288,74 @@ Black/Ruff, full Pyright (zero errors/warnings), TOML marker parsing, Prettier,
 whitespace, 135 local links and the seven-record consistency check passed. The
 controlled failure, successful probes and CI attempts remain separate historical
 records. These are author-run lab checks; operational NO-GO remains unchanged.
+
+## MySQL load fixture lifecycle — 13 December 2026
+
+On `b8d2847c55237cffe12dddb2bd58181bf5665299`, the
+[push backend job](https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49066329410/job/150929401350)
+reported **one failed, 3,315 passed, seven deselected**.
+`test_mysql_load_schema_prepare_verify_and_cleanup` failed at line 118 because
+`workload.created_proposal_ids` was empty. This failure was separate from the
+earlier support-intake submit under runtime grants.
+
+All 20 workload sessions authenticated. The first wave returned 19 HTTP 503s
+across ten staff proposal-history GETs, five appointment-list GETs, three
+cancellation POSTs and one availability GET. The [runner](../../../tools/load/runner.py)
+requires a successful history read before creating a proposal. The log contained
+no proposal-creation POST. One availability GET succeeded, followed by appointment
+creation (201) and replay (200). The workload recorded one verified replay and
+three ambiguous write failures.
+
+The [lifecycle test](../../../tests/load/test_mysql_lifecycle.py) now selects
+`DB_CONNECT_TIMEOUT_SECONDS=5` only for its own app. Both cases passed locally
+on isolated MySQL 8.4.11 with zero skips.
+
+- `[normal]` opens real connections without an injected delay.
+- `[cold-connections]` leaves the first physical connection available for reuse
+  during sequential login. An engine-local hook delays each subsequent connection
+  by 1.1 seconds inside the connect budget before calling the real driver. The test
+  verifies that the delay ran. With the original one-second budget the controlled
+  case failed the same empty-proposal assertion. With five seconds it passed.
+
+Both cases retain the one-second workload, nonempty proposal IDs, at least as many
+verified replays as created proposals, database invariants and verification that
+the owned schema was removed. Production defaults and the workload runner are unchanged.
+
+The [push backend](https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49071875715/job/150947116565)
+checked out `a731eecc7fba9897aafbb0442452026775a0ba21`. The
+[PR backend](https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49071878619/job/150947167960)
+checked out merge candidate `65cdc85dc5bea21bd25f5e60ed07d0efce147a34` against
+base `b55495cb9fca50ac7f179dec926d2d7b6ea35711`. Each reported **3,317 passed,
+seven deselected**. The seven opt-in load cases did not run in these jobs.
+
+The probe verifies behavior under the injected delay. The original CI root cause
+remains unproven without direct connection diagnostics or an equivalent reproduction
+of the runner conditions. This functional check provides no production latency,
+final-target workload or SLO evidence.
+
+## First support submit on a cold runtime pool — 13 December 2026
+
+At [a22d11d](https://github.com/4PMs-3Workers/Production-Readiness-Lab/commit/a22d11d5e1aff89c3d644c529d2942143ff9a7c3),
+`python -m pytest tests/backend/integration/test_support_intake.py --require-mysql -q`
+passed **19 tests, zero skips** on isolated MySQL 8.4.11. This includes two
+distinct checks in [the intake suite](../../../tests/backend/integration/test_support_intake.py).
+
+- **First connection.** `test_intake_cold_runtime_submit_under_default_deadlines`
+  provisions the runtime user and grants through the administrative connection.
+  It reuses an authenticated session from a separate app. The new app receives
+  the original settings before construction and verifies request/query/lock
+  limits of **3/1/0.5 seconds** on both the app and the captured middleware.
+  The runtime engine's `first_connect` event has not fired immediately before
+  submit and has fired after HTTP 201. There is no injected delay or prior
+  permission probe. Same-key replay returns 200 with the identical receipt.
+  Independent reads confirm one owner-bound request awaiting classification at
+  version one, no appointment, one decision, one receipt, one audit and two
+  notices. Counts remain unchanged on replay.
+- **Permissions.** Both `[normal]` and `[slow-runtime-lock]` use the existing
+  **20/10/5-second** policy. They probe denied writes first, require MySQL
+  1142/1143, and retain the complete classification, booking, replay, inbox
+  and committed-effect assertions. They cannot establish cold-pool behavior.
+
+The earlier runtime-account submit 503 and the empty-proposal failure in the
+load fixture have separate logs, test setups and regression cases. Neither
+probe establishes the cause of the other incident.
