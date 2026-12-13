@@ -286,6 +286,10 @@ async def test_failure_rollback_unknown_commit_and_recovery(people, monkeypatch)
     from app.services import support
 
     env, start, (s, a, *_) = people
+    # The grants marker must not change ordinary/default-budget safety cases.
+    assert env.app.state.settings.request_timeout_seconds == 3.0
+    assert env.app.state.settings.db_query_timeout_seconds == 1.0
+    assert env.app.state.settings.db_lock_timeout_seconds == 0.5
     r = await submit(s)
     assert (await post(a, QUEUE + r + "/classify", classification(env, 1))).status_code == 200
     book = BASE + r + "/book"
@@ -639,15 +643,29 @@ async def test_cursor_scope_rate_window_and_staff_access_revocation(people):
     assert (await replacement.get(staff_path)).status_code == 404
 
 
-async def test_intake_with_deployed_runtime_grants(people, mysql_engine):
+@pytest.mark.runtime_grants
+@pytest.mark.parametrize("runtime_lock_delay", [0.0, 0.65], ids=["normal", "slow-runtime-lock"])
+async def test_intake_with_deployed_runtime_grants(
+    people, mysql_engine, monkeypatch, runtime_lock_delay
+):
     from pathlib import Path
 
     from sqlalchemy import text
-    from sqlalchemy.ext.asyncio import async_sessionmaker
+    from sqlalchemy.exc import DBAPIError
+    from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+    from app.core.catalog_http import PrivateApiHttpMiddleware
     from app.core.database import create_database_engine
+    from app.repositories import users
 
     env, start, (student, admin, *_) = people
+    middleware = next(
+        item for item in env.app.user_middleware if item.cls is PrivateApiHttpMiddleware
+    )
+    for settings in (env.app.state.settings, middleware.kwargs["settings"]):
+        assert settings.request_timeout_seconds == 20.0
+        assert settings.db_query_timeout_seconds == 10.0
+        assert settings.db_lock_timeout_seconds == 5.0
     user = "intake_" + uuid4().hex[:16]
     password = uuid4().hex
     schema = mysql_engine.url.database
@@ -668,6 +686,29 @@ async def test_intake_with_deployed_runtime_grants(people, mysql_engine):
                     )
                     await db.execute(text(line.replace("prl.", f"`{schema}`.")))
         env.app.state.session_factory = async_sessionmaker(runtime, expire_on_commit=False)
+        lock_by_id = users.lock_by_id
+        runtime_lock_calls = 0
+
+        async def runtime_lock(db: AsyncSession, user_id: UUID) -> User | None:
+            nonlocal runtime_lock_calls
+            if db.bind is runtime:
+                runtime_lock_calls += 1
+                await asyncio.sleep(runtime_lock_delay)
+            return await lock_by_id(db, user_id)
+
+        monkeypatch.setattr(users, "lock_by_id", runtime_lock)
+        async with runtime.begin() as db:
+            # Receipt/history immutability remains enforced by the deployed grants.
+            for statement in (
+                "UPDATE support_receipts SET result_version = result_version",
+                "DELETE FROM support_decisions",
+                "DELETE FROM audit_events",
+                "UPDATE support_requests SET owner_id = owner_id",
+            ):
+                with pytest.raises(DBAPIError) as denied:
+                    await db.execute(text(statement))
+                assert denied.value.orig is not None
+                assert denied.value.orig.args[0] in (1142, 1143)
         rid = await submit(student)
         classified = await post(admin, QUEUE + rid + "/classify", classification(env, 1))
         assert classified.status_code == 200, classified.text
@@ -677,6 +718,14 @@ async def test_intake_with_deployed_runtime_grants(people, mysql_engine):
         assert result.status_code == 201, result.text
         assert (await post(student, BASE + rid + "/book", intent, key)).json() == result.json()
         assert (await admin.get(INBOX)).json()["total"] == 1
+        assert runtime_lock_calls > 0
+        assert await counts(env) == [1, 3, 3, 4, 5]
+        async with env.factory() as db:
+            request = await db.get(SupportRequest, UUID(rid[1:]))
+            appointment = await db.scalar(select(Appointment))
+            assert request and request.state == "BOOKED" and request.version == 3
+            assert appointment and appointment.support_request_id == request.id
+            assert str(appointment.id) == result.json()["appointment"]["id"]
     finally:
         env.app.state.session_factory = original
         await runtime.dispose()

@@ -243,3 +243,48 @@ reports do not establish a cause. Preserve that failed attempt and check those
 unchanged flows in local diagnosis and full latest-source CI rather than treating
 an earlier successful head as proof. All results here remain author-run lab
 evidence; NO-GO and the missing final-candidate acceptance remain unchanged.
+
+Those three unchanged flows subsequently passed six local desktop/mobile cases.
+On `7a6a7ee31a4588bc4db2e3e67457e249da10f3f2`, both push and PR safe API reports
+passed all **272 expected cases**, zero retries/global errors, with completeness
+enforced. This verifies the rollover correction on that source without asserting
+an unobserved cause for the earlier pre-midnight failures.
+
+## Deployed runtime permission acceptance — 13 December 2026
+
+The same `7a6a7ee` [push backend attempt](https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49061438084/attempts/1)
+failed `test_intake_with_deployed_runtime_grants` on its first submit (503 instead
+of 201): **3,314 passed, one failed, seven load cases deselected**. The captured
+request duration was 0.732 seconds. The [same-head PR attempt](https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49061444678/attempts/1)
+passed the backend and Required merge CI. No missing SQL privilege was established
+by those logs. The permission test still used the default 3/1/0.5-second
+HTTP/query/lock settings rather than the existing bounded correctness policy.
+
+A controlled real-MySQL case delays account locking by 0.65 seconds only on the
+temporary runtime user's engine, then executes the actual lock query. With the
+old fixture selection, submit reproduces the exact **503 instead of 201**
+(**one failed**). Selecting the explicit `runtime_grants` marker before app and
+middleware construction makes both normal and delayed grant cases pass
+(**two passed**), with 20/10/5-second correctness settings asserted on both the
+app and captured middleware. This selects a test policy for permission acceptance;
+production defaults and other unmarked cases retain their original deadlines.
+
+The test still applies the checked-in table/column grants to a unique temporary
+user in its owned schema and runs submit/replay, classify, booking/replay and
+private inbox reads through that account. It also requires MySQL permission
+errors 1142/1143 for forbidden receipt updates, decision/audit deletes and owner
+changes. Fresh-session checks require exactly one linked appointment, three
+decisions, three receipts, four audits and five notices, with the final request
+BOOKED at version three and the original booking receipt unchanged on replay.
+The existing unmarked rollback/unknown-commit case explicitly verifies default
+3/1/0.5-second settings. No grant, business assertion, retry or CI gate is relaxed.
+
+The complete intake family passed **18 tests**, and the independent booking
+concurrency/timeout/failure and authentication failure family passed **43 tests**,
+zero skips on separately owned MySQL 8.4.11 fixtures. The final focused normal/slow
+grant pair passed with the precise DBAPI permission-error checks; those two cases
+are already included in the intake family. Support contract units passed **17 tests**.
+Black/Ruff, full Pyright (zero errors/warnings), TOML marker parsing, Prettier,
+whitespace, 135 local links and the seven-record consistency check passed. The
+controlled failure, successful probes and CI attempts remain separate historical
+records. These are author-run lab checks; operational NO-GO remains unchanged.

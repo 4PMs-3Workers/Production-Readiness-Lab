@@ -82,6 +82,7 @@ markers = [
     "load: opt-in performance diagnostics, excluded from functional CI",
     "mysql: requires a dedicated MySQL 8.4 test database",
     "booking_stress: use bounded HTTP/SQL budgets for booking contention correctness tests",
+    "runtime_grants: use bounded HTTP/SQL budgets for deployed runtime permission acceptance",
 ]
 
 [tool.black]
