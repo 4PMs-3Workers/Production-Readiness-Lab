@@ -592,11 +592,13 @@ function Booking({
   user,
   path,
   send,
+  onAssignmentConflict,
 }: {
   row: Detail;
   user: SessionUser;
   path: string;
   send: Send;
+  onAssignmentConflict: () => void;
 }) {
   const [day, setDay] = useState('');
   return (
@@ -614,6 +616,7 @@ function Booking({
           url={path + '/slots?expected_version=' + row.version + '&date=' + day}
           text={!!row.requires_free_text}
           send={send}
+          onAssignmentConflict={onAssignmentConflict}
         />
       )}
     </details>
@@ -624,13 +627,28 @@ function ChooseTime({
   url,
   text,
   send,
+  onAssignmentConflict,
 }: {
   user: SessionUser;
   url: string;
   text: boolean;
   send: Send;
+  onAssignmentConflict: () => void;
 }) {
   const resource = useData<Slots>(user, url);
+  const conflictHandled = useRef(false);
+  const assignmentConflict =
+    resource.state.status === 'error' &&
+    resource.state.error instanceof ApiError &&
+    resource.state.error.status === 409 &&
+    ['STALE_VERSION', 'INVALID_STATE'].includes(resource.state.error.code);
+  useEffect(() => {
+    if (assignmentConflict && !conflictHandled.current) {
+      conflictHandled.current = true;
+      onAssignmentConflict();
+    }
+  }, [assignmentConflict, onAssignmentConflict]);
+  if (assignmentConflict) return <p role="status">Đang tải phân công hiện tại…</p>;
   return (
     <Loaded resource={resource}>
       {(data) =>
@@ -736,6 +754,11 @@ function Timeline({
 function DetailView({ user, root, id }: Props & { id: string }) {
   const path = root + '/' + encodeURIComponent(id);
   const resource = useData<Detail>(user, path);
+  const [assignmentReviewPending, setAssignmentReviewPending] = useState(false);
+  function refreshAssignment() {
+    setAssignmentReviewPending(true);
+    resource.retry();
+  }
   return (
     <>
       {user.role !== 'STAFF' && <Link href={root}>Về danh sách đề nghị</Link>}
@@ -783,6 +806,11 @@ function DetailView({ user, root, id }: Props & { id: string }) {
               {row.needs_review && (
                 <p role="alert">Phân công không còn phù hợp. Quản trị viên cần phân loại lại.</p>
               )}
+              {assignmentReviewPending && (
+                <p role="status">
+                  Phân công đã thay đổi. Hãy xem thông tin mới trước khi tiếp tục.
+                </p>
+              )}
               {row.close_reason && <p>Lý do đóng · {row.close_reason}</p>}
               {row.appointment_id && (
                 <Link href={'/appointments/' + row.appointment_id}>Xem lịch hẹn</Link>
@@ -808,9 +836,22 @@ function DetailView({ user, root, id }: Props & { id: string }) {
                           send={send}
                         />
                       )}
-                      {!admin && ready && !row.needs_review && (
-                        <Booking row={row} user={user} path={path} send={send} />
-                      )}
+                      {!admin &&
+                        ready &&
+                        !row.needs_review &&
+                        (assignmentReviewPending ? (
+                          <button type="button" onClick={() => setAssignmentReviewPending(false)}>
+                            Đã xem, chọn lại giờ
+                          </button>
+                        ) : (
+                          <Booking
+                            row={row}
+                            user={user}
+                            path={path}
+                            send={send}
+                            onAssignmentConflict={refreshAssignment}
+                          />
+                        ))}
                       <TextAction
                         action={admin ? 'close' : 'withdraw'}
                         field="reason"

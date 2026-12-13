@@ -204,3 +204,129 @@ test('second faculty, owner isolation, withdrawal and admin closure', async ({ p
     await peer.close();
   }
 });
+
+test('refreshes stale intake slots before retrying with the current advisor', async ({
+  page,
+  browser,
+}, info) => {
+  if (info.project.name === 'api-mobile') await page.setViewportSize({ width: 390, height: 844 });
+  harness('intake-enable-second-staff');
+  await login(page, 'student');
+  await page.goto('/support-requests');
+  await submitIntake(page);
+  await expect(page).toHaveURL(/support-requests\/[\da-f-]+$/);
+  const path = new URL(page.url()).pathname;
+  const id = path.split('/').at(-1)!;
+  const adminContext = await browser.newContext({
+    baseURL: new URL(page.url()).origin,
+    viewport: page.viewportSize(),
+  });
+  const admin = await adminContext.newPage();
+  try {
+    await login(admin);
+    await admin.goto('/admin/support-requests');
+    await admin.getByRole('link', { name: /Hướng học chuyên ngành/ }).click();
+    await admin.locator('summary').filter({ hasText: 'Yêu cầu bổ sung' }).click();
+    await admin.getByLabel('Thông tin cần bổ sung').fill('Em muốn tìm hiểu ngành nào?');
+    await admin.getByRole('button', { name: 'Yêu cầu bổ sung' }).click();
+
+    await open(page, path);
+    await page.locator('summary').filter({ hasText: 'Bổ sung và gửi lại' }).click();
+    await page.getByLabel('Thông tin bổ sung').fill('Em quan tâm định hướng ngành học.');
+    await page.getByRole('button', { name: 'Bổ sung và gửi lại' }).click();
+
+    await admin.goto('/admin' + path);
+    await admin
+      .getByRole('combobox', { name: 'Nhu cầu', exact: true })
+      .selectOption(fixture().purpose);
+    await admin
+      .getByRole('combobox', { name: 'Người tư vấn', exact: true })
+      .selectOption(fixture().staff);
+    await admin.getByLabel('Lý do và hướng dẫn').fill('Phân công ban đầu');
+    await admin.getByRole('button', { name: 'Lưu phân loại' }).click();
+    await expect(admin.getByText('Đã phân loại').first()).toBeVisible();
+
+    const detailReads: string[] = [];
+    const slotReads: string[] = [];
+    let bookingPosts = 0;
+    page.on('request', (request) => {
+      const url = new URL(request.url());
+      if (request.method() === 'GET' && url.pathname === `/api/v1${path}`)
+        detailReads.push(url.search);
+      if (request.method() === 'GET' && url.pathname === `/api/v1${path}/slots`)
+        slotReads.push(url.pathname + url.search);
+      if (request.method() === 'POST' && url.pathname === `/api/v1${path}/book`) bookingPosts++;
+    });
+    await open(page, path);
+    expect(detailReads).toHaveLength(1);
+
+    await admin.goto('/admin' + path);
+    await admin
+      .getByRole('combobox', { name: 'Nhu cầu', exact: true })
+      .selectOption(fixture().purpose);
+    await admin
+      .getByRole('combobox', { name: 'Người tư vấn', exact: true })
+      .selectOption(fixture().otherstaff);
+    await admin.getByLabel('Lý do và hướng dẫn').fill('Phân công hiện tại');
+    await admin.getByRole('button', { name: 'Lưu phân loại' }).click();
+    await expect(admin.getByText(/Cố vấn kiểm thử B/)).toBeVisible();
+    const updated = await admin.request.get(`/api/v1/admin${path}`);
+    expect(updated.status()).toBe(200);
+    expect((await updated.json()).version).toBe(5);
+
+    const inspect = () => JSON.parse(harness('inspect-support-booking', '--id', id));
+    const noBooking = {
+      linked_appointments: 0,
+      support_book_audits: 0,
+      appointment_created_audits: 0,
+      booking_notifications: 0,
+      notification_recipients: [],
+      appointment_staff: null,
+    };
+    expect(inspect()).toEqual(noBooking);
+    await page.locator('summary').filter({ hasText: 'Chọn giờ tư vấn' }).click();
+    const staleRead = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return (
+        url.pathname === `/api/v1${path}/slots` && url.searchParams.get('expected_version') === '4'
+      );
+    });
+    await page.getByLabel('Ngày tư vấn').fill(fixture().date);
+    expect((await staleRead).status()).toBe(409);
+    await expect(page.getByRole('button', { name: 'Đã xem, chọn lại giờ' })).toBeVisible();
+    await expect(page.getByText(/Cố vấn kiểm thử B/)).toBeVisible();
+    expect(detailReads).toHaveLength(2);
+    expect(slotReads).toHaveLength(1);
+    expect(slotReads[0]).toContain('expected_version=4');
+    expect(bookingPosts).toBe(0);
+    expect(inspect()).toEqual(noBooking);
+
+    await page.getByRole('button', { name: 'Đã xem, chọn lại giờ' }).click();
+    await page.locator('summary').filter({ hasText: 'Chọn giờ tư vấn' }).click();
+    const currentRead = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return (
+        url.pathname === `/api/v1${path}/slots` && url.searchParams.get('expected_version') === '5'
+      );
+    });
+    await page.getByLabel('Ngày tư vấn').fill(fixture().date);
+    expect((await currentRead).status()).toBe(200);
+    expect(slotReads).toHaveLength(2);
+    expect(slotReads[1]).toContain('expected_version=5');
+    await page.getByLabel(/Giờ trống/).selectOption({ index: 1 });
+    await page.getByLabel('Nội dung gửi người tư vấn').fill('Tư vấn học tập');
+    await page.getByRole('button', { name: 'Xác nhận đặt lịch' }).click();
+    await expect(page.getByRole('link', { name: 'Xem lịch hẹn' })).toBeVisible();
+    expect(bookingPosts).toBe(1);
+    expect(inspect()).toEqual({
+      linked_appointments: 1,
+      support_book_audits: 1,
+      appointment_created_audits: 1,
+      booking_notifications: 2,
+      notification_recipients: [fixture().otherstaff, fixture().student].sort(),
+      appointment_staff: fixture().otherstaff,
+    });
+  } finally {
+    await adminContext.close();
+  }
+});
