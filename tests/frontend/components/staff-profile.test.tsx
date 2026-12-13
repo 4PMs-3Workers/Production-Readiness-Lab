@@ -175,7 +175,10 @@ describe('current staff profile', () => {
       .mockResolvedValueOnce(failure('INVALID_SESSION', 401));
     mount(fetcher);
     expect(await screen.findByText(staff.email)).toBeVisible();
+    await act(async () => {});
+    expect(fetcher).toHaveBeenCalledTimes(1);
     fireEvent.focus(window);
+    expect(fetcher).toHaveBeenCalledTimes(2);
     expect(await screen.findByRole('alert')).toBeVisible();
     expect(screen.queryByText(staff.email)).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Kiểm tra lại phiên' }));

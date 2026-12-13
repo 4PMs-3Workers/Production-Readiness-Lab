@@ -137,3 +137,6 @@ workstream correction in PR #157. It checks exactly one initial identity read
 and two reads immediately after focus. The synchronous private-data hiding
 assertion is retained, followed by the original new-account assertions.
 The complete staff-profile suite passed 10 tests after this correction.
+The subsequent full-suite run exposed the same bootstrap race in the failed-focus/
+session-expiry case. Both native-focus tests now settle bootstrap and assert the
+verification request count before checking their original privacy/error outcomes.
