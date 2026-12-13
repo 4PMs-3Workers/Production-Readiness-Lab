@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { supportSlot } from './support-storage';
 import { useApi } from '@/features/api/api-provider';
 import { useApiResource } from '@/features/api/use-api-resource';
 import { ApiFeedback } from '@/features/api/api-feedback';
@@ -116,16 +117,20 @@ function Commands({
   const [busy, setBusy] = useState(false);
   const [uncertain, setUncertain] = useState<Command | null>(null);
   // Only a create has no existing resource/version to reconcile after navigation.
-  const slot = row ? null : `prl:support-submit:${user.id}:${user.sessionGeneration}`;
-  const [pending, setPending] = useState(() => {
-    if (!slot) return null;
+  const slot = row ? null : supportSlot(user);
+  const [initial] = useState(() => {
     try {
-      return sessionStorage.getItem(slot);
+      return { key: slot ? sessionStorage.getItem(slot) : null, error: '' };
     } catch {
-      return null;
+      return {
+        key: null,
+        error:
+          'Không thể đọc mã gửi. Hãy kiểm tra quyền lưu trữ, tải lại trang và xem danh sách đề nghị trước khi gửi lại.',
+      };
     }
   });
-  const [error, setError] = useState('');
+  const [pending, setPending] = useState(initial.key);
+  const [error, setError] = useState(initial.error);
   const [stale, setStale] = useState(false);
   useEffect(() => () => active.cancel(), [active]);
   function forget(key: string) {
@@ -228,8 +233,8 @@ function Commands({
           <button
             type="button"
             onClick={() => {
-              forget(pending);
               setError('');
+              forget(pending);
             }}
           >
             Đã kiểm tra danh sách, bắt đầu đề nghị mới

@@ -140,3 +140,12 @@ The complete staff-profile suite passed 10 tests after this correction.
 The subsequent full-suite run exposed the same bootstrap race in the failed-focus/
 session-expiry case. Both native-focus tests now settle bootstrap and assert the
 verification request count before checking their original privacy/error outcomes.
+
+## Integration with PR #165
+
+All seven push workflows and both PR workflows passed on 3f97b21. The final
+freshness check then found develop had advanced to dda9565 through PR #165
+(support session cleanup, issue #162). Its overlapping provider, support form
+and test changes were merged into this branch without textual conflicts.
+The combined source requires fresh checks; the earlier green runs remain
+historical evidence for their original source identity.

@@ -78,6 +78,74 @@ function PrivateView() {
 }
 
 describe('API session boundaries', () => {
+  it('ignores an obsolete invalid session while decoding an error', async () => {
+    const body = Promise.withResolvers<{ error: { code: string } }>();
+    const response = error('INVALID_SESSION', 401);
+    const decode = vi.spyOn(response, 'json').mockReturnValue(body.promise);
+    const services = new ApiServices(vi.fn<typeof fetch>(async () => response));
+    const invalidate = vi.fn();
+    services.setInvalidSessionHandler(invalidate);
+    const request = services.me();
+    await waitFor(() => expect(decode).toHaveBeenCalled());
+    services.clearSession();
+    body.resolve({ error: { code: 'INVALID_SESSION' } });
+    await expect(request).rejects.toMatchObject({ name: 'AbortError' });
+    expect(invalidate).not.toHaveBeenCalled();
+  });
+  it.each(['generation', 'account', 'role', 'invalid', 'logout'])(
+    'reconciles unmounted support recovery on %s',
+    async (change) => {
+      const slot = `prl:support-submit:${user.id}:${user.session_generation}`;
+      let response = () => json(user);
+      const services = new ApiServices(vi.fn<typeof fetch>(async () => response()));
+      vi.spyOn(services, 'logout').mockResolvedValue(undefined);
+      let api!: ReturnType<typeof useApi>;
+      function Capture() {
+        const value = useApi();
+        useEffect(() => {
+          api = value;
+        }, [value]);
+        return null;
+      }
+      render(
+        <ApiProvider services={services}>
+          <Capture />
+        </ApiProvider>,
+      );
+      await waitFor(() => expect(api.session.status).toBe('authenticated'));
+      sessionStorage.setItem(slot, 'pending');
+      sessionStorage.setItem('unrelated', 'keep');
+      const focus = () =>
+        act(async () => {
+          window.dispatchEvent(new Event('focus'));
+        });
+      await focus();
+      expect(sessionStorage.getItem(slot) !== null).toBe(true);
+      response = () => error('SERVICE_UNAVAILABLE', 503);
+      await focus();
+      expect(api.session.status).toBe('error');
+      expect(sessionStorage.getItem(slot) !== null).toBe(true);
+      response = () => json(user);
+      await act(() => api.refreshSession());
+      expect(sessionStorage.getItem(slot) !== null).toBe(true);
+      response = () =>
+        change === 'invalid'
+          ? error('INVALID_SESSION', 401)
+          : json({
+              ...user,
+              ...(change === 'role'
+                ? { role: 'STAFF' }
+                : change === 'account'
+                  ? { id: STAFF_B }
+                  : { session_generation: 'b'.repeat(43) }),
+            });
+      if (change === 'logout') await act(() => api.logout());
+      else await focus();
+      expect(sessionStorage.getItem(slot) === null).toBe(true);
+      expect(sessionStorage.getItem('unrelated')).toBe('keep');
+      sessionStorage.removeItem('unrelated');
+    },
+  );
   it('shows shared sign-in guidance for students, staff and administrators', async () => {
     const services = new ApiServices(
       vi.fn<typeof fetch>(async () => error('INVALID_SESSION', 401)),

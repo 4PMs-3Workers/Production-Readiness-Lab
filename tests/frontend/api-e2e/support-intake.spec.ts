@@ -1,3 +1,4 @@
+import { confirmLogout } from '../logout';
 import { expect, test, type Page } from '@playwright/test';
 import {
   fixture,
@@ -26,6 +27,45 @@ async function submitIntake(page: Page) {
   await page.getByRole('button', { name: 'Gửi đề nghị', exact: true }).click();
 }
 
+function hasPending(page: Page) {
+  return page.evaluate(() =>
+    Object.keys(sessionStorage).some((name) => name.startsWith('prl:support-submit:')),
+  );
+}
+
+for (const account of ['student', 'other']) {
+  test(`logout after lost support receipt then sign in as ${account}`, async ({ page }) => {
+    await login(page, 'student');
+    await page.goto('/support-requests');
+    await page.route('**/api/v1/support-requests', async (route) => {
+      if (route.request().method() !== 'POST') return route.continue();
+      const committed = await route.fetch();
+      expect(committed.ok()).toBe(true);
+      await route.abort('failed');
+    });
+    await submitIntake(page);
+    await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible();
+    await page.goto('/home');
+    await expect(page.getByRole('button', { name: 'Đăng xuất', exact: true })).toBeVisible();
+    expect(await hasPending(page)).toBe(true);
+    await confirmLogout(page);
+    await expect(page).toHaveURL(/\/login/);
+    expect(await hasPending(page)).toBe(false);
+    await login(page, account);
+    await page.goto('/support-requests');
+    await page.locator('summary').filter({ hasText: 'Gửi đề nghị hỗ trợ' }).click();
+    await expect(page.getByLabel('Tiêu đề')).toHaveValue('');
+    await expect(page.getByLabel('Mô tả ngắn')).toHaveValue('');
+    expect(await hasPending(page)).toBe(false);
+    expect(JSON.parse(harness('inspect-intake'))).toEqual({
+      requests: 1,
+      audits: 1,
+      admins: 2,
+      exactly_once: true,
+    });
+  });
+}
+
 for (const changeAccount of [false, true]) {
   test(`lost support response after commit and ${changeAccount ? 'account switch' : 'reload'}`, async ({
     page,
@@ -46,13 +86,20 @@ for (const changeAccount of [false, true]) {
     });
     await submitIntake(page);
     await expect(page.getByRole('button', { name: 'Thử lại' })).toBeVisible();
-    expect(saved).toBeTruthy();
+    expect(Boolean(saved)).toBe(true);
     const inspect = () => JSON.parse(harness('inspect-intake'));
     const once = { requests: 1, audits: 1, admins: 2, exactly_once: true };
     expect(inspect()).toEqual(once);
-    const storage = await page.evaluate(() => JSON.stringify([sessionStorage, localStorage]));
-    expect(storage).not.toContain('Hướng học chuyên ngành');
-    expect(storage).not.toContain('Nội dung riêng của sinh viên');
+    expect(await hasPending(page)).toBe(true);
+    expect(
+      await page.evaluate(() => {
+        const storage = JSON.stringify([sessionStorage, localStorage]);
+        return (
+          storage.includes('Hướng học chuyên ngành') ||
+          storage.includes('Nội dung riêng của sinh viên')
+        );
+      }),
+    ).toBe(false);
     if (changeAccount) {
       await context.clearCookies();
       await login(page, 'other');
@@ -60,7 +107,8 @@ for (const changeAccount of [false, true]) {
     } else await page.reload();
     await submitIntake(page);
     await expect(page).toHaveURL(/support-requests\/[\da-f-]+$/);
-    expect(keys).toHaveLength(2);
+    expect(await hasPending(page)).toBe(false);
+    expect(keys.length).toBe(2);
     expect(keys.every(Boolean)).toBe(true);
     if (changeAccount) {
       expect(keys[1] === keys[0]).toBe(false);
