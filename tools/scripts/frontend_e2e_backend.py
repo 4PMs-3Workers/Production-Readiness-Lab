@@ -22,7 +22,7 @@ from alembic import command
 from alembic.config import Config
 from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.engine import make_url
-from sqlalchemy.ext.asyncio import async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from sqlalchemy.pool import NullPool
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -30,6 +30,7 @@ from app.core.config import Settings
 from app.core.database import create_database_engine
 from app.core.passwords import PasswordPolicy, PasswordService
 from app.core.schema_lifecycle import migration_connection
+from app.domain.availability import AvailabilityPolicy
 from app.factory import create_app
 from app.models import (
     Appointment,
@@ -54,6 +55,8 @@ from app.models import (
     SupportWindow,
     User,
 )
+from app.repositories import users
+from app.services.availability_rules import booking_date_window
 from app.worker.models import Outcome
 from app.worker.processing import process_candidate
 from app.worker.runtime import run_worker
@@ -90,6 +93,22 @@ def read_fixture():
 
 def engine_for(fixture):
     return create_database_engine(admin_url().set(database=fixture["schema"]), poolclass=NullPool)
+
+
+async def fixture_booking_date(db: AsyncSession) -> str:
+    """Derive fixture dates from the database clock and the current business policy."""
+    setting = await db.get(ServiceSetting, 1)
+    if setting is None:
+        raise RuntimeError("The owned fixture requires its booking policy")
+    _, minimum, _ = booking_date_window(
+        now=await users.utc_now(db),
+        policy=AvailabilityPolicy(
+            timezone=setting.timezone,
+            start_step_minutes=setting.start_step_minutes,
+            booking_horizon_days=setting.booking_horizon_days,
+        ),
+    )
+    return minimum.isoformat()
 
 
 def settings_for(fixture):
@@ -198,14 +217,7 @@ async def prepare():
                         is_accepting=False,
                     )
                 )
-                now = (
-                    (await db.execute(text("SELECT UTC_TIMESTAMP(6)")))
-                    .scalar_one()
-                    .replace(tzinfo=UTC)
-                )
-                fixture["date"] = str(
-                    now.astimezone(ZoneInfo("Asia/Ho_Chi_Minh")).date() + timedelta(days=1)
-                )
+                fixture["date"] = await fixture_booking_date(db)
                 fixture["mysqlVersion"] = version
                 await db.flush()
                 await seed_routing_fixture(db, fixture)
@@ -379,6 +391,7 @@ async def operate(args):
         return
     engine = engine_for(fixture)
     clear_settings_snapshot = False
+    refresh_fixture = False
     proposal_for_expiry = None
     try:
         async with async_sessionmaker(engine, expire_on_commit=False).begin() as db:
@@ -425,6 +438,8 @@ async def operate(args):
                 LOSS.unlink(missing_ok=True)
                 HOLD.unlink(missing_ok=True)
                 HELD.unlink(missing_ok=True)
+                fixture["date"] = await fixture_booking_date(db)
+                refresh_fixture = True
             elif args.action == "inspect-admin-catalog":
                 snapshot = await catalog_snapshot(db, fixture)
                 events = (
@@ -1134,6 +1149,9 @@ async def operate(args):
                 raise RuntimeError(f"Worker did not expire the proposal: {result.outcome}")
     finally:
         await engine.dispose()
+    if refresh_fixture:
+        # Publish only after the restored catalog and reset transaction have committed.
+        FIXTURE.write_text(json.dumps(fixture), encoding="utf-8")
     if clear_settings_snapshot:
         SETTINGS_SNAPSHOT.unlink(missing_ok=True)
 

@@ -1,6 +1,12 @@
 import { confirmLogout } from '../logout';
 import { expect, test, type Page } from '@playwright/test';
-import { fixture, harness, login, secondAdmin } from './admin-configuration-helpers';
+import {
+  fixture,
+  futureFixtureDate,
+  harness,
+  login,
+  secondAdmin,
+} from './admin-configuration-helpers';
 
 async function open(page: Page, path: string) {
   await page.goto(path);
@@ -117,6 +123,7 @@ test('support intake, information, independent inboxes and one booking', async (
   context,
 }, info) => {
   if (info.project.name === 'api-mobile') await page.setViewportSize({ width: 320, height: 800 });
+  const bookingDate = futureFixtureDate();
   await login(page, 'student');
   await page.goto('/support-requests');
   const summary = page.locator('summary').filter({ hasText: 'Gửi đề nghị hỗ trợ' });
@@ -180,7 +187,7 @@ test('support intake, information, independent inboxes and one booking', async (
     }
     await open(page, path);
     await page.locator('summary').filter({ hasText: 'Chọn giờ tư vấn' }).click();
-    await page.getByLabel('Ngày tư vấn').fill(fixture().date);
+    await page.getByLabel('Ngày tư vấn').fill(bookingDate);
     await page.getByLabel(/Giờ trống/).selectOption({ index: 1 });
     await page.getByLabel('Nội dung gửi người tư vấn').fill('Tư vấn học tập');
     await page.getByRole('button', { name: 'Xác nhận đặt lịch' }).click();
@@ -258,6 +265,7 @@ test('refreshes stale intake slots before retrying with the current advisor', as
   browser,
 }, info) => {
   if (info.project.name === 'api-mobile') await page.setViewportSize({ width: 390, height: 844 });
+  const bookingDate = futureFixtureDate();
   harness('intake-enable-second-staff');
   await login(page, 'student');
   await page.goto('/support-requests');
@@ -339,7 +347,7 @@ test('refreshes stale intake slots before retrying with the current advisor', as
         url.pathname === `/api/v1${path}/slots` && url.searchParams.get('expected_version') === '4'
       );
     });
-    await page.getByLabel('Ngày tư vấn').fill(fixture().date);
+    await page.getByLabel('Ngày tư vấn').fill(bookingDate);
     expect((await staleRead).status()).toBe(409);
     await expect(page.getByRole('button', { name: 'Đã xem, chọn lại giờ' })).toBeVisible();
     await expect(page.getByText(/Cố vấn kiểm thử B/)).toBeVisible();
@@ -357,7 +365,7 @@ test('refreshes stale intake slots before retrying with the current advisor', as
         url.pathname === `/api/v1${path}/slots` && url.searchParams.get('expected_version') === '5'
       );
     });
-    await page.getByLabel('Ngày tư vấn').fill(fixture().date);
+    await page.getByLabel('Ngày tư vấn').fill(bookingDate);
     expect((await currentRead).status()).toBe(200);
     expect(slotReads).toHaveLength(2);
     expect(slotReads[1]).toContain('expected_version=5');

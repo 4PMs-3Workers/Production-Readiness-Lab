@@ -21,6 +21,12 @@ export const fixture = () =>
     student: string;
     date: string;
   };
+export function futureFixtureDate() {
+  // Keep multi-step flows inside the horizon if business midnight occurs mid-test.
+  const value = new Date(`${fixture().date}T12:00:00Z`);
+  value.setUTCDate(value.getUTCDate() + 1);
+  return value.toISOString().slice(0, 10);
+}
 export const inspectCatalog = () =>
   JSON.parse(harness('inspect-admin-catalog')) as {
     baseline_matches: boolean;
