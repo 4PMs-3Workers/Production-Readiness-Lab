@@ -97,6 +97,19 @@ describe('Support intake identity and replay', () => {
     expect(new Set(keys).size).toBe(1);
     expect(sessionStorage.length).toBe(0);
   });
+  it('explains unavailable recovery storage before submission', async () => {
+    const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error();
+    });
+    try {
+      render(<Support />);
+      fireEvent.click(screen.getByText('Gửi đề nghị hỗ trợ'));
+      await screen.findByText(/quyền lưu trữ/);
+      expect(state.services.supportWrite).not.toHaveBeenCalled();
+    } finally {
+      read.mockRestore();
+    }
+  });
   it('blocks dispatch if the recovery key cannot be persisted', async () => {
     const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error();
@@ -152,6 +165,25 @@ describe('Support intake identity and replay', () => {
     expect(screen.getByRole('button', { name: 'Đóng đề nghị' })).toBeDisabled();
     fireEvent.click(review);
     await screen.findByText('Revised');
+    expect(state.services.supportWrite).toHaveBeenCalledTimes(1);
+  });
+  it('ignores a late create receipt after a session replacement', async () => {
+    const receipt = Promise.withResolvers<{ id: string }>();
+    state.services.supportWrite.mockReturnValueOnce(receipt.promise);
+    const view = render(<Support />);
+    fireEvent.click(screen.getByText('Gửi đề nghị hỗ trợ'));
+    fireEvent.change(await screen.findByLabelText('Tiêu đề'), { target: { value: 'Title' } });
+    fireEvent.change(screen.getByLabelText('Mô tả ngắn'), { target: { value: 'Private' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Gửi đề nghị' }));
+    const next = 'prl:support-submit:owner:new';
+    sessionStorage.setItem(next, 'pending');
+    state.session.user = { ...state.session.user, sessionGeneration: 'new' };
+    view.rerender(<Support />);
+    expect(state.services.supportWrite.mock.calls[0][4].aborted).toBe(true);
+    await act(async () => receipt.resolve({ id: 'saved' }));
+    expect(state.push).not.toHaveBeenCalled();
+    expect(screen.queryByDisplayValue('Private')).not.toBeInTheDocument();
+    expect(sessionStorage.getItem(next) === 'pending').toBe(true);
     expect(state.services.supportWrite).toHaveBeenCalledTimes(1);
   });
   it('discards late private data after a generation change', async () => {
