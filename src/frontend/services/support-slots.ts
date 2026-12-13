@@ -1,5 +1,6 @@
 import type { Slots } from './support-contracts';
 import { ApiError } from './api/errors';
+import { getBusinessDate } from '@/lib/business-time';
 
 export function parseSupportSlots(value: unknown, date: string): Slots {
   const data = value as Slots;
@@ -33,6 +34,11 @@ export function parseSupportSlots(value: unknown, date: string): Slots {
       Date.parse(slot.ends_at) - Date.parse(slot.starts_at) !== data.duration_minutes * 60000
     )
       fail();
+    try {
+      if (getBusinessDate(slot.starts_at, data.timezone) !== date) fail();
+    } catch {
+      fail();
+    }
   }
   return data;
 }

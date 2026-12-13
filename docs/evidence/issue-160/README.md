@@ -112,3 +112,17 @@ explicitly asserts the original 3/1/0.5-second budgets, then selects a short
 query budget for a controlled delayed SQL statement after the actual support
 writes. It passed, verifying 503, private error headers, unchanged row counts
 after rollback and a successful next request. Application code is unchanged.
+
+## Review follow-up — business-date validation
+
+The nine push/PR workflows on e536f3c completed successfully, including push
+Backend models 49077574844 and PR Required merge CI 49077577780.
+The review identified an additional malformed-response case: a slot could have
+the correct interval length but begin on a different business date.
+
+Three new cases reproduced acceptance of invalid starts on e536f3c. The parser
+now checks each start using the shared getBusinessDate helper and the response
+timezone. Two positive cases cover Asia/Ho_Chi_Minh and America/Los_Angeles
+where the UTC date differs from the requested business date. The targeted
+support/business-time selection passed 51 tests after the correction. This
+does not claim the API was generating out-of-day intervals.
