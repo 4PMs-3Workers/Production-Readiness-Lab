@@ -126,3 +126,14 @@ timezone. Two positive cases cover Asia/Ho_Chi_Minh and America/Los_Angeles
 where the UTC date differs from the requested business date. The targeted
 support/business-time selection passed 51 tests after the correction. This
 does not claim the API was generating out-of-day intervals.
+
+## Frontend push follow-up on 33bbb96
+
+Push Frontend job 150991676389 failed one of 716 tests in staff-profile's
+focus/account-switch case. The test found the rendered email and dispatched a
+native focus before settling the bootstrap effects. The fixture now completes
+bootstrap with act before that separate event, consistent with the release
+workstream correction in PR #157. It checks exactly one initial identity read
+and two reads immediately after focus. The synchronous private-data hiding
+assertion is retained, followed by the original new-account assertions.
+The complete staff-profile suite passed 10 tests after this correction.
