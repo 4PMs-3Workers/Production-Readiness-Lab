@@ -12,9 +12,10 @@ operational evidence, GO and handover are not inferred from repository CI.
 
 1. Reconcile committed scope and current dependency delivery. Preserve required
    #125 and #148 unless an explicit reviewed scope change says otherwise. #125's
-   merged source/schema/configuration is recorded in the
-   [latest integration](../evidence/issue-150/integration-intake.json); final-target
-   acceptance is still required. Retain #114's fix and its historical 21 → 20 proof.
+   [merged delivery](../evidence/issue-150/integration-intake.json) remains closed.
+   Reconcile [#159–#162 under B01](../evidence/issue-150/intake-followup.md)
+   before freeze and verify the combined source on the approved target, including
+   T01–T14 and OTHER cutover. Retain #114's separate historical 21 → 20 proof.
 2. Select and approve one integrated source/configuration and permitted runtime.
    Record PR head, checked-out CI source, actual merged/published source, release
    branch/main/tag relationship, schema, image and public configuration identities.

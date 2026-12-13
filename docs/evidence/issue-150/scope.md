@@ -1,6 +1,7 @@
 # Mandatory scope and freeze rules
 
-Assessment date: **12 December 2026**. Coordinator: **@nhungnt795**. QA/business
+Initial assessment **12 December 2026**, B01 updated **13 December 2026**.
+Coordinator **@nhungnt795**. QA/business
 acceptance and independent release, backup and monitoring maintainers remain the
 required reviewers. The scope below follows #150 as written; **no scope reduction,
 waiver, new deadline or approved exception is recorded**.
@@ -30,6 +31,26 @@ Reuse #34, #35, #36 and #44–#48. This issue does not rebuild their deployment,
 monitoring, backup, immutable-release or probe implementations. It does not reopen
 or reassign another maintainer's issue, implement optional F01–F15, or substitute
 one kind of performance/recovery evidence for another.
+
+## Intake requirements before freeze
+
+The [13 December review](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/157#issuecomment-7668747322)
+requires all four follow-ups under B01. Keep #125 closed and retain its full
+T01–T14 and OTHER cutover obligations. [#163](https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/163)
+remains outside release scope unless the team explicitly approves a change.
+
+| Issue                                                                                             | Responsible assignee | Delivery at this observation                                                                   | Outstanding before freeze                                                                                      |
+| ------------------------------------------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [#159](https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/159) stale assignment     | @Duyhai2005          | [#166](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/166) open                | Reconcile the current assignment with #160's slot metadata and verify the two-session retry on both viewports. |
+| [#160](https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/160) current requirements | @ngynneyu            | [#164](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/164) open                | Integrate the API, parser and form with #159 and retest policy changes and persisted effects.                  |
+| [#161](https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/161) ADMIN advisor cursor | @nhungnt795          | Open, no linked implementation PR found                                                        | Supply the focused reviewed delivery and changing-eligibility, keyboard and mobile evidence.                   |
+| [#162](https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/162) session change       | @ngoohung            | [#165](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/165) merged as `dda9565` | Preserve pending-key cleanup and same-session recovery after integrating the other flows.                      |
+
+The coordinator records the reviewed merge SHAs and checks one combined
+source against the [B01 integration handoff](intake-followup.md).
+[The role matrix](acceptance.md#intake-follow-up-acceptance) tracks the
+separate final-target obligations. Assignments identify the delivery contacts.
+They do not imply acknowledgements or independent sign-off.
 
 ## Source and scope changes
 

@@ -63,3 +63,19 @@ can obtain a passing report. A subsequent campaign has separate advance
 approvals and retains the earlier protocol, attempts and verdict. Candidate
 freeze/publication and campaign collection may proceed when their own inputs
 and approvals are satisfied while final #150 GO remains pending.
+
+## Follow-up on 13 December 2026
+
+The [technical review of a731eec](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/157#issuecomment-7668747322)
+keeps the same draft / NO-GO disposition. See the [updated B01 handoff](intake-followup.md)
+for #159–#162, the [load lifecycle evidence](ci-followup.md#mysql-load-fixture-lifecycle--13-december-2026)
+and the [separate default-deadline submit](ci-followup.md#first-support-submit-on-a-cold-runtime-pool--13-december-2026).
+
+While @nhungnt795 coordinates B01, @Duyhai2005 can prepare the #149 protocol,
+authorized target, collection, storage and proposed start with operators and QA.
+If 24 December 2026 is intended for GO, 16 December is a conditional planning
+target for the start of the 168 hours. Neither date is an approved window.
+Follow the [target sequence](operations-handover.md#target-and-measurement-sequence)
+and retain all adverse intervals and failed attempts. A demo on 24 December
+does not authorize release. Keep all eleven blockers open until the accountable
+evidence, signatures and handover are complete.

@@ -1,6 +1,6 @@
 {
   "record_version": 1,
-  "dossier_version": "assessment-2026-12-12-v2",
+  "dossier_version": "assessment-2026-12-13-v3",
   "assessed_at_utc": "2026-12-12T09:44:24.876746+00:00",
   "assessed_source_sha": "5a5f39d3cad3a29db640514c0405385712cf5de9",
   "release_version": null,
@@ -55,7 +55,7 @@
     "backup_schedule_store": null,
     "recovery_key_custody": null,
     "retention": null,
-    "source_sha": "b55495cb9fca50ac7f179dec926d2d7b6ea35711"
+    "source_sha": "dda95650c47ac16c6bce8b461971f849d75299f4"
   },
   "previous_stable": {
     "manifest_reference": null,
@@ -73,12 +73,25 @@
   "blockers": [
     {
       "id": "B01",
-      "tickets": ["https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/125"],
-      "status": "UNVERIFIED",
-      "accountable_roles": ["@ngynneyu", "QA/business"],
-      "required_evidence": "PR #158 delivers #125 at b55495c; complete final-candidate intake/triage/unique-linked-booking, identity/retry/inbox and OTHER-cutover acceptance on the approved target. Merged implementation does not establish that acceptance.",
-      "next_action": "The coordinator reconciles #158's delivered engineering scope for the intermediate freeze. @ngynneyu and QA/business then supply final-source/target-bound T01-T14 receipts and independent acceptance using the existing contract/runbook/evidence; reconcile effects and cutover compatibility before final GO.",
-      "resolution_evidence": null
+      "tickets": [
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/125",
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/159",
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/160",
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/161",
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/162"
+      ],
+      "status": "BLOCKED",
+      "accountable_roles": [
+        "@nhungnt795",
+        "@ngynneyu",
+        "@Duyhai2005",
+        "@ngoohung",
+        "independent QA/business"
+      ],
+      "required_evidence": "Keep #125 / #158 closed. Require #159, #160, #161 and #162 on one reviewed source before freeze, with accepted merge SHAs and combined CI. Independent QA/business must then verify all four flows, T01–T14, intake/triage/inbox/retry, exactly one linked booking and OTHER cutover against the approved source, images, configuration and target.",
+      "next_action": "@nhungnt795 coordinates #166 and #164 with merged #165, obtains the separate #161 delivery, resolves shared screen and test changes with owners, and repeats frontend, MySQL, desktop/mobile API and applicable H/B/M gates together. Record independent receipts per acceptance.md and intake-followup.md before resolving B01.",
+      "resolution_evidence": null,
+      "delivery_record": "integration-b01.json"
     },
     {
       "id": "B02",
@@ -193,9 +206,9 @@
       "resolution_evidence": null
     }
   ],
-  "integration_base_sha": "b55495cb9fca50ac7f179dec926d2d7b6ea35711",
-  "integration_application_tree": "5d02138a2245376692fa373fcc06e9f446c2a0a6",
+  "integration_base_sha": "dda95650c47ac16c6bce8b461971f849d75299f4",
+  "integration_application_tree": "783c40a92a807b57be6d139dc2de746d334febee",
   "required_contexts": ["Required merge CI", "Immutable candidate verified"],
-  "latest_integration_record": "integration-intake.json",
-  "latest_integration_observed_at_utc": "2026-12-12T14:48:02.348672+00:00"
+  "latest_integration_record": "integration-b01.json",
+  "latest_integration_observed_at_utc": "2026-12-13T09:21:47.242458+00:00"
 }

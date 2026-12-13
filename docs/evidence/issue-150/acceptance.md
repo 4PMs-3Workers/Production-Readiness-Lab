@@ -4,9 +4,9 @@ This matrix covers [mandatory scope](scope.md). Its final-candidate column recor
 actual evidence status. The assessed source is
 `5a5f39d3cad3a29db640514c0405385712cf5de9`; final published source, digests, target
 and approved configuration remain unverified.
-The [latest integration](integration-intake.json) is `b55495c` with schema
-`20261212_1200_support` and changed configuration hashes. E1–E8 remain historical;
-E9 traces the newly integrated intake delivery, not final-target acceptance.
+The [latest integration](integration-b01.json) is `dda9565` with schema
+`20261212_1200_support`. E1–E8 retain baseline evidence. E9 traces #125 and
+E10 tracks all four intake follow-ups separately from final-target acceptance.
 
 **BASELINE_CI** means observed success on PR #156's merge checkout `26f1b703`, whose
 tree equals the assessed source. **BASELINE_LAB_PASS** means the local automation
@@ -52,6 +52,20 @@ publication. **UNVERIFIED** means insufficient final-candidate evidence/signatur
 | A06 Role privacy          | ADMIN configuration access does not grant general consultation-content, adviser or another user's inbox access.                                                                                                                                                                               | E2; role/API boundaries         | UNVERIFIED — QA/business          |
 | A07 Personal intake inbox | Each active ADMIN receives its own submission/resubmission notice. Read/replay preserves that recipient's first read time and leaves another ADMIN's unread count intact; links recheck access, and unknown/error/late-session responses do not show a false zero or another identity's data. | E9; T10–T12                     | UNVERIFIED — QA/business          |
 
+## Intake follow-up acceptance
+
+E10 supplements S02, S10, F06 and A05. Each row needs the same approved source,
+image digests, public configuration, target, executor, UTC time, desktop/mobile
+observations, committed effects and independent QA/business review. No approved
+target or signed results for these rows were supplied.
+
+| Flow                   | Required observation on the final target                                                                                                                                                                                                                                                                                                                               | Actual     |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| #159 STUDENT and ADMIN | Reassignment v4 → v5 returns 409, refreshes owner detail once and requires explicit review. Only a new choice uses v5 and the new advisor. Recovery creates no booking, audit or notice. Terminal states, 503, late results and session changes cannot submit a stale choice.                                                                                          | UNVERIFIED |
+| #160 STUDENT and ADMIN | Check duration and both changes of the description flag, including empty days. Malformed metadata blocks booking. Revalidate policy at commit, preserve the key for uncertainty and verify one valid link, duration, audits and recipients.                                                                                                                            | UNVERIFIED |
+| #161 ADMIN             | Revoke the last eligible advisor on a continuation. Return by keyboard and at mobile width to page one of the same purpose. Distinguish empty first page from read failure, discard stale selections and late responses. Paging writes no classification.                                                                                                              | UNVERIFIED |
+| #162 Session lifecycle | Lose a committed receipt, reload and replay once within the same session. Retain intent on cancelled logout or transient verification. Check invalidation, logout while unmounted, same-account replacement, user/role change, late replies and denied storage. Verify exactly one request, one audit and the expected individual notices for the original submission. | UNVERIFIED |
+
 ## Runtime and handover
 
 | Case                       | Required result                                                                                                                                                                                                                          | Baseline evidence                  | Final-candidate actual / reviewer                    |
@@ -86,6 +100,11 @@ The implementation is merged; historical author-run/CI results do not establish
 independent acceptance, deployed cutover, final-target workload/drills or SLO.
 Reverify new OTHER refusal while preserving historical replay/proposals, fresh
 and predecessor migration, optional owned-intake/core reset, grants and all readers.
+
+E10 links the [delivery and verification record](integration-b01.json) and
+[combined-source rehearsal](intake-followup.md). B01 requires both E9 and E10
+on the selected final source and approved target. Keep the original T01–T14
+matrix, including the two-faculty, two-admin, race, quota and inbox checks.
 
 Each final result needs executor, time, exact source/run/artifact/configuration,
 expected/actual, correction/rerun and independent reviewer. Retain failed/uncertain
