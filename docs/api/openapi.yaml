@@ -2687,6 +2687,39 @@ components:
       - next_cursor
       title: SupportPage
       type: object
+    SupportSlotsResponse:
+      properties:
+        configuration_revision:
+          $ref: '#/components/schemas/UtcTimestamp'
+        date:
+          format: date
+          title: Date
+          type: string
+        duration_minutes:
+          maximum: 32767.0
+          minimum: 1.0
+          title: Duration Minutes
+          type: integer
+        requires_free_text:
+          title: Requires Free Text
+          type: boolean
+        slots:
+          items:
+            $ref: '#/components/schemas/AvailableSlot'
+          title: Slots
+          type: array
+        timezone:
+          title: Timezone
+          type: string
+      required:
+      - date
+      - timezone
+      - configuration_revision
+      - slots
+      - duration_minutes
+      - requires_free_text
+      title: SupportSlotsResponse
+      type: object
     SupportSummary:
       additionalProperties: false
       properties:
@@ -13137,7 +13170,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AvailabilityResponse'
+                $ref: '#/components/schemas/SupportSlotsResponse'
           description: Successful Response
         '401':
           content:

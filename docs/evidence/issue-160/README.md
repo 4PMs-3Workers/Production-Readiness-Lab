@@ -1,0 +1,52 @@
+# Issue #160 verification
+
+Base source is develop b55495c. This delivery uses approved option A. Booking
+rechecks the live policy; a still-valid start can be booked with the new duration.
+No database migration or booking POST change is introduced.
+
+## Observed checks on 13 December 2026
+
+Environment was Windows, Python 3.12, Node 24.22.1, locked npm dependencies and a
+dedicated MySQL 8.4.11 container on loopback port 33160. Integration fixtures
+created disposable migrated schemas. No shared application database was used.
+
+- Initial component regression reproduced both stale-flag directions, with
+  two new failures and seven existing passes.
+- Final frontend run passed 711 tests across 58 files. Focused support tests
+  cover malformed metadata, blank descriptions, changed duration, definitive
+  rejection recovery and preserving the original uncertain booking command.
+- Production API build and TypeScript passed. ESLint and changed-file Prettier
+  checks passed.
+- Support contract/OpenAPI, availability service and availability endpoint
+  selection passed 89 tests with required MySQL enabled.
+- The complete support integration file passed 20 tests after correcting the
+  fault-injection edit. The subsequently added option-A case passed separately.
+- The two requirement-transition integration cases passed after strengthening
+  their setup to explicitly establish the opposite flag before reading detail.
+- The separate option-A test passed, verifying the current persisted duration
+  when the policy changes after preview.
+- Support API E2E passed all 12 desktop/mobile cases, with zero global errors
+  and no retries. The [safe summary](api-e2e-summary.json) records case identities.
+- Pyright passed with zero errors/warnings using the explicit Python path.
+  Ruff, changed-file Black, gateway map verification (68 operations), deterministic
+  OpenAPI export and git diff checks passed.
+
+## Failures retained in the work log
+
+The initial linked dependency directory could not be built by Turbopack.
+Dependencies were installed directly in this checkout. A frontend run overlapping
+that replacement reported React hook errors; the subsequent isolated run passed.
+The initial Pyright invocation could not locate the worktree environment;
+the explicit Python interpreter resolved it without changing project settings.
+
+An early E2E draft used the ordinary ADMIN configuration write helper to classify
+a support request, omitting its required idempotency header. It returned 422.
+The final cases perform classification through the actual ADMIN UI and pass.
+
+An overly broad test-file edit temporarily included Purpose in the existing
+fault-injection model list. The resulting unsupported flush expectation failed.
+That accidental edit was removed and the complete support integration file
+was rerun. It is not treated as an application regression.
+
+These are local lab results. Full repository CI and independent PR review remain
+required before merge. No release promotion or production SLO claim is made.

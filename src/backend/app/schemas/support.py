@@ -5,9 +5,19 @@ from typing import Annotated, Literal
 from unicodedata import category, normalize
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, BeforeValidator, ConfigDict, Field, field_validator
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StrictBool,
+    field_validator,
+)
 
 from app.schemas.appointments import AppointmentCreateResponse, BookingTimestamp
+from app.schemas.availability import AvailabilityResponse
+from app.schemas.common import PositiveSmallInt
 
 
 def clean(value):
@@ -161,3 +171,8 @@ class Candidates(Strict):
 class SupportPage(Strict):
     items: list[SupportSummary]
     next_cursor: str | None
+
+
+class SupportSlotsResponse(AvailabilityResponse):
+    duration_minutes: PositiveSmallInt
+    requires_free_text: StrictBool

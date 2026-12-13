@@ -23,23 +23,24 @@ from app.schemas.availability import (
     AvailableSlot,
 )
 from app.schemas.common import UtcTimestamp
+from app.schemas.support import SupportSlotsResponse
 from app.services.availability_rules import (
     business_day_bounds,
     generate_slots,
     validate_booking_date,
     validate_policy,
 )
-from app.services.routing_policy import preview_duration
+from app.services.routing_policy import preview_requirements
 
 
-async def get_availability(
+async def get_support_availability(
     db: AsyncSession,
     query: AvailabilityQuery,
     *,
     student_id: UUID,
     settings: Settings,
     clock: Callable[[], datetime],
-) -> AvailabilityResponse:
+) -> SupportSlotsResponse:
     """Calculate a student's current slots from bounded database reads."""
     try:
         async with read_transaction(db, settings, consistent_snapshot=True):
@@ -64,7 +65,7 @@ async def get_availability(
             now = clock()
             validate_booking_date(selected_date=query.date, now=now, policy=policy)
 
-            duration = await preview_duration(
+            requirements = await preview_requirements(
                 db, student_id=student_id, staff_id=query.staff_id, purpose_id=query.purpose_id
             )
             bounds = business_day_bounds(selected_date=query.date, zone=zone)
@@ -87,11 +88,13 @@ async def get_availability(
                 selected_date=query.date,
                 now=now,
                 policy=policy,
-                duration_minutes=duration,
+                duration_minutes=requirements.duration_minutes,
                 windows=windows,
                 busy=busy,
             )
-            response = AvailabilityResponse(
+            response = SupportSlotsResponse(
+                duration_minutes=requirements.duration_minutes,
+                requires_free_text=requirements.requires_free_text,
                 date=query.date,
                 timezone=policy.timezone,
                 configuration_revision=UtcTimestamp(configuration_revision),
@@ -108,3 +111,19 @@ async def get_availability(
     except AvailabilityConfigurationError:
         raise ServiceUnavailable() from None
     return response
+
+
+async def get_availability(
+    db: AsyncSession,
+    query: AvailabilityQuery,
+    *,
+    student_id: UUID,
+    settings: Settings,
+    clock: Callable[[], datetime],
+) -> AvailabilityResponse:
+    result = await get_support_availability(
+        db, query, student_id=student_id, settings=settings, clock=clock
+    )
+    return AvailabilityResponse.model_validate(
+        result.model_dump(include=set(AvailabilityResponse.model_fields))
+    )

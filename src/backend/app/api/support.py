@@ -15,7 +15,7 @@ from app.core.transactions import read_transaction
 from app.dependencies.auth import check_csrf, require_roles
 from app.domain.auth import AuthContext
 from app.models import SupportRequest
-from app.schemas.availability import AvailabilityQuery, AvailabilityResponse
+from app.schemas.availability import AvailabilityQuery
 from app.schemas.common import ErrorResponse
 from app.schemas.support import (
     AdminDecision,
@@ -33,6 +33,7 @@ from app.schemas.support import (
     StaffDetail,
     Submit,
     SupportPage,
+    SupportSlotsResponse,
 )
 from app.services import availability, support, support_reads
 
@@ -338,7 +339,7 @@ async def candidates(
 
 @router.get(
     "/support-requests/{request_id}/slots",
-    response_model=AvailabilityResponse,
+    response_model=SupportSlotsResponse,
     openapi_extra=READ,
     response_model_exclude_unset=True,
 )
@@ -361,6 +362,6 @@ async def slots(
         if row.version != expected_version:
             raise support.conflict("STALE_VERSION")
         query = AvailabilityQuery(staff_id=row.staff_id, purpose_id=row.purpose_id, date=day)
-    return await availability.get_availability(
+    return await availability.get_support_availability(
         db, query, student_id=ctx.user_id, settings=settings, clock=lambda: datetime.now(UTC)
     )

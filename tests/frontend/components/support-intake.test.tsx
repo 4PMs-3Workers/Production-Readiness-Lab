@@ -173,3 +173,153 @@ describe('Support intake identity and replay', () => {
     expect(screen.queryByText('Private')).not.toBeInTheDocument();
   });
 });
+
+describe('Support booking requirements', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    sessionStorage.clear();
+    state.session.verifying = false;
+  });
+  it.each([true, false])('uses current slots rather than stale detail (%s)', async (required) => {
+    state.params = { id: 'one' };
+    state.session.user = { id: 'owner', role: 'STUDENT', sessionGeneration: 'first' };
+    const row = {
+      id: 'one',
+      title: 'Consultation',
+      state: 'CLASSIFIED',
+      version: 4,
+      history: [],
+      staff_name: 'Advisor',
+      purpose_name: 'Purpose',
+      duration_minutes: 30,
+      requires_free_text: !required,
+      needs_review: false,
+    };
+    state.services.supportRead.mockImplementation(async (_user, path) =>
+      path.includes('/slots?')
+        ? {
+            date: '2026-12-15',
+            timezone: 'Asia/Ho_Chi_Minh',
+            configuration_revision: '2026-12-13T01:00:00Z',
+            duration_minutes: 45,
+            requires_free_text: required,
+            slots: [{ starts_at: '2026-12-15T02:00:00Z', ends_at: '2026-12-15T02:45:00Z' }],
+          }
+        : row,
+    );
+    render(<Support />);
+    fireEvent.click(await screen.findByText('Chọn giờ tư vấn'));
+    fireEvent.change(screen.getByLabelText('Ngày tư vấn'), { target: { value: '2026-12-15' } });
+    await screen.findByLabelText(/Giờ trống/);
+    expect(screen.queryByLabelText('Nội dung gửi người tư vấn') !== null).toBe(required);
+    expect(screen.getByText(/45 phút/)).toBeInTheDocument();
+    expect(screen.queryByText(/30 phút/)).not.toBeInTheDocument();
+    state.services.supportWrite.mockResolvedValue({ id: 'one', version: 5 });
+    fireEvent.change(screen.getByLabelText(/Giờ trống/), {
+      target: { value: '2026-12-15T02:00:00Z' },
+    });
+    if (required) {
+      fireEvent.change(screen.getByLabelText('Nội dung gửi người tư vấn'), {
+        target: { value: '   ' },
+      });
+      fireEvent.submit(screen.getByRole('button', { name: 'Xác nhận đặt lịch' }).closest('form')!);
+      expect(state.services.supportWrite).not.toHaveBeenCalled();
+      fireEvent.input(screen.getByLabelText('Nội dung gửi người tư vấn'), {
+        target: { value: ' Academic advice ' },
+      });
+    }
+    fireEvent.submit(screen.getByRole('button', { name: 'Xác nhận đặt lịch' }).closest('form')!);
+    await waitFor(() => expect(state.services.supportWrite).toHaveBeenCalledTimes(1));
+    expect(state.services.supportWrite.mock.calls[0][2]).toEqual({
+      expected_version: 4,
+      starts_at: '2026-12-15T02:00:00Z',
+      ...(required ? { description: 'Academic advice' } : {}),
+    });
+  });
+});
+
+it('blocks malformed slots and recovers through retry', async () => {
+  state.params = { id: 'one' };
+  state.session.user = { id: 'owner', role: 'STUDENT', sessionGeneration: 'first' };
+  const detail = {
+    id: 'one',
+    title: 'Request',
+    state: 'CLASSIFIED',
+    version: 2,
+    history: [],
+    needs_review: false,
+  };
+  let valid = false;
+  state.services.supportRead.mockImplementation(async (_user, path) =>
+    !path.includes('/slots?')
+      ? detail
+      : {
+          date: '2026-12-15',
+          timezone: 'Asia/Ho_Chi_Minh',
+          configuration_revision: '2026-12-13T01:00:00Z',
+          duration_minutes: 45,
+          ...(valid ? { requires_free_text: false } : {}),
+          slots: [],
+        },
+  );
+  render(<Support />);
+  fireEvent.click(await screen.findByText('Chọn giờ tư vấn'));
+  fireEvent.change(screen.getByLabelText('Ngày tư vấn'), { target: { value: '2026-12-15' } });
+  await screen.findByRole('alert');
+  expect(screen.queryByRole('button', { name: 'Xác nhận đặt lịch' })).not.toBeInTheDocument();
+  valid = true;
+  fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+  await screen.findByText('Không còn giờ trống. Hãy chọn ngày khác.');
+});
+
+it.each([false, true])(
+  'recovers a booking failure without changing an uncertain intent (%s)',
+  async (unknown) => {
+    state.params = { id: 'one' };
+    state.session.user = { id: 'owner', role: 'STUDENT', sessionGeneration: 'first' };
+    const row = {
+      id: 'one',
+      title: 'Request',
+      state: 'CLASSIFIED',
+      version: 2,
+      history: [],
+      needs_review: false,
+    };
+    state.services.supportRead.mockImplementation(async (_user, path) =>
+      !path.includes('/slots?')
+        ? row
+        : {
+            date: '2026-12-15',
+            timezone: 'Asia/Ho_Chi_Minh',
+            configuration_revision: '2026-12-13T01:00:00Z',
+            duration_minutes: 45,
+            requires_free_text: false,
+            slots: [{ starts_at: '2026-12-15T02:00:00Z', ends_at: '2026-12-15T02:45:00Z' }],
+          },
+    );
+    state.services.supportWrite
+      .mockRejectedValueOnce(
+        new ApiError(unknown ? 'SERVICE_UNAVAILABLE' : 'VALIDATION_ERROR', unknown ? 503 : 422),
+      )
+      .mockResolvedValue({ id: 'one', version: 3 });
+    render(<Support />);
+    fireEvent.click(await screen.findByText('Chọn giờ tư vấn'));
+    fireEvent.change(screen.getByLabelText('Ngày tư vấn'), { target: { value: '2026-12-15' } });
+    fireEvent.change(await screen.findByLabelText(/Giờ trống/), {
+      target: { value: '2026-12-15T02:00:00Z' },
+    });
+    fireEvent.submit(screen.getByRole('button', { name: 'Xác nhận đặt lịch' }).closest('form')!);
+    fireEvent.click(
+      await screen.findByRole('button', { name: unknown ? 'Thử lại' : 'Tải lại và xem xét' }),
+    );
+    if (unknown) {
+      await waitFor(() => expect(state.services.supportWrite).toHaveBeenCalledTimes(2));
+      const calls = state.services.supportWrite.mock.calls;
+      expect(calls[1].slice(0, 4)).toEqual(calls[0].slice(0, 4));
+    } else {
+      await screen.findByText('Chọn giờ tư vấn');
+      expect(screen.queryByRole('button', { name: 'Xác nhận đặt lịch' })).not.toBeInTheDocument();
+      expect(state.services.supportWrite).toHaveBeenCalledTimes(1);
+    }
+  },
+);
