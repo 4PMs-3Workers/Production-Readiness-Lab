@@ -192,3 +192,54 @@ groups and the two probe cases overlap and are not extra unique tests. Black/Ruf
 full Pyright analyzed **578 files**, zero errors/warnings. Raw diagnostics and
 fixture inputs remain private. These results are author-run correctness/safety
 checks and do not supply operational GO or a seven-day SLO campaign.
+
+## Real API fixture rollover — 13 December 2026
+
+On head `f04b4b9a69052dd5f8c78b1f658f21e7425f2d28`, backend and the other
+required suites passed, but both real-API frontend jobs failed:
+[push attempt 1](https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48998731760/attempts/1)
+and [PR attempt 1](https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48998737810/attempts/1).
+The push recorded four failed mobile cases immediately after 17:00 UTC on
+12 December (00:00 in the configured `Asia/Ho_Chi_Minh` business timezone):
+the remounted conflict flow, both routing proposal flows and support intake's
+slot selection. The PR recorded the same two routing failures and intake failure
+after that boundary. Neither job's safe report contained global errors or retries.
+
+The harness computed `fixture.date` once at server startup. Reset restored the
+catalog but left that date unchanged, so later proposal/intake flows submitted
+the new business day's current date instead of its valid D+1 minimum. Separately,
+the remount test selected the first newly displayed day rather than the calendar
+day occupied by its independent winning booking.
+
+The [harness](../../../tools/scripts/frontend_e2e_backend.py) now derives the date
+from MySQL UTC time and the restored business policy on preparation and every
+reset, using the application's existing calendar calculation. It publishes the
+refreshed fixture file only after the reset transaction commits. Routing proposals
+and intake use a date one day beyond that minimum to remain valid across a
+mid-flow midnight. The conflict test likewise starts on a future day and selects
+that exact saved date after remount; it retains the real 409, same-key/payload
+receipt, fresh replacement intent and one-audit/two-notice assertions. Other tests
+that deliberately choose the first day retain their original behavior.
+
+A controlled real-MySQL regression crosses 23:59:59 to 00:00 at the year boundary:
+the old reset leaves `2027-01-01` instead of `2027-01-02` (**one failed**). The
+corrected full catalog/reset family passed **two tests**, zero skips, on owned
+MySQL 8.4.11. It verifies restored timezone, unchanged fixture identity/catalog,
+agreement with actual booking-context and nonempty availability, plus an
+idempotent second reset. The server/browser clock, production policies, deadlines,
+CI completeness/privacy gates and retry policy are unchanged.
+
+The targeted real-API conflict, routing and intake flows passed **ten desktop/mobile
+cases**, zero retries, using the production frontend build and an owned MySQL
+8.4.11 fixture. The response-probe/transport unit family passed **54 tests**.
+Black/Ruff, full Pyright, frontend build/typecheck/lint, Prettier, whitespace,
+135 local links and the seven-record dossier consistency check passed. Private
+launcher diagnostics are retained separately; overlapping groups are not summed.
+
+The PR attempt also recorded three earlier failures at the committed-response
+hold, staff-detail login and proposal-flow login assertions. Those precede the
+business midnight and are not attributed to rollover; their source-line-only
+reports do not establish a cause. Preserve that failed attempt and check those
+unchanged flows in local diagnosis and full latest-source CI rather than treating
+an earlier successful head as proof. All results here remain author-run lab
+evidence; NO-GO and the missing final-candidate acceptance remain unchanged.

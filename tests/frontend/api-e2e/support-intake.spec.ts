@@ -1,5 +1,11 @@
 import { expect, test, type Page } from '@playwright/test';
-import { fixture, harness, login, secondAdmin } from './admin-configuration-helpers';
+import {
+  fixture,
+  futureFixtureDate,
+  harness,
+  login,
+  secondAdmin,
+} from './admin-configuration-helpers';
 
 async function open(page: Page, path: string) {
   await page.goto(path);
@@ -132,7 +138,7 @@ test('support intake, information, independent inboxes and one booking', async (
     }
     await open(page, path);
     await page.locator('summary').filter({ hasText: 'Chọn giờ tư vấn' }).click();
-    await page.getByLabel('Ngày tư vấn').fill(fixture().date);
+    await page.getByLabel('Ngày tư vấn').fill(futureFixtureDate());
     await page.getByLabel(/Giờ trống/).selectOption({ index: 1 });
     await page.getByLabel('Nội dung gửi người tư vấn').fill('Tư vấn học tập');
     await page.getByRole('button', { name: 'Xác nhận đặt lịch' }).click();
