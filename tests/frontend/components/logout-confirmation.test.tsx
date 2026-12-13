@@ -186,6 +186,8 @@ describe('intentional API logout', () => {
     );
     const initialClears = clear.mock.calls.length;
     const { trigger, dialog } = await open();
+    const slot = `prl:support-submit:${user.id}:${user.session_generation}`;
+    sessionStorage.setItem(slot, 'pending');
     expect(within(dialog).getByRole('button', { name: 'Ở lại' })).toHaveFocus();
     expect(fetcher.mock.calls.map(([path]) => path)).toEqual(['/api/v1/auth/me']);
     expect(router.replace).not.toHaveBeenCalled();
@@ -196,6 +198,8 @@ describe('intentional API logout', () => {
     await userEvent.keyboard('{Escape}');
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(trigger).toHaveFocus();
+    expect(sessionStorage.getItem(slot) !== null).toBe(true);
+    sessionStorage.removeItem(slot);
     expect(clear).toHaveBeenCalledTimes(initialClears);
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
