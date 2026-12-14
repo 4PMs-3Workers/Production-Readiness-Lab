@@ -28,6 +28,95 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/features/api/api-provider', () => ({ useApi: () => state }));
 
+describe('ADMIN advisor pagination', () => {
+  const path = '/admin/support-requests/one/candidates?purpose_id=';
+  const first = { items: [{ id: 'a', name: 'Advisor A' }], next_cursor: 'after+/=' };
+  const empty = { items: [], next_cursor: null };
+  const back = () => screen.getByRole('button', { name: 'Về đầu danh sách' });
+  const advisor = () => screen.getByRole('combobox', { name: 'Người tư vấn' });
+  const more = () => screen.getByRole('button', { name: 'Xem thêm người tư vấn' });
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    state.params = { id: 'one' };
+    state.session.user = { id: 'admin', role: 'ADMIN', sessionGeneration: 'first' };
+    state.services.supportRead.mockResolvedValueOnce({
+      id: 'one',
+      title: 'Request',
+      state: 'AWAITING_CLASSIFICATION',
+      version: 1,
+      history: [],
+    });
+    state.services.listAdminPurposes.mockResolvedValue({
+      items: [
+        { id: 'p', name: 'Purpose P' },
+        { id: 'q', name: 'Purpose Q' },
+      ],
+      total: 2,
+    });
+  });
+
+  async function openPicker() {
+    const user = userEvent.setup();
+    render(<Support />);
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'Nhu cầu' }), 'p');
+    return user;
+  }
+
+  it('refetches the same first page from an empty continuation without classifying', async () => {
+    state.services.supportRead
+      .mockResolvedValueOnce(first)
+      .mockResolvedValueOnce(empty)
+      .mockResolvedValueOnce({ ...first, next_cursor: null });
+    const user = await openPicker();
+    await user.selectOptions(advisor(), 'a');
+    await user.click(more());
+    expect(screen.getByRole('status')).toHaveTextContent('trang này');
+    expect(screen.queryByText(/Kiểm tra hồ sơ/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Lưu phân loại' })).not.toBeInTheDocument();
+    await user.tab();
+    expect(back()).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(advisor()).toHaveValue('');
+    expect(screen.queryByText('Về đầu danh sách')).not.toBeInTheDocument();
+    expect(state.services.supportRead.mock.calls.slice(1).map((call) => call[1])).toEqual([
+      path + 'p',
+      path + 'p&cursor=after%2B%2F%3D',
+      path + 'p',
+    ]);
+    await user.selectOptions(advisor(), 'a');
+    expect(advisor()).toHaveValue('a');
+    expect(state.services.supportWrite).not.toHaveBeenCalled();
+  });
+
+  it('only gives profile and assignment guidance on an empty first page', async () => {
+    state.services.supportRead.mockResolvedValueOnce(empty);
+    await openPicker();
+    expect(screen.getByRole('status')).toHaveTextContent(/Kiểm tra hồ sơ và phân công/);
+    expect(screen.queryByText('Về đầu danh sách')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Lưu phân loại' })).not.toBeInTheDocument();
+  });
+
+  it('offers retry for a failed continuation and keeps the independent return action', async () => {
+    state.services.supportRead
+      .mockResolvedValueOnce(first)
+      .mockRejectedValueOnce(new ApiError('UNAVAILABLE', 503))
+      .mockResolvedValueOnce({ items: [{ id: 'b', name: 'Advisor B' }], next_cursor: null });
+    const user = await openPicker();
+    await user.click(more());
+    expect(screen.getByRole('alert')).toHaveFocus();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(back()).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }));
+    expect(state.services.supportRead.mock.calls[3][1]).toBe(path + 'p&cursor=after%2B%2F%3D');
+    expect(screen.getByRole('option', { name: 'Advisor B' })).toBeInTheDocument();
+    expect(advisor()).toHaveValue('');
+    expect(back()).toBeEnabled();
+    expect(state.services.supportWrite).not.toHaveBeenCalled();
+  });
+});
+
 describe('Support intake identity and replay', () => {
   beforeEach(() => {
     vi.resetAllMocks();
