@@ -110,7 +110,11 @@ function Commands({
   row,
   reload,
   children,
-}: Props & { row?: Detail; reload?: () => void; children: (send: Send) => ReactNode }) {
+}: Props & {
+  row?: Detail;
+  reload?: () => void;
+  children: (send: Send, stale: boolean) => ReactNode;
+}) {
   const router = useRouter();
   const { services } = useApi();
   const [active] = useState(requestGate);
@@ -237,7 +241,7 @@ function Commands({
           </button>
         </div>
       )}
-      <fieldset disabled={busy || !!uncertain || stale}>{children(send)}</fieldset>
+      <fieldset disabled={busy || !!uncertain || stale}>{children(send, stale)}</fieldset>
     </>
   );
 }
@@ -509,9 +513,16 @@ function Candidates({
               onSubmit={(e) => {
                 e.preventDefault();
                 const f = new FormData(e.currentTarget);
+                const staffId = f.get('staff');
+                const advisor = data.items.find((item) => item.id === staffId);
+                if (!advisor) {
+                  results.current?.focus();
+                  resource.retry();
+                  return;
+                }
                 send('classify', {
                   purpose_id: purpose,
-                  staff_id: String(f.get('staff')),
+                  staff_id: advisor.id,
                   guidance: String(f.get('guidance')),
                 });
               }}
@@ -804,7 +815,7 @@ function DetailView({ user, root, id }: Props & { id: string }) {
               )}
               {(waiting || info || ready) && (
                 <Commands user={user} root={root} row={row} reload={resource.retry}>
-                  {(send) => (
+                  {(send, stale) => (
                     <>
                       {admin && waiting && (
                         <TextAction
@@ -814,7 +825,7 @@ function DetailView({ user, root, id }: Props & { id: string }) {
                           send={send}
                         />
                       )}
-                      {admin && !info && <Classify path={path} user={user} send={send} />}
+                      {admin && !info && !stale && <Classify path={path} user={user} send={send} />}
                       {!admin && info && (
                         <TextAction
                           action="resubmit"

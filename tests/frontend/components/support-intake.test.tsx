@@ -31,6 +31,7 @@ vi.mock('@/features/api/api-provider', () => ({ useApi: () => state }));
 describe('ADMIN advisor pagination', () => {
   const path = '/admin/support-requests/one/candidates?purpose_id=';
   const first = { items: [{ id: 'a', name: 'Advisor A' }], next_cursor: 'after+/=' };
+  const replacement = { items: [{ id: 'b', name: 'Advisor B' }], next_cursor: null };
   const empty = { items: [], next_cursor: null };
   const back = () => screen.getByRole('button', { name: 'Về đầu danh sách' });
   const advisor = () => screen.getByRole('combobox', { name: 'Người tư vấn' });
@@ -102,7 +103,7 @@ describe('ADMIN advisor pagination', () => {
     state.services.supportRead
       .mockResolvedValueOnce(first)
       .mockRejectedValueOnce(new ApiError('UNAVAILABLE', 503))
-      .mockResolvedValueOnce({ items: [{ id: 'b', name: 'Advisor B' }], next_cursor: null });
+      .mockResolvedValueOnce(replacement);
     const user = await openPicker();
     await user.click(more());
     expect(screen.getByRole('alert')).toHaveFocus();
@@ -114,6 +115,77 @@ describe('ADMIN advisor pagination', () => {
     expect(advisor()).toHaveValue('');
     expect(back()).toBeEnabled();
     expect(state.services.supportWrite).not.toHaveBeenCalled();
+  });
+
+  it('retries a failed first read without suggesting that no advisor matches', async () => {
+    state.services.supportRead.mockRejectedValueOnce(new Error()).mockResolvedValueOnce(first);
+    const user = await openPicker();
+    expect(screen.getByRole('alert')).toHaveFocus();
+    expect(screen.queryByText(/Không có người tư vấn|trang này/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Về đầu danh sách')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }));
+    expect(advisor()).toHaveValue('');
+    expect(state.services.supportRead.mock.calls[2][1]).toBe(path + 'p');
+  });
+
+  it.each(['return', 'change purpose'])(
+    'ignores the late continuation after %s',
+    async (action) => {
+      const pending = Promise.withResolvers<typeof first>();
+      state.services.supportRead
+        .mockResolvedValueOnce(first)
+        .mockReturnValueOnce(pending.promise)
+        .mockResolvedValueOnce(replacement);
+      const user = await openPicker();
+      await user.selectOptions(advisor(), 'a');
+      await user.click(more());
+      expect(screen.queryByRole('combobox', { name: 'Người tư vấn' })).not.toBeInTheDocument();
+      expect(back()).toBeEnabled();
+      if (action === 'return') await user.click(back());
+      else await user.selectOptions(screen.getByRole('combobox', { name: 'Nhu cầu' }), 'q');
+      const calls = state.services.supportRead.mock.calls;
+      expect(calls[2][2].aborted).toBe(true);
+      expect(calls[3][1]).toBe(path + (action === 'return' ? 'p' : 'q'));
+      expect(advisor()).toHaveValue('');
+      await user.selectOptions(advisor(), 'b');
+      await act(async () => pending.resolve(first));
+      expect(advisor()).toHaveValue('b');
+      expect(screen.queryByRole('option', { name: 'Advisor A' })).not.toBeInTheDocument();
+      expect(screen.queryByText('Về đầu danh sách')).not.toBeInTheDocument();
+      expect(state.services.supportWrite).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects an obsolete option and refreshes the current page before another save', async () => {
+    state.services.supportRead
+      .mockResolvedValueOnce(first)
+      .mockResolvedValueOnce(replacement)
+      .mockResolvedValueOnce(replacement);
+    const user = await openPicker();
+    await user.selectOptions(advisor(), 'a');
+    await user.click(more());
+    expect(advisor()).toHaveValue('');
+    // Simulate a stale option retained by the browser outside React's current page.
+    advisor().append(new Option('Obsolete', 'a'));
+    await user.selectOptions(advisor(), 'a');
+    await user.type(screen.getByLabelText('Lý do và hướng dẫn'), 'Review');
+    await user.click(screen.getByRole('button', { name: 'Lưu phân loại' }));
+    expect(state.services.supportWrite).not.toHaveBeenCalled();
+    expect(state.services.supportRead.mock.calls[3][1]).toBe(path + 'p&cursor=after%2B%2F%3D');
+    expect(advisor()).toHaveValue('');
+  });
+
+  it('clears the picker if eligibility changes between the read and classification', async () => {
+    state.services.supportRead.mockResolvedValueOnce(first);
+    state.services.supportWrite.mockRejectedValueOnce(new ApiError('STAFF_NOT_ELIGIBLE', 409));
+    const user = await openPicker();
+    await user.selectOptions(advisor(), 'a');
+    await user.type(screen.getByLabelText('Lý do và hướng dẫn'), 'Review');
+    await user.click(screen.getByRole('button', { name: 'Lưu phân loại' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/Phân công tư vấn đã thay đổi/);
+    expect(screen.getByRole('button', { name: 'Tải lại và xem xét' })).toBeEnabled();
+    expect(screen.queryByRole('option', { name: 'Advisor A' })).not.toBeInTheDocument();
+    expect(state.services.supportWrite).toHaveBeenCalledTimes(1);
   });
 });
 
