@@ -563,6 +563,8 @@ async def operate(args):
                             student_code="ADMIN-E2E-TARGET" if name == "target" else None,
                         )
                     )
+            elif args.action == "seed-advisor-page":
+                await seed_advisor_page(db, fixture)
             elif args.action == "admin-last-staff":
                 await db.execute(
                     update(User)
@@ -1217,6 +1219,33 @@ async def seed_routing_fixture(db, fixture):
     await db.flush()
 
 
+async def seed_advisor_page(db, fixture):
+    """Add one full page to the single accepting advisor in the owned E2E schema."""
+    baseline = await db.get(User, UUID(fixture["staff"]))
+    assert baseline is not None
+    faculty, major, purpose = (UUID(fixture[key]) for key in ("faculty", "major", "purpose"))
+    advisors = [
+        User(
+            id=uuid4(),
+            email=f"advisor{index:02}@frontend.example.invalid",
+            name=f"Cố vấn phân trang {index:02}",
+            role="STAFF",
+            password_hash=baseline.password_hash,
+        )
+        for index in range(1, 21)
+    ]
+    db.add_all(advisors)
+    await db.flush()
+    for advisor in advisors:
+        db.add(StaffFaculty(staff_id=advisor.id, faculty_id=faculty))
+        db.add(StaffPurpose(staff_id=advisor.id, purpose_id=purpose, is_accepting=True))
+    await db.flush()
+    for advisor in advisors:
+        db.add(
+            StaffScope(staff_id=advisor.id, faculty_id=faculty, major_id=major, purpose_id=purpose)
+        )
+
+
 async def restore_service_settings(db):
     """Restore the singleton values captured before an outage scenario."""
     if not SETTINGS_SNAPSHOT.exists():
@@ -1257,6 +1286,7 @@ def main():
             "inspect-admin",
             "inspect-admin-catalog",
             "inspect-admin-appointment",
+            "seed-advisor-page",
             "admin-last-staff",
             "expire",
             "inspect",
