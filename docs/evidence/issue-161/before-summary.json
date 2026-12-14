@@ -1,0 +1,37 @@
+{
+  "status": "failed",
+  "globalErrors": 0,
+  "expected": [
+    {
+      "caseId": "support-intake-advisors.spec.ts:33:5:86053e919c664b0df3694bc7571391e71674b93780babf91fe24ab50feab3912",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "support-intake-advisors.spec.ts:33:5:31b0f19a810608446df6c97dfc4afeb743d396a85b7868940d0c6643197a3b1d",
+      "project": "api-mobile"
+    }
+  ],
+  "complete": false,
+  "attempts": [
+    {
+      "index": 1,
+      "caseId": "support-intake-advisors.spec.ts:33:5:86053e919c664b0df3694bc7571391e71674b93780babf91fe24ab50feab3912",
+      "project": "api-desktop",
+      "status": "failed",
+      "retry": 0,
+      "failureLines": [
+        93
+      ]
+    },
+    {
+      "index": 2,
+      "caseId": "support-intake-advisors.spec.ts:33:5:31b0f19a810608446df6c97dfc4afeb743d396a85b7868940d0c6643197a3b1d",
+      "project": "api-mobile",
+      "status": "failed",
+      "retry": 0,
+      "failureLines": [
+        93
+      ]
+    }
+  ]
+}
