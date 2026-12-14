@@ -110,7 +110,11 @@ function Commands({
   row,
   reload,
   children,
-}: Props & { row?: Detail; reload?: () => void; children: (send: Send) => ReactNode }) {
+}: Props & {
+  row?: Detail;
+  reload?: () => void;
+  children: (send: Send, stale: boolean) => ReactNode;
+}) {
   const router = useRouter();
   const { services } = useApi();
   const [active] = useState(requestGate);
@@ -241,7 +245,7 @@ function Commands({
           </button>
         </div>
       )}
-      <fieldset disabled={busy || !!uncertain || stale}>{children(send)}</fieldset>
+      <fieldset disabled={busy || !!uncertain || stale}>{children(send, stale)}</fieldset>
     </>
   );
 }
@@ -490,6 +494,12 @@ function Candidates({
   purpose: string;
 }) {
   const [cursor, setCursor] = useState('');
+  const results = useRef<HTMLDivElement>(null);
+  function changePage(next: string) {
+    // The triggering button can disappear. Keep Tab inside the refreshed results.
+    results.current?.focus();
+    setCursor(next);
+  }
   const resource = useData<Slice<Choice>>(
     user,
     path +
@@ -498,55 +508,66 @@ function Candidates({
       (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''),
   );
   return (
-    <Loaded resource={resource}>
-      {(data) =>
-        data.items.length ? (
-          <form
-            key={cursor}
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              send('classify', {
-                purpose_id: purpose,
-                staff_id: String(f.get('staff')),
-                guidance: String(f.get('guidance')),
-              });
-            }}
-          >
-            <label>
-              Người tư vấn
-              <select name="staff" required defaultValue="">
-                <option value="">Chọn người tư vấn</option>
-                {data.items.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {data.next_cursor && (
-              <button type="button" onClick={() => setCursor(data.next_cursor!)}>
-                Xem thêm người tư vấn
-              </button>
-            )}
-            {cursor && (
-              <button type="button" onClick={() => setCursor('')}>
-                Về đầu danh sách
-              </button>
-            )}
-            <label>
-              Lý do và hướng dẫn
-              <textarea required name="guidance" aria-description="Tối đa 500 ký tự." />
-            </label>
-            <button>Lưu phân loại</button>
-          </form>
-        ) : (
-          <p role="status">
-            Không có người tư vấn phù hợp. Kiểm tra hồ sơ và phân công trước khi tiếp tục.
-          </p>
-        )
-      }
-    </Loaded>
+    <div ref={results} role="group" aria-label="Danh sách người tư vấn" tabIndex={-1}>
+      <Loaded resource={resource}>
+        {(data) =>
+          data.items.length ? (
+            <form
+              key={cursor}
+              onSubmit={(e) => {
+                e.preventDefault();
+                const f = new FormData(e.currentTarget);
+                const staffId = f.get('staff');
+                const advisor = data.items.find((item) => item.id === staffId);
+                if (!advisor) {
+                  results.current?.focus();
+                  resource.retry();
+                  return;
+                }
+                send('classify', {
+                  purpose_id: purpose,
+                  staff_id: advisor.id,
+                  guidance: String(f.get('guidance')),
+                });
+              }}
+            >
+              <label>
+                Người tư vấn
+                <select name="staff" required defaultValue="">
+                  <option value="">Chọn người tư vấn</option>
+                  {data.items.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {data.next_cursor && (
+                <button type="button" onClick={() => changePage(data.next_cursor!)}>
+                  Xem thêm người tư vấn
+                </button>
+              )}
+              <label>
+                Lý do và hướng dẫn
+                <textarea required name="guidance" aria-description="Tối đa 500 ký tự." />
+              </label>
+              <button>Lưu phân loại</button>
+            </form>
+          ) : (
+            <p role="status">
+              {cursor
+                ? 'Không còn người tư vấn trên trang này. Hãy quay về đầu danh sách để xem lại.'
+                : 'Không có người tư vấn phù hợp. Kiểm tra hồ sơ và phân công trước khi tiếp tục.'}
+            </p>
+          )
+        }
+      </Loaded>
+      {cursor && (
+        <button type="button" onClick={() => changePage('')}>
+          Về đầu danh sách
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -815,7 +836,7 @@ function DetailView({ user, root, id }: Props & { id: string }) {
               )}
               {(waiting || info || ready) && (
                 <Commands user={user} root={root} row={row} reload={resource.retry}>
-                  {(send) => (
+                  {(send, stale) => (
                     <>
                       {admin && waiting && (
                         <TextAction
@@ -825,7 +846,7 @@ function DetailView({ user, root, id }: Props & { id: string }) {
                           send={send}
                         />
                       )}
-                      {admin && !info && <Classify path={path} user={user} send={send} />}
+                      {admin && !info && !stale && <Classify path={path} user={user} send={send} />}
                       {!admin && info && (
                         <TextAction
                           action="resubmit"
