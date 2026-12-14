@@ -6,13 +6,13 @@ import { supportSlot } from './support-storage';
 import { useApi } from '@/features/api/api-provider';
 import { useApiResource } from '@/features/api/use-api-resource';
 import { ApiFeedback } from '@/features/api/api-feedback';
+import { parseSupportSlots } from '@/services/support-slots';
 import { ApiError, errorMessage } from '@/services/api/errors';
 import {
   states,
   type Detail,
   type Slice,
   type Summary,
-  type Slots,
   type Choice,
   type Decision,
   type Command,
@@ -196,7 +196,11 @@ function Commands({
         if (!pending && !uncertain) forget(command.key);
         else if (slot) setPending(command.key);
         setUncertain(null);
-        setStale(['STALE_VERSION', 'INVALID_STATE', 'STAFF_NOT_ELIGIBLE'].includes(e.code));
+        setStale(
+          ['STALE_VERSION', 'INVALID_STATE', 'STAFF_NOT_ELIGIBLE'].includes(e.code) ||
+            (command.path.endsWith('/book') &&
+              ['VALIDATION_ERROR', 'BOOKING_CONFLICT'].includes(e.code)),
+        );
         setError(errorMessage(e));
       }
     } finally {
@@ -638,25 +642,23 @@ function Booking({
           key={day}
           user={user}
           url={path + '/slots?expected_version=' + row.version + '&date=' + day}
-          text={!!row.requires_free_text}
           send={send}
         />
       )}
     </details>
   );
 }
-function ChooseTime({
-  user,
-  url,
-  text,
-  send,
-}: {
-  user: SessionUser;
-  url: string;
-  text: boolean;
-  send: Send;
-}) {
-  const resource = useData<Slots>(user, url);
+function ChooseTime({ user, url, send }: { user: SessionUser; url: string; send: Send }) {
+  const { services } = useApi();
+  const load = useCallback(
+    async (signal: AbortSignal) =>
+      parseSupportSlots(
+        await services.supportRead<unknown>(user, url, signal),
+        new URL(url, 'http://local').searchParams.get('date') ?? '',
+      ),
+    [services, user, url],
+  );
+  const resource = useApiResource(url, load);
   return (
     <Loaded resource={resource}>
       {(data) =>
@@ -665,12 +667,25 @@ function ChooseTime({
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
+              const description = String(f.get('description') ?? '')
+                .normalize('NFC')
+                .trim();
+              const input = e.currentTarget.querySelector<HTMLTextAreaElement>('textarea');
+              if (
+                data.requires_free_text &&
+                (!description || Array.from(description).length > 2000)
+              ) {
+                input?.setCustomValidity('Nhập nội dung từ 1 đến 2000 ký tự.');
+                input?.reportValidity();
+                return;
+              }
               send('book', {
                 starts_at: String(f.get('slot')),
-                ...(text ? { description: String(f.get('description')) } : {}),
+                ...(data.requires_free_text ? { description } : {}),
               });
             }}
           >
+            <p>Thời lượng tư vấn: {data.duration_minutes} phút</p>
             <label>
               Giờ trống ({data.timezone})
               <select required name="slot" defaultValue="">
@@ -683,10 +698,15 @@ function ChooseTime({
                 ))}
               </select>
             </label>
-            {text && (
+            {data.requires_free_text && (
               <label>
                 Nội dung gửi người tư vấn
-                <textarea required name="description" aria-description="Tối đa 2000 ký tự." />
+                <textarea
+                  required
+                  name="description"
+                  aria-description="Tối đa 2000 ký tự."
+                  onInput={(event) => event.currentTarget.setCustomValidity('')}
+                />
               </label>
             )}
             <button>Xác nhận đặt lịch</button>
@@ -802,7 +822,8 @@ function DetailView({ user, root, id }: Props & { id: string }) {
               {row.question && <p>Yêu cầu bổ sung · {row.question}</p>}
               {row.staff_name && (
                 <p>
-                  {row.purpose_name} · {row.staff_name} · {row.duration_minutes} phút
+                  {row.purpose_name} · {row.staff_name}
+                  {(admin || !ready || row.needs_review) && <> · {row.duration_minutes} phút</>}
                 </p>
               )}
               {row.guidance && <p>{row.guidance}</p>}

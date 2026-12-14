@@ -1,6 +1,14 @@
 import { confirmLogout } from '../logout';
 import { expect, test, type Page } from '@playwright/test';
-import { fixture, harness, login, secondAdmin } from './admin-configuration-helpers';
+import {
+  fixture,
+  harness,
+  login,
+  secondAdmin,
+  apiWrite,
+  readPurpose,
+  purposeReplace,
+} from './admin-configuration-helpers';
 
 async function open(page: Page, path: string) {
   await page.goto(path);
@@ -252,3 +260,60 @@ test('second faculty, owner isolation, withdrawal and admin closure', async ({ p
     await peer.close();
   }
 });
+
+for (const required of [true, false]) {
+  test('booking uses changed purpose metadata: required=' + required, async ({ page, browser }) => {
+    await login(page, 'student');
+    await page.goto('/support-requests');
+    await submitIntake(page);
+    await expect(page).toHaveURL(/support-requests\/[\da-f-]+$/);
+    const path = new URL(page.url()).pathname;
+    const admin = await browser.newContext({ baseURL: new URL(page.url()).origin });
+    try {
+      const a = await admin.newPage();
+      await login(a);
+      const before = await readPurpose(a);
+      const first = await apiWrite(a, 'PUT', '/admin/purposes/' + fixture().purpose, {
+        ...purposeReplace(before),
+        duration_minutes: 30,
+        requires_free_text: !required,
+      });
+      expect(first.status()).toBe(200);
+      await a.goto('/admin' + path);
+      await a
+        .getByRole('combobox', { name: 'Nhu cầu', exact: true })
+        .selectOption(fixture().purpose);
+      await a
+        .getByRole('combobox', { name: 'Người tư vấn', exact: true })
+        .selectOption(fixture().staff);
+      await a.getByLabel('Lý do và hướng dẫn').fill('Choose a time');
+      await a.getByRole('button', { name: 'Lưu phân loại' }).click();
+      await expect(a.getByText('Đã phân loại').first()).toBeVisible();
+      await page.reload();
+      await expect(page.getByText('Đã phân loại').first()).toBeVisible();
+      const changed = await apiWrite(a, 'PUT', '/admin/purposes/' + fixture().purpose, {
+        ...purposeReplace(await readPurpose(a)),
+        duration_minutes: 45,
+        requires_free_text: required,
+      });
+      expect(changed.status()).toBe(200);
+      await page.locator('summary').filter({ hasText: 'Chọn giờ tư vấn' }).click();
+      await page.getByLabel('Ngày tư vấn').fill(fixture().date);
+      await expect(page.getByText('Thời lượng tư vấn: 45 phút')).toBeVisible();
+      const description = page.getByLabel('Nội dung gửi người tư vấn');
+      if (required) await description.fill('Academic guidance');
+      else await expect(description).toHaveCount(0);
+      await page.getByLabel(/Giờ trống/).selectOption({ index: 1 });
+      await page.getByRole('button', { name: 'Xác nhận đặt lịch' }).click();
+      const link = page.getByRole('link', { name: 'Xem lịch hẹn' });
+      await expect(link).toBeVisible();
+      const appointment = await page.request.get('/api/v1' + (await link.getAttribute('href')));
+      expect(appointment.status()).toBe(200);
+      const stored = await appointment.json();
+      expect(stored.duration_minutes).toBe(45);
+      expect(Date.parse(stored.ends_at) - Date.parse(stored.starts_at)).toBe(45 * 60000);
+    } finally {
+      await admin.close();
+    }
+  });
+}

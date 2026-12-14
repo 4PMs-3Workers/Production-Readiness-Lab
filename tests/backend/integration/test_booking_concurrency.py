@@ -283,11 +283,34 @@ async def test_concurrent_distinct_slots_cannot_exceed_default_quota(booking_env
         await _close_clients(clients)
 
 
-async def test_same_student_overlapping_requests_with_different_staff_conflict(booking_env):
+@pytest.mark.booking_stress
+@pytest.mark.parametrize("delay_winner", [False, True])
+async def test_same_student_overlapping_requests_with_different_staff_conflict(
+    booking_env, monkeypatch, delay_winner
+):
     env, _, starts_at = booking_env
+    _assert_bounded_stress_budget_wired_before_middleware(env)
+    assert env.app.state.settings.db_query_timeout_seconds == 10.0
+    assert env.app.state.settings.db_lock_timeout_seconds == 5.0
     clients = await _clients(booking_env, [env.student_id, env.student_id])
     barrier = asyncio.Barrier(2)
     staff_ids = (env.staff_id, env.other_staff_id)
+
+    if delay_winner:
+        from app.repositories import appointments
+
+        count = appointments.count_blocking_for_student
+        entered = False
+
+        async def delayed_count(db, student_id):
+            nonlocal entered
+            if not entered:
+                entered = True
+                # The first writer already owns the student lock at this point.
+                await asyncio.sleep(0.65)
+            return await count(db, student_id=student_id)
+
+        monkeypatch.setattr(appointments, "count_blocking_for_student", delayed_count)
 
     async def submit(index):
         client, csrf = clients[index]

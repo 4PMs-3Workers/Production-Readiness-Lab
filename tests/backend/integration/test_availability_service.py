@@ -29,6 +29,7 @@ from app.models import (
 from app.repositories import availability
 from app.schemas.availability import AvailabilityQuery, AvailabilityResponse
 from app.services import availability as service
+from app.services.routing_policy import PreviewRequirements
 
 DAY = date(2026, 10, 16)
 ZONE = ZoneInfo("Asia/Ho_Chi_Minh")
@@ -148,9 +149,9 @@ def _install_fake_repositories(monkeypatch, *, timezone: str = "Asia/Ho_Chi_Minh
         accepted = await find_accepting_staff(db, kwargs["purpose_id"], kwargs["staff_id"])
         if selected is None or accepted is None:
             raise catalog_error("NOT_FOUND")
-        return selected.duration_minutes
+        return PreviewRequirements(selected.duration_minutes, False)
 
-    monkeypatch.setattr(service, "preview_duration", duration)
+    monkeypatch.setattr(service, "preview_requirements", duration)
     return student_id, staff_id, purpose_id, row
 
 
