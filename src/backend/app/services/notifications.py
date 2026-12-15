@@ -20,6 +20,7 @@ from app.core.transactions import (
     rollback,
 )
 from app.domain.auth import AuthContext
+from app.domain.reminders import REMINDER_EVENT
 from app.models import Notification, User
 from app.repositories import appointments, users
 from app.repositories import notifications as notification_repository
@@ -34,6 +35,7 @@ from app.services.admin_access import lock_active_session, require_admin
 _NO_SHOW_EVENT = "APPOINTMENT_NO_SHOW"
 _LOGGER = logging.getLogger(__name__)
 _EVENT_SUMMARIES = {
+    REMINDER_EVENT: "Nhắc lịch hẹn trước 15 phút",
     "APPOINTMENT_CREATED": "Lịch hẹn đã được tạo",
     "APPOINTMENT_CANCELLED": "Lịch hẹn đã bị hủy",
     "APPOINTMENT_OUTCOME_RECORDED": "Kết quả lịch hẹn đã được cập nhật",
@@ -121,8 +123,10 @@ async def list_notifications(
             known_event = notification.event_type in _EVENT_SUMMARIES
             if context.role == "STUDENT":
                 can_view_appointment = row.appointment_student_id == context.user_id
-            else:
+            elif context.role == "STAFF":
                 can_view_appointment = row.appointment_staff_id == context.user_id
+            else:
+                can_view_appointment = False
             can_link = known_event and can_view_appointment
             items.append(
                 NotificationListItem(
@@ -140,6 +144,11 @@ async def list_notifications(
                     appointment_id=notification.appointment_id if can_link else None,
                     appointment_starts_at=row.appointment_starts_at if can_link else None,
                     appointment_status=row.appointment_status if can_link else None,
+                    appointment_location=(
+                        row.appointment_location
+                        if can_link and notification.event_type == REMINDER_EVENT
+                        else None
+                    ),
                 )
             )
         return PageResponse[NotificationListItem](
