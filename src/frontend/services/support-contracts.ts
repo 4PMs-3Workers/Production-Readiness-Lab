@@ -42,6 +42,14 @@ export type Detail = Summary & {
   current_profile?: { faculty_name: string; major_name: string };
 };
 export type Slice<T> = { items: T[]; next_cursor: string | null };
-export type Slots = { timezone: string; slots: { starts_at: string; ends_at: string }[] };
+export type Slots = {
+  date: string;
+  timezone: string;
+  configuration_revision: string;
+  duration_minutes: number;
+  requires_free_text: boolean;
+  slots: { starts_at: string; ends_at: string }[];
+};
+
 export type Choice = { id: string; name: string };
 export type Command = { path: string; body: Record<string, string | number>; key: string };

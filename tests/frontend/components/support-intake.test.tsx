@@ -28,6 +28,167 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('@/features/api/api-provider', () => ({ useApi: () => state }));
 
+describe('ADMIN advisor pagination', () => {
+  const path = '/admin/support-requests/one/candidates?purpose_id=';
+  const first = { items: [{ id: 'a', name: 'Advisor A' }], next_cursor: 'after+/=' };
+  const replacement = { items: [{ id: 'b', name: 'Advisor B' }], next_cursor: null };
+  const empty = { items: [], next_cursor: null };
+  const back = () => screen.getByRole('button', { name: 'Về đầu danh sách' });
+  const advisor = () => screen.getByRole('combobox', { name: 'Người tư vấn' });
+  const more = () => screen.getByRole('button', { name: 'Xem thêm người tư vấn' });
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    state.params = { id: 'one' };
+    state.session.user = { id: 'admin', role: 'ADMIN', sessionGeneration: 'first' };
+    state.services.supportRead.mockResolvedValueOnce({
+      id: 'one',
+      title: 'Request',
+      state: 'AWAITING_CLASSIFICATION',
+      version: 1,
+      history: [],
+    });
+    state.services.listAdminPurposes.mockResolvedValue({
+      items: [
+        { id: 'p', name: 'Purpose P' },
+        { id: 'q', name: 'Purpose Q' },
+      ],
+      total: 2,
+    });
+  });
+
+  async function openPicker() {
+    const user = userEvent.setup();
+    render(<Support />);
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'Nhu cầu' }), 'p');
+    return user;
+  }
+
+  it('refetches the same first page from an empty continuation without classifying', async () => {
+    state.services.supportRead
+      .mockResolvedValueOnce(first)
+      .mockResolvedValueOnce(empty)
+      .mockResolvedValueOnce({ ...first, next_cursor: null });
+    const user = await openPicker();
+    await user.selectOptions(advisor(), 'a');
+    await user.click(more());
+    expect(screen.getByRole('status')).toHaveTextContent('trang này');
+    expect(screen.queryByText(/Kiểm tra hồ sơ/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Lưu phân loại' })).not.toBeInTheDocument();
+    await user.tab();
+    expect(back()).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(advisor()).toHaveValue('');
+    expect(screen.queryByText('Về đầu danh sách')).not.toBeInTheDocument();
+    expect(state.services.supportRead.mock.calls.slice(1).map((call) => call[1])).toEqual([
+      path + 'p',
+      path + 'p&cursor=after%2B%2F%3D',
+      path + 'p',
+    ]);
+    await user.selectOptions(advisor(), 'a');
+    expect(advisor()).toHaveValue('a');
+    expect(state.services.supportWrite).not.toHaveBeenCalled();
+  });
+
+  it('only gives profile and assignment guidance on an empty first page', async () => {
+    state.services.supportRead.mockResolvedValueOnce(empty);
+    await openPicker();
+    expect(screen.getByRole('status')).toHaveTextContent(/Kiểm tra hồ sơ và phân công/);
+    expect(screen.queryByText('Về đầu danh sách')).not.toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Lưu phân loại' })).not.toBeInTheDocument();
+  });
+
+  it('offers retry for a failed continuation and keeps the independent return action', async () => {
+    state.services.supportRead
+      .mockResolvedValueOnce(first)
+      .mockRejectedValueOnce(new ApiError('UNAVAILABLE', 503))
+      .mockResolvedValueOnce(replacement);
+    const user = await openPicker();
+    await user.click(more());
+    expect(screen.getByRole('alert')).toHaveFocus();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(back()).toBeEnabled();
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }));
+    expect(state.services.supportRead.mock.calls[3][1]).toBe(path + 'p&cursor=after%2B%2F%3D');
+    expect(screen.getByRole('option', { name: 'Advisor B' })).toBeInTheDocument();
+    expect(advisor()).toHaveValue('');
+    expect(back()).toBeEnabled();
+    expect(state.services.supportWrite).not.toHaveBeenCalled();
+  });
+
+  it('retries a failed first read without suggesting that no advisor matches', async () => {
+    state.services.supportRead.mockRejectedValueOnce(new Error()).mockResolvedValueOnce(first);
+    const user = await openPicker();
+    expect(screen.getByRole('alert')).toHaveFocus();
+    expect(screen.queryByText(/Không có người tư vấn|trang này/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Về đầu danh sách')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Thử lại' }));
+    expect(advisor()).toHaveValue('');
+    expect(state.services.supportRead.mock.calls[2][1]).toBe(path + 'p');
+  });
+
+  it.each(['return', 'change purpose'])(
+    'ignores the late continuation after %s',
+    async (action) => {
+      const pending = Promise.withResolvers<typeof first>();
+      state.services.supportRead
+        .mockResolvedValueOnce(first)
+        .mockReturnValueOnce(pending.promise)
+        .mockResolvedValueOnce(replacement);
+      const user = await openPicker();
+      await user.selectOptions(advisor(), 'a');
+      await user.click(more());
+      expect(screen.queryByRole('combobox', { name: 'Người tư vấn' })).not.toBeInTheDocument();
+      expect(back()).toBeEnabled();
+      if (action === 'return') await user.click(back());
+      else await user.selectOptions(screen.getByRole('combobox', { name: 'Nhu cầu' }), 'q');
+      const calls = state.services.supportRead.mock.calls;
+      expect(calls[2][2].aborted).toBe(true);
+      expect(calls[3][1]).toBe(path + (action === 'return' ? 'p' : 'q'));
+      expect(advisor()).toHaveValue('');
+      await user.selectOptions(advisor(), 'b');
+      await act(async () => pending.resolve(first));
+      expect(advisor()).toHaveValue('b');
+      expect(screen.queryByRole('option', { name: 'Advisor A' })).not.toBeInTheDocument();
+      expect(screen.queryByText('Về đầu danh sách')).not.toBeInTheDocument();
+      expect(state.services.supportWrite).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects an obsolete option and refreshes the current page before another save', async () => {
+    state.services.supportRead
+      .mockResolvedValueOnce(first)
+      .mockResolvedValueOnce(replacement)
+      .mockResolvedValueOnce(replacement);
+    const user = await openPicker();
+    await user.selectOptions(advisor(), 'a');
+    await user.click(more());
+    expect(advisor()).toHaveValue('');
+    // Simulate a stale option retained by the browser outside React's current page.
+    advisor().append(new Option('Obsolete', 'a'));
+    await user.selectOptions(advisor(), 'a');
+    await user.type(screen.getByLabelText('Lý do và hướng dẫn'), 'Review');
+    await user.click(screen.getByRole('button', { name: 'Lưu phân loại' }));
+    expect(state.services.supportWrite).not.toHaveBeenCalled();
+    expect(state.services.supportRead.mock.calls[3][1]).toBe(path + 'p&cursor=after%2B%2F%3D');
+    expect(advisor()).toHaveValue('');
+  });
+
+  it('clears the picker if eligibility changes between the read and classification', async () => {
+    state.services.supportRead.mockResolvedValueOnce(first);
+    state.services.supportWrite.mockRejectedValueOnce(new ApiError('STAFF_NOT_ELIGIBLE', 409));
+    const user = await openPicker();
+    await user.selectOptions(advisor(), 'a');
+    await user.type(screen.getByLabelText('Lý do và hướng dẫn'), 'Review');
+    await user.click(screen.getByRole('button', { name: 'Lưu phân loại' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(/Phân công tư vấn đã thay đổi/);
+    expect(screen.getByRole('button', { name: 'Tải lại và xem xét' })).toBeEnabled();
+    expect(screen.queryByRole('option', { name: 'Advisor A' })).not.toBeInTheDocument();
+    expect(state.services.supportWrite).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('Support intake identity and replay', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -447,3 +608,153 @@ describe('Support intake identity and replay', () => {
     expect(state.services.supportWrite).not.toHaveBeenCalled();
   });
 });
+
+describe('Support booking requirements', () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    sessionStorage.clear();
+    state.session.verifying = false;
+  });
+  it.each([true, false])('uses current slots rather than stale detail (%s)', async (required) => {
+    state.params = { id: 'one' };
+    state.session.user = { id: 'owner', role: 'STUDENT', sessionGeneration: 'first' };
+    const row = {
+      id: 'one',
+      title: 'Consultation',
+      state: 'CLASSIFIED',
+      version: 4,
+      history: [],
+      staff_name: 'Advisor',
+      purpose_name: 'Purpose',
+      duration_minutes: 30,
+      requires_free_text: !required,
+      needs_review: false,
+    };
+    state.services.supportRead.mockImplementation(async (_user, path) =>
+      path.includes('/slots?')
+        ? {
+            date: '2026-12-15',
+            timezone: 'Asia/Ho_Chi_Minh',
+            configuration_revision: '2026-12-13T01:00:00Z',
+            duration_minutes: 45,
+            requires_free_text: required,
+            slots: [{ starts_at: '2026-12-15T02:00:00Z', ends_at: '2026-12-15T02:45:00Z' }],
+          }
+        : row,
+    );
+    render(<Support />);
+    fireEvent.click(await screen.findByText('Chọn giờ tư vấn'));
+    fireEvent.change(screen.getByLabelText('Ngày tư vấn'), { target: { value: '2026-12-15' } });
+    await screen.findByLabelText(/Giờ trống/);
+    expect(screen.queryByLabelText('Nội dung gửi người tư vấn') !== null).toBe(required);
+    expect(screen.getByText(/45 phút/)).toBeInTheDocument();
+    expect(screen.queryByText(/30 phút/)).not.toBeInTheDocument();
+    state.services.supportWrite.mockResolvedValue({ id: 'one', version: 5 });
+    fireEvent.change(screen.getByLabelText(/Giờ trống/), {
+      target: { value: '2026-12-15T02:00:00Z' },
+    });
+    if (required) {
+      fireEvent.change(screen.getByLabelText('Nội dung gửi người tư vấn'), {
+        target: { value: '   ' },
+      });
+      fireEvent.submit(screen.getByRole('button', { name: 'Xác nhận đặt lịch' }).closest('form')!);
+      expect(state.services.supportWrite).not.toHaveBeenCalled();
+      fireEvent.input(screen.getByLabelText('Nội dung gửi người tư vấn'), {
+        target: { value: ' Academic advice ' },
+      });
+    }
+    fireEvent.submit(screen.getByRole('button', { name: 'Xác nhận đặt lịch' }).closest('form')!);
+    await waitFor(() => expect(state.services.supportWrite).toHaveBeenCalledTimes(1));
+    expect(state.services.supportWrite.mock.calls[0][2]).toEqual({
+      expected_version: 4,
+      starts_at: '2026-12-15T02:00:00Z',
+      ...(required ? { description: 'Academic advice' } : {}),
+    });
+  });
+});
+
+it('blocks malformed slots and recovers through retry', async () => {
+  state.params = { id: 'one' };
+  state.session.user = { id: 'owner', role: 'STUDENT', sessionGeneration: 'first' };
+  const detail = {
+    id: 'one',
+    title: 'Request',
+    state: 'CLASSIFIED',
+    version: 2,
+    history: [],
+    needs_review: false,
+  };
+  let valid = false;
+  state.services.supportRead.mockImplementation(async (_user, path) =>
+    !path.includes('/slots?')
+      ? detail
+      : {
+          date: '2026-12-15',
+          timezone: 'Asia/Ho_Chi_Minh',
+          configuration_revision: '2026-12-13T01:00:00Z',
+          duration_minutes: 45,
+          ...(valid ? { requires_free_text: false } : {}),
+          slots: [],
+        },
+  );
+  render(<Support />);
+  fireEvent.click(await screen.findByText('Chọn giờ tư vấn'));
+  fireEvent.change(screen.getByLabelText('Ngày tư vấn'), { target: { value: '2026-12-15' } });
+  await screen.findByRole('alert');
+  expect(screen.queryByRole('button', { name: 'Xác nhận đặt lịch' })).not.toBeInTheDocument();
+  valid = true;
+  fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+  await screen.findByText('Không còn giờ trống. Hãy chọn ngày khác.');
+});
+
+it.each([false, true])(
+  'recovers a booking failure without changing an uncertain intent (%s)',
+  async (unknown) => {
+    state.params = { id: 'one' };
+    state.session.user = { id: 'owner', role: 'STUDENT', sessionGeneration: 'first' };
+    const row = {
+      id: 'one',
+      title: 'Request',
+      state: 'CLASSIFIED',
+      version: 2,
+      history: [],
+      needs_review: false,
+    };
+    state.services.supportRead.mockImplementation(async (_user, path) =>
+      !path.includes('/slots?')
+        ? row
+        : {
+            date: '2026-12-15',
+            timezone: 'Asia/Ho_Chi_Minh',
+            configuration_revision: '2026-12-13T01:00:00Z',
+            duration_minutes: 45,
+            requires_free_text: false,
+            slots: [{ starts_at: '2026-12-15T02:00:00Z', ends_at: '2026-12-15T02:45:00Z' }],
+          },
+    );
+    state.services.supportWrite
+      .mockRejectedValueOnce(
+        new ApiError(unknown ? 'SERVICE_UNAVAILABLE' : 'VALIDATION_ERROR', unknown ? 503 : 422),
+      )
+      .mockResolvedValue({ id: 'one', version: 3 });
+    render(<Support />);
+    fireEvent.click(await screen.findByText('Chọn giờ tư vấn'));
+    fireEvent.change(screen.getByLabelText('Ngày tư vấn'), { target: { value: '2026-12-15' } });
+    fireEvent.change(await screen.findByLabelText(/Giờ trống/), {
+      target: { value: '2026-12-15T02:00:00Z' },
+    });
+    fireEvent.submit(screen.getByRole('button', { name: 'Xác nhận đặt lịch' }).closest('form')!);
+    fireEvent.click(
+      await screen.findByRole('button', { name: unknown ? 'Thử lại' : 'Tải lại và xem xét' }),
+    );
+    if (unknown) {
+      await waitFor(() => expect(state.services.supportWrite).toHaveBeenCalledTimes(2));
+      const calls = state.services.supportWrite.mock.calls;
+      expect(calls[1].slice(0, 4)).toEqual(calls[0].slice(0, 4));
+    } else {
+      await screen.findByText('Chọn giờ tư vấn');
+      expect(screen.queryByRole('button', { name: 'Xác nhận đặt lịch' })).not.toBeInTheDocument();
+      expect(state.services.supportWrite).toHaveBeenCalledTimes(1);
+    }
+  },
+);
