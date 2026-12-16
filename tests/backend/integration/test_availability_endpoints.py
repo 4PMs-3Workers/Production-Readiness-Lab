@@ -1,5 +1,6 @@
 """Student availability HTTP contract against an Alembic-created MySQL schema."""
 
+import asyncio
 from datetime import UTC, date, datetime, timedelta
 from hashlib import sha256
 from uuid import uuid4
@@ -7,6 +8,7 @@ from uuid import uuid4
 import httpx
 import pytest
 from sqlalchemy import select
+from tests.backend.integration.login_setup import sign_in_for_setup
 
 from app.api.errors import ServiceUnavailable
 from app.dependencies.catalog import require_student
@@ -32,7 +34,6 @@ from app.services import availability as availability_service
 
 DAY = "2026-10-16"
 NOW = datetime(2026, 10, 15, 1, 0, tzinfo=UTC)
-ORIGIN = {"Origin": "http://localhost:3000"}
 STUDENT_CREDENTIALS = {"email": "student@example.invalid", "password": "  Good-password!  "}
 OTHER_STUDENT_CREDENTIALS = {
     "email": "other-student@example.invalid",
@@ -46,8 +47,55 @@ def freeze_clock(app):
     app.dependency_overrides[get_clock] = lambda: lambda: NOW
 
 
-async def sign_in(client, credentials=STUDENT_CREDENTIALS):
-    return await client.post("/api/v1/auth/login", json=credentials, headers=ORIGIN)
+async def sign_in(client, credentials=STUDENT_CREDENTIALS, *, app):
+    return await sign_in_for_setup(app, client, credentials)
+
+
+@pytest.mark.parametrize("operation", ["email_throttle_identity", "lock_by_id"])
+async def test_availability_restores_deadlines_after_slow_login_setup(
+    availability_env, monkeypatch, operation
+):
+    from app.repositories import users
+
+    env = availability_env
+    original = env.app.state.settings
+    original_operation = getattr(users, operation)
+    budget = (
+        original.db_query_timeout_seconds
+        if operation == "email_throttle_identity"
+        else original.db_lock_timeout_seconds
+    )
+
+    async def delayed_operation(*args, **kwargs):
+        await asyncio.sleep(budget + 0.15)
+        return await original_operation(*args, **kwargs)
+
+    with monkeypatch.context() as setup:
+        setup.setattr(users, operation, delayed_operation)
+        await sign_in(env.client, app=env.app)
+
+    assert env.app.state.settings is original
+    assert original.request_timeout_seconds == 3
+    assert original.db_query_timeout_seconds == 1
+    assert original.db_lock_timeout_seconds == 0.5
+    freeze_clock(env.app)
+    response = await env.client.get(availability_url(env))
+    assert response.status_code == 200
+    assert_private_response(response)
+
+
+async def test_availability_failed_login_setup_restores_settings(availability_env):
+    env = availability_env
+    original = env.app.state.settings
+    with pytest.raises(AssertionError, match="INVALID_CREDENTIALS"):
+        await sign_in(env.client, STUDENT_CREDENTIALS | {"password": "wrong-password"}, app=env.app)
+    assert env.app.state.settings is original
+    await sign_in(env.client, app=env.app)
+    assert env.app.state.settings is original
+    freeze_clock(env.app)
+    response = await env.client.get(availability_url(env))
+    assert response.status_code == 200
+    assert_private_response(response)
 
 
 def availability_url(env, *, purpose_id=None, staff_id=None, day=DAY):
@@ -216,7 +264,7 @@ async def test_availability_returns_public_sorted_utc_slots_without_csrf_or_orig
 ):
     env = availability_env
     freeze_clock(env.app)
-    assert (await sign_in(env.client)).status_code == 200
+    assert (await sign_in(env.client, app=env.app)).status_code == 200
     context_response = await env.client.get("/api/v1/booking-context")
     assert context_response.status_code == 200
     env.client.cookies.delete("prl_csrf")
@@ -253,7 +301,7 @@ async def test_availability_returns_public_sorted_utc_slots_without_csrf_or_orig
 async def test_availability_identity_comes_from_each_real_session_cookie(availability_env):
     env = availability_env
     freeze_clock(env.app)
-    await sign_in(env.client)
+    await sign_in(env.client, app=env.app)
     start = datetime(2026, 10, 16, 1, 10, tzinfo=UTC)
     await _add_appointment(
         env,
@@ -266,7 +314,7 @@ async def test_availability_identity_comes_from_each_real_session_cookie(availab
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=env.app), base_url="http://localhost:3000"
     ) as other_client:
-        login = await sign_in(other_client, OTHER_STUDENT_CREDENTIALS)
+        login = await sign_in(other_client, OTHER_STUDENT_CREDENTIALS, app=env.app)
         assert login.status_code == 200
         own = await env.client.get(availability_url(env))
         other = await other_client.get(availability_url(env))
@@ -286,7 +334,7 @@ async def test_availability_identity_comes_from_each_real_session_cookie(availab
 async def test_availability_rejects_authenticated_non_students(availability_env, role):
     env = availability_env
     freeze_clock(env.app)
-    assert (await sign_in(env.client)).status_code == 200
+    assert (await sign_in(env.client, app=env.app)).status_code == 200
     async with env.factory.begin() as db:
         user = await db.get(User, env.student_id)
         assert user is not None
@@ -311,7 +359,7 @@ async def test_availability_requires_valid_active_session(availability_env):
         assert response.json()["error"]["code"] == "INVALID_SESSION"
         assert_private_response(response, error_class="input")
 
-    assert (await sign_in(env.client)).status_code == 200
+    assert (await sign_in(env.client, app=env.app)).status_code == 200
     async with env.factory.begin() as db:
         user = await db.get(User, env.student_id)
         assert user is not None
@@ -326,7 +374,7 @@ async def test_availability_requires_valid_active_session(availability_env):
 async def test_availability_rejects_expired_or_revoked_sessions(availability_env, session_state):
     env = availability_env
     freeze_clock(env.app)
-    assert (await sign_in(env.client)).status_code == 200
+    assert (await sign_in(env.client, app=env.app)).status_code == 200
     async with env.factory.begin() as db:
         row = (await db.scalars(select(Session).where(Session.user_id == env.student_id))).one()
         if session_state == "expired":
@@ -357,7 +405,7 @@ async def test_availability_rejects_expired_or_revoked_sessions(availability_env
 async def test_availability_malformed_or_extra_query_is_422(availability_env, query):
     env = availability_env
     freeze_clock(env.app)
-    await sign_in(env.client)
+    await sign_in(env.client, app=env.app)
     response = await env.client.get("/api/v1/availability" + (f"?{query}" if query else ""))
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
@@ -367,7 +415,7 @@ async def test_availability_malformed_or_extra_query_is_422(availability_env, qu
 async def test_availability_duplicate_query_keys_are_422(availability_env):
     env = availability_env
     freeze_clock(env.app)
-    await sign_in(env.client)
+    await sign_in(env.client, app=env.app)
     query = (
         f"purpose_id={env.purpose_id}&staff_id={env.staff_id}&date={DAY}"
         f"&purpose_id={env.purpose_id}"
@@ -383,7 +431,7 @@ async def test_availability_duplicate_query_keys_are_422(availability_env):
 async def test_availability_rejects_dates_outside_booking_window(availability_env):
     env = availability_env
     freeze_clock(env.app)
-    await sign_in(env.client)
+    await sign_in(env.client, app=env.app)
     for day in ("2026-10-15", "2026-10-23"):
         response = await env.client.get(availability_url(env, day=day))
         assert response.status_code == 422
@@ -395,7 +443,7 @@ async def test_availability_rejects_dates_outside_booking_window(availability_en
 async def test_availability_ineligible_entities_are_not_found(availability_env, missing):
     env = availability_env
     freeze_clock(env.app)
-    await sign_in(env.client)
+    await sign_in(env.client, app=env.app)
     async with env.factory.begin() as db:
         if missing == "purpose":
             purpose = await db.get(Purpose, env.purpose_id)
@@ -416,7 +464,7 @@ async def test_availability_ineligible_entities_are_not_found(availability_env, 
 async def test_missing_availability_settings_returns_sanitized_503(availability_env):
     env = availability_env
     freeze_clock(env.app)
-    await sign_in(env.client)
+    await sign_in(env.client, app=env.app)
     async with env.factory.begin() as db:
         settings = await db.get(ServiceSetting, 1)
         assert settings is not None
@@ -439,7 +487,7 @@ async def test_availability_service_failure_is_private_and_sanitized(
 
     env = availability_env
     freeze_clock(env.app)
-    assert (await sign_in(env.client)).status_code == 200
+    assert (await sign_in(env.client, app=env.app)).status_code == 200
 
     async def fail(*args, **kwargs):
         raise ServiceUnavailable()
@@ -469,7 +517,7 @@ async def test_availability_unexpected_errors_are_sanitized(
 
     env = availability_env
     freeze_clock(env.app)
-    await sign_in(env.client)
+    await sign_in(env.client, app=env.app)
 
     async def explode(*args, **kwargs):
         raise RuntimeError("synthetic-secret-sql-and-student-data")
@@ -494,7 +542,7 @@ async def test_availability_unexpected_errors_are_sanitized(
 async def test_availability_get_does_not_mutate_application_records(availability_env):
     env = availability_env
     freeze_clock(env.app)
-    await sign_in(env.client)
+    await sign_in(env.client, app=env.app)
     models = (Appointment, ChangeProposal, AuditEvent, Notification, Session)
     before = [await _rows(env.factory, model) for model in models]
 

@@ -289,6 +289,13 @@ async def test_policy_and_request_lock_order(people, monkeypatch, change, book_f
 
 
 async def test_failure_rollback_unknown_commit_and_recovery(people, monkeypatch):
+    env, _, _ = people
+    assert_intake_deadlines(env.app, request=20.0, query=10.0, lock=5.0)
+    await exercise_rollback_and_recovery(people, monkeypatch)
+
+
+async def exercise_rollback_and_recovery(people, monkeypatch):
+    """Run the same failure injections and persisted-effect checks under both policies."""
     from sqlalchemy.exc import OperationalError
 
     from app.core.transactions import CommitOutcomeUnknown
@@ -642,22 +649,28 @@ async def test_cursor_scope_rate_window_and_staff_access_revocation(people):
     assert (await replacement.get(staff_path)).status_code == 404
 
 
-async def test_intake_with_deployed_runtime_grants(people, mysql_engine):
+def assert_intake_deadlines(app, request, query, lock):
+    from app.core.catalog_http import PrivateApiHttpMiddleware
+
+    middleware = next(item for item in app.user_middleware if item.cls is PrivateApiHttpMiddleware)
+    for settings in (app.state.settings, middleware.kwargs["settings"]):
+        assert settings.request_timeout_seconds == request
+        assert settings.db_query_timeout_seconds == query
+        assert settings.db_lock_timeout_seconds == lock
+
+
+@pytest.fixture
+async def intake_runtime_url(mysql_engine):
+    """Provision the deployed grants using only the administrative connection."""
     from pathlib import Path
 
     from sqlalchemy import text
-    from sqlalchemy.ext.asyncio import async_sessionmaker
 
-    from app.core.database import create_database_engine
-
-    env, start, (student, admin, *_) = people
     user = "intake_" + uuid4().hex[:16]
     password = uuid4().hex
     schema = mysql_engine.url.database
     assert schema and schema.startswith("prl_models_test_")
     grants = Path(__file__).resolve().parents[3] / "tools/deploy/mysql/grants.sql"
-    runtime = create_database_engine(mysql_engine.url.set(username=user, password=password))
-    original = env.app.state.session_factory
     async with mysql_engine.begin() as db:
         await db.execute(
             text(f"CREATE USER '{user}'@'%' IDENTIFIED BY :secret"), {"secret": password}
@@ -670,7 +683,106 @@ async def test_intake_with_deployed_runtime_grants(people, mysql_engine):
                         "'prl_runtime'", f"'{user}'"
                     )
                     await db.execute(text(line.replace("prl.", f"`{schema}`.")))
+        yield mysql_engine.url.set(username=user, password=password)
+    finally:
+        async with mysql_engine.begin() as db:
+            await db.execute(text(f"DROP USER '{user}'@'%'"))
+
+
+async def test_intake_cold_runtime_submit_under_default_deadlines(
+    people, intake_runtime_url, auth_settings
+):
+    from sqlalchemy import event
+
+    from app.core.database import create_database_engine
+    from app.factory import create_app
+
+    env, _, (student, *_) = people
+    connected = asyncio.Event()
+
+    def engine_factory(_url, **options):
+        runtime = create_database_engine(intake_runtime_url, **options)
+
+        @event.listens_for(runtime.sync_engine, "first_connect")
+        def first_connect(connection, record):
+            connected.set()
+
+        return runtime
+
+    # Reuse only the student's session. The runtime app must not inherit any
+    # correctness budgets from the fixture that performed the login.
+    app = create_app(auth_settings, engine_factory=engine_factory)
+    assert_intake_deadlines(app, request=3.0, query=1.0, lock=0.5)
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app),
+            base_url=ORIGIN["Origin"],
+            cookies=student.cookies,
+        ) as client,
+    ):
+        key = uuid4()
+        assert not connected.is_set()
+        created = await post(client, BASE, SUBMIT, key)
+        assert created.status_code == 201, created.text
+        assert connected.is_set()
+        rid = UUID(created.json()["id"])
+        assert created.json() == {"id": str(rid), "state": "AWAITING_CLASSIFICATION", "version": 1}
+        assert await counts(env) == [0, 1, 1, 1, 2]
+        replay = await post(client, BASE, SUBMIT, key)
+        assert replay.status_code == 200 and replay.json() == created.json()
+        assert await counts(env) == [0, 1, 1, 1, 2]
+        async with env.factory() as db:
+            request = (await db.scalars(select(SupportRequest))).one()
+            assert request.id == rid and request.owner_id == env.student_id
+            assert request.state == "AWAITING_CLASSIFICATION" and request.version == 1
+            receipt = await db.get(SupportReceipt, (env.student_id, key))
+            assert (
+                receipt and receipt.support_request_id == rid and receipt.receipt == created.json()
+            )
+
+
+@pytest.mark.runtime_grants
+@pytest.mark.parametrize("runtime_lock_delay", [0.0, 0.65], ids=["normal", "slow-runtime-lock"])
+async def test_intake_with_deployed_runtime_grants(
+    people, intake_runtime_url, monkeypatch, runtime_lock_delay
+):
+    from sqlalchemy import text
+    from sqlalchemy.exc import DBAPIError
+    from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+    from app.core.database import create_database_engine
+    from app.repositories import users
+
+    env, start, (student, admin, *_) = people
+    assert_intake_deadlines(env.app, request=20.0, query=10.0, lock=5.0)
+    runtime = create_database_engine(intake_runtime_url)
+    original = env.app.state.session_factory
+    try:
         env.app.state.session_factory = async_sessionmaker(runtime, expire_on_commit=False)
+        lock_by_id = users.lock_by_id
+        runtime_lock_calls = 0
+
+        async def runtime_lock(db: AsyncSession, user_id: UUID) -> User | None:
+            nonlocal runtime_lock_calls
+            if db.bind is runtime:
+                runtime_lock_calls += 1
+                await asyncio.sleep(runtime_lock_delay)
+            return await lock_by_id(db, user_id)
+
+        monkeypatch.setattr(users, "lock_by_id", runtime_lock)
+        async with runtime.begin() as db:
+            # Receipt/history immutability remains enforced by the deployed grants.
+            for statement in (
+                "UPDATE support_receipts SET result_version = result_version",
+                "DELETE FROM support_decisions",
+                "DELETE FROM audit_events",
+                "UPDATE support_requests SET owner_id = owner_id",
+            ):
+                with pytest.raises(DBAPIError) as denied:
+                    await db.execute(text(statement))
+                assert denied.value.orig is not None
+                assert denied.value.orig.args[0] in (1142, 1143)
         rid = await submit(student)
         classified = await post(admin, QUEUE + rid + "/classify", classification(env, 1))
         assert classified.status_code == 200, classified.text
@@ -680,11 +792,17 @@ async def test_intake_with_deployed_runtime_grants(people, mysql_engine):
         assert result.status_code == 201, result.text
         assert (await post(student, BASE + rid + "/book", intent, key)).json() == result.json()
         assert (await admin.get(INBOX)).json()["total"] == 1
+        assert runtime_lock_calls > 0
+        assert await counts(env) == [1, 3, 3, 4, 5]
+        async with env.factory() as db:
+            request = await db.get(SupportRequest, UUID(rid[1:]))
+            appointment = await db.scalar(select(Appointment))
+            assert request and request.state == "BOOKED" and request.version == 3
+            assert appointment and appointment.support_request_id == request.id
+            assert str(appointment.id) == result.json()["appointment"]["id"]
     finally:
         env.app.state.session_factory = original
         await runtime.dispose()
-        async with mysql_engine.begin() as db:
-            await db.execute(text(f"DROP USER '{user}'@'%'"))
 
 
 async def test_lost_http_response_recovers_only_the_committed_receipt(people):

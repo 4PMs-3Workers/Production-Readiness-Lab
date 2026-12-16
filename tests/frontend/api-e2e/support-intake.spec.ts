@@ -21,6 +21,20 @@ test.beforeEach(() => {
   harness('seed-admin');
 });
 
+async function resubmitAndConfirm(page: Page, path: string) {
+  // A history entry can match an earlier state. Wait for the write and the current detail.
+  const resubmission = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname === '/api/v1' + path + '/resubmit',
+  );
+  await page.getByRole('button', { name: 'Bổ sung và gửi lại' }).click();
+  const receipt = await resubmission;
+  expect(receipt.status()).toBe(200);
+  expect((await receipt.json()).version).toBe(3);
+  await expect(page.locator('article > strong')).toHaveText('Chờ phân loại');
+}
+
 async function submitIntake(page: Page) {
   await page.locator('summary').filter({ hasText: 'Gửi đề nghị hỗ trợ' }).click();
   await page.getByLabel('Tiêu đề').fill('Hướng học chuyên ngành');
@@ -160,11 +174,11 @@ test('support intake, information, independent inboxes and one booking', async (
     await a.locator('summary').filter({ hasText: 'Yêu cầu bổ sung' }).click();
     await a.getByLabel('Thông tin cần bổ sung').fill('Em muốn tìm hiểu ngành nào?');
     await a.getByRole('button', { name: 'Yêu cầu bổ sung' }).click();
-    await expect(a.getByText('Chờ bổ sung').first()).toBeVisible();
+    await expect(a.locator('article > strong')).toHaveText('Chờ bổ sung');
     await open(page, path);
     await page.locator('summary').filter({ hasText: 'Bổ sung và gửi lại' }).click();
     await page.getByLabel('Thông tin bổ sung').fill('Ngành kiểm thử');
-    await page.getByRole('button', { name: 'Bổ sung và gửi lại' }).click();
+    await resubmitAndConfirm(page, path);
     await expect(page.locator('summary').filter({ hasText: 'Bổ sung và gửi lại' })).toHaveCount(0);
     const second = await secondAdmin(a, admin);
     try {
@@ -288,11 +302,12 @@ test('refreshes stale intake slots before retrying with the current advisor', as
     await admin.locator('summary').filter({ hasText: 'Yêu cầu bổ sung' }).click();
     await admin.getByLabel('Thông tin cần bổ sung').fill('Em muốn tìm hiểu ngành nào?');
     await admin.getByRole('button', { name: 'Yêu cầu bổ sung' }).click();
+    await expect(admin.locator('article > strong')).toHaveText('Chờ bổ sung');
 
     await open(page, path);
     await page.locator('summary').filter({ hasText: 'Bổ sung và gửi lại' }).click();
     await page.getByLabel('Thông tin bổ sung').fill('Em quan tâm định hướng ngành học.');
-    await page.getByRole('button', { name: 'Bổ sung và gửi lại' }).click();
+    await resubmitAndConfirm(page, path);
 
     await admin.goto('/admin' + path);
     await admin

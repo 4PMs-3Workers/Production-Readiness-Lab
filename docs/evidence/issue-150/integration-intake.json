@@ -1,0 +1,159 @@
+{
+  "record_version": 1,
+  "observed_at_utc": "2026-12-12T14:48:02.348672+00:00",
+  "record_kind": "INTEGRATED_INTAKE_ASSESSMENT_NOT_CANDIDATE_APPROVAL",
+  "initial_assessment_sha": "5a5f39d3cad3a29db640514c0405385712cf5de9",
+  "previous_integration_sha": "261c133e351e78345f075017ac69cc26c88d21c6",
+  "integration_base_sha": "b55495cb9fca50ac7f179dec926d2d7b6ea35711",
+  "integration_base_tree": "6d2b4e264154a1cd1fa026a7eeb1a7e88d119905",
+  "application_tree": "5d02138a2245376692fa373fcc06e9f446c2a0a6",
+  "application_tree_unchanged": false,
+  "schema_revision": "20261212_1200_support",
+  "schema_predecessor": "20261211_1200_faculty_routing",
+  "release_contract_blob": "3972e0066dc2f119e3f603837fd4099593703cc8",
+  "public_template_configurations_unchanged": false,
+  "public_template_configurations": [
+    {
+      "overlay": "local",
+      "observability": false,
+      "configuration_sha256": "90a0641727ee1c43660179350138070218add7288f279738bf4c9f8a2dcd2150",
+      "file_count": 19
+    },
+    {
+      "overlay": "https",
+      "observability": false,
+      "configuration_sha256": "504761223412a7da1d49617423fdeaa35fd3727b4f75559568c7fc4f7aca6812",
+      "file_count": 19
+    },
+    {
+      "overlay": "https",
+      "observability": true,
+      "configuration_sha256": "fd70a21d3d2abd76838c17f05294f5c9aafa5e5894312d359d46e49db635449b",
+      "file_count": 39
+    }
+  ],
+  "configuration_hash_method": "Existing release_manifest.configuration() over exact Git blob bytes; no Windows line-ending hashing, private env or runtime approval is inferred",
+  "intake_delivery": {
+    "issue": 125,
+    "issue_state": "closed",
+    "issue_updated_at_utc": "2026-12-12T14:38:14Z",
+    "assignees": ["ngynneyu"],
+    "pr": 158,
+    "pr_head_sha": "61bb9252dc19a10c6ded09078eecdd29af84e740",
+    "merge_sha": "b55495cb9fca50ac7f179dec926d2d7b6ea35711",
+    "merged_at_utc": "2026-12-12T14:37:54Z",
+    "status": "MERGED_IMPLEMENTATION_FINAL_TARGET_ACCEPTANCE_UNVERIFIED"
+  },
+  "source_evidence": [
+    "docs/tasks/support-intake.md",
+    "docs/tasks/support-intake-acceptance.md",
+    "docs/tasks/support-intake-runbook.md",
+    "docs/evidence/issue-125/README.md",
+    "docs/evidence/issue-125/verification.json"
+  ],
+  "required_contexts": ["Required merge CI", "Immutable candidate verified"],
+  "merge_ci_blob": "f5e7f6f444246ca3e0617a9936300ced8b9a40ae",
+  "release_workflow_blob": "5632f438d077b776bf0c7cb34b93e7b1617019e8",
+  "nfr_applicability": "REQUIRED_BACKEND_INTEGRATION_TEST_DIFF",
+  "effective_develop_rule_types": [
+    "deletion",
+    "non_fast_forward",
+    "pull_request",
+    "deletion",
+    "non_fast_forward",
+    "pull_request"
+  ],
+  "effective_main_rule_types": [],
+  "classic_develop_protection": {
+    "http_status": 404,
+    "verdict": "UNVERIFIED"
+  },
+  "release_publish_environment": {
+    "http_status": 404,
+    "verdict": "UNVERIFIED"
+  },
+  "enforcement_verdict": "UNVERIFIED_ADMIN_TARGET_ACCEPTANCE_REQUIRED",
+  "local_integrated_checks": {
+    "status": "PASSED",
+    "completed_at_utc": "2026-12-12T15:11:05.034538+00:00",
+    "application_source_sha": "b55495cb9fca50ac7f179dec926d2d7b6ea35711",
+    "test_delta_commit": "b0c26c53e18f975860189b874f19e6761a0ffde5",
+    "booking_race_test_blob": "c9fa81bb91a0615ae64d897ea4fbb487330da85d",
+    "marker_configuration_blob": "a09be92a5e1f093707825417915a85fe09e8c238",
+    "provenance": "Precommit integrated working tree: application/runtime files equal b55495c; tests include the recorded contention-budget delta. The final committed H/B/M needs fresh hosted checks.",
+    "python": "3.12.14",
+    "mysql_fixture": "isolated mysql:8.4.11; only UUID/label-owned resources cleaned up",
+    "mysql_groups": [
+      {
+        "name": "booking-safety-integrated",
+        "command": "python -m pytest tests/backend/integration/test_booking_concurrency.py tests/backend/integration/test_booking_timeouts.py tests/backend/integration/test_booking_failures.py tests/backend/integration/test_auth_failures.py --require-mysql -q",
+        "result": {
+          "tests": 43,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "name": "intake-demo-integrated",
+        "command": "python -m pytest tests/backend/integration/test_support_intake.py tests/backend/integration/test_demo_walkthrough.py tests/backend/integration/test_demo_reset_apply.py --require-mysql -q",
+        "result": {
+          "tests": 33,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        }
+      }
+    ],
+    "ordered_contention_probe": {
+      "hold_seconds": 0.65,
+      "result": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "observer": "Contender reached either shared account according to UUID lock order; winner held acquired locks. Original exact status/receipt/persisted-bundle assertions retained."
+    },
+    "release_unit_checks": {
+      "selection": [
+        "test_release_manifest.py",
+        "test_release_trust.py",
+        "test_rollout_controller.py",
+        "test_rollout_cli_transition.py"
+      ],
+      "result": {
+        "tests": 89,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "black_ruff": "PASSED_CHANGED_TEST",
+    "pyright": {
+      "filesAnalyzed": 577,
+      "errorCount": 0,
+      "warningCount": 0,
+      "informationCount": 0,
+      "timeInSec": 41.657
+    },
+    "retained_incomplete_diagnostics": [
+      {
+        "attempt": "initial combined SQL run",
+        "status": "NOT_COUNTED_AS_PASS",
+        "reason": "Private launcher outer budget reached 600 seconds before a complete JUnit report; split into independently owned complete groups without changing limits/assertions"
+      },
+      {
+        "attempt": "initial integrated replay probe",
+        "status": "OBSERVER_PRECONDITION_FAILED",
+        "reason": "Student-only observer did not account for staff-first UUID order; corrected private observer, retained failed diagnostic and reran both cases"
+      }
+    ],
+    "evidence_boundary": "Author-run automated lab/quality checks only; groups and probes overlap. No independent teammate/operator execution, candidate freeze, publication, SLO or accountable sign-off is inferred."
+  },
+  "acceptance_impact": "Rebind role/intake/inbox/demo/reset, workload/drills/export and SLO to the new source/schema/configuration; old results are historical and cannot supply new final-target PASS",
+  "cutover": "Use the delivered OTHER inventory/writer-fence/reader-and-worker/grants procedure; populated support history refuses destructive downgrade. Stable compatibility or explicit bootstrap remains unapproved.",
+  "final_candidate_freeze": "NOT_APPROVED",
+  "trusted_publication_and_independent_consumer": "UNVERIFIED",
+  "operational_readiness": "NO_GO"
+}

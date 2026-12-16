@@ -1,0 +1,203 @@
+{
+  "record_version": 1,
+  "record_kind": "B01_PRE_FREEZE_INTEGRATION",
+  "observed_at_utc": "2026-12-13T09:21:47.242458+00:00",
+  "review": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/157#issuecomment-7668747322",
+  "previous_integration_sha": "b55495cb9fca50ac7f179dec926d2d7b6ea35711",
+  "integration_base_sha": "dda95650c47ac16c6bce8b461971f849d75299f4",
+  "integration_base_tree": "5c570c0d75fe394ae943b81d33fc9fca69cea83f",
+  "application_tree": "783c40a92a807b57be6d139dc2de746d334febee",
+  "schema_revision": "20261212_1200_support",
+  "public_template_configurations": [
+    {
+      "overlay": "local",
+      "observability": false,
+      "configuration_sha256": "90a0641727ee1c43660179350138070218add7288f279738bf4c9f8a2dcd2150",
+      "file_count": 19
+    },
+    {
+      "overlay": "https",
+      "observability": false,
+      "configuration_sha256": "504761223412a7da1d49617423fdeaa35fd3727b4f75559568c7fc4f7aca6812",
+      "file_count": 19
+    },
+    {
+      "overlay": "https",
+      "observability": true,
+      "configuration_sha256": "fd70a21d3d2abd76838c17f05294f5c9aafa5e5894312d359d46e49db635449b",
+      "file_count": 39
+    }
+  ],
+  "configuration_hash_method": "Recomputed with release_manifest.configuration on exact develop Git blobs for each listed profile.",
+  "deliveries": [
+    {
+      "issue": 125,
+      "owner": "@ngynneyu",
+      "tracking": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/125",
+      "issue_state": "CLOSED",
+      "implementation_pr": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/158",
+      "observed_head_sha": "61bb9252dc19a10c6ded09078eecdd29af84e740",
+      "accepted_merge_sha": "b55495cb9fca50ac7f179dec926d2d7b6ea35711",
+      "verification_head_sha": null,
+      "verification_merge_checkout": null,
+      "verification_link": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/blob/b55495cb9fca50ac7f179dec926d2d7b6ea35711/docs/evidence/issue-125/verification.json",
+      "remaining": "Retain integration-intake.json and issue-125/verification.json. Independently verify T01–T14 and OTHER cutover on the approved final target.",
+      "final_target_receipt": null
+    },
+    {
+      "issue": 159,
+      "owner": "@Duyhai2005",
+      "tracking": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/159",
+      "issue_state": "OPEN",
+      "implementation_pr": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/166",
+      "observed_head_sha": "c6f568494fb04bd3addfe99898537b31ad2dc46f",
+      "accepted_merge_sha": null,
+      "verification_head_sha": "c6f568494fb04bd3addfe99898537b31ad2dc46f",
+      "verification_merge_checkout": "aa11731c0745abc8c2370f3fec0a94f5ca0348e6",
+      "verification_link": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49077862310/job/150965954506",
+      "remaining": "Integrate stale-assignment recovery with current metadata, synchronize cross-session reads, verify one rollover-safe date, review and merge.",
+      "final_target_receipt": null
+    },
+    {
+      "issue": 160,
+      "owner": "@ngynneyu",
+      "tracking": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/160",
+      "issue_state": "OPEN",
+      "implementation_pr": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/164",
+      "observed_head_sha": "73fe51508c8cd79d2533087c5c013c24894280c8",
+      "accepted_merge_sha": null,
+      "verification_head_sha": "3f97b2179492b6ee3f5d7f6d7b5c73cc8eb9fdd6",
+      "verification_merge_checkout": "45c8f4ad251e6de42d5f48c28bc6ee1a25927dd6",
+      "verification_link": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49086817429/job/150994130089",
+      "remaining": "Complete current-head review and merge. Recheck slot requirements, rejection recovery and persisted duration with #159, #161 and #162.",
+      "final_target_receipt": null
+    },
+    {
+      "issue": 161,
+      "owner": "@nhungnt795",
+      "tracking": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/161",
+      "issue_state": "OPEN",
+      "implementation_pr": null,
+      "observed_head_sha": null,
+      "accepted_merge_sha": null,
+      "verification_head_sha": null,
+      "verification_merge_checkout": null,
+      "verification_link": null,
+      "remaining": "No linked delivery observed. Supply focused PR, regression, keyboard and mobile API results with changing eligibility, independent review and merge SHA.",
+      "final_target_receipt": null
+    },
+    {
+      "issue": 162,
+      "owner": "@ngoohung",
+      "tracking": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/162",
+      "issue_state": "CLOSED",
+      "implementation_pr": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/165",
+      "observed_head_sha": "091eecfdd67b1374eed133841b4134ec8286f267",
+      "accepted_merge_sha": "dda95650c47ac16c6bce8b461971f849d75299f4",
+      "verification_head_sha": "091eecfdd67b1374eed133841b4134ec8286f267",
+      "verification_merge_checkout": "d7d150eea6e431fdc301554020d44907a85064f2",
+      "verification_link": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49072311533/job/150949174776",
+      "remaining": "Verify session cleanup, storage failure and exactly-once recovery again on the combined approved source and target.",
+      "final_target_receipt": null
+    }
+  ],
+  "integrated_lab": {
+    "frontend_source_sha": "7ebedfce39a55558a4ea359154a0e732e70d27a1",
+    "support_spec_blob": "f53cd3129a8bcf19c59e6500e9b008da5d08a676",
+    "frontend_focused_passed": 93,
+    "real_api": {
+      "api-desktop": {
+        "passed": 6,
+        "failed": 0
+      },
+      "api-mobile": {
+        "passed": 6,
+        "failed": 0
+      },
+      "retries": 0,
+      "global_errors": 0
+    },
+    "backend_test_source_sha": "a22d11d5e1aff89c3d644c529d2942143ff9a7c3",
+    "backend_test_blob": "d5c5415f7692b03c2959f209ff26a7762d120f84",
+    "intake": {
+      "passed": 19,
+      "skipped": 0
+    }
+  },
+  "preview_only": {
+    "base": "a22d11d5e1aff89c3d644c529d2942143ff9a7c3",
+    "additional_pr_heads": [
+      "3f97b2179492b6ee3f5d7f6d7b5c73cc8eb9fdd6",
+      "c6f568494fb04bd3addfe99898537b31ad2dc46f"
+    ],
+    "missing_implementation": [161],
+    "application_tree": "e4ead916500207799dda1b0967a83013f3fff8f7",
+    "frontend_focused_passed": 120,
+    "backend_focused": {
+      "passed": 47,
+      "skipped": 0
+    },
+    "attempts": [
+      {
+        "tree": "0b579e8c0b337145d7e6584ae93dc886d53cb0ff",
+        "real_api": {
+          "api-desktop": {
+            "passed": 8,
+            "failed": 1
+          },
+          "api-mobile": {
+            "passed": 8,
+            "failed": 1
+          },
+          "retries": 0,
+          "global_errors": 0
+        },
+        "failure": "Student supplement control absent on both viewports, line 348."
+      },
+      {
+        "tree": "dbda405be76f62b8398ec0527e2c55560ae2f7a5",
+        "real_api": {
+          "api-desktop": {
+            "passed": 8,
+            "failed": 1
+          },
+          "api-mobile": {
+            "passed": 8,
+            "failed": 1
+          },
+          "retries": 0,
+          "global_errors": 0
+        },
+        "failure": "ADMIN purpose picker absent on both viewports, line 357. Status text also appears in history."
+      },
+      {
+        "tree": "298e8c6ef95a9803ab28b806778c2c2b39bb6891",
+        "real_api": {
+          "api-desktop": {
+            "passed": 9,
+            "failed": 0
+          },
+          "api-mobile": {
+            "passed": 9,
+            "failed": 0
+          },
+          "retries": 0,
+          "global_errors": 0
+        },
+        "failure": null
+      }
+    ]
+  },
+  "final_acceptance": {
+    "status": "BLOCKED",
+    "approved_source": null,
+    "approved_target": null,
+    "approved_configuration": null,
+    "independent_reviewer": null,
+    "T01_T14_receipts": null,
+    "OTHER_cutover_receipt": null,
+    "combined_ci": null
+  },
+  "final_candidate_freeze": "NOT_APPROVED",
+  "operational_readiness": "NO_GO"
+}
