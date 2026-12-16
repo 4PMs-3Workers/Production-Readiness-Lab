@@ -365,6 +365,248 @@ describe('Support intake identity and replay', () => {
     await act(async () => finish({ id: 'one', title: 'Private', history: [] }));
     expect(screen.queryByText('Private')).not.toBeInTheDocument();
   });
+  it('refreshes a stale slot assignment and waits for the student to review it', async () => {
+    state.params = { id: 'request' };
+    const previous = {
+      id: 'request',
+      title: 'Study guidance',
+      state: 'CLASSIFIED',
+      version: 4,
+      staff_name: 'Previous advisor',
+      purpose_name: 'Study planning',
+      guidance: 'Choose a suitable time',
+      history: [],
+    };
+    const current = { ...previous, version: 5, staff_name: 'Current advisor' };
+    let details = 0;
+    state.services.supportRead.mockImplementation(async (_user, path) => {
+      if (path.includes('/slots?')) {
+        if (path.includes('expected_version=4')) throw new ApiError('STALE_VERSION', 409);
+        return { timezone: 'Asia/Ho_Chi_Minh', slots: [] };
+      }
+      details++;
+      return details === 1 ? previous : current;
+    });
+
+    render(<Support />);
+    await screen.findByText(/Previous advisor/);
+    fireEvent.click(screen.getByText('Chọn giờ tư vấn', { selector: 'summary' }));
+    fireEvent.change(screen.getByLabelText('Ngày tư vấn'), { target: { value: '2027-01-05' } });
+
+    await screen.findByRole('button', { name: 'Đã xem, chọn lại giờ' });
+    expect(screen.getByText(/Current advisor/)).toBeVisible();
+    expect(state.services.supportRead.mock.calls.map((call) => call[1])).toEqual([
+      '/support-requests/request',
+      '/support-requests/request/slots?expected_version=4&date=2027-01-05',
+      '/support-requests/request',
+    ]);
+    expect(state.services.supportWrite).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Đã xem, chọn lại giờ' }));
+    fireEvent.click(screen.getByText('Chọn giờ tư vấn', { selector: 'summary' }));
+    fireEvent.change(screen.getByLabelText('Ngày tư vấn'), { target: { value: '2027-01-06' } });
+    await waitFor(() =>
+      expect(state.services.supportRead.mock.calls.map((call) => call[1])).toContain(
+        '/support-requests/request/slots?expected_version=5&date=2027-01-06',
+      ),
+    );
+    expect(state.services.supportWrite).not.toHaveBeenCalled();
+  });
+  it('keeps transient slot failures on the same read and does not refresh the detail', async () => {
+    state.params = { id: 'request' };
+    const row = {
+      id: 'request',
+      title: 'Study guidance',
+      state: 'CLASSIFIED',
+      version: 4,
+      staff_name: 'Current advisor',
+      purpose_name: 'Study planning',
+      history: [],
+    };
+    state.services.supportRead.mockImplementation(async (_user, path) => {
+      if (path.includes('/slots?')) {
+        if (state.services.supportRead.mock.calls.filter((call) => call[1] === path).length === 1)
+          throw new ApiError('SERVICE_UNAVAILABLE', 503);
+        return { timezone: 'Asia/Ho_Chi_Minh', slots: [] };
+      }
+      return row;
+    });
+
+    render(<Support />);
+    await screen.findByText(/Current advisor/);
+    fireEvent.click(screen.getByText('Chọn giờ tư vấn', { selector: 'summary' }));
+    fireEvent.change(screen.getByLabelText('Ngày tư vấn'), { target: { value: '2027-01-05' } });
+    const retry = await screen.findByRole('button', { name: 'Thử lại' });
+    fireEvent.click(retry);
+
+    await waitFor(() => expect(state.services.supportRead).toHaveBeenCalledTimes(3));
+    expect(state.services.supportRead.mock.calls.map((call) => call[1])).toEqual([
+      '/support-requests/request',
+      '/support-requests/request/slots?expected_version=4&date=2027-01-05',
+      '/support-requests/request/slots?expected_version=4&date=2027-01-05',
+    ]);
+    expect(state.services.supportWrite).not.toHaveBeenCalled();
+  });
+  it('removes booking when a stale slot read refreshes to a closed request', async () => {
+    state.params = { id: 'request' };
+    const row = {
+      id: 'request',
+      title: 'Study guidance',
+      state: 'CLASSIFIED',
+      version: 4,
+      staff_name: 'Previous advisor',
+      history: [],
+    };
+    const closed = {
+      ...row,
+      state: 'CLOSED',
+      version: 5,
+      close_reason: 'No longer needed',
+    };
+    let details = 0;
+    state.services.supportRead.mockImplementation(async (_user, path) => {
+      if (path.includes('/slots?')) throw new ApiError('INVALID_STATE', 409);
+      details++;
+      return details === 1 ? row : closed;
+    });
+
+    render(<Support />);
+    await screen.findByText(/Previous advisor/);
+    fireEvent.click(screen.getByText('Chọn giờ tư vấn', { selector: 'summary' }));
+    fireEvent.change(screen.getByLabelText('Ngày tư vấn'), { target: { value: '2027-01-05' } });
+
+    await screen.findByText('Lý do đóng · No longer needed');
+    expect(screen.queryByText('Chọn giờ tư vấn')).not.toBeInTheDocument();
+    expect(state.services.supportWrite).not.toHaveBeenCalled();
+  });
+  it('keeps booking locked when refreshing the detail fails and retries the detail', async () => {
+    state.params = { id: 'request' };
+    const row = {
+      id: 'request',
+      title: 'Study guidance',
+      state: 'CLASSIFIED',
+      version: 4,
+      staff_name: 'Previous advisor',
+      history: [],
+    };
+    let details = 0;
+    state.services.supportRead.mockImplementation(async (_user, path) => {
+      if (path.includes('/slots?')) throw new ApiError('STALE_VERSION', 409);
+      details++;
+      if (details === 2) throw new ApiError('SERVICE_UNAVAILABLE', 503);
+      return details === 1 ? row : { ...row, version: 5, staff_name: 'Current advisor' };
+    });
+
+    render(<Support />);
+    await screen.findByText(/Previous advisor/);
+    fireEvent.click(screen.getByText('Chọn giờ tư vấn', { selector: 'summary' }));
+    fireEvent.change(screen.getByLabelText('Ngày tư vấn'), { target: { value: '2027-01-05' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Thử lại' }));
+
+    await screen.findByRole('button', { name: 'Đã xem, chọn lại giờ' });
+    expect(screen.getByText(/Current advisor/)).toBeVisible();
+    expect(state.services.supportRead.mock.calls.map((call) => call[1])).toEqual([
+      '/support-requests/request',
+      '/support-requests/request/slots?expected_version=4&date=2027-01-05',
+      '/support-requests/request',
+      '/support-requests/request',
+    ]);
+    expect(state.services.supportWrite).not.toHaveBeenCalled();
+  });
+  it('ignores an old date response after a newer date discovers a stale assignment', async () => {
+    state.params = { id: 'request' };
+    const row = {
+      id: 'request',
+      title: 'Study guidance',
+      state: 'CLASSIFIED',
+      version: 4,
+      staff_name: 'Previous advisor',
+      history: [],
+    };
+    let finishOld!: (slots: object) => void;
+    const oldRead = new Promise((resolve) => {
+      finishOld = resolve;
+    });
+    let details = 0;
+    state.services.supportRead.mockImplementation(async (_user, path) => {
+      if (path.includes('/slots?')) {
+        if (path.includes('date=2027-01-05')) return oldRead;
+        throw new ApiError('STALE_VERSION', 409);
+      }
+      details++;
+      return details === 1 ? row : { ...row, version: 5, staff_name: 'Current advisor' };
+    });
+
+    render(<Support />);
+    await screen.findByText(/Previous advisor/);
+    fireEvent.click(screen.getByText('Chọn giờ tư vấn', { selector: 'summary' }));
+    const date = screen.getByLabelText('Ngày tư vấn');
+    fireEvent.change(date, { target: { value: '2027-01-05' } });
+    await waitFor(() => expect(state.services.supportRead).toHaveBeenCalledTimes(2));
+    const oldSignal = state.services.supportRead.mock.calls[1][2] as AbortSignal;
+    fireEvent.change(screen.getByLabelText('Ngày tư vấn'), {
+      target: { value: '2027-01-06' },
+    });
+
+    await screen.findByRole('button', { name: 'Đã xem, chọn lại giờ' });
+    expect(oldSignal.aborted).toBe(true);
+    await act(async () =>
+      finishOld({
+        timezone: 'Asia/Ho_Chi_Minh',
+        slots: [{ starts_at: '2027-01-05T09:00:00+07:00', ends_at: '2027-01-05T09:45:00+07:00' }],
+      }),
+    );
+    expect(screen.queryByText(/09:00/)).not.toBeInTheDocument();
+    expect(state.services.supportWrite).not.toHaveBeenCalled();
+  });
+  it('aborts a pending slot read when the active account changes', async () => {
+    state.params = { id: 'request' };
+    const row = {
+      id: 'request',
+      title: 'Owner request',
+      state: 'CLASSIFIED',
+      version: 4,
+      staff_name: 'Owner advisor',
+      history: [],
+    };
+    const otherAccount = {
+      ...row,
+      title: 'Other account request',
+      state: 'CLOSED',
+      version: 2,
+      staff_name: undefined,
+      close_reason: 'Closed for this account',
+    };
+    let finishSlots!: (slots: object) => void;
+    const oldSlots = new Promise((resolve) => {
+      finishSlots = resolve;
+    });
+    state.services.supportRead.mockImplementation(async (user, path) => {
+      if (user.id === 'owner' && path.includes('/slots?')) return oldSlots;
+      return user.id === 'owner' ? row : otherAccount;
+    });
+
+    const view = render(<Support />);
+    await screen.findByText(/Owner advisor/);
+    fireEvent.click(screen.getByText('Chọn giờ tư vấn', { selector: 'summary' }));
+    fireEvent.change(screen.getByLabelText('Ngày tư vấn'), { target: { value: '2027-01-05' } });
+    await waitFor(() => expect(state.services.supportRead).toHaveBeenCalledTimes(2));
+    const oldSignal = state.services.supportRead.mock.calls[1][2] as AbortSignal;
+
+    state.session.user = { id: 'other', role: 'STUDENT', sessionGeneration: 'second' };
+    view.rerender(<Support />);
+    await screen.findByText('Lý do đóng · Closed for this account');
+    expect(oldSignal.aborted).toBe(true);
+    await act(async () =>
+      finishSlots({
+        timezone: 'Asia/Ho_Chi_Minh',
+        slots: [{ starts_at: '2027-01-05T09:00:00+07:00', ends_at: '2027-01-05T09:45:00+07:00' }],
+      }),
+    );
+    expect(screen.queryByText(/09:00/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Owner request')).not.toBeInTheDocument();
+    expect(state.services.supportWrite).not.toHaveBeenCalled();
+  });
 });
 
 describe('Support booking requirements', () => {
