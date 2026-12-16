@@ -244,3 +244,42 @@ async def test_context_failures_use_private_sanitized_policy(
         code="INTERNAL_SERVER_ERROR" if status == 500 else "SERVICE_UNAVAILABLE",
     )
     assert "secret-" not in response.text + caplog.text
+
+
+async def test_context_restores_operation_policy_after_slow_login(availability_env, monkeypatch):
+    from sqlalchemy import text
+
+    from app.repositories import users
+
+    env = availability_env
+    original = env.app.state.settings
+    lock = users.lock_by_id
+
+    async def delayed_lock(db, user_id):
+        await db.execute(text("SELECT SLEEP(0.65)"))
+        return await lock(db, user_id)
+
+    with monkeypatch.context() as setup:
+        setup.setattr(users, "lock_by_id", delayed_lock)
+        await sign_in(env)
+    assert env.app.state.settings is original
+    assert original.request_timeout_seconds == 3
+    assert original.db_query_timeout_seconds == 1
+    assert original.db_lock_timeout_seconds == 0.5
+    assert_private(await env.client.get(PATH))
+
+
+async def test_context_restores_policy_when_login_setup_fails(availability_env):
+    env = availability_env
+    original = env.app.state.settings
+    with pytest.raises(AssertionError):
+        await sign_in_for_setup(
+            env.app,
+            env.client,
+            {
+                "email": "student@example.invalid",
+                "password": "wrong-password",
+            },
+        )
+    assert env.app.state.settings is original
+    assert_private(await env.client.get(PATH), status=401, code="INVALID_SESSION")

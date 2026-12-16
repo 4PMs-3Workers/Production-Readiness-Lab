@@ -31,6 +31,7 @@ def _notification_statement():
         Appointment.staff_id.label("appointment_staff_id"),
         Appointment.starts_at.label("appointment_starts_at"),
         Appointment.status.label("appointment_status"),
+        Appointment.location.label("appointment_location"),
     ).outerjoin(Appointment, Appointment.id == Notification.appointment_id)
 
 

@@ -49,7 +49,7 @@ async def report_fatal(reason: FailureReason) -> None:
 def main(argv: Sequence[str] | None = None) -> int:
     configure_logging()
     parser = Parser(
-        description="Expire due appointment change proposals from durable database state."
+        description="Expire change proposals and deliver due in-app appointment reminders."
     )
     parser.add_argument("--once", action="store_true", help="Process at most one batch and exit.")
     try:

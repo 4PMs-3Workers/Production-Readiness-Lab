@@ -377,7 +377,7 @@ async def operate(args):
         # Running this before/after making a proposal due exercises restart recovery.
         result = await run_worker(settings_for(fixture), once=True)
         if result != 0:
-            raise RuntimeError("The real proposal expiry worker failed")
+            raise RuntimeError("The appointment worker failed")
         return
     if args.action == "arm-loss":
         LOSS.write_text("once", encoding="ascii")
@@ -510,6 +510,60 @@ async def operate(args):
                         }
                     )
                 )
+            elif args.action == "inspect-support-booking":
+                request_id = UUID(args.id)
+                support_request = await db.get(SupportRequest, request_id)
+                if support_request is None or support_request.owner_id != UUID(fixture["student"]):
+                    raise RuntimeError("Support request must belong to the owned fixture student")
+                appointments = (
+                    await db.scalars(
+                        select(Appointment).where(Appointment.support_request_id == request_id)
+                    )
+                ).all()
+                if len(appointments) > 1:
+                    raise RuntimeError("A support request must have at most one linked appointment")
+                appointment = appointments[0] if appointments else None
+                support_book_audits = await db.scalar(
+                    select(func.count())
+                    .select_from(AuditEvent)
+                    .where(
+                        AuditEvent.action == "SUPPORT_BOOK",
+                        AuditEvent.entity_type == "SUPPORT_REQUEST",
+                        AuditEvent.entity_id == str(request_id),
+                    )
+                )
+                appointment_audits = []
+                booking_notices = []
+                if appointment is not None:
+                    appointment_audits = (
+                        await db.scalars(
+                            select(AuditEvent).where(
+                                AuditEvent.action == "APPOINTMENT_CREATED",
+                                AuditEvent.entity_type == "APPOINTMENT",
+                                AuditEvent.entity_id == str(appointment.id),
+                            )
+                        )
+                    ).all()
+                    booking_notices = (
+                        await db.scalars(
+                            select(Notification.recipient_id).where(
+                                Notification.event_type == "APPOINTMENT_CREATED",
+                                Notification.appointment_id == appointment.id,
+                            )
+                        )
+                    ).all()
+                print(
+                    json.dumps(
+                        {
+                            "linked_appointments": len(appointments),
+                            "support_book_audits": support_book_audits,
+                            "appointment_created_audits": len(appointment_audits),
+                            "booking_notifications": len(booking_notices),
+                            "notification_recipients": sorted(str(r) for r in booking_notices),
+                            "appointment_staff": str(appointment.staff_id) if appointment else None,
+                        }
+                    )
+                )
             elif args.action == "inspect-intake":
                 requests = (await db.scalars(select(SupportRequest.id))).all()
                 admins = (
@@ -559,6 +613,14 @@ async def operate(args):
                     .where(StudentAcademicProfile.user_id == UUID(fixture["other"]))
                     .values(faculty_id=faculty, major_id=major)
                 )
+            elif args.action == "intake-enable-second-staff":
+                link = await db.get(
+                    StaffPurpose, (UUID(fixture["otherstaff"]), UUID(fixture["purpose"]))
+                )
+                if link is None:
+                    raise RuntimeError("The second fixture advisor has no purpose link")
+                link.is_accepting = True
+                await db.flush()
             elif args.action == "seed-admin":
                 baseline = await db.get(User, UUID(fixture["student"]))
                 assert baseline is not None
@@ -578,6 +640,8 @@ async def operate(args):
                             student_code="ADMIN-E2E-TARGET" if name == "target" else None,
                         )
                     )
+            elif args.action == "seed-advisor-page":
+                await seed_advisor_page(db, fixture)
             elif args.action == "admin-last-staff":
                 await db.execute(
                     update(User)
@@ -1044,6 +1108,24 @@ async def operate(args):
                             creation_request_hash=hashlib.sha256(str(index).encode()).digest(),
                         )
                     )
+            elif args.action == "make-reminder-due":
+                # Move only a booking owned by this disposable browser fixture.
+                # The real worker reads the normal database clock and writes both notices.
+                appointment = await db.get(Appointment, UUID(args.id), with_for_update=True)
+                if (
+                    appointment is None
+                    or appointment.student_id != UUID(fixture["student"])
+                    or appointment.staff_id != UUID(fixture["staff"])
+                    or appointment.purpose_id != UUID(fixture["purpose"])
+                    or appointment.status != "UPCOMING"
+                ):
+                    raise RuntimeError("Expected the fixture's upcoming appointment")
+                now = (await db.execute(text("SELECT UTC_TIMESTAMP(6)"))).scalar_one()
+                appointment.starts_at = now.replace(tzinfo=UTC) + timedelta(minutes=10)
+                appointment.ends_at = appointment.starts_at + timedelta(
+                    minutes=appointment.duration_minutes
+                )
+                appointment.location = "Phòng nhắc lịch 169"
             elif args.action == "seed-notification-history":
                 appointment = await db.get(Appointment, UUID(args.id))
                 if appointment is None or appointment.student_id != UUID(fixture["student"]):
@@ -1235,6 +1317,33 @@ async def seed_routing_fixture(db, fixture):
     await db.flush()
 
 
+async def seed_advisor_page(db, fixture):
+    """Add one full page to the single accepting advisor in the owned E2E schema."""
+    baseline = await db.get(User, UUID(fixture["staff"]))
+    assert baseline is not None
+    faculty, major, purpose = (UUID(fixture[key]) for key in ("faculty", "major", "purpose"))
+    advisors = [
+        User(
+            id=uuid4(),
+            email=f"advisor{index:02}@frontend.example.invalid",
+            name=f"Cố vấn phân trang {index:02}",
+            role="STAFF",
+            password_hash=baseline.password_hash,
+        )
+        for index in range(1, 21)
+    ]
+    db.add_all(advisors)
+    await db.flush()
+    for advisor in advisors:
+        db.add(StaffFaculty(staff_id=advisor.id, faculty_id=faculty))
+        db.add(StaffPurpose(staff_id=advisor.id, purpose_id=purpose, is_accepting=True))
+    await db.flush()
+    for advisor in advisors:
+        db.add(
+            StaffScope(staff_id=advisor.id, faculty_id=faculty, major_id=major, purpose_id=purpose)
+        )
+
+
 async def restore_service_settings(db):
     """Restore the singleton values captured before an outage scenario."""
     if not SETTINGS_SNAPSHOT.exists():
@@ -1270,11 +1379,14 @@ def main():
             "serve",
             "reset",
             "inspect-intake",
+            "inspect-support-booking",
             "intake-faculty",
+            "intake-enable-second-staff",
             "seed-admin",
             "inspect-admin",
             "inspect-admin-catalog",
             "inspect-admin-appointment",
+            "seed-advisor-page",
             "admin-last-staff",
             "expire",
             "inspect",
@@ -1284,6 +1396,7 @@ def main():
             "expire-proposal",
             "make-proposal-due",
             "worker-once",
+            "make-reminder-due",
             "arm-loss",
             "arm-hold",
             "release-response",

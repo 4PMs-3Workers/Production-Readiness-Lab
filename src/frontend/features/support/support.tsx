@@ -6,13 +6,13 @@ import { supportSlot } from './support-storage';
 import { useApi } from '@/features/api/api-provider';
 import { useApiResource } from '@/features/api/use-api-resource';
 import { ApiFeedback } from '@/features/api/api-feedback';
+import { parseSupportSlots } from '@/services/support-slots';
 import { ApiError, errorMessage } from '@/services/api/errors';
 import {
   states,
   type Detail,
   type Slice,
   type Summary,
-  type Slots,
   type Choice,
   type Decision,
   type Command,
@@ -110,7 +110,11 @@ function Commands({
   row,
   reload,
   children,
-}: Props & { row?: Detail; reload?: () => void; children: (send: Send) => ReactNode }) {
+}: Props & {
+  row?: Detail;
+  reload?: () => void;
+  children: (send: Send, stale: boolean) => ReactNode;
+}) {
   const router = useRouter();
   const { services } = useApi();
   const [active] = useState(requestGate);
@@ -192,7 +196,11 @@ function Commands({
         if (!pending && !uncertain) forget(command.key);
         else if (slot) setPending(command.key);
         setUncertain(null);
-        setStale(['STALE_VERSION', 'INVALID_STATE', 'STAFF_NOT_ELIGIBLE'].includes(e.code));
+        setStale(
+          ['STALE_VERSION', 'INVALID_STATE', 'STAFF_NOT_ELIGIBLE'].includes(e.code) ||
+            (command.path.endsWith('/book') &&
+              ['VALIDATION_ERROR', 'BOOKING_CONFLICT'].includes(e.code)),
+        );
         setError(errorMessage(e));
       }
     } finally {
@@ -237,7 +245,7 @@ function Commands({
           </button>
         </div>
       )}
-      <fieldset disabled={busy || !!uncertain || stale}>{children(send)}</fieldset>
+      <fieldset disabled={busy || !!uncertain || stale}>{children(send, stale)}</fieldset>
     </>
   );
 }
@@ -486,6 +494,12 @@ function Candidates({
   purpose: string;
 }) {
   const [cursor, setCursor] = useState('');
+  const results = useRef<HTMLDivElement>(null);
+  function changePage(next: string) {
+    // The triggering button can disappear. Keep Tab inside the refreshed results.
+    results.current?.focus();
+    setCursor(next);
+  }
   const resource = useData<Slice<Choice>>(
     user,
     path +
@@ -494,55 +508,66 @@ function Candidates({
       (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''),
   );
   return (
-    <Loaded resource={resource}>
-      {(data) =>
-        data.items.length ? (
-          <form
-            key={cursor}
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget);
-              send('classify', {
-                purpose_id: purpose,
-                staff_id: String(f.get('staff')),
-                guidance: String(f.get('guidance')),
-              });
-            }}
-          >
-            <label>
-              Người tư vấn
-              <select name="staff" required defaultValue="">
-                <option value="">Chọn người tư vấn</option>
-                {data.items.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {data.next_cursor && (
-              <button type="button" onClick={() => setCursor(data.next_cursor!)}>
-                Xem thêm người tư vấn
-              </button>
-            )}
-            {cursor && (
-              <button type="button" onClick={() => setCursor('')}>
-                Về đầu danh sách
-              </button>
-            )}
-            <label>
-              Lý do và hướng dẫn
-              <textarea required name="guidance" aria-description="Tối đa 500 ký tự." />
-            </label>
-            <button>Lưu phân loại</button>
-          </form>
-        ) : (
-          <p role="status">
-            Không có người tư vấn phù hợp. Kiểm tra hồ sơ và phân công trước khi tiếp tục.
-          </p>
-        )
-      }
-    </Loaded>
+    <div ref={results} role="group" aria-label="Danh sách người tư vấn" tabIndex={-1}>
+      <Loaded resource={resource}>
+        {(data) =>
+          data.items.length ? (
+            <form
+              key={cursor}
+              onSubmit={(e) => {
+                e.preventDefault();
+                const f = new FormData(e.currentTarget);
+                const staffId = f.get('staff');
+                const advisor = data.items.find((item) => item.id === staffId);
+                if (!advisor) {
+                  results.current?.focus();
+                  resource.retry();
+                  return;
+                }
+                send('classify', {
+                  purpose_id: purpose,
+                  staff_id: advisor.id,
+                  guidance: String(f.get('guidance')),
+                });
+              }}
+            >
+              <label>
+                Người tư vấn
+                <select name="staff" required defaultValue="">
+                  <option value="">Chọn người tư vấn</option>
+                  {data.items.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {data.next_cursor && (
+                <button type="button" onClick={() => changePage(data.next_cursor!)}>
+                  Xem thêm người tư vấn
+                </button>
+              )}
+              <label>
+                Lý do và hướng dẫn
+                <textarea required name="guidance" aria-description="Tối đa 500 ký tự." />
+              </label>
+              <button>Lưu phân loại</button>
+            </form>
+          ) : (
+            <p role="status">
+              {cursor
+                ? 'Không còn người tư vấn trên trang này. Hãy quay về đầu danh sách để xem lại.'
+                : 'Không có người tư vấn phù hợp. Kiểm tra hồ sơ và phân công trước khi tiếp tục.'}
+            </p>
+          )
+        }
+      </Loaded>
+      {cursor && (
+        <button type="button" onClick={() => changePage('')}>
+          Về đầu danh sách
+        </button>
+      )}
+    </div>
   );
 }
 
@@ -597,11 +622,13 @@ function Booking({
   user,
   path,
   send,
+  onAssignmentConflict,
 }: {
   row: Detail;
   user: SessionUser;
   path: string;
   send: Send;
+  onAssignmentConflict: () => void;
 }) {
   const [day, setDay] = useState('');
   return (
@@ -617,8 +644,8 @@ function Booking({
           key={day}
           user={user}
           url={path + '/slots?expected_version=' + row.version + '&date=' + day}
-          text={!!row.requires_free_text}
           send={send}
+          onAssignmentConflict={onAssignmentConflict}
         />
       )}
     </details>
@@ -627,15 +654,37 @@ function Booking({
 function ChooseTime({
   user,
   url,
-  text,
   send,
+  onAssignmentConflict,
 }: {
   user: SessionUser;
   url: string;
-  text: boolean;
   send: Send;
+  onAssignmentConflict: () => void;
 }) {
-  const resource = useData<Slots>(user, url);
+  const { services } = useApi();
+  const load = useCallback(
+    async (signal: AbortSignal) =>
+      parseSupportSlots(
+        await services.supportRead<unknown>(user, url, signal),
+        new URL(url, 'http://local').searchParams.get('date') ?? '',
+      ),
+    [services, user, url],
+  );
+  const resource = useApiResource(url, load);
+  const conflictHandled = useRef(false);
+  const assignmentConflict =
+    resource.state.status === 'error' &&
+    resource.state.error instanceof ApiError &&
+    resource.state.error.status === 409 &&
+    ['STALE_VERSION', 'INVALID_STATE'].includes(resource.state.error.code);
+  useEffect(() => {
+    if (assignmentConflict && !conflictHandled.current) {
+      conflictHandled.current = true;
+      onAssignmentConflict();
+    }
+  }, [assignmentConflict, onAssignmentConflict]);
+  if (assignmentConflict) return <p role="status">Đang tải phân công hiện tại…</p>;
   return (
     <Loaded resource={resource}>
       {(data) =>
@@ -644,12 +693,25 @@ function ChooseTime({
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
+              const description = String(f.get('description') ?? '')
+                .normalize('NFC')
+                .trim();
+              const input = e.currentTarget.querySelector<HTMLTextAreaElement>('textarea');
+              if (
+                data.requires_free_text &&
+                (!description || Array.from(description).length > 2000)
+              ) {
+                input?.setCustomValidity('Nhập nội dung từ 1 đến 2000 ký tự.');
+                input?.reportValidity();
+                return;
+              }
               send('book', {
                 starts_at: String(f.get('slot')),
-                ...(text ? { description: String(f.get('description')) } : {}),
+                ...(data.requires_free_text ? { description } : {}),
               });
             }}
           >
+            <p>Thời lượng tư vấn: {data.duration_minutes} phút</p>
             <label>
               Giờ trống ({data.timezone})
               <select required name="slot" defaultValue="">
@@ -662,10 +724,15 @@ function ChooseTime({
                 ))}
               </select>
             </label>
-            {text && (
+            {data.requires_free_text && (
               <label>
                 Nội dung gửi người tư vấn
-                <textarea required name="description" aria-description="Tối đa 2000 ký tự." />
+                <textarea
+                  required
+                  name="description"
+                  aria-description="Tối đa 2000 ký tự."
+                  onInput={(event) => event.currentTarget.setCustomValidity('')}
+                />
               </label>
             )}
             <button>Xác nhận đặt lịch</button>
@@ -741,6 +808,11 @@ function Timeline({
 function DetailView({ user, root, id }: Props & { id: string }) {
   const path = root + '/' + encodeURIComponent(id);
   const resource = useData<Detail>(user, path);
+  const [assignmentReviewPending, setAssignmentReviewPending] = useState(false);
+  function refreshAssignment() {
+    setAssignmentReviewPending(true);
+    resource.retry();
+  }
   return (
     <>
       {user.role !== 'STAFF' && <Link href={root}>Về danh sách đề nghị</Link>}
@@ -781,12 +853,18 @@ function DetailView({ user, root, id }: Props & { id: string }) {
               {row.question && <p>Yêu cầu bổ sung · {row.question}</p>}
               {row.staff_name && (
                 <p>
-                  {row.purpose_name} · {row.staff_name} · {row.duration_minutes} phút
+                  {row.purpose_name} · {row.staff_name}
+                  {(admin || !ready || row.needs_review) && <> · {row.duration_minutes} phút</>}
                 </p>
               )}
               {row.guidance && <p>{row.guidance}</p>}
               {row.needs_review && (
                 <p role="alert">Phân công không còn phù hợp. Quản trị viên cần phân loại lại.</p>
+              )}
+              {assignmentReviewPending && (
+                <p role="status">
+                  Phân công đã thay đổi. Hãy xem thông tin mới trước khi tiếp tục.
+                </p>
               )}
               {row.close_reason && <p>Lý do đóng · {row.close_reason}</p>}
               {row.appointment_id && (
@@ -794,7 +872,7 @@ function DetailView({ user, root, id }: Props & { id: string }) {
               )}
               {(waiting || info || ready) && (
                 <Commands user={user} root={root} row={row} reload={resource.retry}>
-                  {(send) => (
+                  {(send, stale) => (
                     <>
                       {admin && waiting && (
                         <TextAction
@@ -804,7 +882,7 @@ function DetailView({ user, root, id }: Props & { id: string }) {
                           send={send}
                         />
                       )}
-                      {admin && !info && <Classify path={path} user={user} send={send} />}
+                      {admin && !info && !stale && <Classify path={path} user={user} send={send} />}
                       {!admin && info && (
                         <TextAction
                           action="resubmit"
@@ -813,9 +891,22 @@ function DetailView({ user, root, id }: Props & { id: string }) {
                           send={send}
                         />
                       )}
-                      {!admin && ready && !row.needs_review && (
-                        <Booking row={row} user={user} path={path} send={send} />
-                      )}
+                      {!admin &&
+                        ready &&
+                        !row.needs_review &&
+                        (assignmentReviewPending ? (
+                          <button type="button" onClick={() => setAssignmentReviewPending(false)}>
+                            Đã xem, chọn lại giờ
+                          </button>
+                        ) : (
+                          <Booking
+                            row={row}
+                            user={user}
+                            path={path}
+                            send={send}
+                            onAssignmentConflict={refreshAssignment}
+                          />
+                        ))}
                       <TextAction
                         action={admin ? 'close' : 'withdraw'}
                         field="reason"

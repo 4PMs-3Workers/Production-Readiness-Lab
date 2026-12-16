@@ -130,6 +130,7 @@
 }
 
 .appointmentTime {
+  overflow-wrap: anywhere;
   margin: 7px 0 0;
   color: var(--muted);
   font-size: 13px;

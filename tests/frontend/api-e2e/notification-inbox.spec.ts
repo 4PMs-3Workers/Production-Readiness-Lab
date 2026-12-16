@@ -56,6 +56,77 @@ async function createBooking(page: Page, slotLabel: RegExp = /08:00 – 08:30/) 
 
 test.beforeEach(() => harness('reset'));
 
+for (const role of ['student', 'staff'] as const) {
+  test(`${role} receives one durable reminder and only the participants can follow it`, async ({
+    page,
+  }) => {
+    const staff = role === 'staff';
+    const bell = page.getByRole('banner').getByRole('link', { name: /^Thông báo,/ });
+    await login(page, 'student');
+    const id = await createBooking(page);
+    harness('make-reminder-due', '--id', id);
+    harness('worker-once');
+    harness('worker-once');
+    if (staff) {
+      await logout(page);
+      await login(page, 'staff');
+    } else {
+      await page.reload();
+    }
+    await expect(bell).toHaveAccessibleName('Thông báo, 2 chưa đọc');
+    await bell.click();
+    const summary = 'Nhắc lịch hẹn trước 15 phút';
+    const reminder = page.getByRole('listitem').filter({ hasText: summary });
+    await expect(reminder).toHaveCount(1);
+    await expect(reminder).toContainText('Địa điểm: Phòng nhắc lịch 169');
+    await expect(reminder).toContainText('Giờ hẹn hiện tại');
+    const inbox = await page.request.get('/api/v1/notifications');
+    expect(inbox.status()).toBe(200);
+    const body = await inbox.json();
+    expect(JSON.stringify(body)).not.toContain('Nội dung riêng tư');
+    const notices = body.items.filter(
+      (item: { event_type: string }) => item.event_type === 'APPOINTMENT_REMINDER_15M',
+    );
+    expect(notices).toHaveLength(1);
+    expect(notices[0]).toMatchObject({ appointment_id: id, read_at: null });
+    const readPath = `/notifications/${notices[0].id}/read`;
+    await page.getByRole('checkbox', { name: 'Chỉ xem thông báo chưa đọc' }).check();
+    await reminder.getByRole('button', { name: 'Đánh dấu đã đọc' }).click();
+    await expect(reminder).toHaveCount(0);
+    await expect(bell).toHaveAccessibleName('Thông báo, 1 chưa đọc');
+    await page.reload();
+    await expect(reminder).toContainText('Đã đọc');
+    await expect(bell).toHaveAccessibleName('Thông báo, 1 chưa đọc');
+    const persisted = await (await page.request.get('/api/v1/notifications')).json();
+    const marked = persisted.items.find((item: { id: string }) => item.id === notices[0].id);
+    expect(marked.read_at).toBeTruthy();
+    const again = await apiWrite(page, 'POST', readPath, {});
+    expect(again.status()).toBe(200);
+    expect((await again.json()).read_at).toBe(marked.read_at);
+    const link = reminder.getByRole('link', { name: 'Xem lịch hẹn' });
+    const href = `${staff ? '/staff' : ''}/appointments/${id}`;
+    await expect(link).toHaveAttribute('href', href);
+    await link.click();
+    await expect(page.getByText('Phòng nhắc lịch 169', { exact: true }).first()).toBeVisible();
+    await logout(page);
+    await expect(bell).toHaveCount(0);
+    await login(page, staff ? 'otherstaff' : 'other');
+    await expect(bell).toHaveAccessibleName('Thông báo, 0 chưa đọc');
+    expect((await apiWrite(page, 'POST', readPath, {})).status()).toBe(404);
+    const detail = `/api/v1${staff ? '/staff/me' : ''}/appointments/${id}`;
+    expect((await page.request.get(detail)).status()).toBe(404);
+    await page.goto(href);
+    await expect(page.getByText(/Phòng nhắc lịch 169|Nội dung riêng tư/)).toHaveCount(0);
+    if (staff) {
+      await logout(page);
+      await login(page, 'admin');
+      const admin = await page.request.get('/api/v1/notifications');
+      expect(await admin.json()).toMatchObject({ items: [], total: 0 });
+      expect((await page.request.get(detail)).status()).toBe(403);
+    }
+  });
+}
+
 test('booking notification is private to its participants and read state survives reload', async ({
   page,
 }, testInfo) => {

@@ -30,6 +30,30 @@ describe('NotificationBell', () => {
     api.services.notificationPage.mockReset();
   });
 
+  it('refreshes a participant badge without overlapping reads and stops on logout', async () => {
+    vi.useFakeTimers();
+    try {
+      let finish!: (value: { total: number }) => void;
+      api.services.notificationPage
+        .mockResolvedValueOnce({ total: 0 })
+        .mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+      const view = render(<NotificationBell />);
+      await act(async () => vi.advanceTimersByTimeAsync(0));
+      expect(screen.getByRole('link', { name: 'Thông báo, 0 chưa đọc' })).toBeVisible();
+      await act(async () => vi.advanceTimersByTimeAsync(90_000));
+      expect(api.services.notificationPage).toHaveBeenCalledTimes(2);
+      await act(async () => finish({ total: 1 }));
+      expect(screen.getByRole('link', { name: 'Thông báo, 1 chưa đọc' })).toBeVisible();
+      api.session.status = 'anonymous';
+      view.rerender(<NotificationBell />);
+      await act(async () => vi.advanceTimersByTimeAsync(60_000));
+      expect(api.services.notificationPage).toHaveBeenCalledTimes(2);
+      expect(screen.queryByRole('link')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('uses the personal ADMIN unread total and drops a late response on role change', async () => {
     api.session = { status: 'authenticated', user: { id: 'admin', role: 'ADMIN' } };
     api.pathname = '/admin/support-requests';

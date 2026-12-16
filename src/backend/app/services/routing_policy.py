@@ -136,9 +136,15 @@ def accepting_staff_query(purpose_id: UUID, staff_id: UUID):
     )
 
 
-async def preview_duration(
+@dataclass(frozen=True)
+class PreviewRequirements:
+    duration_minutes: int
+    requires_free_text: bool
+
+
+async def preview_requirements(
     db: AsyncSession, *, student_id: UUID, staff_id: UUID, purpose_id: UUID
-) -> int:
+) -> PreviewRequirements:
     """One bounded preview read using the same academic and scope predicates.
 
     Batch catalog validity, owner-derived profile, scope and revision checks;
@@ -150,6 +156,7 @@ async def preview_duration(
         await db.execute(
             select(
                 Purpose.duration_minutes,
+                Purpose.requires_free_text,
                 route.c.faculty_id,
                 accepting_staff_query(purpose_id, staff_id).exists(),
                 eligible.correlate(route).exists(),
@@ -160,15 +167,15 @@ async def preview_duration(
             .where(Purpose.id == purpose_id, Purpose.is_active.is_(True))
         )
     ).one_or_none()
-    if row is None or not row[2]:
+    if row is None or not row[3]:
         raise catalog_error("NOT_FOUND")
-    if row[1] is None:
+    if row[2] is None:
         raise profile_required()
-    if not row[3]:
+    if not row[4]:
         raise staff_ineligible()
-    if row[4] is None:
+    if row[5] is None:
         raise ServiceUnavailable()
-    return row[0]
+    return PreviewRequirements(row[0], row[1])
 
 
 async def require_eligible(

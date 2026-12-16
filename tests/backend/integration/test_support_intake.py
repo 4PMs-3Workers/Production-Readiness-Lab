@@ -1,17 +1,21 @@
 """BIZ-04 acceptance through the real API and independent MySQL transactions."""
 
 import asyncio
+from datetime import datetime, timedelta
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
 import httpx
 import pytest
 from sqlalchemy import func, select
+from tests.backend.integration.login_setup import sign_in_for_setup
 from tests.backend.integration.test_catalog_endpoints import CREDENTIALS, ORIGIN
 
 from app.models import (
     Appointment,
     AuditEvent,
     Notification,
+    Purpose,
     RoutingSetting,
     StaffScope,
     SupportDecision,
@@ -20,7 +24,9 @@ from app.models import (
     User,
 )
 
-pytestmark = pytest.mark.mysql
+# These cases assert committed state/replay/ownership, not production latency.
+# Explicit short-budget behavior is covered in test_support_timeouts.py.
+pytestmark = [pytest.mark.mysql, pytest.mark.booking_stress]
 BASE = "/api/v1/support-requests"
 QUEUE = "/api/v1/admin/support-requests"
 INBOX = "/api/v1/notifications"
@@ -65,12 +71,9 @@ async def people(booking_env):
                 transport=httpx.ASGITransport(app=env.app), base_url=ORIGIN["Origin"]
             )
             clients.append(c)
-            login = await c.post(
-                "/api/v1/auth/login",
-                json={**CREDENTIALS, "email": name + "@example.invalid"},
-                headers=ORIGIN,
-            )
-            assert login.status_code == 200, login.text
+            original_settings = env.app.state.settings
+            await sign_in_for_setup(env.app, c, {**CREDENTIALS, "email": name + "@example.invalid"})
+            assert env.app.state.settings is original_settings
         yield env, start, clients
     finally:
         for c in clients:
@@ -176,13 +179,17 @@ async def test_intake_roundtrip_and_two_tabs(people):
         )
 
 
+@pytest.mark.parametrize("slow_first", [False, True])
 @pytest.mark.parametrize("change", ["revoke", "reclassify"])
 @pytest.mark.parametrize("book_first", [True, False])
-async def test_policy_and_request_lock_order(people, monkeypatch, change, book_first):
+async def test_policy_and_request_lock_order(people, monkeypatch, change, book_first, slow_first):
     from app.repositories import appointments
     from app.services import support
 
     env, start, (s, a, b, *_) = people
+    assert env.app.state.settings.request_timeout_seconds == 20
+    assert env.app.state.settings.db_query_timeout_seconds == 10
+    assert env.app.state.settings.db_lock_timeout_seconds == 5
     r = await submit(s)
     path = QUEUE + r + "/classify"
     assert (await post(a, path, classification(env, 1))).status_code == 200
@@ -222,6 +229,8 @@ async def test_policy_and_request_lock_order(people, monkeypatch, change, book_f
     async def observe(db, ctx, settings, request_id, k, action, *args):
         if (action == "book") == book_first:
             result = await original(db, ctx, settings, request_id, k, action, *args)
+            if slow_first:
+                await asyncio.sleep(1.15)
             first_locked.set()
             await observe_waiter()
             return result
@@ -280,16 +289,19 @@ async def test_policy_and_request_lock_order(people, monkeypatch, change, book_f
 
 
 async def test_failure_rollback_unknown_commit_and_recovery(people, monkeypatch):
+    env, _, _ = people
+    assert_intake_deadlines(env.app, request=20.0, query=10.0, lock=5.0)
+    await exercise_rollback_and_recovery(people, monkeypatch)
+
+
+async def exercise_rollback_and_recovery(people, monkeypatch):
+    """Run the same failure injections and persisted-effect checks under both policies."""
     from sqlalchemy.exc import OperationalError
 
     from app.core.transactions import CommitOutcomeUnknown
     from app.services import support
 
     env, start, (s, a, *_) = people
-    # The grants marker must not change ordinary/default-budget safety cases.
-    assert env.app.state.settings.request_timeout_seconds == 3.0
-    assert env.app.state.settings.db_query_timeout_seconds == 1.0
-    assert env.app.state.settings.db_lock_timeout_seconds == 0.5
     r = await submit(s)
     assert (await post(a, QUEUE + r + "/classify", classification(env, 1))).status_code == 200
     book = BASE + r + "/book"
@@ -380,8 +392,6 @@ async def test_closed_private_errors_and_revoked_admin(people):
 async def test_legacy_other_replay_proposal_and_direct_cutover(
     booking_env, policy_settings, mysql_engine, revoked_scope
 ):
-    from datetime import timedelta
-
     from tests.backend.integration.test_booking_service import _create, _payload, _seed_appointment
     from tests.backend.integration.test_change_proposals import create, decide, payload
 
@@ -477,8 +487,6 @@ async def test_legacy_other_replay_proposal_and_direct_cutover(
 
 
 async def test_eligible_profile_move_quota_and_storage_constraints(people, policy_settings):
-    from datetime import timedelta
-
     from sqlalchemy import update
     from sqlalchemy.exc import IntegrityError
     from tests.backend.integration.test_booking_service import _create, _payload
@@ -546,8 +554,6 @@ async def test_eligible_profile_move_quota_and_storage_constraints(people, polic
 
 @pytest.mark.parametrize("outcome", ["cancel", "complete"])
 async def test_link_survives_appointment_lifecycle(people, policy_settings, outcome):
-    from datetime import timedelta
-
     from tests.backend.integration.test_change_proposals import create, decide, payload
 
     from app.repositories import appointments
@@ -843,15 +849,28 @@ async def test_lost_http_response_recovers_only_the_committed_receipt(people):
         assert await appointments.count_blocking_for_student(db, student_id=env.student_id) == 1
 
 
+@pytest.mark.parametrize("slow_submit", [False, True])
 @pytest.mark.parametrize("normal_first", [True, False])
-async def test_booking_key_scope_keeps_original_header_text(people, policy_settings, normal_first):
-    from datetime import timedelta
-
+async def test_booking_key_scope_keeps_original_header_text(
+    people, policy_settings, normal_first, slow_submit, monkeypatch
+):
     from tests.backend.integration.test_booking_service import _create, _payload
 
     from app.core.errors import AppError
 
     env, start, (student, admin, *_) = people
+    if slow_submit:
+        from sqlalchemy import text
+
+        from app.services import support
+
+        original_route = support.student_route
+
+        async def delayed_route(db, owner):
+            await db.execute(text("SELECT SLEEP(1.15)"))
+            return await original_route(db, owner)
+
+        monkeypatch.setattr(support, "student_route", delayed_route)
     rid = await submit(student)
     assert (await post(admin, QUEUE + rid + "/classify", classification(env, 1))).status_code == 200
     key = "A0000000-0000-4000-8000-000000000001"
@@ -875,3 +894,114 @@ async def test_booking_key_scope_keeps_original_header_text(people, policy_setti
         assert conflict.value.code == "IDEMPOTENCY_CONFLICT"
         assert (await post(student, BASE + rid + "/book", intent, key)).json() == created.json()
     assert await counts(env) == before
+
+
+@pytest.mark.parametrize("required", [True, False])
+async def test_support_slots_refresh_requirements_and_preserve_public_contract(people, required):
+    env, start, (s, a, *_rest) = people
+    r = await submit(s)
+    assert (await post(a, QUEUE + r + "/classify", classification(env, 1))).status_code == 200
+    async with env.factory.begin() as db:
+        purpose = await db.get(Purpose, env.purpose_id)
+        purpose.requires_free_text = not required
+    detail = await s.get(BASE + r)
+    assert detail.status_code == 200
+    assert detail.json()["requires_free_text"] is not required
+    async with env.factory.begin() as db:
+        purpose = await db.get(Purpose, env.purpose_id)
+        purpose.duration_minutes = 45
+        purpose.requires_free_text = required
+    day = start.astimezone(ZoneInfo("Asia/Ho_Chi_Minh")).date().isoformat()
+    params = {"expected_version": 2, "date": day}
+    response = await s.get(BASE + r + "/slots", params=params)
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["requires_free_text"] is required
+    assert data["duration_minutes"] == 45
+    assert data["slots"]
+
+    for slot in data["slots"]:
+        assert datetime.fromisoformat(slot["ends_at"]) - datetime.fromisoformat(
+            slot["starts_at"]
+        ) == timedelta(minutes=45)
+    generic = await s.get(
+        "/api/v1/availability",
+        params={"date": day, "staff_id": str(env.staff_id), "purpose_id": str(env.purpose_id)},
+    )
+    assert generic.status_code == 200, generic.text
+    assert "duration_minutes" not in generic.json()
+    assert "requires_free_text" not in generic.json()
+    before = await counts(env)
+    intent = {"expected_version": 2, "starts_at": data["slots"][0]["starts_at"]}
+    if required:
+        assert (await post(s, BASE + r + "/book", intent)).status_code == 422
+        assert await counts(env) == before
+        intent["description"] = "Discuss academic options"
+    key = uuid4()
+    booked = await post(s, BASE + r + "/book", intent, key)
+    assert booked.status_code == 201, booked.text
+    after = await counts(env)
+    assert (await post(s, BASE + r + "/book", intent, key)).json() == booked.json()
+    assert await counts(env) == after
+    async with env.factory() as db:
+        appointment = await db.scalar(select(Appointment))
+        assert appointment.duration_minutes == 45
+        assert appointment.ends_at - appointment.starts_at == timedelta(minutes=45)
+
+
+async def test_support_empty_day_still_has_requirements_and_commit_rechecks_policy(people):
+    from app.models import ServiceHour
+
+    env, start, (s, a, *_rest) = people
+    r = await submit(s)
+    assert (await post(a, QUEUE + r + "/classify", classification(env, 1))).status_code == 200
+    day = start.astimezone(ZoneInfo("Asia/Ho_Chi_Minh")).date().isoformat()
+    params = {"expected_version": 2, "date": day}
+    async with env.factory.begin() as db:
+        purpose = await db.get(Purpose, env.purpose_id)
+        purpose.requires_free_text = False
+    preview = await s.get(BASE + r + "/slots", params=params)
+    assert preview.status_code == 200, preview.text
+    before = await counts(env)
+    async with env.factory.begin() as db:
+        purpose = await db.get(Purpose, env.purpose_id)
+        purpose.requires_free_text = True
+    rejected = await post(
+        s,
+        BASE + r + "/book",
+        {"expected_version": 2, "starts_at": preview.json()["slots"][0]["starts_at"]},
+    )
+    assert rejected.status_code == 422, rejected.text
+    assert await counts(env) == before
+    from sqlalchemy import delete
+
+    async with env.factory.begin() as db:
+        await db.execute(delete(ServiceHour))
+    empty = await s.get(BASE + r + "/slots", params=params)
+    assert empty.status_code == 200, empty.text
+    assert empty.json()["slots"] == []
+    assert empty.json()["requires_free_text"] is True
+    assert empty.json()["duration_minutes"] > 0
+
+
+async def test_support_booking_uses_current_duration_after_preview(people):
+    env, start, (s, a, *_rest) = people
+    r = await submit(s)
+    assert (await post(a, QUEUE + r + "/classify", classification(env, 1))).status_code == 200
+    day = start.astimezone(ZoneInfo("Asia/Ho_Chi_Minh")).date().isoformat()
+    preview = await s.get(BASE + r + "/slots", params={"expected_version": 2, "date": day})
+    assert preview.status_code == 200, preview.text
+    async with env.factory.begin() as db:
+        purpose = await db.get(Purpose, env.purpose_id)
+        purpose.duration_minutes = 45
+    intent = {
+        "expected_version": 2,
+        "starts_at": preview.json()["slots"][0]["starts_at"],
+        "description": "Discuss academic choices",
+    }
+    booked = await post(s, BASE + r + "/book", intent)
+    assert booked.status_code == 201, booked.text
+    async with env.factory() as db:
+        appointment = await db.scalar(select(Appointment))
+        assert appointment.duration_minutes == 45
+        assert appointment.ends_at - appointment.starts_at == timedelta(minutes=45)

@@ -50,6 +50,8 @@ ADMIN xem tin tiếp nhận cá nhân tại `/admin/notifications`.
 Sinh viên và nhân viên xem hộp thư riêng tại `/notifications` và `/staff/notifications`.
 Inbox phân trang, lọc thông báo chưa đọc và lưu trạng thái đọc qua API; quyền đọc/link lịch
 được xác minh theo session ở backend. Xem [hợp đồng hộp thư thông báo](docs/tasks/notification-inbox.md).
+Worker tạo [lời nhắc trước giờ hẹn 15 phút](docs/tasks/appointment-reminders.md)
+cho sinh viên và nhân viên phụ trách. Xem [ma trận nghiệm thu](docs/tasks/appointment-reminder-acceptance.md).
 
 Đề xuất đổi lịch được thao tác ngay trong `/staff/appointments/[id]` và
 `/appointments/[id]`: staff tạo/thay đề xuất; sinh viên xem lịch gốc, hạn phản hồi
@@ -459,13 +461,13 @@ Thiếu MySQL phải fail, không silently skip.
 Trên Windows, một số chính sách sandbox có thể chặn event loop asyncio; chạy tests async
 trong môi trường Python được phép tạo event loop.
 
-### Chạy worker hết hạn đề nghị
+### Chạy worker hết hạn đề nghị và nhắc lịch
 
 Sau cùng bước cài backend và cấu hình `.env`, chạy từ gốc repo trong process riêng:
 
 ```sh
 python -m app.worker
-# Hoặc xử lý tối đa một batch rồi thoát:
+# Hoặc xử lý tối đa một batch mỗi loại rồi thoát:
 python -m app.worker --once
 ```
 
@@ -473,6 +475,8 @@ API và worker dùng cùng phiên bản backend/schema nhưng có engine/pool ri
 kiểm tra revision trước ghi; không tự migrate, tạo bảng hay seed dữ liệu. Dừng bằng Ctrl+C
 hoặc SIGTERM; process ngừng nhận ứng viên mới và dọn công việc/tài nguyên trong grace budget.
 Database giữ backlog qua restart, kể cả khi kết quả commit chưa đến được worker.
+Lời nhắc chỉ được tạo khi lịch chưa bắt đầu. Theo dõi riêng `reminders.last_scan`,
+`reminders.errors`, `reminders.overdue` và `reminders.max_lag_seconds` trong stdout JSON.
 
 Stdout JSON có heartbeat, lần scan thành công, số expired/no-op/failed và backlog/tuổi quá
 hạn có giới hạn. Heartbeat còn chạy không có nghĩa database đang tiến triển: theo dõi thêm

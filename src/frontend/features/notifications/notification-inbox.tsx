@@ -247,8 +247,14 @@ function OwnedNotificationInbox({
                 <p className={styles.summary}>{item.summary}</p>
                 {item.appointmentStartsAt && (
                   <p className={styles.appointmentTime}>
-                    Lịch hẹn: {formatBusinessDateTime(item.appointmentStartsAt, timezone.timezone)}
+                    {item.eventType === 'APPOINTMENT_REMINDER_15M'
+                      ? 'Giờ hẹn hiện tại'
+                      : 'Lịch hẹn'}
+                    : {formatBusinessDateTime(item.appointmentStartsAt, timezone.timezone)}
                   </p>
+                )}
+                {item.appointmentId && item.appointmentLocation && (
+                  <p className={styles.appointmentTime}>Địa điểm: {item.appointmentLocation}</p>
                 )}
                 <div className={styles.actions}>
                   {item.supportRequestId && (

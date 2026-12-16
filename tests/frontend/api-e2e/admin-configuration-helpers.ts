@@ -17,6 +17,8 @@ export const fixture = () =>
   JSON.parse(readFileSync(resolve(root, 'build/frontend-api/fixture.json'), 'utf8')) as {
     purpose: string;
     staff: string;
+    otherstaff: string;
+    student: string;
     date: string;
   };
 export function futureFixtureDate() {

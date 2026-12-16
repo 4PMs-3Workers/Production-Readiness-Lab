@@ -147,6 +147,7 @@ describe('current staff profile', () => {
     // Finish bootstrap effects before the separate native focus event. The
     // privacy assertion below stays synchronous while the next response waits.
     await act(async () => {});
+    expect(fetcher).toHaveBeenCalledTimes(1);
     fireEvent.focus(window);
     expect(screen.queryByText(staff.email)).toBeNull();
     expect(fetcher).toHaveBeenCalledTimes(2);
@@ -174,7 +175,10 @@ describe('current staff profile', () => {
       .mockResolvedValueOnce(failure('INVALID_SESSION', 401));
     mount(fetcher);
     expect(await screen.findByText(staff.email)).toBeVisible();
+    await act(async () => {});
+    expect(fetcher).toHaveBeenCalledTimes(1);
     fireEvent.focus(window);
+    expect(fetcher).toHaveBeenCalledTimes(2);
     expect(await screen.findByRole('alert')).toBeVisible();
     expect(screen.queryByText(staff.email)).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Kiểm tra lại phiên' }));

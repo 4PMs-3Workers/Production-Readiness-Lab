@@ -16,10 +16,6 @@ export function DemoPage({ eyebrow, title, description, children, action }: Demo
         <p className="eyebrow">{eyebrow}</p>
         <h1 id="page-title">{title}</h1>
         <p className="page-description">{description}</p>
-        <div className="intro-note">
-          <span className="note-line" aria-hidden="true" />
-          <p>Một cuộc trò chuyện, thêm một hướng đi cho hành trình của bạn.</p>
-        </div>
       </div>
       <div className="content-card">
         {children}

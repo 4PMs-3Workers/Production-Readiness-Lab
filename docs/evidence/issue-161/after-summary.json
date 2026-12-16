@@ -1,0 +1,163 @@
+{
+  "status": "passed",
+  "globalErrors": 0,
+  "expected": [
+    {
+      "caseId": "support-intake-advisors.spec.ts:33:5:86053e919c664b0df3694bc7571391e71674b93780babf91fe24ab50feab3912",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "support-intake.spec.ts:29:7:d8ccd9d66158a304ba4714430eccaf42d2aba5793f9199cd1abc237a05121090",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "support-intake.spec.ts:29:7:656d6fda4e6af95ed4f7f9387a6c7c641994db595de01a0d70b8cba971c50cb6",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "support-intake.spec.ts:62:7:474c624ca3954548fa8a93a68ffa9006f42ce381e48ed4840353498bb421c0ef",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "support-intake.spec.ts:62:7:3edcbb56156fefef18115a933a49125b40b7c714e8340edd14ef436667b12b24",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "support-intake.spec.ts:115:5:9ab0d6136bde55d5fa7eedc01c87dff76ca65b8fcc0aadcfb021215cd83533f2",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "support-intake.spec.ts:217:5:bd436e63067c4e6b88b53c36310cdeb4c76c55ea93b6c5df51ba2468e5ddf8c2",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "support-intake-advisors.spec.ts:33:5:31b0f19a810608446df6c97dfc4afeb743d396a85b7868940d0c6643197a3b1d",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "support-intake.spec.ts:29:7:2ece38a0233969e49919a0d9a1ee23abff456aa2289ca7c77458f56a8dc33e75",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "support-intake.spec.ts:29:7:255cdcf0535d98f083d94e9f9d39ffd7b6a77dc9f11be660710db6f4c9173919",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "support-intake.spec.ts:62:7:31a42ed2e4273cc45c078167f21db68d1fc8fccb4f18c8c90ee3993002c176bc",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "support-intake.spec.ts:62:7:70af6ff65cba2c55d27f794a439d48745b5764331fb84859a09ecf51ce1fab57",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "support-intake.spec.ts:115:5:af7ac8d40dac93ec43d8b3622c3989f04e65b7228bad075a19222bd24289abdd",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "support-intake.spec.ts:217:5:207ce89d2719f4a5d7f2ea7f6a816b2456b0c83aca8464450189a881d180f466",
+      "project": "api-mobile"
+    }
+  ],
+  "complete": true,
+  "attempts": [
+    {
+      "index": 1,
+      "caseId": "support-intake-advisors.spec.ts:33:5:86053e919c664b0df3694bc7571391e71674b93780babf91fe24ab50feab3912",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 2,
+      "caseId": "support-intake.spec.ts:29:7:d8ccd9d66158a304ba4714430eccaf42d2aba5793f9199cd1abc237a05121090",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 3,
+      "caseId": "support-intake.spec.ts:29:7:656d6fda4e6af95ed4f7f9387a6c7c641994db595de01a0d70b8cba971c50cb6",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 4,
+      "caseId": "support-intake.spec.ts:62:7:474c624ca3954548fa8a93a68ffa9006f42ce381e48ed4840353498bb421c0ef",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 5,
+      "caseId": "support-intake.spec.ts:62:7:3edcbb56156fefef18115a933a49125b40b7c714e8340edd14ef436667b12b24",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 6,
+      "caseId": "support-intake.spec.ts:115:5:9ab0d6136bde55d5fa7eedc01c87dff76ca65b8fcc0aadcfb021215cd83533f2",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 7,
+      "caseId": "support-intake.spec.ts:217:5:bd436e63067c4e6b88b53c36310cdeb4c76c55ea93b6c5df51ba2468e5ddf8c2",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 8,
+      "caseId": "support-intake-advisors.spec.ts:33:5:31b0f19a810608446df6c97dfc4afeb743d396a85b7868940d0c6643197a3b1d",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 9,
+      "caseId": "support-intake.spec.ts:29:7:2ece38a0233969e49919a0d9a1ee23abff456aa2289ca7c77458f56a8dc33e75",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 10,
+      "caseId": "support-intake.spec.ts:29:7:255cdcf0535d98f083d94e9f9d39ffd7b6a77dc9f11be660710db6f4c9173919",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 11,
+      "caseId": "support-intake.spec.ts:62:7:31a42ed2e4273cc45c078167f21db68d1fc8fccb4f18c8c90ee3993002c176bc",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 12,
+      "caseId": "support-intake.spec.ts:62:7:70af6ff65cba2c55d27f794a439d48745b5764331fb84859a09ecf51ce1fab57",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 13,
+      "caseId": "support-intake.spec.ts:115:5:af7ac8d40dac93ec43d8b3622c3989f04e65b7228bad075a19222bd24289abdd",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 14,
+      "caseId": "support-intake.spec.ts:217:5:207ce89d2719f4a5d7f2ea7f6a816b2456b0c83aca8464450189a881d180f466",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    }
+  ]
+}
