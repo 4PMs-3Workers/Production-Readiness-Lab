@@ -359,6 +359,12 @@ Hạn phản hồi là 00:00 theo múi giờ nghiệp vụ của ngày hẹn s�
 
 Lưu thông báo theo người nhận và trạng thái đã đọc.
 
+Với `APPOINTMENT_REMINDER_15M`, worker tính ID UUIDv5 ổn định từ loại nhắc,
+ID lịch, ID người nhận và giờ bắt đầu có hiệu lực theo UTC tới microsecond.
+Khóa chính chặn ghi trùng qua các lần chạy. Đổi phòng giữ nguyên ID. Đổi giờ
+giữ bản ghi cũ và cho phép một lời nhắc theo giờ mới. Không xóa các bản ghi
+này trong khi còn có thể gửi lại. Xem [quy tắc ghi và đọc](../tasks/appointment-reminders.md).
+
 | Cột                  | Kiểu          | Bắt buộc / mặc định          | Ý nghĩa                                                                     |
 | -------------------- | ------------- | ---------------------------- | --------------------------------------------------------------------------- |
 | `id`                 | `binary(16)`  | PK, NN                       | ID thông báo.                                                               |
