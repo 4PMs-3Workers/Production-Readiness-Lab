@@ -1,1 +1,1 @@
-"""Durable proposal-expiry process; no resources are created on import."""
+"""Proposal expiry and appointment reminders. No resources are created on import."""
