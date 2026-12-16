@@ -2,6 +2,7 @@ import type { AppointmentStatus, Page } from '@/types/api';
 
 export type NotificationEventType =
   | 'APPOINTMENT_CREATED'
+  | 'APPOINTMENT_REMINDER_15M'
   | 'APPOINTMENT_CANCELLED'
   | 'APPOINTMENT_OUTCOME_RECORDED'
   | 'CHANGE_PROPOSAL_CREATED'
@@ -20,6 +21,7 @@ export interface NotificationItem {
   supportRequestId?: string;
   appointmentId: string | null;
   appointmentStartsAt: string | null;
+  appointmentLocation?: string;
   appointmentStatus: AppointmentStatus | null;
 }
 

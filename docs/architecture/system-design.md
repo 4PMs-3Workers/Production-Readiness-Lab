@@ -453,7 +453,7 @@ Sau khi lấy khóa, service tra lại key để xử lý request cạnh tranh. 
 | Catalog | Danh mục nhu cầu và thời lượng. | `purposes` |
 | Availability | Nhu cầu nhân viên nhận, giờ chung, thời gian không nhận, tính giờ trống. | `staff_purposes`, `service_settings`, `service_hours`, `staff_unavailability`; đọc lịch chiếm chỗ |
 | Appointments | Đặt/hủy, hạn mức, chống gửi lặp, đề nghị đổi và kết quả buổi gặp. | `appointments`, `change_proposals` |
-| Notifications | Ghi thông báo và truy vấn theo người nhận. | `notifications` |
+| Notifications | Ghi thông báo, [nhắc trước giờ hẹn 15 phút](../tasks/appointment-reminders.md) và truy vấn theo người nhận. | `notifications` |
 | Audit | Ghi sự kiện phục vụ đối chiếu thay đổi. | `audit_events` |
 | Administration | Endpoint quản trị; gọi service Accounts/Catalog/Availability theo quyền. | Qua module sở hữu dữ liệu |
 

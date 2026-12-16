@@ -57,6 +57,19 @@ class WorkerIdentity:
 
 
 @dataclass
+class ReminderStats:
+    scans: int = 0
+    last_scan: datetime | None = None
+    due: int = 0
+    sent: int = 0
+    deduplicated: int = 0
+    skipped: int = 0
+    overdue: int = 0
+    errors: int = 0
+    max_lag_seconds: float = 0
+
+
+@dataclass
 class WorkerState:
     worker_id: UUID
     phase: Literal["starting", "running", "stopping", "stopped"] = "starting"
@@ -77,3 +90,4 @@ class WorkerState:
     backlog_count: int | None = None
     backlog_capped: bool = False
     oldest_overdue_seconds: float | None = None
+    reminders: ReminderStats = field(default_factory=ReminderStats)

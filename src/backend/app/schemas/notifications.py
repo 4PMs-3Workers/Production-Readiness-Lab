@@ -29,6 +29,11 @@ class NotificationListItem(BaseModel):
     appointment_id: UUID | None
     appointment_starts_at: UtcTimestamp | None
     appointment_status: AppointmentStatus | None
+    appointment_location: str | None = Field(
+        default=None,
+        max_length=500,
+        description="Current effective location for an authorized appointment reminder only.",
+    )
 
 
 class NotificationReadResponse(BaseModel):

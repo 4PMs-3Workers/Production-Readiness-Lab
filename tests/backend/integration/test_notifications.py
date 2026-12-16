@@ -13,6 +13,7 @@ from app.core.auth_cookies import CSRF_COOKIE
 from app.core.csrf import issue_csrf_token
 from app.dependencies.auth import require_auth
 from app.domain.auth import AuthContext
+from app.domain.reminders import REMINDER_EVENT, reminder_id
 from app.models import (
     Appointment,
     AuditEvent,
@@ -140,6 +141,49 @@ async def notification_env(auth_env):
     client.cookies.set(CSRF_COOKIE, token)
     client.headers.update({"Origin": ORIGIN, "X-CSRF-Token": token})
     return client, factory, context, appointment_id, other_student_id, staff_id, app
+
+
+async def test_only_an_authorized_reminder_includes_the_current_room(notification_env):
+    client, factory, owner, identifier, other, _, app = notification_env
+    async with factory.begin() as db:
+        row = await db.get(Appointment, identifier)
+        assert row is not None
+        row.location = "Room A"
+        for recipient in (owner.user_id, other):
+            db.add(
+                Notification(
+                    id=reminder_id(identifier, recipient, row.starts_at),
+                    recipient_id=recipient,
+                    appointment_id=identifier,
+                    event_type=REMINDER_EVENT,
+                )
+            )
+    for room in ("Room A", "Room B"):
+        async with factory.begin() as db:
+            row = await db.get(Appointment, identifier)
+            assert row is not None
+            row.location = room
+        response = await client.get("/api/v1/notifications")
+        assert response.status_code == 200 and "PRIVATE CONSULTATION TEXT" not in response.text
+        items = response.json()["items"]
+        assert [n["appointment_location"] for n in items if n["event_type"] == REMINDER_EVENT] == [
+            room
+        ]
+        assert all(
+            n["appointment_location"] is None for n in items if n["event_type"] != REMINDER_EVENT
+        )
+
+    async def unrelated():
+        from dataclasses import replace
+
+        return replace(owner, user_id=other)
+
+    app.dependency_overrides[require_auth] = unrelated
+    response = await client.get("/api/v1/notifications")
+    assert response.status_code == 200 and "Room B" not in response.text
+    for item in response.json()["items"]:
+        assert item["appointment_id"] is item["appointment_location"] is None
+        assert item["summary"] == "Bạn có một thông báo mới"
 
 
 async def test_list_is_recipient_scoped_unread_filtered_and_stably_ordered(notification_env):

@@ -173,22 +173,6 @@ h1 {
   max-width: 440px;
 }
 
-.intro-note {
-  display: flex;
-  gap: 14px;
-  align-items: center;
-  margin-top: 40px;
-  color: var(--muted);
-  font-size: 13px;
-}
-
-.note-line {
-  width: 28px;
-  height: 2px;
-  flex-shrink: 0;
-  background: #86a8c1;
-}
-
 .content-card {
   padding: 40px;
   border: 1px solid var(--border);
@@ -310,10 +294,6 @@ h2 {
 
   h1 {
     letter-spacing: -0.8px;
-  }
-
-  .intro-note {
-    display: none;
   }
 
   .content-card {

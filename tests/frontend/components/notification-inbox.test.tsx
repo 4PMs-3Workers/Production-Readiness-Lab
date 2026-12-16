@@ -61,6 +61,30 @@ describe('NotificationInbox', () => {
     };
   });
 
+  it('renders a reminder in the confirmed zone with the current room as plain text', async () => {
+    services.notificationPage.mockResolvedValue({
+      ...page,
+      items: [
+        {
+          ...page.items[0],
+          eventType: 'APPOINTMENT_REMINDER_15M',
+          summary: 'Nhắc lịch hẹn trước 15 phút',
+          createdAt: '2026-10-22T16:45:30Z',
+          appointmentStartsAt: '2026-10-22T17:00:30Z',
+          appointmentLocation: 'Phòng <B>',
+        },
+      ],
+    });
+    render(<NotificationInbox />);
+    expect(await screen.findByText('Nhắc lịch hẹn trước 15 phút')).toBeVisible();
+    expect(await screen.findByText('Giờ hẹn hiện tại: 00:00:30 23 thg 10, 2026')).toBeVisible();
+    expect(screen.getByText('Địa điểm: Phòng <B>')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Xem lịch hẹn' })).toHaveAttribute(
+      'href',
+      '/appointments/appointment-a',
+    );
+  });
+
   it('preserves the current inbox filter when focus rechecks the same session', async () => {
     const user = { id: 'student-a', role: 'STUDENT' };
     const view = render(<NotificationInbox />);

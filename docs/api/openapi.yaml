@@ -1203,6 +1203,14 @@ components:
             type: string
           - type: 'null'
           title: Appointment Id
+        appointment_location:
+          anyOf:
+          - maxLength: 500
+            type: string
+          - type: 'null'
+          description: Current effective location for an authorized appointment reminder
+            only.
+          title: Appointment Location
         appointment_starts_at:
           anyOf:
           - $ref: '#/components/schemas/UtcTimestamp'
@@ -9107,6 +9115,10 @@ paths:
         that appointment is accessible to this recipient. An unknown event or inaccessible
         appointment receives a generic summary and null appointment fields, with no
         actionable link. Consultation text and internal replay data are never included.
+        `APPOINTMENT_REMINDER_15M` is a personal inbox event for the owning student
+        and assigned staff. Its authorized appointment fields show the current effective
+        start, status and location, never a pending proposal. The notice is historical
+        and its link loads current authorized details.
 
 
         Clients showing a known identity may send both `X-Expected-User-ID` and `X-Expected-Role`;

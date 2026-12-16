@@ -1,5 +1,9 @@
 # Durable change-proposal expiry worker — issue #26
 
+The same process now runs [appointment reminders](appointment-reminders.md) on an
+independent loop. The expiry rules and counters below describe the proposal path.
+Use the current supported schema `20261212_1200_support` for both paths.
+
 Implementation base: `develop` at
 `7a4888b837eb6ff5b0c53c7cfde4372ebb80cc69`. The prerequisite is completed issue #25,
 merged through PR #29 (`b3f23842e58ddec4a6903c3083720c15d4ec3476`), whose required
@@ -30,7 +34,8 @@ Until a committed cancellation, CHANGE_PENDING still occupies its original slot/
 
 Startup validates backend configuration and the accepted Alembic revision before any
 business write. It never migrates, seeds or creates tables. API and worker must ship
-compatible transition code together, using schema `20261019_1200_proposal_replay`.
+compatible transition code together. The original #26 release used schema
+`20261019_1200_proposal_replay`.
 No new schema, proposal endpoints, frontend, deployment stack or notification delivery
 transport belongs to this issue.
 
@@ -94,7 +99,7 @@ Provision the normal `service_settings(id=1)` row through the existing authorize
 Migrations run separately with a migration account before startup. Missing/old/multiple
 schema revisions prevent business writes; the supported head is tested against Alembic.
 
-To process at most one batch and exit, including an empty successful scan:
+To process at most one expiry batch followed by one reminder batch and exit:
 
 ```sh
 python -m app.worker --once

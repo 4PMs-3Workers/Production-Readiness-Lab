@@ -14,6 +14,8 @@ def test_notification_routes_publish_the_private_paged_contract(auth_settings):
     item_schema = schema["components"]["schemas"]["NotificationListItem"]
     assert "description" not in item_schema["properties"]
     assert "recipient_id" not in item_schema["properties"]
+    assert "APPOINTMENT_REMINDER_15M" in list_route["description"]
+    assert "appointment_location" in item_schema["properties"]
     assert "created_at DESC, id DESC" in list_route["description"]
     assert "unknown event" in list_route["description"].lower()
     assert "inaccessible appointment" in list_route["description"].lower()
