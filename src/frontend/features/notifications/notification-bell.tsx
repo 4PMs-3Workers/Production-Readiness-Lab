@@ -53,25 +53,34 @@ function OwnedNotificationBell({
 
   useEffect(() => {
     const controller = new AbortController();
-    services
-      .notificationPage(
-        { page: 1, pageSize: 1, unreadOnly: true },
-        {
-          expectedUserId: id,
-          expectedRole: role,
-          ...(generation ? { expectedSessionGeneration: generation } : {}),
-          signal: controller.signal,
-        },
-      )
-      .then(
-        ({ total }) => {
-          if (!controller.signal.aborted) setCount(total);
-        },
-        () => {
-          if (!controller.signal.aborted) setCount('error');
-        },
-      );
-    return () => controller.abort();
+    let timer: number | undefined;
+    async function refresh(initial = false) {
+      try {
+        if (!initial && document.hidden) return;
+        const { total } = await services.notificationPage(
+          { page: 1, pageSize: 1, unreadOnly: true },
+          {
+            expectedUserId: id,
+            expectedRole: role,
+            ...(generation ? { expectedSessionGeneration: generation } : {}),
+            signal: controller.signal,
+          },
+        );
+        if (!controller.signal.aborted) setCount(total);
+      } catch {
+        if (!controller.signal.aborted) setCount('error');
+      } finally {
+        // Only refresh the badge. The server schedules delivery even with all tabs closed.
+        if (role !== 'ADMIN' && !controller.signal.aborted) {
+          timer = window.setTimeout(() => void refresh(), 30_000);
+        }
+      }
+    }
+    void refresh(true);
+    return () => {
+      controller.abort();
+      window.clearTimeout(timer);
+    };
   }, [services, id, role, generation, pathname, revision]);
 
   return <NotificationBellLink href={href} count={count} isCurrent={pathname === href} />;

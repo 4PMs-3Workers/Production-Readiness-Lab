@@ -8,6 +8,7 @@ from pydantic import ValidationError
 from app.core.config import Settings
 from app.worker.batch import BatchRunner
 from app.worker.polling import failure_backoff, heartbeat, poll, wait_or_stop
+from app.worker.reminders import ReminderScanner
 from app.worker.reporting import Reporter
 
 
@@ -41,7 +42,9 @@ async def test_wait_is_immediately_interruptible_even_for_long_poll_intervals():
     assert await wait_or_stop(asyncio.Event(), 0.001) is False
 
 
-async def test_heartbeat_keeps_running_while_database_scan_is_slow(auth_settings):
+async def test_heartbeat_keeps_running_while_database_scan_is_slow(auth_settings, monkeypatch):
+    reminders = AsyncMock(return_value=False)
+    monkeypatch.setattr(ReminderScanner, "scan", reminders)
     stop = asyncio.Event()
     scan_started, release_scan, enough_heartbeats = (
         asyncio.Event(),
@@ -72,6 +75,7 @@ async def test_heartbeat_keeps_running_while_database_scan_is_slow(auth_settings
             await scan_started.wait()
             await enough_heartbeats.wait()
         assert all(row["last_successful_scan"] is None and not row["database_ok"] for row in output)
+        reminders.assert_awaited()
     finally:
         stop.set()
         release_scan.set()

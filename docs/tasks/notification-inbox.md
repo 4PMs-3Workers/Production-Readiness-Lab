@@ -1,7 +1,8 @@
 # Hộp thư thông báo cá nhân
 
 Tài liệu này mô tả phần đọc của notification đã được tạo cùng transaction đặt/hủy lịch,
-ghi kết quả buổi hẹn và chuyển trạng thái đề xuất. Hộp thư không tạo lại notification,
+ghi kết quả buổi hẹn, chuyển trạng thái đề xuất và [lời nhắc do worker tạo](appointment-reminders.md).
+Hộp thư không tạo lại notification,
 không thay đổi lịch sử và không cho ADMIN quyền đọc tư vấn.
 
 ## API
@@ -32,6 +33,7 @@ Backend chỉ dựng summary từ event type đã biết:
 | Event | Summary |
 |---|---|
 | `APPOINTMENT_CREATED` | Lịch hẹn đã được tạo |
+| `APPOINTMENT_REMINDER_15M` | Nhắc lịch hẹn trước 15 phút |
 | `APPOINTMENT_CANCELLED` | Lịch hẹn đã bị hủy |
 | `APPOINTMENT_OUTCOME_RECORDED` | Kết quả lịch hẹn đã được cập nhật |
 | `CHANGE_PROPOSAL_CREATED` | Có đề xuất thay đổi lịch hẹn |
@@ -43,6 +45,12 @@ Backend chỉ dựng summary từ event type đã biết:
 Event type lạ hoặc lịch không còn được người nhận phép xem sẽ hiển thị summary chung và không
 có dữ liệu/link lịch. Consultation text, event payload nội bộ, replay key/hash và dữ liệu SQL
 không thuộc DTO.
+
+Với lời nhắc, `appointment_starts_at`, `appointment_status` và `appointment_location`
+phản ánh lịch hiện tại mà người nhận được phép xem. Địa điểm có thể trống và chỉ xuất
+hiện cho lời nhắc. Giờ tạo thông báo và trạng thái đã đọc vẫn thuộc bản ghi cũ khi
+đổi lịch. Liên kết mở chi tiết và API kiểm tra lại quyền trên lịch đó.
+Xem [ma trận nghiệm thu nhắc lịch](appointment-reminder-acceptance.md).
 
 ## Trạng thái đã đọc
 
@@ -89,6 +97,11 @@ chuông ở trang đích nhận tín hiệu dù inbox đã unmount. Cập nhật
 cần điều kiện mounted. Thao tác ghi dùng tín hiệu hủy của phiên lúc bấm và kiểm tra
 lại trước khi làm mới chuông. Logout, hết phiên hoặc đổi ID/role/session generation
 hủy scope của phiên cũ.
+
+Chuông STUDENT và STAFF tải lại tổng chưa đọc 30 giây sau khi request trước kết thúc
+nếu tab đang hiển thị. Tab ẩn bỏ qua lượt đó. Danh sách vẫn làm mới theo thao tác
+của người dùng để giữ trang và bộ lọc. ADMIN giữ cách làm mới theo điều hướng và
+tín hiệu của hộp thư cá nhân.
 
 `NotificationBellLink` là phần giao diện dùng lại, nhận `href`, `count` (số hoặc
 `'loading'` / `'error'`) và `isCurrent`. Component này không đọc session, gọi API hoặc

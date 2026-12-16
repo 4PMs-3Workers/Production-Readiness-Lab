@@ -22,6 +22,7 @@ from app.demo.scenario_loader import RECEIPT_ID
 from app.demo.scenario_rows import ScenarioBundle, scenario_id
 from app.demo.scenario_schedule import ScenarioContext
 from app.domain.availability import AvailabilityPolicy, ServiceWindow
+from app.domain.reminders import REMINDER_EVENT
 from app.models import (
     Appointment,
     AuditEvent,
@@ -108,7 +109,9 @@ AUDIT_ACTIONS = {
     },
 }
 NOTICE_ACTIONS = (
-    AUDIT_ACTIONS["APPOINTMENT"] | AUDIT_ACTIONS["CHANGE_PROPOSAL"] | {"APPOINTMENT_NO_SHOW"}
+    AUDIT_ACTIONS["APPOINTMENT"]
+    | AUDIT_ACTIONS["CHANGE_PROPOSAL"]
+    | {"APPOINTMENT_NO_SHOW", REMINDER_EVENT}
 )
 
 

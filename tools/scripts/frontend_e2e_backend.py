@@ -365,7 +365,7 @@ async def operate(args):
         # Running this before/after making a proposal due exercises restart recovery.
         result = await run_worker(settings_for(fixture), once=True)
         if result != 0:
-            raise RuntimeError("The real proposal expiry worker failed")
+            raise RuntimeError("The appointment worker failed")
         return
     if args.action == "arm-loss":
         LOSS.write_text("once", encoding="ascii")
@@ -1031,6 +1031,24 @@ async def operate(args):
                             creation_request_hash=hashlib.sha256(str(index).encode()).digest(),
                         )
                     )
+            elif args.action == "make-reminder-due":
+                # Move only a booking owned by this disposable browser fixture.
+                # The real worker reads the normal database clock and writes both notices.
+                appointment = await db.get(Appointment, UUID(args.id), with_for_update=True)
+                if (
+                    appointment is None
+                    or appointment.student_id != UUID(fixture["student"])
+                    or appointment.staff_id != UUID(fixture["staff"])
+                    or appointment.purpose_id != UUID(fixture["purpose"])
+                    or appointment.status != "UPCOMING"
+                ):
+                    raise RuntimeError("Expected the fixture's upcoming appointment")
+                now = (await db.execute(text("SELECT UTC_TIMESTAMP(6)"))).scalar_one()
+                appointment.starts_at = now.replace(tzinfo=UTC) + timedelta(minutes=10)
+                appointment.ends_at = appointment.starts_at + timedelta(
+                    minutes=appointment.duration_minutes
+                )
+                appointment.location = "Phòng nhắc lịch 169"
             elif args.action == "seed-notification-history":
                 appointment = await db.get(Appointment, UUID(args.id))
                 if appointment is None or appointment.student_id != UUID(fixture["student"]):
@@ -1296,6 +1314,7 @@ def main():
             "expire-proposal",
             "make-proposal-due",
             "worker-once",
+            "make-reminder-due",
             "arm-loss",
             "arm-hold",
             "release-response",

@@ -192,6 +192,7 @@ interface WireNotification {
   read_at: string | null;
   appointment_id: string | null;
   appointment_starts_at: string | null;
+  appointment_location?: string | null;
   appointment_status: AppointmentStatus | null;
 }
 
@@ -350,6 +351,7 @@ function notification(data: WireNotification): NotificationItem {
       (data.read_at === null || typeof data.read_at === 'string') &&
       (data.appointment_id === null || typeof data.appointment_id === 'string') &&
       (data.appointment_starts_at === null || typeof data.appointment_starts_at === 'string') &&
+      (data.appointment_location == null || typeof data.appointment_location === 'string') &&
       (data.appointment_status === null ||
         STAFF_APPOINTMENT_STATUSES.includes(data.appointment_status)),
   );
@@ -362,6 +364,11 @@ function notification(data: WireNotification): NotificationItem {
     appointmentId: data.appointment_id,
     ...(data.support_request_id ? { supportRequestId: data.support_request_id } : {}),
     appointmentStartsAt: data.appointment_starts_at,
+    ...(data.event_type === 'APPOINTMENT_REMINDER_15M' &&
+    data.appointment_id &&
+    data.appointment_location
+      ? { appointmentLocation: data.appointment_location }
+      : {}),
     appointmentStatus: data.appointment_status,
   };
 }
