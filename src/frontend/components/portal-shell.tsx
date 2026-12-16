@@ -263,29 +263,6 @@ export function PortalShell({
             </>
           )}
         </PortalNavigation>
-        <div className={styles.sidebarNote}>
-          <span className={styles.noteIcon} aria-hidden="true">
-            i
-          </span>
-          <strong>
-            {audience === 'admin'
-              ? section === 'accounts'
-                ? 'Quản lý tài khoản nội bộ'
-                : 'Khả dụng cho lịch mới'
-              : audience === 'staff'
-                ? 'Hỗ trợ sinh viên hiệu quả'
-                : 'Luôn có người đồng hành'}
-          </strong>
-          <p>
-            {audience === 'admin'
-              ? section === 'accounts'
-                ? 'Thay đổi quyền, trạng thái và mật khẩu kết thúc các phiên đăng nhập của tài khoản được cập nhật.'
-                : 'Lịch đã xác nhận giữ nguyên thời điểm và thời lượng đã lưu.'
-              : audience === 'staff'
-                ? 'Thông tin lịch và trạng thái tiếp nhận được cập nhật từ hệ thống.'
-                : 'Chọn một cuộc hẹn để trao đổi về học tập, nghiên cứu và định hướng của bạn.'}
-          </p>
-        </div>
         {audience === 'student' && <PortalProfile />}
       </aside>
       <div className={styles.workspace}>

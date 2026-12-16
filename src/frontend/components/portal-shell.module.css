@@ -116,35 +116,8 @@
   margin-left: auto;
   font-size: 19px;
 }
-.sidebarNote {
-  margin: 46px 10px auto;
-  padding: 18px 14px;
-  border: 1px solid #e5edf3;
-  border-radius: 8px;
-  background: #fafcfe;
-}
-.noteIcon {
-  border: 1px solid #a8bfd1;
-  border-radius: 50%;
-  width: 20px;
-  height: 20px;
-  display: grid;
-  place-content: center;
-  color: var(--muted);
-  font-size: 13px;
-  margin-bottom: 12px;
-}
-.sidebarNote strong {
-  display: block;
-  font-size: 13px;
-}
-.sidebarNote p {
-  font-size: 13px;
-  color: var(--muted);
-  margin-bottom: 0;
-}
 .profile {
-  margin-top: 70px;
+  margin-top: auto;
   padding: 18px 6px 0;
   border-top: 1px solid #e9eef3;
   display: flex;
@@ -261,7 +234,6 @@
     border-bottom: 1px solid #e0e7ef;
   }
   .sidebarHeading,
-  .sidebarNote,
   .profile {
     display: none;
   }
