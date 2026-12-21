@@ -283,7 +283,8 @@ async def test_preference_noop_toggle_creation_audit_and_history_preservation(bo
 @pytest.mark.parametrize(
     "existing,accepting", [(True, False), (True, True), (False, False), (False, True)]
 )
-async def test_inactive_purpose_rules(booking_env, existing, accepting):
+async def test_inactive_purpose_rules(booking_env, policy_settings, existing, accepting):
+    # Exercise the inactive-purpose policy with the bounded SQL correctness budgets.
     env, _, start = booking_env
     async with env.factory.begin() as db:
         purpose = await db.get(Purpose, env.purpose_id)
@@ -297,15 +298,15 @@ async def test_inactive_purpose_rules(booking_env, existing, accepting):
             )
             await db.delete(await db.get(StaffPurpose, (env.staff_id, env.purpose_id)))
     if existing and not accepting:
-        result = await mutate(env, "purpose", start, accepting=False)
+        result = await mutate(env, "purpose", start, settings=policy_settings, accepting=False)
         assert result.is_active is False and result.is_accepting is False
     else:
         with pytest.raises(AppError) as error:
-            await mutate(env, "purpose", start, accepting=accepting)
+            await mutate(env, "purpose", start, settings=policy_settings, accepting=accepting)
         assert error.value.status_code == 409 and error.value.code == "PURPOSE_INACTIVE"
         assert (await counts(env))["audit_events"] == 0
     with pytest.raises(AppError) as missing:
-        await mutate(env, "purpose", start, purpose_id=uuid4())
+        await mutate(env, "purpose", start, settings=policy_settings, purpose_id=uuid4())
     assert missing.value.code == "NOT_FOUND"
 
 
