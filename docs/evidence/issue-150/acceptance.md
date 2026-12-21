@@ -4,7 +4,7 @@ This matrix covers [mandatory scope](scope.md). Its final-candidate column recor
 actual evidence status. The assessed source is
 `5a5f39d3cad3a29db640514c0405385712cf5de9`; final published source, digests, target
 and approved configuration remain unverified.
-The [latest integration](integration-b01.json) is `dda9565` with schema
+The [latest integration](integration-combined.json) is `214335b` with schema
 `20261212_1200_support`. E1–E8 retain baseline evidence. E9 traces #125 and
 E10 tracks all four intake follow-ups separately from final-target acceptance.
 
@@ -101,7 +101,7 @@ independent acceptance, deployed cutover, final-target workload/drills or SLO.
 Reverify new OTHER refusal while preserving historical replay/proposals, fresh
 and predecessor migration, optional owned-intake/core reset, grants and all readers.
 
-E10 links the [delivery and verification record](integration-b01.json) and
+E10 links the [delivery and verification record](integration-combined.json) and
 [combined-source rehearsal](intake-followup.md). B01 requires both E9 and E10
 on the selected final source and approved target. Keep the original T01–T14
 matrix, including the two-faculty, two-admin, race, quota and inbox checks.

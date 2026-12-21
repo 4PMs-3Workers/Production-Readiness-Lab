@@ -1,4 +1,22 @@
-# Intake acceptance before freeze — B01, 13 December 2026
+# Intake acceptance before freeze (B01)
+
+## Combined regression evidence, 21 December 2026
+
+**B01 remains blocked on independent acceptance.** The [combined record](integration-combined.json)
+maps #159, #160, #161 and #162 to #166, #164, #170 and #165 respectively.
+All four merges are ancestors of develop `214335b`. The [source job](https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828579322/job/153530117152)
+checked out `f51721d` with parents `214335b` and `9352912`. Its tree matches
+the PR head. Alembic reported one head, `20261212_1200_support`. All three
+public profiles recomputed with `release_manifest.configuration` matched the
+13 December hashes.
+
+[Backend](https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828580251/job/153530257874) reported 3,361 passes and 7 deselections.
+[Real API](https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828580251/job/153530258565) passed 144 desktop and 144 mobile cases,
+including 10 intake cases per viewport, with zero retries or global errors.
+Both required checks and seven push workflows passed. Publication was skipped.
+These results apply only to the recorded revisions.
+
+## Historical snapshot, 13 December 2026
 
 **Blocked.** [The review](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/157#issuecomment-7668747322)
 adds four checks to the existing #125 handoff. The [delivery record](integration-b01.json)
@@ -100,12 +118,10 @@ This rehearsal did not change either open PR or verify #161.
 
 ## Before clearing B01
 
-After the remaining reviewed merges, @nhungnt795 must reconcile the actual
-shared files, bind all four implementation receipts to one source and recheck
-[the current PR runs](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/157/checks)
-on the latest H/B/M. Require fresh push suites, merge CI, immutable candidate
-verification and applicable NFR. Only the actual reviewed combined source can
-supply the outstanding combined CI result.
+For any newer revision, @nhungnt795 must check the exact head, base and
+merge checkout against [current checks](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/157/checks), including
+push suites, merge CI, immutable candidate verification and applicable NFR.
+Record the approved source separately from the regression checkout.
 
 Independent QA/business must record E9 and E10 on the approved target, including
 T01–T14 and the [OTHER cutover](../../tasks/support-intake-runbook.md).

@@ -7,11 +7,11 @@ Its initial assessed baseline is `develop 5a5f39d3cad3a29db640514c0405385712cf5d
 the merged #114 fix and #126 guide. It does not declare a final candidate freeze,
 published release, approved exception or production promotion.
 
-The [B01 integration record](integration-b01.json) tracks `develop`
-`dda95650c47ac16c6bce8b461971f849d75299f4` after #165. The
-[intake handoff](intake-followup.md) separates merged delivery, open PR previews
-and independent acceptance. Freeze is blocked until #159–#162 are reconciled
-on one reviewed source. [The #158 integration](integration-intake.json) retains
+The [combined B01 record](integration-combined.json) covers develop `214335b`
+and the tested #157 head `9352912`. All four follow-ups (#159 through #162)
+are merged. [Intake acceptance](intake-followup.md) still requires independent
+verification on the approved target. The [13 December snapshot](integration-b01.json)
+preserves the earlier previews and failures. [The #158 integration](integration-intake.json) retains
 #125's original delivery, schema `20261212_1200_support` and public configuration
 hashes. [The earlier #155 integration](integration-update.json) retains its
 `261c133` producer/policy observation. Initial snapshots/results remain dated

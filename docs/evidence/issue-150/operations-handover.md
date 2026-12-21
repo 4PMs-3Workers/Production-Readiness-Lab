@@ -2,7 +2,7 @@
 
 Status: **proposed procedure; selected environment and operational acceptance are
 UNVERIFIED**. Use the historical [source record](source-identity.json),
-[latest integration identity](integration-b01.json) and
+[latest integration identity](integration-combined.json) and
 [decision/blockers](decision.json). The coordinator owns the dossier; existing
 release, backup, monitoring, workload and drill maintainers execute their work.
 
@@ -97,7 +97,7 @@ Proposed operational profile: **HTTPS + observability, one API process and one
 worker process**, subject to operator/QA approval and target capacity. This is not
 a selected deployment. Its assessed public template hash is
 `fd70a21d3d2abd76838c17f05294f5c9aafa5e5894312d359d46e49db635449b`
-at `dda9565`, with schema `20261212_1200_support`;
+at `214335b`, with schema `20261212_1200_support`;
 local HTTP is a loopback lab profile and cannot establish deployed TLS/SLO proof.
 
 | Template input        | Observed source default / cap                                                                                                                                         | Final runtime evidence required                                                                                                                                                                                                           |
@@ -107,7 +107,7 @@ local HTTP is a loopback lab profile and cannot establish deployed TLS/SLO proof
 | Gateway               | 128 MiB / 0.5 CPU                                                                                                                                                     | Approved TLS hostname/CA, origin/cookie checks and gateway smoke from outside the container                                                                                                                                               |
 | Observability         | Rotator 128 MiB/0.25 CPU; collector/Prometheus/Tempo/Grafana 512 MiB/1 CPU each; Loki 768 MiB/1 CPU; Alertmanager/local receiver/backup exporter 128 MiB/0.5 CPU each | Resolve enabled profiles/options; total steady/transient caps, storage/retention and OS reserve. Caps are not measured usage.                                                                                                             |
 | Connection pools      | API and worker each default to pool 5 + overflow 5                                                                                                                    | With one process each, pool ceilings alone total 20; add migration/schema, backup/recovery, health/admin/other clients and reserve. Record all effective values; do not assume the database limit or that a service has only one process. |
-| Public configuration  | Three template hashes reverified in integration-b01.json. The earlier baseline is in source-identity.json.                                                            | Approved chosen profile plus reviewed nonsecret runtime configuration/attestation. Template identity excludes private env.                                                                                                                |
+| Public configuration  | Three template hashes reverified in integration-combined.json. The earlier baseline is in source-identity.json.                                                       | Approved chosen profile plus reviewed nonsecret runtime configuration/attestation. Template identity excludes private env.                                                                                                                |
 
 The coordinator must retain the actual approved budget, not copy this proposal
 into a PASS. Preserve production deadlines/admission/security settings; capacity

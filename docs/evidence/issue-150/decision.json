@@ -1,6 +1,6 @@
 {
   "record_version": 1,
-  "dossier_version": "assessment-2026-12-13-v3",
+  "dossier_version": "assessment-2026-12-21-v4",
   "assessed_at_utc": "2026-12-12T09:44:24.876746+00:00",
   "assessed_source_sha": "5a5f39d3cad3a29db640514c0405385712cf5de9",
   "release_version": null,
@@ -55,7 +55,7 @@
     "backup_schedule_store": null,
     "recovery_key_custody": null,
     "retention": null,
-    "source_sha": "dda95650c47ac16c6bce8b461971f849d75299f4"
+    "source_sha": "214335b48b507708d7914c1f489461e826fcbafa"
   },
   "previous_stable": {
     "manifest_reference": null,
@@ -89,9 +89,9 @@
         "independent QA/business"
       ],
       "required_evidence": "Keep #125 / #158 closed. Require #159, #160, #161 and #162 on one reviewed source before freeze, with accepted merge SHAs and combined CI. Independent QA/business must then verify all four flows, T01–T14, intake/triage/inbox/retry, exactly one linked booking and OTHER cutover against the approved source, images, configuration and target.",
-      "next_action": "@nhungnt795 coordinates #166 and #164 with merged #165, obtains the separate #161 delivery, resolves shared screen and test changes with owners, and repeats frontend, MySQL, desktop/mobile API and applicable H/B/M gates together. Record independent receipts per acceptance.md and intake-followup.md before resolving B01.",
+      "next_action": "@nhungnt795 verifies fresh CI on the selected source after any change. All four deliveries are in develop at 214335b. Obtain independent E9/E10 receipts for the approved target, including T01 through T14 and OTHER cutover.",
       "resolution_evidence": null,
-      "delivery_record": "integration-b01.json"
+      "delivery_record": "integration-combined.json"
     },
     {
       "id": "B02",
@@ -206,9 +206,9 @@
       "resolution_evidence": null
     }
   ],
-  "integration_base_sha": "dda95650c47ac16c6bce8b461971f849d75299f4",
-  "integration_application_tree": "783c40a92a807b57be6d139dc2de746d334febee",
+  "integration_base_sha": "214335b48b507708d7914c1f489461e826fcbafa",
+  "integration_application_tree": "554e36ee7ae8d36e85cbd1f153d8eb21c8a51cc0",
   "required_contexts": ["Required merge CI", "Immutable candidate verified"],
-  "latest_integration_record": "integration-b01.json",
-  "latest_integration_observed_at_utc": "2026-12-13T09:21:47.242458+00:00"
+  "latest_integration_record": "integration-combined.json",
+  "latest_integration_observed_at_utc": "2026-12-21T02:54:44.601340+00:00"
 }
