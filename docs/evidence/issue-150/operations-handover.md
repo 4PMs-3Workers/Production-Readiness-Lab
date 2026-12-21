@@ -162,7 +162,8 @@ assumed rollback target. No cutover has been executed by this dossier.
 
 ## Target and measurement sequence
 
-The coordinator and #53/#54/#149 owners must record the permitted target IDs,
+The [completed demo campaign](slo-review.md) covers dda9565 only. For a new campaign,
+the coordinator and #53/#54/#149 owners must record the permitted target IDs,
 their roles and evidence locations before execution. No target, campaign window
 or protocol has been approved in this dossier. Follow the existing
 [#149 protocol](../../tasks/issue-149-seven-day-slo.md#reviewed-campaign-protocol),

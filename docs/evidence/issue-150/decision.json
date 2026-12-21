@@ -1,10 +1,11 @@
 {
   "record_version": 1,
-  "dossier_version": "assessment-2026-12-21-v4",
+  "dossier_version": "assessment-2026-12-21-v5",
   "assessed_at_utc": "2026-12-12T09:44:24.876746+00:00",
   "assessed_source_sha": "5a5f39d3cad3a29db640514c0405385712cf5de9",
   "release_version": null,
   "technical_readiness": "NO_GO",
+  "closure_record": "closure.md",
   "decision_kind": "AI-assisted technical readiness recommendation; not an accountable human sign-off",
   "accountable_owner": "@nhungnt795",
   "may_close_issue": false,
@@ -138,7 +139,8 @@
       "status": "INSUFFICIENT_EVIDENCE",
       "accountable_roles": ["@Duyhai2005", "independent QA", "SLI maintainer"],
       "required_evidence": "Supply the approved complete 168-hour final-candidate report, population/probe reconciliation, independent recomputation and separate adequate SLO verdicts.",
-      "next_action": "@Duyhai2005 obtains operator/independent-QA/SLI protocol approval and an authorized measurement target. Follow operations-handover.md's shared/separate target sequence; retain the full 168-hour window and all attempts, source archives and probe history, then supply both reports and independent recomputation/sign-off.",
+      "next_action": "@Duyhai2005 reviews the login 503, eight slow successes and limitations on #149. QA reproduced both passing ratios on dda9565. For a different final source, obtain a fresh approved 168-hour campaign and independent verification following operations-handover.md.",
+      "measurement_review": "slo-review.md",
       "resolution_evidence": null
     },
     {
