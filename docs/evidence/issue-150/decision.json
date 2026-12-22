@@ -1,6 +1,6 @@
 {
   "record_version": 1,
-  "dossier_version": "assessment-2026-12-21-v5",
+  "dossier_version": "assessment-2026-12-22-v6",
   "assessed_at_utc": "2026-12-12T09:44:24.876746+00:00",
   "assessed_source_sha": "5a5f39d3cad3a29db640514c0405385712cf5de9",
   "release_version": null,
@@ -69,7 +69,7 @@
     "source_sha": null,
     "configuration_identity": null,
     "can_precede_final_issue_closure": true,
-    "purpose": "Enable trusted publication, consumer verification and #149 collection once engineering/target/protocol prerequisites are approved; final GO consumes their evidence."
+    "purpose": "Enable trusted publication, consumer verification and final-candidate SLO collection once engineering/target/protocol prerequisites are approved; final GO consumes their evidence."
   },
   "blockers": [
     {
@@ -139,7 +139,18 @@
       "status": "INSUFFICIENT_EVIDENCE",
       "accountable_roles": ["@Duyhai2005", "independent QA", "SLI maintainer"],
       "required_evidence": "Supply the approved complete 168-hour final-candidate report, population/probe reconciliation, independent recomputation and separate adequate SLO verdicts.",
-      "next_action": "@Duyhai2005 reviews the login 503, eight slow successes and limitations on #149. QA reproduced both passing ratios on dda9565. For a different final source, obtain a fresh approved 168-hour campaign and independent verification following operations-handover.md.",
+      "scoped_acceptance": {
+        "issue": 149,
+        "closed_at_utc": "2026-12-21T17:27:25Z",
+        "source_sha": "dda95650c47ac16c6bce8b461971f849d75299f4",
+        "window_start_utc": "2026-12-13T14:20:00Z",
+        "window_end_exclusive_utc": "2026-12-20T14:20:00Z",
+        "availability": "PASS",
+        "fast_success": "PASS",
+        "sli_review": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/149#issuecomment-7920437627",
+        "owner_confirmation": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/149#issuecomment-7920680032"
+      },
+      "next_action": "Compare the frozen identity to the accepted campaign. Obtain a fresh approved 168-hour window and independent verification for the later integrated candidate. Retain F149-01 and the measurement limitations.",
       "measurement_review": "slo-review.md",
       "resolution_evidence": null
     },
@@ -152,7 +163,7 @@
       "status": "UNVERIFIED",
       "accountable_roles": ["@ngoohung", "QA"],
       "required_evidence": "Link final-candidate workload and post-load consistency evidence from the existing runner.",
-      "next_action": "@ngoohung and QA bind the existing workload to approved candidate/configuration/target IDs and supply commands, results and post-load consistency/cleanup evidence. If sharing the measurement target, finish and reverify it before the approved #149 window; otherwise document target-specific applicability.",
+      "next_action": "@ngoohung and QA bind the existing workload to approved candidate/configuration/target IDs and supply commands, results and post-load consistency/cleanup evidence. If sharing the measurement target, finish and reverify it before the approved final-candidate SLO window; otherwise document target-specific applicability.",
       "resolution_evidence": null
     },
     {
@@ -161,7 +172,7 @@
       "status": "BLOCKED",
       "accountable_roles": ["@Duyhai2005", "independent operations maintainers"],
       "required_evidence": "Complete guarded fault/recovery, cleanup, delivery, data and selected RPO/RTO acceptance on declared disposable infrastructure.",
-      "next_action": "@Duyhai2005 and independent operations maintainers supply authorized disposable infrastructure and the #54 scenario/acceptance report, including actual recovery/data/alert/RPO/RTO results and cleanup. Finish shared-target faults and reverify identity/telemetry before #149; keep separate-target evidence explicitly attributed.",
+      "next_action": "@Duyhai2005 and independent operations maintainers supply authorized disposable infrastructure and the #54 scenario/acceptance report, including actual recovery/data/alert/RPO/RTO results and cleanup. Finish shared-target faults and reverify identity/telemetry before the final-candidate SLO window; keep separate-target evidence explicitly attributed.",
       "resolution_evidence": null
     },
     {

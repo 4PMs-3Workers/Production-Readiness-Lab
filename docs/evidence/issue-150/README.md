@@ -1,8 +1,8 @@
 # Final release acceptance dossier — #150
 
 **Readiness recommendation: NO-GO. Accountable QA/business/operations sign-off is pending.**
-Start with the [21 December closure checklist](closure.md) and [verified seven-day results](slo-review.md).
-The measured source differs from the proposed integration.
+Start with the [22 December closure checklist](closure.md) and [verified seven-day results](slo-review.md).
+#149 closed for the measured deployment at `dda9565`. B05 remains open for the later integrated candidate.
 
 This is the integrated release preparation record for the requirements in
 [issue #150](https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/150).
