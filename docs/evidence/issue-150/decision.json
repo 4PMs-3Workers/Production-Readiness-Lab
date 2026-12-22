@@ -1,6 +1,6 @@
 {
   "record_version": 1,
-  "dossier_version": "assessment-2026-12-22-v6",
+  "dossier_version": "assessment-2026-12-22-v7",
   "assessed_at_utc": "2026-12-12T09:44:24.876746+00:00",
   "assessed_source_sha": "5a5f39d3cad3a29db640514c0405385712cf5de9",
   "release_version": null,
@@ -103,7 +103,8 @@
       "status": "UNVERIFIED",
       "accountable_roles": ["@ngynneyu", "repository administrator"],
       "required_evidence": "Reuse merged PR #155's two producer contexts, then verify effective required-check/freshness/approval/bypass enforcement on develop and main plus publishing-environment policy through the existing administrator acceptance handoff. Merged tooling/closed #148 is not target-policy proof.",
-      "next_action": "@ngynneyu and a repository administrator supply dated effective settings for explicit develop/main refs and release-publish, plus the existing controlled hosted-acceptance ledger and independent confirmation. Resolve unavailable/inaccessible policy reads before relying on enforcement.",
+      "policy_observation": "hosted-controls.md",
+      "next_action": "@ngynneyu and the administrator confirm classic and bypass settings, main bootstrap and both main producers, then complete hosted approval and enforcement cases with an independent maintainer.",
       "resolution_evidence": null
     },
     {

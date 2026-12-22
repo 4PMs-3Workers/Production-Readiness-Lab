@@ -47,17 +47,13 @@ release, backup, monitoring, workload and drill maintainers execute their work.
 Trusted publishing uses [the existing workflow](../../../.github/workflows/release.yml)
 and [release contract](../../tasks/immutable-releases.md). A repository administrator
 must verify the `release-publish` reviewer/ref/bypass policy and protected registry
-credentials, with pull-only consumer access. HTTP 404 does not establish whether
-an inaccessible private environment exists. Neither a PR candidate nor registry
-metadata alone demonstrates successful publication and consumption.
+credentials, with pull-only consumer access. The [22 December check](hosted-controls.md) confirmed the develop-only environment and independent review requirement. No publication or digest retrieval was observed.
 
 The integrated #155 contract emits **Required merge CI** and **Immutable candidate
 verified** on the actual PR merge checkout. Follow
 [the delivered gate handoff](../../tasks/ci-merge-gates.md) for fetched base-tip,
 ordered H/B/M parents, suite applicability/source outputs and fresh verdicts after
-push/retarget. Workflow emission is implemented; effective GitHub requirements,
-approval/bypass enforcement and administrator acceptance remain independently
-unverified in [the latest observation](integration-intake.json).
+push/retarget. The [current policy record](hosted-controls.md) lists both checks on develop. Complete the main bootstrap, review bypass actors and verify hosted behavior.
 The workflows also subscribe to PR `edited` events; metadata/description edits can
 start another pair. Verify the latest applicable event rather than treating an
 older successful pair as its result.

@@ -45,13 +45,7 @@ labels bind the source SHA used to build an image. A PR candidate cannot be
 relabelled as publication proof for a different SHA. Unknown final image digests,
 manifest reference, runtime profile, release branch and tag remain `null`.
 
-Read-only inspection found the release workflow active on the default branch,
-with publishing restricted to a trusted `workflow_dispatch` on `develop`. The
-`release-publish` environment and classic develop protection reads returned HTTP 404. Visible rulesets do not list required-status-check rules; the ruleset named
-"Protect main" targets `~DEFAULT_BRANCH`, which currently resolves to `develop`,
-and the main branch metadata reports `protected=false`. Effective policy and
-publishing usability therefore remain unverified under #148. No GitHub release,
-tag or dispatch run was returned; an external/private registry remains unverified.
+The [22 December controls check](hosted-controls.md) confirms both strict checks on develop and a restricted release-publish environment. Main bootstrap, full enforcement evidence and independent consumption remain outstanding. Earlier snapshots describe previous settings.
 
 Issue closure requires the agreed final source/artifact/configuration identities,
 all mandatory evidence, actual GO approvals and completed handover. A closed
