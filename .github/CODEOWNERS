@@ -1,6 +1,15 @@
 # CI/release ownership approved by the repository administrator on 2026-12-22.
 # Changes to ownership itself need the same independent review.
 /.github/ @ngynneyu
+/.env.example @ngynneyu
+/.gitattributes @ngynneyu
+/.gitignore @ngynneyu
+/.prettier* @ngynneyu
+/eslint.config.* @ngynneyu
+/AGENTS.md @ngynneyu
+/SECURITY.md @ngynneyu
+/alembic.ini @ngynneyu
+/compose*.yaml @ngynneyu
 /tools/ @ngynneyu
 /tests/ @ngynneyu
 /Dockerfile* @ngynneyu
@@ -16,5 +25,6 @@
 /src/frontend/.npmrc @ngynneyu
 /src/frontend/.prettier* @ngynneyu
 /docs/tasks/ci-merge-gates.md @ngynneyu
+/docs/security/ @ngynneyu
 /docs/tasks/immutable-releases.md @ngynneyu
 /docs/other/GITFLOW.md @ngynneyu
