@@ -1,11 +1,20 @@
 # CI/release ownership approved by the repository administrator on 2026-12-22.
 # Changes to ownership itself need the same independent review.
 /.github/ @ngynneyu
-/tools/scripts/merge_gate.py @ngynneyu
-/tools/deploy/release*.py @ngynneyu
-/tests/backend/unit/test_merge_gate.py @ngynneyu
-/tests/backend/unit/test_release*.py @ngynneyu
-/tests/release/ @ngynneyu
+/tools/ @ngynneyu
+/tests/ @ngynneyu
+/Dockerfile* @ngynneyu
+/.dockerignore @ngynneyu
+/pyproject.toml @ngynneyu
+/requirements*.txt @ngynneyu
+/package*.json @ngynneyu
+/.nvmrc @ngynneyu
+/.npmrc @ngynneyu
+/src/frontend/package*.json @ngynneyu
+/src/frontend/*config* @ngynneyu
+/src/frontend/.nvmrc @ngynneyu
+/src/frontend/.npmrc @ngynneyu
+/src/frontend/.prettier* @ngynneyu
 /docs/tasks/ci-merge-gates.md @ngynneyu
 /docs/tasks/immutable-releases.md @ngynneyu
 /docs/other/GITFLOW.md @ngynneyu
