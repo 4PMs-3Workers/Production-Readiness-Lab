@@ -6,6 +6,29 @@ The staging candidate's full-window SLO evidence procedure is in the [Issue #149
 
 This runbook uses the five provisioned Grafana dashboards and the safe telemetry fields emitted by the application, worker, gateway, and Collector. Use normalized routes, finite error codes, database pool gauges, worker slot, and trace links to find the failing component. Do not copy SQL statements, request bodies, consultation text, credentials, cookies, or headers into dashboards or incident notes.
 
+## Grafana memory pressure
+
+Both observability entry points set `GOMEMLIMIT=384MiB` with a Docker memory cap
+of 512 MiB: the file-secret overlay `tools/deploy/compose.observability.yaml` and
+the root single-`.env` entry point `compose.observability.yaml` (via
+`tools/deploy/compose.env.observability.yaml`). The Go runtime budget leaves room
+below the container cap; it is a soft target, not a hard RSS limit or an OOM
+guarantee. Keep image pins, persistent volumes and authentication settings intact.
+
+If Grafana restarts, compare container identity, start time and restart count with
+the prior observation. Check cgroup memory events and kernel OOM records for the
+same interval; `OOMKilled=false` on a restarted process does not erase earlier
+kills. Correlate memory use with dashboard queries before changing the budget.
+
+The 2026-12-23 EC2 demo used an external host override to supply this same budget
+in single-`.env` mode. Its 15-minute retest with three dashboard-query rounds
+recorded no new OOM/restart; this bounded observation is not a long-term stability
+claim. The repository change supplies the missing value for future deployments;
+merging it does not update or restart the running host. Leave the existing host
+override in place until a separately planned deployment verifies the effective
+Compose model. Retire that override only after confirming the source-backed
+model retains the same budget, cap, image, mounts and other service settings.
+
 ## API HTTP error rate
 
 Open **API errors** and filter by the finite normalized route. Compare the 5xx/aborted rate with request volume, then inspect API log and trace details. Check **DB pool** for pool pressure or finite database failure reasons. If the API target is up but its stdout queue-capacity family is absent, treat that as an instrumentation gap rather than an idle service.
@@ -43,7 +66,6 @@ If the denominator remains positive while a ratio is unknown, check `GatewayPipe
 ## Telemetry target or loss
 
 Open **Telemetry loss** and compare all configured scrape targets, API telemetry-family presence, queue size/capacity, and dropped/export-failed counters. Resolve a target outage first, then confirm fresh API and worker metrics/logs arrive. A target that is up with a missing required metric family is still a telemetry gap. Prometheus self-health can only alert while the Prometheus evaluator and Alertmanager path are running; a same-host Docker or host failure requires future off-host monitoring.
-
 
 ## Independent HTTPS probe (Issue #48)
 
@@ -98,24 +120,24 @@ The run 3 envelope records configured memory caps totaling 5,888 MiB across 13 C
 
 The configured alerts are local receivers, not an external paging service:
 
-| Alert | Trigger | First check |
-|---|---|---|
-| `TelemetryTargetDown` | Any of the ten required scrape jobs, including `backup-monitor`, stays down for 30 seconds. | Check Prometheus target state and the named service health. This evaluator must still be running. |
-| `BackupArtifactMissing` / `BackupArtifactStale` | No integrity-verified local artifact exists / artifact age exceeds configured RPO. | [Missing](#backup-artifact-missing) / [stale](#backup-artifact-stale) artifact procedure. |
-| `BackupJobFailed` | Scheduled job failure remains latched until a later complete scheduled success. | [Scheduled job failure](#backup-job-failed). |
-| `BackupJobIncomplete` / `BackupJobMissing` | No final report after runtime+grace / no scheduled start within the configured window. | [Incomplete](#backup-job-incomplete) / [missing](#backup-job-missing) job procedure. |
-| `BackupMonitorConfigurationMissing` | Required environment threshold is missing or invalid. | [Configuration](#backup-monitor-configuration); backup health is unknown. |
-| `BackupMonitorStateUnavailable` / `BackupMonitorStateReadStale` | State is invalid/unreadable or last valid read exceeds its age bound. | [Monitor state](#backup-monitor-state); check volume permissions and exporter health. |
-| `ApiTelemetryFamilyMissing` | API is up but its required stdout queue family is absent for 30 seconds. | Treat the missing family as an instrumentation gap, not zero queue use. |
-| `TelemetryLossDetected` | A dropped/failed application item or a Collector receiver refusal/failure/export enqueue/send failure increased during five minutes. | Compare the finite signal and receiver/exporter labels with Collector logs and the `Telemetry loss` dashboard. |
-| `ApiHttpErrorRateWarning` / `ApiHttpErrorRateCritical` | The 5xx/aborted rate exceeds 0.5% / 5% across at least 20 API requests in five minutes, held for two / one minute. | Filter by normalized route and release; separate input/business responses from service failures. |
-| `DatabasePoolOrLockTimeout` | A pool or lock timeout occurred in the last five minutes, held for 30 seconds. | Check API and worker pool gauges, MySQL readiness, and the finite failure reason. |
-| `WorkerHeartbeatMissing` | An expected current worker slot has no current-process heartbeat for 30 seconds. | Check worker container/process identity and database reachability. |
-| `WorkerHeartbeatStale` | A current-process heartbeat is over 45 seconds old. | Check process liveness, OTLP target, and DB connection status. |
-| `WorkerProgressStale` / `WorkerBacklogSnapshotStale` | A current-process heartbeat has no progress or successful-scan snapshot newer than 90 seconds after startup; each alert is held for 30 seconds. | Check the worker's latest successful scan and progress timestamp; old-process values do not establish current progress. |
-| `WorkerBacklogOverdue` | Fresh positive backlog has oldest overdue age above 60 seconds for one minute. | Compare the maximum fresh backlog across slots; do not sum replicas. |
-| `GatewayFastSuccessBelowSLO` | Fewer than 95% of at least 20 successful in-scope requests finish within 500 ms over five minutes, held for two minutes, while a genuine gateway healthcheck was observed within one minute. | Check gateway SLI, API/service failures, request-volume sufficiency, and `GatewayPipelineHeartbeatMissing`. |
-| `GatewayPipelineHeartbeatMissing` | The genuine gateway healthcheck event is absent from Loki for 60 seconds, held for 30 seconds. | Check gateway file output, Collector target and Loki target before interpreting the SLI. |
+| Alert                                                           | Trigger                                                                                                                                                                                      | First check                                                                                                             |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `TelemetryTargetDown`                                           | Any of the ten required scrape jobs, including `backup-monitor`, stays down for 30 seconds.                                                                                                  | Check Prometheus target state and the named service health. This evaluator must still be running.                       |
+| `BackupArtifactMissing` / `BackupArtifactStale`                 | No integrity-verified local artifact exists / artifact age exceeds configured RPO.                                                                                                           | [Missing](#backup-artifact-missing) / [stale](#backup-artifact-stale) artifact procedure.                               |
+| `BackupJobFailed`                                               | Scheduled job failure remains latched until a later complete scheduled success.                                                                                                              | [Scheduled job failure](#backup-job-failed).                                                                            |
+| `BackupJobIncomplete` / `BackupJobMissing`                      | No final report after runtime+grace / no scheduled start within the configured window.                                                                                                       | [Incomplete](#backup-job-incomplete) / [missing](#backup-job-missing) job procedure.                                    |
+| `BackupMonitorConfigurationMissing`                             | Required environment threshold is missing or invalid.                                                                                                                                        | [Configuration](#backup-monitor-configuration); backup health is unknown.                                               |
+| `BackupMonitorStateUnavailable` / `BackupMonitorStateReadStale` | State is invalid/unreadable or last valid read exceeds its age bound.                                                                                                                        | [Monitor state](#backup-monitor-state); check volume permissions and exporter health.                                   |
+| `ApiTelemetryFamilyMissing`                                     | API is up but its required stdout queue family is absent for 30 seconds.                                                                                                                     | Treat the missing family as an instrumentation gap, not zero queue use.                                                 |
+| `TelemetryLossDetected`                                         | A dropped/failed application item or a Collector receiver refusal/failure/export enqueue/send failure increased during five minutes.                                                         | Compare the finite signal and receiver/exporter labels with Collector logs and the `Telemetry loss` dashboard.          |
+| `ApiHttpErrorRateWarning` / `ApiHttpErrorRateCritical`          | The 5xx/aborted rate exceeds 0.5% / 5% across at least 20 API requests in five minutes, held for two / one minute.                                                                           | Filter by normalized route and release; separate input/business responses from service failures.                        |
+| `DatabasePoolOrLockTimeout`                                     | A pool or lock timeout occurred in the last five minutes, held for 30 seconds.                                                                                                               | Check API and worker pool gauges, MySQL readiness, and the finite failure reason.                                       |
+| `WorkerHeartbeatMissing`                                        | An expected current worker slot has no current-process heartbeat for 30 seconds.                                                                                                             | Check worker container/process identity and database reachability.                                                      |
+| `WorkerHeartbeatStale`                                          | A current-process heartbeat is over 45 seconds old.                                                                                                                                          | Check process liveness, OTLP target, and DB connection status.                                                          |
+| `WorkerProgressStale` / `WorkerBacklogSnapshotStale`            | A current-process heartbeat has no progress or successful-scan snapshot newer than 90 seconds after startup; each alert is held for 30 seconds.                                              | Check the worker's latest successful scan and progress timestamp; old-process values do not establish current progress. |
+| `WorkerBacklogOverdue`                                          | Fresh positive backlog has oldest overdue age above 60 seconds for one minute.                                                                                                               | Compare the maximum fresh backlog across slots; do not sum replicas.                                                    |
+| `GatewayFastSuccessBelowSLO`                                    | Fewer than 95% of at least 20 successful in-scope requests finish within 500 ms over five minutes, held for two minutes, while a genuine gateway healthcheck was observed within one minute. | Check gateway SLI, API/service failures, request-volume sufficiency, and `GatewayPipelineHeartbeatMissing`.             |
+| `GatewayPipelineHeartbeatMissing`                               | The genuine gateway healthcheck event is absent from Loki for 60 seconds, held for 30 seconds.                                                                                               | Check gateway file output, Collector target and Loki target before interpreting the SLI.                                |
 
 There is one `TelemetryTargetDown` rule for the Collector and all other configured jobs; the former duplicate collector-only warning was removed. Prometheus can alert that its own scrape target is down only while the Prometheus evaluator, Alertmanager, and receiver path remain available. The local receiver records alert summaries; it does not deliver an external page.
 
