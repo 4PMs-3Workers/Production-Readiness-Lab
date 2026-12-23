@@ -1,5 +1,7 @@
 'use client';
 
+import { formatAppointmentLocation } from '@/lib/appointment-location';
+
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useCallback, useRef, useState, useSyncExternalStore } from 'react';
@@ -60,7 +62,7 @@ function AppointmentSummary({
       </div>
       <div>
         <dt>Địa điểm</dt>
-        <dd>{appointment.location ?? 'Địa điểm sẽ được thông báo sau'}</dd>
+        <dd>{formatAppointmentLocation(appointment.location)}</dd>
       </div>
     </dl>
   );

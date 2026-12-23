@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { harness, login } from './admin-configuration-helpers';
+import { apiWrite, harness, login } from './admin-configuration-helpers';
 
 interface Fixture {
   id: string;
@@ -31,6 +31,35 @@ async function saveRoom(page: Page, status = 200) {
   expect((await response).status()).toBe(status);
 }
 test.beforeEach(() => harness('reset'));
+
+test('legacy demo room placeholders show as unassigned and the lecturer can replace them', async ({
+  page,
+}) => {
+  const fixture = JSON.parse(harness('seed-proposal-appointment')) as Fixture;
+  await login(page, 'staff');
+  const response = await apiWrite(page, 'PUT', `/staff/me/appointments/${fixture.id}/location`, {
+    location: 'Phòng tư vấn mô phỏng',
+    expected_location: fixture.location,
+    expected_proposal_version: 0,
+  });
+  expect(response.status()).toBe(200);
+  await page.goto('/staff/appointments');
+  await expect(page.getByText('Phòng tư vấn mô phỏng', { exact: true })).toHaveCount(0);
+  await expect(page.getByText('Chưa cập nhật phòng', { exact: true })).toBeVisible();
+  await page.goto(`/staff/appointments/${fixture.id}`);
+  await expect(page.getByText('Phòng tư vấn mô phỏng', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Cập nhật phòng', exact: true }).click();
+  await expect(page.getByLabel('Phòng tư vấn', { exact: true })).toHaveValue('');
+  await page.getByLabel('Phòng tư vấn', { exact: true }).fill('Phòng B205');
+  await saveRoom(page);
+  await expect(page.getByText('Đã lưu phòng và thông báo cho sinh viên.')).toBeVisible();
+  await expect(page.getByText('Phòng B205', { exact: true })).toBeVisible();
+  expect(inspect(fixture.id)).toMatchObject({
+    location: 'Phòng B205',
+    appointmentStatus: 'UPCOMING',
+    proposals: [],
+  });
+});
 
 test('lecturer saves a room and student receives a notice without reconfirming the schedule', async ({
   page,

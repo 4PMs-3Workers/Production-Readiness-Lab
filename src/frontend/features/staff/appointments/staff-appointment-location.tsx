@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useApi } from '@/features/api/api-provider';
 import { errorMessage } from '@/services/api/errors';
+import { editableAppointmentLocation } from '@/lib/appointment-location';
 import type { StaffAppointmentDetail, StaffLocationBody } from '@/services/staff-contracts';
 import booking from '@/features/booking/booking.module.css';
 import styles from './staff-appointments.module.css';
@@ -87,7 +88,7 @@ function LocationForm({
         signal: controller.signal,
       });
       if (controller.signal.aborted) return;
-      setLocation(latest.location ?? '');
+      setLocation(editableAppointmentLocation(latest.location) ?? '');
       setBase({ location: latest.location, version: history.context.proposalVersion });
       setCheckRequired(false);
     } catch (cause) {

@@ -39,30 +39,36 @@ beforeEach(() => {
   mock.save.mockResolvedValue({});
 });
 
-it('saves the exact room with refreshed preconditions and no confirmation step', async () => {
-  const reload = vi.fn().mockResolvedValue({ ...appointment, location: 'Old room' });
-  const onSaved = vi.fn();
-  render(
-    <StaffAppointmentLocation appointment={appointment} onReload={reload} onSaved={onSaved} />,
-  );
-  const user = userEvent.setup();
-  await user.click(screen.getByRole('button', { name: 'Cập nhật phòng' }));
-  await user.clear(screen.getByLabelText('Phòng tư vấn'));
-  await user.type(screen.getByLabelText('Phòng tư vấn'), '  Phòng B204  ');
-  await user.click(screen.getByRole('button', { name: 'Lưu phòng và thông báo' }));
-  expect(mock.save).toHaveBeenCalledWith(
-    appointment.id,
-    { location: '  Phòng B204  ', expected_location: 'Old room', expected_proposal_version: 4 },
-    expect.objectContaining({
-      expectedUserId: '11111111-1111-4111-8111-111111111111',
-      signal: expect.any(AbortSignal),
-    }),
-  );
-  expect(await screen.findByText('Đã lưu phòng và thông báo cho sinh viên.')).toBeVisible();
-  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-  expect(reload).toHaveBeenCalledTimes(2);
-  expect(onSaved).toHaveBeenCalledOnce();
-});
+it.each(['Old room', 'Phòng tư vấn mô phỏng', 'Phòng mô phỏng 1'])(
+  'saves the room from %s with refreshed preconditions and no confirmation step',
+  async (previous) => {
+    const reload = vi.fn().mockResolvedValue({ ...appointment, location: previous });
+    const onSaved = vi.fn();
+    render(
+      <StaffAppointmentLocation appointment={appointment} onReload={reload} onSaved={onSaved} />,
+    );
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('button', { name: 'Cập nhật phòng' }));
+    expect(screen.getByLabelText('Phòng tư vấn')).toHaveValue(
+      previous === 'Old room' ? previous : '',
+    );
+    await user.clear(screen.getByLabelText('Phòng tư vấn'));
+    await user.type(screen.getByLabelText('Phòng tư vấn'), '  Phòng B204  ');
+    await user.click(screen.getByRole('button', { name: 'Lưu phòng và thông báo' }));
+    expect(mock.save).toHaveBeenCalledWith(
+      appointment.id,
+      { location: '  Phòng B204  ', expected_location: previous, expected_proposal_version: 4 },
+      expect.objectContaining({
+        expectedUserId: '11111111-1111-4111-8111-111111111111',
+        signal: expect.any(AbortSignal),
+      }),
+    );
+    expect(await screen.findByText('Đã lưu phòng và thông báo cho sinh viên.')).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(reload).toHaveBeenCalledTimes(2);
+    expect(onSaved).toHaveBeenCalledOnce();
+  },
+);
 
 it('requires a fresh read after an uncertain write before another save', async () => {
   const reload = vi

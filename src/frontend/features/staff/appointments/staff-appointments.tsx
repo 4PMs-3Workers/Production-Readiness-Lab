@@ -1,5 +1,7 @@
 'use client';
 
+import { formatAppointmentLocation } from '@/lib/appointment-location';
+
 import Link from 'next/link';
 import {
   useCallback,
@@ -181,7 +183,7 @@ export function StaffAppointmentList() {
                       </div>
                       <div>
                         <dt>Địa điểm</dt>
-                        <dd>{appointment.location ?? 'Địa điểm sẽ được thông báo sau'}</dd>
+                        <dd>{formatAppointmentLocation(appointment.location)}</dd>
                       </div>
                     </dl>
                     <Link
@@ -275,7 +277,7 @@ function StaffAppointmentDetailContent({ appointmentId }: { appointmentId: strin
           </div>
           <div>
             <dt>Địa điểm</dt>
-            <dd>{appointment.location ?? 'Địa điểm sẽ được thông báo sau'}</dd>
+            <dd>{formatAppointmentLocation(appointment.location)}</dd>
           </div>
           <div className={staffStyles.description}>
             <dt>Nội dung trao đổi</dt>

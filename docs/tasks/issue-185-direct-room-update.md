@@ -42,6 +42,8 @@ a no-op even with stale expected fields, after ownership/status/start checks; it
 another notice or audit. Different room writes require fresh expected context. Known aborted
 deadlocks have bounded retries; uncertain commit results return 503 and require readback.
 Private responses, including errors, use `Cache-Control: private, no-store`.
+The shared request predicate includes this PUT: body buffering, authentication and routing
+spend the ASGI-entry deadline, and the configured body-size limit applies before routing.
 
 ## Pending proposals and compatibility
 
@@ -66,6 +68,10 @@ It refreshes detail and version before editing, then refreshes the saved detail 
 context. There is no confirmation dialog. A failed or lost response requires `Kiểm tra lại
 phòng` before another change; the client does not silently retry a mutation. The editor is
 scoped to account, session and appointment and aborts requests on unmount.
+Legacy seeded room labels (`Phòng tư vấn mô phỏng` and numbered `Phòng mô phỏng` values)
+are presented as `Chưa cập nhật phòng`, as are unset rooms. The editor starts empty for these
+placeholders but retains the original value for stale-write checks. Actual lecturer-entered
+rooms are displayed verbatim. This presentation rule preserves immutable demo receipts/history.
 
 Real MySQL integration tests cover exact schedule preservation, same-value retries, concurrent
 stale writes, rollback atomicity, ownership/CSRF/validation, terminal/start guards, notifications,
