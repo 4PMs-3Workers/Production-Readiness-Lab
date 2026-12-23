@@ -18,8 +18,7 @@ export function WeeklyWindows({
   return (
     <div id="configuration-windows">
       <p>
-        Giờ địa phương theo <strong>{draft.timezone}</strong>. Các khoảng tiếp giáp được giữ riêng;
-        một buổi gặp phải vừa trong một khoảng.
+        Múi giờ: <strong>{draft.timezone}</strong>
       </p>
       {weekdays.map((day, index) => (
         <fieldset className={styles.day} key={day} disabled={disabled}>
@@ -31,8 +30,9 @@ export function WeeklyWindows({
               <div key={w.key}>
                 <div className={styles.window}>
                   <label>
-                    Mở cửa {day}, khoảng {row + 1}
+                    Mở cửa
                     <input
+                      aria-label={`Mở cửa ${day}, khoảng ${row + 1}`}
                       id={`configuration-${w.key}`}
                       type="time"
                       step="1"
@@ -50,8 +50,9 @@ export function WeeklyWindows({
                     />
                   </label>
                   <label>
-                    Đóng cửa {day}, khoảng {row + 1}
+                    Đóng cửa
                     <input
+                      aria-label={`Đóng cửa ${day}, khoảng ${row + 1}`}
                       type="time"
                       step="1"
                       value={w.closes_at}
@@ -68,6 +69,7 @@ export function WeeklyWindows({
                     />
                   </label>
                   <button
+                    aria-label={`Xóa ${day}, khoảng ${row + 1}`}
                     type="button"
                     onClick={() =>
                       onChange({
@@ -76,7 +78,7 @@ export function WeeklyWindows({
                       })
                     }
                   >
-                    Xóa {day}, khoảng {row + 1}
+                    Xóa
                   </button>
                 </div>
                 {errors[w.key] && (
@@ -87,6 +89,7 @@ export function WeeklyWindows({
               </div>
             ))}
           <button
+            aria-label={`Thêm khoảng ${day}`}
             type="button"
             onClick={() =>
               onChange({
@@ -98,7 +101,7 @@ export function WeeklyWindows({
               })
             }
           >
-            Thêm khoảng {day}
+            Thêm khoảng
           </button>
         </fieldset>
       ))}

@@ -6,7 +6,6 @@ import { useApiResource } from '@/features/api/use-api-resource';
 import { errorMessage } from '@/services/api/errors';
 import { useAdminWorkspace } from '../admin-workspace';
 import { PurposeForm } from './purpose-form';
-import { AvailabilityNotice } from '../resource-summary';
 import styles from '../admin-configuration.module.css';
 
 export function AdminPurposes() {
@@ -68,7 +67,6 @@ export function AdminPurposes() {
     <div className={styles.page}>
       <header className={styles.heading}>
         <div>
-          <p className={styles.eyebrow}>QUẢN TRỊ DỊCH VỤ</p>
           <h1>Danh mục tư vấn</h1>
         </div>
         <button
@@ -82,7 +80,6 @@ export function AdminPurposes() {
           Tạo nhu cầu
         </button>
       </header>
-      <AvailabilityNotice />
       {workspace.mutation.state.phase !== 'idle' &&
         !['unknown', 'conflict'].includes(workspace.mutation.state.phase) && (
           <p role={workspace.mutation.state.phase === 'rejected' ? 'alert' : 'status'}>
@@ -133,11 +130,7 @@ export function AdminPurposes() {
                       {p.code} · {p.duration_minutes} phút ·{' '}
                       {p.is_active ? 'Hoạt động' : 'Ngừng hoạt động'}
                     </p>
-                    <p>
-                      {p.requires_free_text
-                        ? 'Yêu cầu nội dung tự do'
-                        : 'Không bắt buộc nội dung tự do'}
-                    </p>
+                    {p.requires_free_text && <p>Yêu cầu nội dung tự do</p>}
                   </div>
                   <button
                     type="button"

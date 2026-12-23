@@ -132,18 +132,13 @@ export function AdminRouting() {
     <div className={styles.page}>
       <header className={styles.heading}>
         <div>
-          <p className={styles.eyebrow}>QUẢN TRỊ PHÂN CÔNG</p>
           <h1>Khoa và phân công tư vấn</h1>
         </div>
         <button type="button" disabled={busy} onClick={reload}>
           Tải bản hiện tại
         </button>
       </header>
-      <p className={styles.notice}>
-        Sinh viên cần cùng khoa, đúng ngành/chuyên môn và nhu cầu được phân công. Nhân viên có thể
-        thuộc nhiều khoa. Thay đổi ở đây áp dụng cho quyết định tư vấn mới; lịch hiện có được giữ
-        nguyên.
-      </p>
+      <p className={styles.notice}>Chỉ ghép lịch khi khớp khoa, chuyên môn và nhu cầu tư vấn.</p>
       {notice && <p role={failed ? 'alert' : 'status'}>{notice}</p>}
       {blocked && (
         <p role="alert">

@@ -6,7 +6,7 @@ import { useApi } from '@/features/api/api-provider';
 import type { BookingConfigurationReplaceBody } from '@/services/admin-configuration-contracts';
 import { policyMatches } from '@/services/api/admin-configuration-mapping';
 import { useAdminWorkspace } from '../admin-workspace';
-import { AvailabilityNotice, ConfigurationSummary } from '../resource-summary';
+import { ConfigurationSummary } from '../resource-summary';
 import { configurationErrors, draftPolicy } from './configuration-fields';
 import { WeeklyWindows } from './weekly-windows';
 import styles from '../admin-configuration.module.css';
@@ -20,6 +20,9 @@ export function AdminBookingConfiguration({ section }: { section: 'settings' | '
   const [discard, setDiscard] = useState(false);
   const [message, setMessage] = useState('');
   const summary = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (Object.keys(errors).length) summary.current?.focus();
+  }, [errors]);
   const focusQuota = useCallback((input: HTMLInputElement | null) => {
     if (window.location.hash === '#configuration-max_active_appointments') input?.focus();
   }, []);
@@ -39,10 +42,7 @@ export function AdminBookingConfiguration({ section }: { section: 'settings' | '
     const next = configurationErrors(configuration.draft);
     setErrors(next);
     setMessage('');
-    if (Object.keys(next).length) {
-      summary.current?.focus();
-      return;
-    }
+    if (Object.keys(next).length) return;
     const desired = draftPolicy(configuration.draft);
     if (policyMatches(desired, configuration.base)) {
       setMessage('Không có thay đổi.');
@@ -72,22 +72,11 @@ export function AdminBookingConfiguration({ section }: { section: 'settings' | '
   return (
     <div className={styles.page}>
       <header>
-        <p className={styles.eyebrow}>QUẢN TRỊ DỊCH VỤ</p>
         <h1>{title}</h1>
       </header>
-      <AvailabilityNotice />
       {load === 'loading' && <p role="status">Đang tải lại cấu hình…</p>}
       {load === 'error' && <p role="alert">{workspace.loadError}</p>}
-      <p>
-        Giờ phục vụ và quy định đặt lịch được lưu cùng nhau.{' '}
-        {dirty ? 'Có thay đổi chưa lưu.' : 'Đang hiển thị bản đã tải từ backend.'}
-      </p>
-      <p>
-        <Link href={section === 'hours' ? '/admin/booking-settings' : '/admin/service-hours'}>
-          {section === 'hours' ? 'Chỉnh quy định đặt lịch' : 'Chỉnh giờ phục vụ'}
-        </Link>{' '}
-        — draft được giữ khi chuyển giữa hai trang trong phiên này.
-      </p>
+      {dirty && <p role="status">Có thay đổi chưa lưu.</p>}
       {mutation.state.phase !== 'idle' &&
         !['unknown', 'conflict'].includes(mutation.state.phase) && (
           <p role={mutation.state.phase === 'rejected' ? 'alert' : 'status'}>
@@ -95,7 +84,12 @@ export function AdminBookingConfiguration({ section }: { section: 'settings' | '
           </p>
         )}
       {message && <p role="status">{message}</p>}
-      <div ref={summary} tabIndex={-1} role={Object.keys(errors).length ? 'alert' : undefined}>
+      <div
+        hidden={!Object.keys(errors).length}
+        ref={summary}
+        tabIndex={-1}
+        role={Object.keys(errors).length ? 'alert' : undefined}
+      >
         {Object.entries(errors).map(([key, text]) => (
           <p key={key} id={`configuration-error-${key}`} className={styles.error}>
             {section === 'hours' && key === 'max_active_appointments' ? (
@@ -139,7 +133,7 @@ export function AdminBookingConfiguration({ section }: { section: 'settings' | '
               <option value="Europe/London" />
             </datalist>
             <label>
-              Bước bắt đầu slot (phút)
+              Khoảng cách giữa các giờ bắt đầu (phút)
               <input
                 id="configuration-start_step_minutes"
                 type="number"
@@ -158,7 +152,7 @@ export function AdminBookingConfiguration({ section }: { section: 'settings' | '
               />
             </label>
             <label>
-              Cửa sổ đặt lịch (ngày)
+              Số ngày được đặt trước
               <input
                 id="configuration-booking_horizon_days"
                 type="number"
@@ -177,7 +171,7 @@ export function AdminBookingConfiguration({ section }: { section: 'settings' | '
               />
             </label>
             <label>
-              Số lịch hẹn đang hoạt động tối đa
+              Số lịch hẹn đang hoạt động tối đa mỗi sinh viên
               <input
                 id="configuration-max_active_appointments"
                 ref={focusQuota}
@@ -189,8 +183,8 @@ export function AdminBookingConfiguration({ section }: { section: 'settings' | '
                 aria-invalid={Boolean(errors.max_active_appointments)}
                 aria-describedby={
                   errors.max_active_appointments
-                    ? 'configuration-quota-help configuration-error-max_active_appointments'
-                    : 'configuration-quota-help'
+                    ? 'configuration-error-max_active_appointments'
+                    : undefined
                 }
                 onChange={(e) => {
                   workspace.setConfiguration({
@@ -201,14 +195,6 @@ export function AdminBookingConfiguration({ section }: { section: 'settings' | '
                 }}
               />
             </label>
-            <p id="configuration-quota-help">
-              Hạn mức áp dụng cho mỗi sinh viên trên toàn bộ các ngày. Việc giảm hạn mức không hủy
-              các lịch hẹn đã tồn tại.
-            </p>
-            <p>
-              Sinh viên có thể đặt từ ngày kế tiếp đến hết số ngày cấu hình, theo ngày nghiệp vụ của
-              backend. Danh sách múi giờ chỉ là gợi ý; backend xác minh giá trị cuối cùng.
-            </p>
           </fieldset>
         ) : (
           <WeeklyWindows
@@ -249,7 +235,7 @@ export function AdminBookingConfiguration({ section }: { section: 'settings' | '
           ref={(node) => node?.focus()}
         >
           <h2>Bỏ toàn bộ thay đổi chưa lưu?</h2>
-          <p>Các thay đổi ở cả hai trang sẽ được thay bằng bản hiện tại từ backend.</p>
+          <p>Giờ phục vụ và quy định đặt lịch sẽ trở về bản đã lưu.</p>
           <div className={styles.actions}>
             <button
               type="button"
@@ -276,10 +262,15 @@ export function AdminBookingConfiguration({ section }: { section: 'settings' | '
           ref={(node) => node?.focus()}
         >
           <h2>Xem lại toàn bộ cấu hình</h2>
-          <p>
-            Lưu đồng thời quy định và toàn bộ giờ phục vụ sau đây. Thay đổi múi giờ giữ các giờ địa
-            phương đã nhập.
-          </p>
+          <p>Giờ phục vụ và quy định đặt lịch sẽ được lưu cùng nhau.</p>
+          {confirmation.max_active_appointments < base.max_active_appointments && (
+            <p>Giảm hạn mức không hủy lịch đã đặt.</p>
+          )}
+          {confirmation.timezone !== base.timezone && (
+            <p>
+              Giờ phục vụ giữ nguyên theo múi giờ mới. Giờ hiển thị của lịch đã đặt có thể thay đổi.
+            </p>
+          )}
           {!confirmation.windows.length && (
             <p role="alert">Cả tuần sẽ đóng cửa, không có giờ khả dụng cho lịch mới.</p>
           )}

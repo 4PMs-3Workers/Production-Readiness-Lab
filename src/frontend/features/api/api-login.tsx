@@ -109,12 +109,7 @@ export function ApiLogin() {
     );
   return (
     <>
-      <span className="card-kicker">01 / ĐĂNG NHẬP</span>
       <h2>Đăng nhập</h2>
-      <p className={styles.description}>
-        Sử dụng tài khoản được cấp để truy cập hệ thống dành cho sinh viên, nhân viên và quản trị
-        viên.
-      </p>
       <form className={styles.form} onSubmit={submit} aria-label="Đăng nhập" aria-busy={busy}>
         {error && (
           <div role="alert" tabIndex={-1} ref={alert} className={styles.error}>
@@ -149,11 +144,11 @@ export function ApiLogin() {
             {busy ? 'Đang đăng nhập…' : 'Đăng nhập'} <span aria-hidden="true">→</span>
           </button>
         </fieldset>
-        <p className={styles.sessionNote} role="status">
-          {busy
-            ? 'Đang xác thực tài khoản…'
-            : 'Lịch hẹn được lưu trong hệ thống và có thể xem lại sau khi tải lại trang.'}
-        </p>
+        {busy && (
+          <p className={styles.sessionNote} role="status">
+            Đang xác thực tài khoản…
+          </p>
+        )}
       </form>
       <details className={styles.bookingGuide}>
         <summary>Cách đặt lịch tư vấn dành cho sinh viên</summary>
