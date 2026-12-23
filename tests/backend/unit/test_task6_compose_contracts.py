@@ -172,8 +172,11 @@ def test_acceptance_worker_progress_uses_only_direct_stdout_not_mixed_stderr(
     assert compose_acceptance.latest_worker_progress(unknown, require_heartbeat=False) is None
 
 
-def test_retention_checkpoint_and_memory_contracts_are_visible_in_source_config():
-    overlay = yaml.safe_load((DEPLOY / "compose.observability.yaml").read_text())
+@pytest.mark.parametrize(
+    "overlay_name", ["compose.observability.yaml", "compose.env.observability.yaml"]
+)
+def test_retention_checkpoint_and_memory_contracts_are_visible_in_source_config(overlay_name):
+    overlay = yaml.safe_load((DEPLOY / overlay_name).read_text())
     assert overlay["services"]["loki"]["command"] == ["--config.file=/etc/loki/loki.yaml"]
     resources = {
         "collector": 512,
