@@ -192,7 +192,7 @@ test('replacement sessions of the same ADMIN clear pending private UI and ignore
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await expect(page.getByRole('form', { name: 'Thông tin nhu cầu tư vấn' })).toHaveCount(0);
     harness('release-response');
-    await expect(page.getByText('Backend đã xác nhận trạng thái yêu cầu.')).toHaveCount(0);
+    await expect(page.getByText('Đã lưu thay đổi.')).toHaveCount(0);
     expect(inspectCatalog().audit_actions).toEqual(['PURPOSE_UPDATED']);
     await tab.close();
   } finally {

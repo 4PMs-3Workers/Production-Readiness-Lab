@@ -21,7 +21,6 @@ export function StudentProfileCard({ student }: { student: StudentProfile }) {
   return (
     <div className={styles.profilePage}>
       <header className={styles.heading}>
-        <p>HỒ SƠ CỦA BẠN</p>
         <h1>Thông tin sinh viên</h1>
       </header>
       <section className={styles.card} aria-label="Thông tin cá nhân và học tập">

@@ -115,7 +115,6 @@ function BookingWizard() {
     <div className={styles.booking}>
       <div className={styles.pageHeading}>
         <div>
-          <p className={styles.eyebrow}>TƯ VẤN & ĐỒNG HÀNH</p>
           <h1>Đặt lịch tư vấn</h1>
         </div>
         <span className={styles.serviceBadge}>

@@ -111,7 +111,6 @@ export function AdminAccounts() {
     <div className={styles.accounts}>
       <div className={styles.heading}>
         <div>
-          <p className={styles.eyebrow}>QUẢN TRỊ</p>
           <h1>Quản lý tài khoản</h1>
         </div>
         <button
@@ -124,8 +123,7 @@ export function AdminAccounts() {
         </button>
       </div>
       <p className={styles.notice}>
-        Phải còn ít nhất một ADMIN và một STAFF hoạt động. Không thể ngừng STAFF còn lịch giữ chỗ
-        hoặc đổi vai trò của tài khoản có tham chiếu lịch sử.
+        Cần ít nhất một quản trị viên và một nhân viên đang hoạt động.
       </p>
       {'message' in mutation.state && (
         <div

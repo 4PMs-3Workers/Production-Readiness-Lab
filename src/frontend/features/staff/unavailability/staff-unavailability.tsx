@@ -195,9 +195,8 @@ export function StaffUnavailabilityManager() {
     <div className={styles.booking}>
       <div className={styles.pageHeading}>
         <div>
-          <p className={styles.eyebrow}>LỊCH LÀM VIỆC</p>
           <h1>Thời gian không nhận lịch</h1>
-          <p>Thời gian nhập và hiển thị theo {formatTimeZoneLabel(timezone)}.</p>
+          <p>Múi giờ: {formatTimeZoneLabel(timezone)}</p>
         </div>
       </div>
       <p className={staffStyles.notice}>Lịch hẹn hiện có không bị xóa hoặc thay đổi.</p>
@@ -227,7 +226,7 @@ export function StaffUnavailabilityManager() {
         <button className={styles.secondaryButton} type="button" onClick={applyFilter}>
           Áp dụng bộ lọc
         </button>
-        <p>Khoảng lọc tính theo {formatTimeZoneLabel(timezone)} và không gồm thời điểm kết thúc.</p>
+        <p>Không tính thời điểm kết thúc.</p>
         {filterError && <p role="alert">{filterError}</p>}
       </section>
       {error && (

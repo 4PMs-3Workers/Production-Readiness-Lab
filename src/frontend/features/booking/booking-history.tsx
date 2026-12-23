@@ -18,7 +18,6 @@ function MockBookingHistoryView() {
     <div className={styles.booking}>
       <div className={styles.pageHeading}>
         <div>
-          <p className={styles.eyebrow}>CUỘC HẸN CỦA BẠN</p>
           <h1>Lịch đã đặt</h1>
           <p>Các lịch tư vấn đã xác nhận trong phiên demo · Giờ Việt Nam.</p>
         </div>

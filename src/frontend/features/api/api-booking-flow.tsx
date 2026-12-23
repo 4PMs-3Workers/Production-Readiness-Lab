@@ -294,7 +294,6 @@ function ApiWizard({
     <div className={styles.booking}>
       <div className={styles.pageHeading}>
         <div>
-          <p className={styles.eyebrow}>TƯ VẤN & ĐỒNG HÀNH</p>
           <h1>Đặt lịch tư vấn</h1>
         </div>
         <span className={styles.serviceBadge}>Dịch vụ sinh viên</span>
@@ -386,10 +385,7 @@ function ApiWizard({
                   </div>
                 </div>
                 <SelectionSummary selection={selection} timezone={context.timezone} />
-                <p className={styles.reviewNote}>
-                  Giờ trống sẽ được kiểm tra lại khi xác nhận. Lịch hẹn thành công được lưu trong hệ
-                  thống.
-                </p>
+                <p className={styles.reviewNote}>Khung giờ sẽ được kiểm tra lại khi xác nhận.</p>
               </>
             )}
           </div>

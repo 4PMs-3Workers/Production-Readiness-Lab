@@ -156,7 +156,6 @@ function OwnedNotificationInbox({
     <section className={styles.inbox} aria-labelledby="notification-title">
       <header className={styles.header}>
         <div>
-          <p className={styles.eyebrow}>HỘP THƯ CÁ NHÂN</p>
           <h1 id="notification-title">Thông báo</h1>
         </div>
         <button

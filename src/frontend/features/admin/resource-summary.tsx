@@ -34,9 +34,9 @@ export function ConfigurationSummary({ value }: { value: BookingPolicy }) {
     <dl className={styles.summary}>
       <dt>Múi giờ</dt>
       <dd>{value.timezone}</dd>
-      <dt>Bước bắt đầu</dt>
+      <dt>Khoảng cách giữa các giờ bắt đầu</dt>
       <dd>{value.start_step_minutes} phút</dd>
-      <dt>Cửa sổ đặt lịch</dt>
+      <dt>Thời hạn đặt trước</dt>
       <dd>{value.booking_horizon_days} ngày kế tiếp</dd>
       <dt>Lịch đang giữ chỗ tối đa</dt>
       <dd>{value.max_active_appointments}</dd>
@@ -61,14 +61,5 @@ export function ConfigurationSummary({ value }: { value: BookingPolicy }) {
         </div>
       ))}
     </dl>
-  );
-}
-export function AvailabilityNotice() {
-  return (
-    <p className={styles.notice}>
-      Thay đổi áp dụng cho khả dụng và điều kiện đặt lịch mới. Lịch đã xác nhận giữ nguyên thời điểm
-      và thời lượng đã lưu. Múi giờ mới có thể làm thay đổi cách hiển thị giờ địa phương của cùng
-      thời điểm.
-    </p>
   );
 }

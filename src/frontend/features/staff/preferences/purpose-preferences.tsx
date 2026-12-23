@@ -67,9 +67,7 @@ export function StaffPurposePreferences() {
     <div className={styles.booking}>
       <div className={styles.pageHeading}>
         <div>
-          <p className={styles.eyebrow}>CẤU HÌNH TIẾP NHẬN</p>
           <h1>Nhu cầu tiếp nhận</h1>
-          <p>Chọn các nhu cầu bạn có thể nhận lịch mới.</p>
         </div>
       </div>
       <p className={staffStyles.notice}>

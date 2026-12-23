@@ -82,7 +82,7 @@ describe('ADMIN purpose screen', () => {
     expect(screen.getByText(/Mã, liên kết nhân viên và lịch sử được giữ nguyên/)).toBeVisible();
     expect(writes()).toHaveLength(0);
     await userEvent.click(screen.getByRole('button', { name: 'Xác nhận lưu nhu cầu' }));
-    await screen.findByText('Backend đã xác nhận trạng thái yêu cầu.');
+    await screen.findByText('Đã lưu thay đổi.');
     expect(writes()[0][1]?.method).toBe('PUT');
     expect(JSON.parse(String(writes()[0][1]?.body))).not.toHaveProperty('code');
     expect(JSON.parse(String(writes()[0][1]?.body))).toMatchObject({
@@ -118,7 +118,7 @@ describe('ADMIN purpose screen', () => {
     await confirm();
     await screen.findByText(/Giá trị hoặc các khoảng giờ chưa hợp lệ/);
     expect(screen.getByLabelText('Thời lượng (phút)')).toBeEnabled();
-    expect(screen.queryByText('Backend đã xác nhận trạng thái yêu cầu.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Đã lưu thay đổi.')).not.toBeInTheDocument();
   });
   it('does not overwrite the editor with late list refreshes', async () => {
     render(<Harness />);
@@ -152,7 +152,7 @@ describe('ADMIN purpose screen', () => {
     await screen.findByRole('heading', { name: 'Chưa xác định kết quả lưu' });
     expect(screen.getByRole('button', { name: 'Tạo nhu cầu' })).toBeDisabled();
     await userEvent.click(screen.getByRole('button', { name: 'Gửi lại đúng yêu cầu cũ' }));
-    await screen.findByText('Backend đã xác nhận trạng thái yêu cầu.');
+    await screen.findByText('Đã lưu thay đổi.');
     expect(writes()).toHaveLength(2);
     expect(writes()[0][1]?.body).toBe(writes()[1][1]?.body);
   });
@@ -185,6 +185,6 @@ describe('ADMIN purpose screen', () => {
     fireEvent.click(button);
     await waitFor(() => expect(writes()).toHaveLength(1));
     await act(async () => held.resolve(Response.json({ ...purpose, name: 'Held' })));
-    await screen.findByText('Backend đã xác nhận trạng thái yêu cầu.');
+    await screen.findByText('Đã lưu thay đổi.');
   });
 });

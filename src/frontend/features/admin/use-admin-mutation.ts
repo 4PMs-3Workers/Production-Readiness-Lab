@@ -78,7 +78,7 @@ export function useAdminMutation() {
         if (current.current.owner !== capturedOwner || current.current.verifying)
           throw new DOMException('Session verification', 'AbortError');
         request.dispatched = true;
-        setState({ phase: 'pending', operation, message: 'Đang lưu, chờ backend xác nhận…' });
+        setState({ phase: 'pending', operation, message: 'Đang lưu…' });
       },
     };
     try {
@@ -97,7 +97,7 @@ export function useAdminMutation() {
       setState({
         phase: 'confirmed',
         operation,
-        message: 'Backend đã xác nhận trạng thái yêu cầu.',
+        message: 'Đã lưu thay đổi.',
       });
       unresolved.current = null;
       return receipt;
