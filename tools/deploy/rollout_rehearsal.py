@@ -14,6 +14,7 @@ from tests.rollout.fixtures import Artifacts, RolloutStack
 from tests.rollout.gates import concurrent_rollback_is_refused, preflight_refusals
 from tools.deploy.release_images import command
 from tools.deploy.release_manifest import ROOT, canonical, parse, write
+from tools.deploy.release_staging import Request, operate, successful
 from tools.deploy.rollout_controller import RolloutController
 from tools.deploy.rollout_evidence import LabFailure, LabReport
 from tools.deploy.rollout_http import SmokeCredentials, SmokeSession
@@ -130,14 +131,44 @@ def rehearse(directory: Path) -> dict:
             first = controller.deploy(stable_ref)
             if first.operation is None or first.operation.phase != "succeeded":
                 raise RolloutError("smoke-failed")
+            # Adopted managed baseline only: exercise a forward CD deployment with
+            # real health/business checks before testing the failed CD release.
+            healthy = artifacts.manifest(
+                101, stable.images["backend"], stable.images["frontend"], stable_ref
+            )
+            healthy_ref = artifacts.registry.publish(artifacts.repository + "/releases", healthy)
+            forward = Request(
+                command="deploy",
+                reference=healthy_ref,
+                source_sha=source,
+                expected_stable=stable_ref,
+            )
+            accepted = operate(forward, controller, artifacts.repository + "/releases")
+            if not successful(forward, accepted) or accepted.state is None:
+                raise RolloutError("smoke-failed")
+            first, stable_ref, stable = accepted.state, healthy_ref, healthy
+            bad = artifacts.manifest(
+                102, bad.images["backend"], stable.images["frontend"], stable_ref
+            )
+            bad_ref = artifacts.registry.publish(artifacts.repository + "/releases", bad)
             before_volume = runtime.database_identity()
             stage = "negative_preflight_cases"
             negative_cases = preflight_refusals(controller, artifacts, stable_ref, stable)
             book()
             stage = "bad_deployment_and_rollback"
-            restored = controller.deploy(bad_ref)
+            request = Request(
+                command="deploy",
+                reference=bad_ref,
+                source_sha=source,
+                expected_stable=stable_ref,
+            )
+            delivery = operate(request, controller, artifacts.repository + "/releases")
+            if successful(request, delivery):
+                raise RolloutError("rollback-failed")
+            restored = delivery.state
             if (
-                restored.operation is None
+                restored is None
+                or restored.operation is None
                 or restored.operation.phase != "rolled_back"
                 or restored.operation.trigger_reason != "smoke-failed"
                 or restored.stable != first.stable
