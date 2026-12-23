@@ -125,7 +125,7 @@ def gateway_probe(runtime, private):
 
 
 @contextmanager
-def database(tmp_path, monkeypatch, project, *, stage):
+def selected_runtime(tmp_path, monkeypatch, project, *, stage):
     assert re.fullmatch(r"prl-(staging|protected)-[0-9a-f]{32}", project)
     private = tmp_path / project
     private.mkdir()
@@ -157,6 +157,12 @@ def database(tmp_path, monkeypatch, project, *, stage):
             base, environment, operator.origin, project, private / "rendered", overlay="https"
         )
         runtime.select(release(deployed_configuration=configuration("https", False)))
+        yield runtime
+
+
+@contextmanager
+def database(tmp_path, monkeypatch, project, *, stage):
+    with selected_runtime(tmp_path, monkeypatch, project, stage=stage) as runtime:
         runtime.validate_plan()
         try:
             runtime.compose("up", "-d", "--no-build", "--pull", "never", "mysql", cap=90)

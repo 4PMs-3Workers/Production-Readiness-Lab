@@ -124,18 +124,94 @@ def validate_plan(config: dict, project: str, origin: str) -> None:
         raise ValueError("Staging gateway must bind its own loopback port")
 
 
+def _owned_network(record: dict, project: str, name: str) -> None:
+    labels = record.get("Labels") or {}
+    options = record.get("Options") or {}
+    if not isinstance(labels, dict) or not isinstance(options, dict):
+        raise ValueError("Invalid staging network metadata")
+    # Newer engines materialize these default flags as driver options as well.
+    defaults = {"com.docker.network.enable_ipv4": "true", "com.docker.network.enable_ipv6": "false"}
+    subnet = SUBNETS[name]
+    if (
+        labels.get("com.docker.compose.project") != project
+        or labels.get("com.docker.compose.network") != name
+        or record.get("Driver") != "bridge"
+        or record.get("Scope") != "local"
+        or record.get("Internal") is not (name != "edge")
+        or record.get("Attachable") is not False
+        or record.get("Ingress") is not False
+        or record.get("EnableIPv6") is not False
+        or record.get("EnableIPv4", True) is not True
+        or record.get("ConfigOnly", False) is not False
+        or any(key not in defaults or defaults[key] != value for key, value in options.items())
+    ):
+        raise ValueError("Existing staging network ownership or properties differ")
+    ipam = record["IPAM"]
+    if not isinstance(ipam, dict):
+        raise ValueError("Invalid staging network IPAM")
+    configurations = ipam.get("Config") or []
+    if (
+        ipam.get("Driver") != "default"
+        or ipam.get("Options") not in (None, {})
+        or len(configurations) != 1
+        or not isinstance(configurations[0], dict)
+    ):
+        raise ValueError("Existing staging network IPAM differs")
+    value = configurations[0]
+    if (
+        value.get("Subnet") != str(subnet)
+        or value.get("Gateway") != str(subnet.network_address + 1)
+        or value.get("IPRange") not in (None, "")
+        or value.get("AuxiliaryAddresses") not in (None, {})
+        or set(value) - {"Subnet", "Gateway", "IPRange", "AuxiliaryAddresses"}
+    ):
+        raise ValueError("Existing staging network subnet differs")
+
+
 def validate_networks(records: list, project: str) -> None:
+    owned = {project + "_" + name: name for name in SUBNETS}
     for record in records:
+        # A same-name resource must match even when its subnet does not overlap.
+        if record.get("Name") in owned:
+            _owned_network(record, project, owned[record["Name"]])
+            continue
         for configuration in (record.get("IPAM") or {}).get("Config") or []:
             subnet = configuration.get("Subnet")
             if not subnet:
                 continue
             network = ipaddress.ip_network(subnet)
             if network.version == 4:
-                for name, expected in SUBNETS.items():
-                    if network.overlaps(expected) and (
-                        network != expected
-                        or record.get("Name") != project + "_" + name
-                        or (record.get("Labels") or {}).get("com.docker.compose.project") != project
-                    ):
+                for expected in SUBNETS.values():
+                    if network.overlaps(expected):
                         raise ValueError("Staging subnet overlaps a different Docker network")
+
+
+def validate_volume(record: dict, project: str) -> None:
+    labels = record.get("Labels") or {}
+    if (
+        record.get("Name") != project + "_mysql_data"
+        or labels.get("com.docker.compose.project") != project
+        or labels.get("com.docker.compose.volume") != "mysql_data"
+        or record.get("Driver") != "local"
+        or record.get("Scope") != "local"
+        or record.get("Options") not in (None, {})
+    ):
+        raise ValueError("Existing staging database volume is not the selected owned volume")
+
+
+def validate_mysql(record: dict) -> None:
+    limits = record["host_config"]
+    memory = limits["Memory"]
+    nano, quota, period = (limits[key] for key in ("NanoCpus", "CpuQuota", "CpuPeriod"))
+    if (
+        type(memory) is not int
+        or not 0 < memory <= 768 * 1024**2
+        or any(type(value) is not int for value in (nano, quota, period))
+        or nano < 0
+        or quota < -1
+        or period < 0
+        or not (nano > 0 or quota > 0)
+        or nano > 500_000_000
+        or (quota > 0 and quota * 2 > (period or 100_000))
+    ):
+        raise ValueError("Retained staging MySQL exceeds or lacks a hard resource limit")

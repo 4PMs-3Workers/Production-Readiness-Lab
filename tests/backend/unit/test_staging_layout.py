@@ -1,5 +1,6 @@
 """Staging cannot select the live namespace, shared storage or public bindings."""
 
+import copy
 import json
 from pathlib import Path
 
@@ -93,8 +94,20 @@ def test_host_config_cannot_enable_the_live_namespace_or_duplicate_observability
 def test_subnet_reuse_requires_exact_project_ownership(change):
     record = {
         "Name": "prl-staging_gateway_api",
-        "Labels": {"com.docker.compose.project": "prl-staging"},
-        "IPAM": {"Config": [{"Subnet": "172.30.54.0/29"}]},
+        "Labels": {
+            "com.docker.compose.project": "prl-staging",
+            "com.docker.compose.network": "gateway_api",
+        },
+        "Driver": "bridge",
+        "Scope": "local",
+        "Internal": True,
+        "Attachable": False,
+        "Ingress": False,
+        "EnableIPv6": False,
+        "IPAM": {
+            "Driver": "default",
+            "Config": [{"Subnet": "172.30.54.0/29", "Gateway": "172.30.54.1"}],
+        },
     }
     if change == "foreign":
         record["Labels"]["com.docker.compose.project"] = "prl-demo"
@@ -114,6 +127,82 @@ def test_existing_live_subnet_does_not_overlap_the_staging_range():
         [{"Name": "prl-demo_gateway_api", "IPAM": {"Config": [{"Subnet": "172.30.34.0/29"}]}}],
         "prl-staging",
     )
+
+
+@pytest.mark.parametrize("owner", ["other-project", "prl-staging"])
+def test_same_name_network_with_disjoint_subnet_is_refused(owner):
+    record = {
+        "Name": "prl-staging_data",
+        "Labels": {
+            "com.docker.compose.project": owner,
+            "com.docker.compose.network": "data",
+        },
+        "Driver": "bridge",
+        "Scope": "local",
+        "Internal": True,
+        "Attachable": False,
+        "Ingress": False,
+        "EnableIPv6": False,
+        "IPAM": {
+            "Driver": "default",
+            "Config": [{"Subnet": "172.31.22.0/24", "Gateway": "172.31.22.1"}],
+        },
+    }
+    with pytest.raises(ValueError):
+        staging_layout.validate_networks([record], "prl-staging")
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("Driver", "overlay"),
+        ("Internal", False),
+        ("Attachable", True),
+        ("EnableIPv6", True),
+        ("Ingress", True),
+        ("Scope", "swarm"),
+        ("Options", {"com.docker.network.bridge.enable_icc": "false"}),
+    ],
+)
+def test_owned_network_properties_must_match_the_selected_layout(field, value):
+    record = {
+        "Name": "prl-staging_data",
+        "Driver": "bridge",
+        "Scope": "local",
+        "Internal": True,
+        "Attachable": False,
+        "Ingress": False,
+        "EnableIPv6": False,
+        "Labels": {
+            "com.docker.compose.project": "prl-staging",
+            "com.docker.compose.network": "data",
+        },
+        "IPAM": {
+            "Driver": "default",
+            "Config": [{"Subnet": "172.30.54.16/28", "Gateway": "172.30.54.17"}],
+        },
+    }
+    staging_layout.validate_networks([record], "prl-staging")
+    record["Options"] = {
+        "com.docker.network.enable_ipv4": "true",
+        "com.docker.network.enable_ipv6": "false",
+    }
+    staging_layout.validate_networks([record], "prl-staging")
+    invalid = copy.deepcopy(record)
+    invalid[field] = value
+    with pytest.raises(ValueError):
+        staging_layout.validate_networks([invalid], "prl-staging")
+
+
+def test_owned_network_requires_its_logical_compose_label_and_complete_ipam():
+    for ipam in ({}, {"Config": []}, {"Config": [{"Subnet": "172.30.54.16/28"}]}):
+        record = {
+            "Name": "prl-staging_data",
+            "Labels": {"com.docker.compose.project": "prl-staging"},
+            "IPAM": ipam,
+        }
+        with pytest.raises(ValueError):
+            staging_layout.validate_networks([record], "prl-staging")
 
 
 def test_real_controller_factory_selects_staging_for_operator_bootstrap(

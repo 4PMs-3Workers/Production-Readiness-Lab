@@ -81,7 +81,18 @@ Staging uses distinct subnets in `172.30.54.0/24`; preflight refuses any overlap
 foreign network. It checks the rendered project, owned volume/network names,
 loopback-only gateway port, backend gateway trust and per-service CPU/memory
 budgets before service changes. Other services cannot publish ports or reuse a
-container namespace. The profile caps the normal five-service workload at
+container namespace. Existing same-name networks must match the exact project
+and logical network labels, subnet/IPAM, bridge driver and isolation properties,
+even if their current subnet is disjoint. Existing database volumes need both
+the project and logical-volume labels and the local-volume layout; inspection
+failure is a refusal, not evidence of absence. These checks precede MySQL startup
+and repeat immediately before database preparation. A retained MySQL container
+must enforce the hard memory/CPU budgets in its actual Docker HostConfig, using
+NanoCPUs or a bounded CFS quota. Missing/excessive limits refuse before migration;
+the controller never recreates the database to correct drift. An operator must
+resolve the ownership/layout/budget issue before retrying.
+
+The profile caps the normal five-service workload at
 1,664 MiB; one-off migration/schema/seed jobs have separate 256 MiB caps. Lower
 CPU shares and a higher OOM score favor the existing workload under contention.
 Shared-host resources still require capacity monitoring; this is not hardware
@@ -171,6 +182,12 @@ checks independent data/volume/container identities and rejects unsafe rendered
 plans. Removing the staging fixture must preserve the protected fixture's
 physical database identity and committed data. It never targets the live
 `prl-demo` namespace and is separate from the actual deployment/rollback rehearsal.
+Negative Docker regressions also exercise same-name/disjoint networks, foreign
+or unmanaged volumes, and retained MySQL memory/CPU drift through controller
+preflight. They assert persisted refusal, no startup/migration/recreation,
+unchanged foreign volume identity/content and protected MySQL data/identity.
+Their review/provenance metadata is synthetic; Docker inspection and MySQL are
+real. Fresh resources and operator-corrected caps still pass resource preflight.
 
 PR CI cannot demonstrate protected-environment approvals, installed SSH
 forced-command restrictions or real GHCR publication. Those remain activation

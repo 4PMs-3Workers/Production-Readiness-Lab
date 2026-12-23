@@ -193,18 +193,41 @@ class ReleaseRuntime:
                     .split()
                 )
                 if identifiers:
-                    networks = self.command(
-                        ["docker", "network", "inspect", *identifiers],
-                        reason="incompatible-configuration",
-                        cap=10,
-                    )
-                    if len(networks) > MAX_JSON:
-                        raise ValueError()
-                    records = json.loads(networks)
-                    if not isinstance(records, list):
-                        raise ValueError()
+                    records = self._staging_inspect("network", *identifiers)
                     staging_layout.validate_networks(records, self.project)
+                self._staging_database()
             return config
+        except (ValueError, KeyError, TypeError):
+            raise RolloutError("incompatible-configuration") from None
+
+    def _staging_inspect(self, resource: str, *names: str) -> list[dict]:
+        raw = self.command(
+            ["docker", resource, "inspect", *names], reason="incompatible-configuration", cap=10
+        )
+        if len(raw) > MAX_JSON:
+            raise ValueError()
+        records = json.loads(raw)
+        if not isinstance(records, list) or any(not isinstance(item, dict) for item in records):
+            raise ValueError()
+        return records
+
+    def _staging_database(self) -> None:
+        try:
+            volume = self.project + "_mysql_data"
+            raw = self.command(
+                ["docker", "volume", "ls", "--quiet"], reason="incompatible-configuration", cap=10
+            )
+            if len(raw) > MAX_JSON:
+                raise ValueError()
+            # Listing success distinguishes absence from a failed inspection.
+            if volume in raw.decode().split():
+                records = self._staging_inspect("volume", volume)
+                if len(records) != 1:
+                    raise ValueError()
+                staging_layout.validate_volume(records[0], self.project)
+            record = self.inspect("mysql", optional=True)
+            if record is not None:
+                staging_layout.validate_mysql(record)
         except (ValueError, KeyError, TypeError):
             raise RolloutError("incompatible-configuration") from None
 
@@ -351,6 +374,10 @@ class ReleaseRuntime:
                 '"running":{{json .State.Running}},"mounts":{{json .Mounts}},'
                 '"pid_mode":{{json .HostConfig.PidMode}},'
                 '"network_mode":{{json .HostConfig.NetworkMode}},'
+                '"host_config":{"Memory":{{json .HostConfig.Memory}},'
+                '"NanoCpus":{{json .HostConfig.NanoCpus}},'
+                '"CpuQuota":{{json .HostConfig.CpuQuota}},'
+                '"CpuPeriod":{{json .HostConfig.CpuPeriod}}},'
                 '"health":{{with (index .State "Health")}}{{json .Status}}{{else}}null{{end}}}',
                 identifier,
             ]
@@ -446,6 +473,11 @@ class ReleaseRuntime:
         record = self.inspect("mysql")
         if record is None or record.get("running") is not True or self.manifest is None:
             raise RolloutError("database-unavailable")
+        if staging_layout.isolated(self.project):
+            try:
+                staging_layout.validate_mysql(record)
+            except (ValueError, KeyError, TypeError):
+                raise RolloutError("incompatible-configuration") from None
         expected = (
             self.command(
                 [
@@ -478,6 +510,10 @@ class ReleaseRuntime:
             )
         )
         if labels.get("com.docker.compose.project") != self.project:
+            raise RolloutError("volume-changed")
+        if staging_layout.isolated(self.project) and labels.get("com.docker.compose.volume") != (
+            "mysql_data"
+        ):
             raise RolloutError("volume-changed")
         return DatabaseIdentity(record["id"], volume)
 
@@ -579,6 +615,8 @@ class ReleaseRuntime:
         return snapshot(catalog, revisions)
 
     def prepare_database(self) -> DatabaseIdentity:
+        if staging_layout.isolated(self.project):
+            self._staging_database()
         if self.inspect("mysql", optional=True) is None:
             self.compose(
                 "up",
