@@ -78,7 +78,9 @@ volumes, Docker state or `build/deploy` history into this checkout.
 The additional `compose.staging.yaml` is included in the operator host identity.
 Default `prl-demo` files, namespace and host-identity inputs remain unchanged.
 Staging uses distinct subnets in `172.30.54.0/24`; preflight refuses any overlapping
-foreign network. It checks the rendered project, owned volume/network names,
+foreign network. Each subnet explicitly pins its first usable address as the
+gateway so inspection matches the selected layout across Docker Engine versions.
+It checks the rendered project, owned volume/network names,
 loopback-only gateway port, backend gateway trust and per-service CPU/memory
 budgets before service changes. Other services cannot publish ports or reuse a
 container namespace. Existing same-name networks must match the exact project

@@ -47,7 +47,12 @@ def staged(tmp_path, monkeypatch):
         "name": project,
         "services": services,
         "networks": {
-            name: {"name": project + "_" + name, "ipam": {"config": [{"subnet": str(subnet)}]}}
+            name: {
+                "name": project + "_" + name,
+                "ipam": {
+                    "config": [{"subnet": str(subnet), "gateway": str(subnet.network_address + 1)}]
+                },
+            }
             for name, subnet in SUBNETS.items()
         },
         "volumes": {"mysql_data": {"name": project + "_mysql_data"}},
@@ -97,6 +102,25 @@ def staged(tmp_path, monkeypatch):
     monkeypatch.setattr(host, "command", command)
     monkeypatch.setattr(host, "inspect", lambda *_a, **_k: live["mysql"])
     return host, live, calls
+
+
+@pytest.mark.parametrize("gateway", [None, "172.30.54.30"])
+def test_rendered_plan_requires_the_explicit_selected_gateway(staged, monkeypatch, gateway):
+    host, _, _ = staged
+    original = host.compose
+
+    def compose(*args, **kwargs):
+        plan = json.loads(original(*args, **kwargs))
+        network = plan["networks"]["data"]["ipam"]["config"][0]
+        if gateway is None:
+            network.pop("gateway")
+        else:
+            network["gateway"] = gateway
+        return canonical(plan)
+
+    monkeypatch.setattr(host, "compose", compose)
+    with pytest.raises(RolloutError, match="incompatible-configuration"):
+        host.validate_plan()
 
 
 @pytest.mark.parametrize(

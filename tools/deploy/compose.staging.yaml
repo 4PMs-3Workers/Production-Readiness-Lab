@@ -52,13 +52,13 @@ services:
 networks:
   data:
     ipam:
-      config: !override [{ subnet: 172.30.54.16/28 }]
+      config: !override [{ subnet: 172.30.54.16/28, gateway: 172.30.54.17 }]
   proxy:
     ipam:
-      config: !override [{ subnet: 172.30.54.32/28 }]
+      config: !override [{ subnet: 172.30.54.32/28, gateway: 172.30.54.33 }]
   edge:
     ipam:
-      config: !override [{ subnet: 172.30.54.48/28 }]
+      config: !override [{ subnet: 172.30.54.48/28, gateway: 172.30.54.49 }]
   gateway_api:
     ipam:
-      config: !override [{ subnet: 172.30.54.0/29 }]
+      config: !override [{ subnet: 172.30.54.0/29, gateway: 172.30.54.1 }]

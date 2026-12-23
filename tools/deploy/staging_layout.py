@@ -88,7 +88,9 @@ def validate_plan(config: dict, project: str, origin: str) -> None:
     for name, network in config["networks"].items():
         if network.get("external") or network.get("name") != project + "_" + name:
             raise ValueError("Staging must own its networks")
-        if network["ipam"]["config"] != [{"subnet": str(SUBNETS[name])}]:
+        if network["ipam"]["config"] != [
+            {"subnet": str(SUBNETS[name]), "gateway": str(SUBNETS[name].network_address + 1)}
+        ]:
             raise ValueError("Unexpected staging subnet")
     api, gateway = services["api"], services["gateway"]
     if (
