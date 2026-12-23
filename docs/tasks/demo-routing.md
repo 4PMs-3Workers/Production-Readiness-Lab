@@ -37,6 +37,55 @@ verification operation; mismatched configuration or receipt fails before inserti
 or overwriting rows. An edited lab is handled through the Admin screen and reviewed
 reset preview rather than an automatic reseed.
 
+## Existing staging staff
+
+The packaged Admin API client also runs against an existing HTTPS demo deployment.
+Use it after the base seed when the ten staff exist but normalized routing is absent
+or still uses `Khoa demo staging`. It reads the same `routing.json` as fresh provisioning.
+The backend image includes the module through its existing `app` package copy.
+
+Provide `DEMO_SYNC_ADMIN_EMAIL` and `DEMO_SYNC_ADMIN_PASSWORD` through the private
+operator environment. They must identify an existing Admin on the explicit origin.
+No credentials belong in a report, command argument or committed environment file.
+
+```powershell
+python -m app.demo.sync_staff --origin https://husbridge.id.vn --report staff-routing-preview.json
+```
+
+Inspect the JSON preview. It contains the current routing revision, the complete
+faculty/major and ten staff snapshots, and the proposed ordered API operations.
+The reviewed fixture supplies 7 faculties, 18 majors, 11 staff faculty memberships
+and 33 faculty/major/purpose scopes across all 10 staff. Existing matching catalog
+codes retain their IDs. Missing catalogs are created before assigning staff.
+
+```powershell
+python -m app.demo.sync_staff --origin https://husbridge.id.vn --apply-plan staff-routing-preview.json --report staff-routing-applied.json
+```
+
+Apply re-reads current state and requires the same preview fingerprint. Each write
+uses the current routing revision, an authenticated Admin session and its CSRF token.
+Catalog conflicts, inactive catalog entries and changed demo identities stop the
+command before applying a plan. Custom active staff assignments are retained.
+Memberships and scopes under the exact temporary faculty name `Khoa demo staging`
+are omitted from the staff replacement, which deactivates them through the Admin API
+while retaining their database history. The temporary catalog itself is retained.
+
+The sync does not modify student profiles, credentials, appointments or staff
+acceptance preferences. The server can leave a newly introduced staff-purpose pair
+not accepting. Inspect acceptance flags and student faculty/major mappings before
+using a staff member for a new booking.
+
+API operations commit individually. A connection failure or version conflict can
+leave an applied prefix. The new report contains the pre-change plan before the
+first write, and stderr records the last confirmed operation. Inspect current state
+and generate a fresh preview before continuing. There are no automatic mutation
+retries. After all writes, the command reads all ten staff again and requires that
+planning produces no remaining operations. Re-running an unchanged completed sync
+does not issue additional PUTs.
+
+This command does not register a fresh disposable target or a `routing-v1` reset
+receipt. The existing provisioning and reset ownership contracts still apply.
+
 ## Routing walkthrough
 
 Use the passwords from the private lab configuration, never from a committed file.
