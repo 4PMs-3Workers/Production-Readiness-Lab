@@ -58,7 +58,7 @@ test('booking helper text stays readable across selected states and narrow layou
   await expectReadableText(page);
 });
 
-test('notification eyebrow uses consistent Vietnamese glyphs and readable metadata', async ({
+test('notification heading uses consistent Vietnamese glyphs and readable metadata', async ({
   page,
   browserName,
 }) => {
@@ -71,10 +71,11 @@ test('notification eyebrow uses consistent Vietnamese glyphs and readable metada
   await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await expect(page).toHaveURL('/home');
   await page.goto('/notifications');
-  await expect(page.getByRole('heading', { name: 'Thông báo', exact: true })).toBeVisible();
+  const heading = page.getByRole('heading', { name: 'Thông báo', exact: true });
+  await expect(heading).toBeVisible();
   await expect(page.getByText('Lịch hẹn đã được tạo').first()).toBeVisible();
-  const eyebrow = page.locator('p[class*="eyebrow"]');
-  await expect(eyebrow).toHaveCSS('font-weight', '700');
+  await expect(page.getByText('HỘP THƯ CÁ NHÂN', { exact: true })).toHaveCount(0);
+  await expect(heading).toHaveCSS('font-weight', '700');
   for (const width of [1536, 1024, 390, 320]) {
     await page.setViewportSize({ width, height: 1000 });
     await expectReadableText(page);
@@ -90,11 +91,11 @@ test('notification eyebrow uses consistent Vietnamese glyphs and readable metada
   const { root: doc } = await session.send('DOM.getDocument');
   const { nodeId } = await session.send('DOM.querySelector', {
     nodeId: doc.nodeId,
-    selector: 'p[class*="eyebrow"]',
+    selector: '#notification-title',
   });
   const { fonts } = await session.send('CSS.getPlatformFontsForNode', { nodeId });
   expect(fonts).toHaveLength(1);
-  expect(fonts[0].glyphCount).toBe(15);
+  expect(fonts[0].glyphCount).toBe('Thông báo'.length);
   if (process.platform === 'win32') expect(fonts[0].postScriptName).toBe('Arial-BoldMT');
   await session.detach();
 });
