@@ -16,13 +16,6 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-python@v7
-      with:
-        python-version: '3.12'
-    - shell: bash
-      run: |
-        python -m pip install -r requirements.txt
-        python -m pip install -e .
     - shell: bash
       env:
         STAGING_OPERATION: ${{ inputs.operation }}

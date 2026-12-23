@@ -239,6 +239,19 @@ def test_workflow_secret_boundary_same_run_artifact_and_shared_staging_lock():
         if step.get("uses") == "./.github/actions/staging-operation"
     )
     assert gate < use
+    composite = yaml.safe_load((ROOT / ".github/actions/staging-operation/action.yml").read_text())
+    assert len(composite["runs"]["steps"]) == 1
+    assert composite["runs"]["steps"][0]["run"] == "python -m tools.deploy.release_staging client"
+    for job in [staging_job, rollback]:
+        key_steps = [
+            step for step in job["steps"] if "secrets.STAGING_SSH_KEY" in canonical(step).decode()
+        ]
+        assert len(key_steps) == 1
+        assert key_steps[0]["uses"] == "./.github/actions/staging-operation"
+        installation = next(
+            i for i, step in enumerate(job["steps"]) if "pip install" in step.get("run", "")
+        )
+        assert installation < job["steps"].index(key_steps[0])
 
 
 @pytest.mark.parametrize("bad", [None, "event", "ref", "workflow", "source", "repository"])
