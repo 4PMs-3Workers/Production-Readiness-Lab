@@ -93,8 +93,9 @@ describe('StaffSessionGate', () => {
     (value) => expect(safeStaffReturnPath(value)).toBe('/staff/appointments'),
   );
 
-  it('allows only an internal staff route through the shared login return-path gate', () => {
-    expect(safeReturnPath('/staff/appointments/abc?status=UPCOMING')).toBe(
+  it('keeps staff destinations out of the student login return-path gate', () => {
+    expect(safeReturnPath('/staff/appointments/abc?status=UPCOMING')).toBe('/home');
+    expect(safeStaffReturnPath('/staff/appointments/abc?status=UPCOMING')).toBe(
       '/staff/appointments/abc?status=UPCOMING',
     );
     expect(safeReturnPath('/staff/admin')).toBe('/home');

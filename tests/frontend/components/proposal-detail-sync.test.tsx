@@ -6,7 +6,10 @@ import { ApiProvider } from '@/features/api/api-provider';
 import { StaffAppointmentDetailView } from '@/features/staff/appointments/staff-appointments';
 import { ApiServices } from '@/services/api/client';
 
-vi.mock('next/navigation', () => ({ useSearchParams: () => new URLSearchParams('') }));
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ replace: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(''),
+}));
 
 const APPOINTMENT = '44444444-4444-4444-8444-444444444444';
 const STAFF = '11111111-1111-4111-8111-111111111111';

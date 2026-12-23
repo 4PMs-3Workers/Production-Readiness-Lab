@@ -5,6 +5,8 @@ import { ApiProvider, useApi } from '@/features/api/api-provider';
 import { AdminRouting } from '@/features/admin/routing/routing-workspace';
 import { ApiServices } from '@/services/api/client';
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn() }) }));
+
 const actor = {
   id: '10000000-0000-4000-8000-000000000001',
   name: 'Admin',

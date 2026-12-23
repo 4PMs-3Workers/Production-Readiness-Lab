@@ -33,15 +33,16 @@ export function StaffSessionGate({ children }: { children: ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   const search = useSearchParams();
+  const signedOut = session.status === 'anonymous' && session.reason === 'logout';
 
   useEffect(() => {
     if (session.status === 'anonymous') {
       const destination = safeStaffReturnPath(
         `${path}${search.size ? `?${search.toString()}` : ''}`,
       );
-      router.replace(`/login?returnTo=${encodeURIComponent(destination)}`);
+      router.replace(signedOut ? '/login' : `/login?returnTo=${encodeURIComponent(destination)}`);
     }
-  }, [session.status, router, path, search]);
+  }, [session.status, signedOut, router, path, search]);
 
   if (session.status === 'error')
     return (

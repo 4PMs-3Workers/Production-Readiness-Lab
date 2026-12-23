@@ -7,6 +7,8 @@ import { ApiStudentProfile } from '@/features/api/api-student-profile';
 import { ApiServices } from '@/services/api/client';
 import type { Purpose } from '@/types/booking';
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn() }) }));
+
 const purpose: Purpose = {
   id: 'a',
   code: 'SERVER_DEFINED',

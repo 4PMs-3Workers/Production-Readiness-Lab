@@ -26,16 +26,8 @@ export function safeReturnPath(value: string | null): string {
     '/notifications',
     '/support-requests',
   ].includes(path) ||
-    /^\/(staff\/)?support-requests\/[a-f0-9-]{36}$/.test(path) ||
-    /^\/appointments\/[a-zA-Z0-9-]+$/.test(path) ||
-    [
-      '/staff/profile',
-      '/staff/appointments',
-      '/staff/preferences',
-      '/staff/unavailability',
-    ].includes(path) ||
-    /^\/(staff\/)?support-requests\/[a-f0-9-]{36}$/.test(path) ||
-    /^\/staff\/appointments\/[a-zA-Z0-9-]+$/.test(path)
+    /^\/support-requests\/[a-f0-9-]{36}$/.test(path) ||
+    /^\/appointments\/[a-zA-Z0-9-]+$/.test(path)
     ? value
     : '/home';
 }
@@ -45,12 +37,15 @@ export function SessionGate({ children }: { children: ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   const search = useSearchParams();
+  const signedOut = session.status === 'anonymous' && session.reason === 'logout';
   useEffect(() => {
     if (session.status === 'anonymous')
       router.replace(
-        `/login?returnTo=${encodeURIComponent(safeReturnPath(`${path}${search.size ? `?${search}` : ''}`))}`,
+        signedOut
+          ? '/login'
+          : `/login?returnTo=${encodeURIComponent(safeReturnPath(`${path}${search.size ? `?${search}` : ''}`))}`,
       );
-  }, [session.status, router, path, search]);
+  }, [session.status, signedOut, router, path, search]);
   if (session.status === 'error')
     return (
       <div className={styles.feedback} role="alert">
