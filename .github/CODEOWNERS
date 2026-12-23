@@ -15,6 +15,15 @@
 /Dockerfile* @ngynneyu
 /.dockerignore @ngynneyu
 /pyproject.toml @ngynneyu
+# Auto-discovered Python test/build inputs also need ownership when first added.
+/conftest.py @ngynneyu
+/pytest.toml @ngynneyu
+/.pytest.toml @ngynneyu
+/pytest.ini @ngynneyu
+/.pytest.ini @ngynneyu
+/tox.ini @ngynneyu
+/setup.cfg @ngynneyu
+/setup.py @ngynneyu
 /requirements*.txt @ngynneyu
 /package*.json @ngynneyu
 /.nvmrc @ngynneyu
