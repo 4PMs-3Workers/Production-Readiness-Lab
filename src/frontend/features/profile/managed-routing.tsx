@@ -8,10 +8,22 @@ import { ApiFeedback } from '@/features/api/api-feedback';
 import type { SessionUser } from '@/types/api';
 import styles from './profile.module.css';
 
-export function ManagedRouting({ user }: { user: SessionUser }) {
-  return <ManagedRoutingContent key={`${user.id}:${user.sessionGeneration}`} user={user} />;
+export function ManagedRouting({
+  user,
+  asField = false,
+}: {
+  user: SessionUser;
+  asField?: boolean;
+}) {
+  return (
+    <ManagedRoutingContent
+      key={`${user.id}:${user.sessionGeneration}`}
+      user={user}
+      asField={asField}
+    />
+  );
 }
-function ManagedRoutingContent({ user }: { user: SessionUser }) {
+function ManagedRoutingContent({ user, asField }: { user: SessionUser; asField: boolean }) {
   const { services } = useApi();
   const isStaff = user.role === 'STAFF';
   const load = useCallback(
@@ -31,6 +43,26 @@ function ManagedRoutingContent({ user }: { user: SessionUser }) {
           (membership) => membership.is_active && membership.faculty_active,
         )
       : [];
+  const feedback =
+    state.status !== 'success' ? (
+      <ApiFeedback
+        loading={state.status === 'loading'}
+        message={state.status === 'error' ? state.message : undefined}
+        retry={state.status === 'error' ? retry : undefined}
+      />
+    ) : null;
+  if (isStaff && asField) {
+    return (
+      <div>
+        <dt>Khoa</dt>
+        <dd>
+          {feedback ??
+            (memberships.map((membership) => membership.faculty_name).join(', ') ||
+              'Chưa có khoa được phân công.')}
+        </dd>
+      </div>
+    );
+  }
   return (
     <section
       className={styles.card}
@@ -39,11 +71,7 @@ function ManagedRoutingContent({ user }: { user: SessionUser }) {
       <h2>{isStaff ? 'Khoa' : 'Khoa và chuyên môn'}</h2>
       {!isStaff && <p>Liên hệ quản trị viên để chỉnh sửa.</p>}
       {state.status !== 'success' ? (
-        <ApiFeedback
-          loading={state.status === 'loading'}
-          message={state.status === 'error' ? state.message : undefined}
-          retry={state.status === 'error' ? retry : undefined}
-        />
+        feedback
       ) : 'scopes' in state.data ? (
         <>
           {memberships.length ? (
