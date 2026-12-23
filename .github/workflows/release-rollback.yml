@@ -51,6 +51,11 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -y --no-install-recommends openssh-server
+      - name: Verify fresh staging resources against the actual Docker engine
+        run: >-
+          python -m pytest
+          tests/rollout/test_staging_layout.py::test_fresh_compose_resources_match_selected_staging_plan
+          -q --tb=short
       - name: Required isolated Linux rollback, staging transport and committed-data proof
         run: |
           python -m pytest tests/rollout -q --tb=short --junitxml=build/rollback-tests.xml

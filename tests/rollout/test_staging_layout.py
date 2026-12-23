@@ -22,6 +22,7 @@ from tests.backend.unit.rollout_fixtures import release
 from tools.deploy import demo, staging_layout
 from tools.deploy.release_manifest import configuration, vendor_inventory
 from tools.deploy.rollout_runtime import ReleaseRuntime
+from tools.deploy.rollout_state import RolloutError
 
 
 def docker(*arguments, timeout=120):
@@ -180,10 +181,77 @@ def database(tmp_path, monkeypatch, project, *, stage):
             yield runtime
         finally:
             # Refuse teardown unless every container still has this exact UUID owner.
-            identifiers = runtime.compose("ps", "-a", "-q").decode().split()
-            for item in json.loads(docker("inspect", *identifiers)) if identifiers else []:
-                assert item["Config"]["Labels"]["com.docker.compose.project"] == project
-            runtime.compose("down", "--volumes", cap=90)
+            teardown(runtime)
+
+
+def teardown(runtime):
+    assert re.fullmatch(r"prl-(staging|protected)-[0-9a-f]{32}", runtime.project)
+    identifiers = runtime.compose("ps", "-a", "-q").decode().split()
+    for item in json.loads(docker("inspect", *identifiers)) if identifiers else []:
+        assert item["Config"]["Labels"]["com.docker.compose.project"] == runtime.project
+    runtime.compose("down", "--volumes", cap=90)
+
+
+def test_fresh_compose_resources_match_selected_staging_plan(tmp_path, monkeypatch):
+    assert os.environ.get("RUN_ROLLOUT_REHEARSAL") == "1", "Required engine probe cannot skip"
+    project = "prl-staging-" + uuid4().hex
+    with selected_runtime(tmp_path, monkeypatch, project, stage=True) as runtime:
+        assert runtime.manifest is not None
+        docker("pull", runtime.manifest.vendor_images["mysql"], timeout=180)
+        try:
+            # Create owned resources without starting MySQL or writing a schema.
+            runtime.compose("create", "--no-build", "--pull", "never", "mysql")
+            try:
+                runtime.validate_plan()
+            except RolloutError:
+                identifiers = docker(
+                    "network",
+                    "ls",
+                    "--quiet",
+                    "--filter",
+                    "label=com.docker.compose.project=" + project,
+                ).split()
+                networks = (
+                    json.loads(docker("network", "inspect", *identifiers)) if identifiers else []
+                )
+                fields = (
+                    "Name",
+                    "Labels",
+                    "Driver",
+                    "Scope",
+                    "Internal",
+                    "Attachable",
+                    "Ingress",
+                    "EnableIPv4",
+                    "EnableIPv6",
+                    "ConfigOnly",
+                    "Options",
+                    "IPAM",
+                )
+                volume = json.loads(docker("volume", "inspect", project + "_mysql_data"))[0]
+                record = runtime.inspect("mysql")
+                print(
+                    "STAGING_ENGINE_DIAGNOSTIC="
+                    + json.dumps(
+                        {
+                            "engine": docker("version", "--format", "{{.Server.Version}}"),
+                            "networks": [
+                                {key: item.get(key) for key in fields} for item in networks
+                            ],
+                            "volume": {
+                                key: volume.get(key)
+                                for key in ("Name", "Labels", "Driver", "Scope", "Options")
+                            },
+                            "mysql_caps": record.get("host_config") if record else None,
+                        },
+                        sort_keys=True,
+                    )
+                )
+                raise
+            record = runtime.inspect("mysql")
+            assert record is not None and record["running"] is False
+        finally:
+            teardown(runtime)
 
 
 def test_staging_database_volume_subnet_and_teardown_cannot_touch_protected_stack(
