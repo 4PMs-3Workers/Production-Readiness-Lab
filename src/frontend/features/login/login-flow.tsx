@@ -23,7 +23,6 @@ function MockLoginFlow() {
       <div className={styles.signedIn}>
         <span className="card-kicker">PHIÊN DEMO ĐANG MỞ</span>
         <h2>Chào bạn, {student.displayName}.</h2>
-        <p>Bạn có thể tiếp tục vào trang chủ để sử dụng dịch vụ tư vấn.</p>
         <Link className="primary-link" href="/home">
           Vào trang chủ <span aria-hidden="true">→</span>
         </Link>
@@ -101,9 +100,7 @@ function LoginForm() {
 
   return (
     <>
-      <span className="card-kicker">01 / ĐĂNG NHẬP</span>
       <h2>Đăng nhập demo</h2>
-      <p className={styles.description}>Mở không gian sinh viên và bắt đầu một cuộc hẹn tư vấn.</p>
       <p className={styles.notice}>
         Dùng email và mật khẩu minh họa. Hệ thống luôn trả về danh tính sinh viên giả; không dùng
         thông tin đăng nhập thật.

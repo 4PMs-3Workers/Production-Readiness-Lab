@@ -231,7 +231,7 @@ function StudentRoutingForm({ profile }: { profile: StudentRoutingProfile }) {
           </select>
         </label>
       </fieldset>
-      <p>Chỉ phân công ngành đã được xác minh. Không suy đoán từ dữ liệu văn bản cũ.</p>
+      <p>Chỉ phân công ngành đã xác minh.</p>
       <button
         className={styles.primary}
         type="submit"

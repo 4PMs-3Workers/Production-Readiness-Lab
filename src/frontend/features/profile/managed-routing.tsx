@@ -29,7 +29,7 @@ function ManagedRoutingContent({ user }: { user: SessionUser }) {
   return (
     <section className={styles.card} aria-label="Phân công khoa và chuyên môn">
       <h2>Khoa và chuyên môn</h2>
-      <p>Thông tin do quản trị viên quản lý. Liên hệ quản trị viên khi cần điều chỉnh.</p>
+      <p>Liên hệ quản trị viên để chỉnh sửa.</p>
       {state.status !== 'success' ? (
         <ApiFeedback
           loading={state.status === 'loading'}

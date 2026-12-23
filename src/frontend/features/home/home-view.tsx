@@ -16,7 +16,6 @@ function MockHomeView() {
   return (
     <div className={styles.home}>
       <div className={styles.heading}>
-        <p>KHÔNG GIAN SINH VIÊN</p>
         <h1>
           {student ? `Chào mừng, ${student.displayName}.` : 'Chào mừng đến với cổng sinh viên.'}
         </h1>
@@ -50,11 +49,7 @@ function MockHomeView() {
             <div className={styles.serviceIcon} aria-hidden="true">
               ▦
             </div>
-            <p className={styles.kicker}>DỊCH VỤ SINH VIÊN</p>
             <h2 id="service-title">Đặt lịch tư vấn</h2>
-            <p>
-              Trao đổi cùng cố vấn về học tập, nghiên cứu, nghề nghiệp và những lựa chọn tiếp theo.
-            </p>
             <ol className={styles.steps}>
               <li>Chọn nhu cầu và cố vấn</li>
               <li>Chọn ngày, giờ phù hợp</li>

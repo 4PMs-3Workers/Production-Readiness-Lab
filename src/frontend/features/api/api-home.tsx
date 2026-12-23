@@ -10,7 +10,6 @@ export function ApiHome() {
   return (
     <div className={styles.home}>
       <div className={styles.heading}>
-        <p>KHÔNG GIAN SINH VIÊN</p>
         <h1>Chào mừng, {session.user.displayName}.</h1>
       </div>
       <div className={styles.grid}>
@@ -18,9 +17,7 @@ export function ApiHome() {
           <div className={styles.serviceIcon} aria-hidden="true">
             ▦
           </div>
-          <p className={styles.kicker}>DỊCH VỤ SINH VIÊN</p>
           <h2>Đặt lịch tư vấn</h2>
-          <p>Trao đổi cùng cố vấn về học tập, nghiên cứu và nghề nghiệp.</p>
           <ol className={styles.steps}>
             <li>Chọn nhu cầu và cố vấn</li>
             <li>Chọn ngày, giờ phù hợp</li>

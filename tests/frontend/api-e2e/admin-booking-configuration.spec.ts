@@ -25,7 +25,9 @@ test('edits quota with full-state confirmation and preserves it after reload and
   await login(page);
   await page.goto('/admin/booking-settings');
   const before = await readConfiguration(page);
-  const quota = page.getByRole('spinbutton', { name: 'Số lịch hẹn đang hoạt động tối đa' });
+  const quota = page.getByRole('spinbutton', {
+    name: 'Số lịch hẹn đang hoạt động tối đa mỗi sinh viên',
+  });
   await expect(quota).toHaveValue(String(before.max_active_appointments));
   await quota.fill('5');
   await openPortalNavigation(page);
@@ -99,9 +101,9 @@ test('one shared draft saves timezone/horizon/step and hours atomically and upda
   await login(page);
   await page.goto('/admin/booking-settings');
   await page.getByLabel('Múi giờ nghiệp vụ').fill('UTC');
-  await page.getByLabel('Bước bắt đầu slot (phút)').fill('20');
-  await page.getByLabel('Cửa sổ đặt lịch (ngày)').fill('10');
-  await page.getByLabel('Số lịch hẹn đang hoạt động tối đa').fill('7');
+  await page.getByLabel('Khoảng cách giữa các giờ bắt đầu (phút)').fill('20');
+  await page.getByLabel('Số ngày được đặt trước').fill('10');
+  await page.getByLabel('Số lịch hẹn đang hoạt động tối đa mỗi sinh viên').fill('7');
   await openPortalNavigation(page);
   await page.getByRole('link', { name: 'Giờ phục vụ', exact: true }).click();
   await page.getByLabel('Mở cửa Thứ Hai, khoảng 1').fill('08:00:05');
@@ -223,8 +225,8 @@ test('a confirmed booking keeps its DB instants and duration when future policy 
     await openPortalNavigation(page);
     await page.getByRole('link', { name: 'Quy định đặt lịch', exact: true }).click();
     await page.getByLabel('Múi giờ nghiệp vụ').fill('UTC');
-    await page.getByLabel('Bước bắt đầu slot (phút)').fill('20');
-    await page.getByLabel('Số lịch hẹn đang hoạt động tối đa').fill('7');
+    await page.getByLabel('Khoảng cách giữa các giờ bắt đầu (phút)').fill('20');
+    await page.getByLabel('Số lịch hẹn đang hoạt động tối đa mỗi sinh viên').fill('7');
     await openPortalNavigation(page);
     await page.getByRole('link', { name: 'Giờ phục vụ', exact: true }).click();
     const opens = page.getByLabel(/^Mở cửa/),
@@ -260,8 +262,8 @@ test('hours and settings editors share one revision so a second ADMIN must revie
   try {
     await other.tab.goto('/admin/service-hours');
     await expect(other.tab.getByLabel('Mở cửa Thứ Hai, khoảng 1')).toBeVisible();
-    await page.getByLabel('Bước bắt đầu slot (phút)').fill('20');
-    await page.getByLabel('Số lịch hẹn đang hoạt động tối đa').fill('7');
+    await page.getByLabel('Khoảng cách giữa các giờ bắt đầu (phút)').fill('20');
+    await page.getByLabel('Số lịch hẹn đang hoạt động tối đa mỗi sinh viên').fill('7');
     await saveConfiguration(page);
     await confirmed(page);
     await other.tab.getByLabel('Mở cửa Thứ Hai, khoảng 1').fill('09:00:00');
@@ -324,8 +326,8 @@ test('lost configuration receipt is recovered by reading persisted full state wi
 }) => {
   await login(page);
   await page.goto('/admin/booking-settings');
-  await page.getByLabel('Bước bắt đầu slot (phút)').fill('17');
-  await page.getByLabel('Số lịch hẹn đang hoạt động tối đa').fill('5');
+  await page.getByLabel('Khoảng cách giữa các giờ bắt đầu (phút)').fill('17');
+  await page.getByLabel('Số lịch hẹn đang hoạt động tối đa mỗi sinh viên').fill('5');
   let puts = 0;
   page.on('request', (r) => {
     if (r.method() === 'PUT' && r.url().endsWith('/admin/booking-configuration')) puts++;
@@ -349,8 +351,8 @@ test('unknown recovery stays locked after a failed read and reviews a subsequent
   harness('seed-admin');
   await login(page);
   await page.goto('/admin/booking-settings');
-  await page.getByLabel('Bước bắt đầu slot (phút)').fill('17');
-  await page.getByLabel('Số lịch hẹn đang hoạt động tối đa').fill('5');
+  await page.getByLabel('Khoảng cách giữa các giờ bắt đầu (phút)').fill('17');
+  await page.getByLabel('Số lịch hẹn đang hoạt động tối đa mỗi sinh viên').fill('5');
   harness('arm-loss');
   await saveConfiguration(page);
   await expect(page.getByRole('heading', { name: 'Chưa xác định kết quả lưu' })).toBeVisible();
@@ -382,8 +384,10 @@ test('unknown recovery stays locked after a failed read and reviews a subsequent
     await page.getByRole('button', { name: 'Kiểm tra trạng thái hiện tại' }).click();
     await expect(page.getByRole('button', { name: 'Dùng trạng thái đã xác minh' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Tôi đã xem kết quả, bắt đầu chỉnh sửa mới' }).click();
-    await expect(page.getByLabel('Số lịch hẹn đang hoạt động tối đa')).toHaveValue('7');
-    await expect(page.getByLabel('Cửa sổ đặt lịch (ngày)')).toHaveValue('9');
+    await expect(page.getByLabel('Số lịch hẹn đang hoạt động tối đa mỗi sinh viên')).toHaveValue(
+      '7',
+    );
+    await expect(page.getByLabel('Số ngày được đặt trước')).toHaveValue('9');
     expect(inspectCatalog().audit_actions).toHaveLength(2);
   } finally {
     await other.browser.close();
@@ -397,8 +401,8 @@ test('invalid local and backend values fail without effects and the form support
   await page.goto('/admin/booking-settings');
   await page.getByLabel('Múi giờ nghiệp vụ').focus();
   await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Bước bắt đầu slot (phút)')).toBeFocused();
-  const quota = page.getByLabel('Số lịch hẹn đang hoạt động tối đa');
+  await expect(page.getByLabel('Khoảng cách giữa các giờ bắt đầu (phút)')).toBeFocused();
+  const quota = page.getByLabel('Số lịch hẹn đang hoạt động tối đa mỗi sinh viên');
   await quota.fill('');
   await openPortalNavigation(page);
   await page.getByRole('link', { name: 'Giờ phục vụ', exact: true }).click();
@@ -407,12 +411,12 @@ test('invalid local and backend values fail without effects and the form support
   await expect(quota).toHaveValue('');
   await expect(quota).toBeFocused();
   await quota.fill(String((await readConfiguration(page)).max_active_appointments));
-  await page.getByLabel('Bước bắt đầu slot (phút)').fill('0');
+  await page.getByLabel('Khoảng cách giữa các giờ bắt đầu (phút)').fill('0');
   await page.getByRole('button', { name: 'Lưu cấu hình', exact: true }).click();
   await expect(page.getByText('Nhập số nguyên từ 1 đến 32767.')).toBeVisible();
   await page.getByRole('link', { name: 'Nhập số nguyên từ 1 đến 32767.', exact: true }).click();
-  await expect(page.getByLabel('Bước bắt đầu slot (phút)')).toBeFocused();
-  await page.getByLabel('Bước bắt đầu slot (phút)').fill('17');
+  await expect(page.getByLabel('Khoảng cách giữa các giờ bắt đầu (phút)')).toBeFocused();
+  await page.getByLabel('Khoảng cách giữa các giờ bắt đầu (phút)').fill('17');
   await page.getByLabel('Múi giờ nghiệp vụ').fill('Not/A_Zone');
   const rejection = page.waitForResponse(
     (r) => r.request().method() === 'PUT' && r.status() === 422,
@@ -432,7 +436,7 @@ test('a shared-cookie account change while CSRF preflight waits never dispatches
 }) => {
   await login(page);
   await page.goto('/admin/booking-settings');
-  await page.getByLabel('Bước bắt đầu slot (phút)').fill('17');
+  await page.getByLabel('Khoảng cách giữa các giờ bắt đầu (phút)').fill('17');
   let release!: () => void, intercepted!: () => void;
   const held = new Promise<void>((resolve) => {
     intercepted = resolve;
@@ -461,7 +465,7 @@ test('a shared-cookie account change while CSRF preflight waits never dispatches
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
     await expect(page.getByRole('heading', { name: 'Không có quyền quản trị' })).toBeVisible();
     release();
-    await expect(page.getByLabel('Bước bắt đầu slot (phút)')).toHaveCount(0);
+    await expect(page.getByLabel('Khoảng cách giữa các giờ bắt đầu (phút)')).toHaveCount(0);
     expect(writes).toBe(0);
     expect(inspectCatalog().audit_actions).toHaveLength(0);
     await tab.close();
