@@ -257,7 +257,8 @@ describe('intentional API logout', () => {
       expect(dialog).toHaveFocus();
       await act(async () => finish(new Response(null, { status: 204 })));
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-      await waitFor(() => expect(router.replace).toHaveBeenCalled());
+      await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/login'));
+      expect(router.replace.mock.calls.every(([path]) => path === '/login')).toBe(true);
       expect(fetcher.mock.calls.filter(([path]) => String(path).endsWith('/csrf'))).toHaveLength(1);
       const [, init] = fetcher.mock.calls.find(([path]) => String(path).endsWith('/logout'))!;
       expect(init?.method).toBe('POST');
@@ -354,6 +355,42 @@ describe('intentional API logout', () => {
     await waitFor(() => expect(router.replace).toHaveBeenCalled());
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(fetcher).toHaveBeenCalledTimes(1);
+    expect(router.replace.mock.calls.every(([path]) => path.startsWith('/login?returnTo='))).toBe(
+      true,
+    );
+  });
+
+  it.each(roles)('%s returns to clean login if its session expires during logout', async (role) => {
+    const { services } = fixture(role, async () =>
+      Response.json({ error: { code: 'INVALID_SESSION' } }, { status: 401 }),
+    );
+    const Gate =
+      role === 'STUDENT' ? SessionGate : role === 'STAFF' ? StaffSessionGate : AdminSessionGate;
+    render(
+      <ApiProvider services={services}>
+        <Gate>
+          <ApiAccount />
+        </Gate>
+      </ApiProvider>,
+    );
+    const { dialog } = await open();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Đăng xuất' }));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/login'));
+    expect(router.replace.mock.calls.every(([path]) => path === '/login')).toBe(true);
+  });
+
+  it.each(roles)('%s signs out directly from login without a protected-page gate', async (role) => {
+    const { services } = fixture(role);
+    render(
+      <ApiProvider services={services}>
+        <ApiLogin />
+      </ApiProvider>,
+    );
+    const { dialog } = await open();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Đăng xuất' }));
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/login'));
+    expect(screen.getByRole('form', { name: 'Đăng nhập' })).toBeVisible();
+    expect(router.replace.mock.calls.every(([path]) => path === '/login')).toBe(true);
   });
 
   it.each([
