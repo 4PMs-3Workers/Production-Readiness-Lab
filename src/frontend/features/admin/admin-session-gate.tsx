@@ -21,10 +21,13 @@ export function AdminSessionGate({ children }: { children: ReactNode }) {
   const { session, refreshSession, revision } = useApi();
   const router = useRouter();
   const path = usePathname();
+  const signedOut = session.status === 'anonymous' && session.reason === 'logout';
   useEffect(() => {
     if (session.status === 'anonymous')
-      router.replace(`/login?returnTo=${encodeURIComponent(safeAdminReturnPath(path))}`);
-  }, [session.status, path, router]);
+      router.replace(
+        signedOut ? '/login' : `/login?returnTo=${encodeURIComponent(safeAdminReturnPath(path))}`,
+      );
+  }, [session.status, signedOut, path, router]);
   if (session.status === 'error')
     return (
       <section role="alert">

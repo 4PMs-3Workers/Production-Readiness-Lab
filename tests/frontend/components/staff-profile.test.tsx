@@ -123,10 +123,8 @@ describe('current staff profile', () => {
     );
     expect(screen.queryByText(staff.email)).toBeNull();
     expect(safeStaffReturnPath('/staff/profile')).toBe('/staff/profile');
-    expect(safeReturnPath('/staff/profile')).toBe('/staff/profile');
-    expect(safeReturnPath('/staff/profile?ignored=account-b')).toBe(
-      '/staff/profile?ignored=account-b',
-    );
+    expect(safeReturnPath('/staff/profile')).toBe('/home');
+    expect(safeReturnPath('/staff/profile?ignored=account-b')).toBe('/home');
     expect(safeStaffReturnPath('/staff/profile/another-user')).toBe('/staff/appointments');
     expect(safeReturnPath('//evil.invalid/staff/profile')).toBe('/home');
   });

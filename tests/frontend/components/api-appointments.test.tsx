@@ -6,6 +6,7 @@ import { ApiProvider } from '@/features/api/api-provider';
 import { ApiServices } from '@/services/api/client';
 
 vi.mock('next/navigation', () => ({
+  useRouter: () => ({ replace: vi.fn() }),
   useSearchParams: () => new URLSearchParams(''),
 }));
 vi.mock('@/features/proposals/proposal-panel', () => ({ ProposalPanel: () => null }));
