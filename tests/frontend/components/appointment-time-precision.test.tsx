@@ -72,7 +72,7 @@ describe('appointment whole-second presentation', () => {
     expect(screen.getByText(label, { selector: 'dd' })).toBeVisible();
   });
 
-  it('keeps exact server seconds and microseconds when only the proposal location changes', async () => {
+  it('keeps loaded seconds visible and rejects an unchanged time without room controls', async () => {
     const controls = userEvent.setup();
     const onSubmit = vi.fn();
     render(
@@ -99,16 +99,10 @@ describe('appointment whole-second presentation', () => {
     );
     expect(screen.getByLabelText('Giờ đề xuất')).toHaveValue('08:00:30');
     expect(screen.getByLabelText('Giờ đề xuất')).toHaveAttribute('step', '1');
-    await controls.selectOptions(screen.getByLabelText('Thay đổi địa điểm'), 'clear');
+    expect(screen.queryByLabelText('Thay đổi địa điểm')).not.toBeInTheDocument();
     await controls.click(screen.getByRole('button', { name: 'Xem lại đề xuất' }));
-    expect(screen.getAllByText(/08:00:30/).length).toBeGreaterThan(0);
-    await controls.click(screen.getByRole('button', { name: 'Xác nhận gửi đề xuất' }));
-    expect(onSubmit).toHaveBeenCalledWith({
-      expected_proposal_version: 0,
-      expected_pending_proposal_id: null,
-      proposed_starts_at: slot.startsAt,
-      proposed_location: null,
-    });
+    expect(screen.getByRole('alert')).toHaveTextContent('Hãy thay đổi ngày hoặc giờ');
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it('shows proposal start/end, creation, deadline and resolution seconds across midnight', () => {

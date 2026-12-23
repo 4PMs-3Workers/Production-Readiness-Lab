@@ -12,6 +12,7 @@ import {
 import { useApi } from '@/features/api/api-provider';
 import { ApiFeedback } from '@/features/api/api-feedback';
 import { ProposalPanel } from '@/features/proposals/proposal-panel';
+import { StaffAppointmentLocation } from './staff-appointment-location';
 import { formatCancellationReason } from '@/lib/appointment-reason';
 import { Pagination } from '@/features/api/api-booking-fields';
 import { useApiResource } from '@/features/api/use-api-resource';
@@ -207,6 +208,7 @@ export function StaffAppointmentDetailView({ appointmentId }: { appointmentId: s
 
 function StaffAppointmentDetailContent({ appointmentId }: { appointmentId: string }) {
   const { services } = useApi();
+  const [roomRevision, setRoomRevision] = useState(0);
   const context = useStaffContext();
   const [confirmed, setConfirmed] = useState<{ id: string; detail: StaffAppointmentDetail } | null>(
     null,
@@ -333,8 +335,14 @@ function StaffAppointmentDetailContent({ appointmentId }: { appointmentId: strin
           )}
         </dl>
       </section>
+      <StaffAppointmentLocation
+        appointment={appointment}
+        onReload={refresh}
+        onSaved={() => setRoomRevision((value) => value + 1)}
+      />
       <StaffAppointmentActions key={appointment.id} appointment={appointment} onReload={refresh} />
       <ProposalPanel
+        key={`${appointment.id}:${roomRevision}`}
         appointment={appointment}
         role="STAFF"
         timezone={context.state.data.timezone}

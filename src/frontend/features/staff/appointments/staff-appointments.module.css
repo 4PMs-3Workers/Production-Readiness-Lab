@@ -6,6 +6,32 @@
   margin: 20px 0;
 }
 
+.location {
+  margin: 20px 0;
+}
+.location form {
+  max-width: 600px;
+}
+.location label {
+  display: grid;
+  gap: 8px;
+  font-weight: 600;
+}
+.location input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #cbd8e3;
+  border-radius: 6px;
+  background: white;
+  color: #20364b;
+  font: inherit;
+}
+.location input:focus-visible {
+  outline: 3px solid #3784be;
+  outline-offset: 2px;
+}
+
 .filters label {
   display: grid;
   gap: 6px;

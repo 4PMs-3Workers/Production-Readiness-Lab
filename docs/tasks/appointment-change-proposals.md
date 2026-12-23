@@ -6,6 +6,13 @@ Implementation bắt đầu từ `origin/develop` tại `f5fed91` (đã gồm PR
 
 ## 1. Quyết định thiết kế
 
+**Cập nhật issue #185:** [luồng lưu phòng riêng](issue-185-direct-room-update.md) mở rộng
+`proposal_version`: tăng khi tạo/thay proposal hoặc lưu phòng trực tiếp; không tăng khi quyết
+định/hủy/hết hạn. Các ghi chú “chỉ tăng khi tạo” dưới đây mô tả thiết kế ban đầu và được thay
+thế bởi quy tắc này. UI đề xuất chỉ đổi ngày/giờ. API cũ vẫn nhận `proposed_location` để tương
+thích; acceptance chỉ áp dụng phòng đề xuất nếu counter bằng `created_version` (legacy null
+là 0), còn counter lớn hơn giữ phòng đã lưu mới nhất. Lịch sử và receipt không bị sửa.
+
 Dùng ba thành phần cho POST tạo/thay đề nghị:
 
 | Thành phần                         | Trả lời câu hỏi                                          | Cách lưu/kiểm tra                                          |

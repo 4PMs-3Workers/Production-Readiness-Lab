@@ -5,6 +5,12 @@ export type StaffAppointmentStatus =
 
 export type StaffOutcomeStatus = 'COMPLETED' | 'NO_SHOW';
 
+export interface StaffLocationBody {
+  readonly location: string;
+  readonly expected_location: string | null;
+  readonly expected_proposal_version: number;
+}
+
 export interface StaffContext {
   readonly timezone: string;
   readonly businessDate: string;

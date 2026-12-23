@@ -110,14 +110,10 @@ function panel(onRefresh = vi.fn().mockResolvedValue(appointment)) {
   };
 }
 
-async function reviewStaff(locationMode: 'keep' | 'change' | 'clear' = 'keep') {
+async function reviewStaff() {
   const controls = userEvent.setup();
   await controls.click(await screen.findByRole('button', { name: 'Đề xuất đổi lịch' }));
-  if (locationMode === 'keep')
-    fireEvent.change(screen.getByLabelText('Giờ đề xuất'), { target: { value: '10:30' } });
-  await controls.selectOptions(screen.getByLabelText('Thay đổi địa điểm'), locationMode);
-  if (locationMode === 'change')
-    await controls.type(screen.getByLabelText('Địa điểm đề xuất'), '  B301  ');
+  fireEvent.change(screen.getByLabelText('Giờ đề xuất'), { target: { value: '10:30' } });
   await controls.click(screen.getByRole('button', { name: 'Xem lại đề xuất' }));
   return controls;
 }
@@ -298,22 +294,18 @@ describe('proposal panel confirmations and authoritative reads', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
-  it.each([
-    ['clear', null],
-    ['change', '  B301  '],
-  ] as const)(
-    'distinguishes %s location from keeping it and preserves a location-only start exactly',
-    async (mode, location) => {
-      panel();
-      const controls = await reviewStaff(mode);
-      await controls.click(screen.getByRole('button', { name: 'Xác nhận gửi đề xuất' }));
-      await waitFor(() => expect(mock.services.createProposal).toHaveBeenCalledTimes(1));
-      expect(mock.services.createProposal.mock.calls[0][1]).toMatchObject({
-        proposed_starts_at: appointment.startsAt,
-        proposed_location: location,
-      });
-    },
-  );
+  it('keeps the current room in a time proposal without offering room edits', async () => {
+    panel();
+    const controls = await reviewStaff();
+    expect(screen.queryByLabelText('Thay đổi địa điểm')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Địa điểm đề xuất')).not.toBeInTheDocument();
+    await controls.click(screen.getByRole('button', { name: 'Xác nhận gửi đề xuất' }));
+    await waitFor(() => expect(mock.services.createProposal).toHaveBeenCalledTimes(1));
+    expect(mock.services.createProposal.mock.calls[0][1]).toMatchObject({
+      proposed_starts_at: '2026-10-28T10:30:00+07:00',
+      proposed_location: appointment.location,
+    });
+  });
 
   it('obtains pending context on an empty later page and targets its ID rather than a first history item', async () => {
     asStudent();
@@ -371,7 +363,7 @@ describe('proposal recovery through component lifecycle', () => {
       throw new ApiError('NETWORK_ERROR');
     });
     const view = panel();
-    const controls = await reviewStaff('clear');
+    const controls = await reviewStaff();
     await controls.click(screen.getByRole('button', { name: 'Xác nhận gửi đề xuất' }));
     await waitFor(() =>
       expect(proposalIntents.get(STAFF, 'STAFF', APPOINTMENT)?.phase).toBe('unknown'),
@@ -402,7 +394,7 @@ describe('proposal recovery through component lifecycle', () => {
       .mockRejectedValueOnce(new ApiError('NETWORK_ERROR'))
       .mockResolvedValue(appointment);
     panel(onRefresh);
-    const controls = await reviewStaff('clear');
+    const controls = await reviewStaff();
     await controls.click(screen.getByRole('button', { name: 'Xác nhận gửi đề xuất' }));
     await waitFor(() =>
       expect(proposalIntents.get(STAFF, 'STAFF', APPOINTMENT)?.phase).toBe('confirmed'),
@@ -422,7 +414,7 @@ describe('proposal recovery through component lifecycle', () => {
       new ProposalRejection('PROPOSAL_PRECONDITION_FAILED', 409),
     );
     panel();
-    const controls = await reviewStaff('clear');
+    const controls = await reviewStaff();
     mock.services.proposalHistory.mockResolvedValue(
       history({
         context: { ...history().context, proposalVersion: 9 },
@@ -432,7 +424,7 @@ describe('proposal recovery through component lifecycle', () => {
     await waitFor(() => expect(proposalIntents.get(STAFF, 'STAFF', APPOINTMENT)).toBeNull());
     expect(mock.services.createProposal).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    await reviewStaff('clear');
+    await reviewStaff();
     expect(mock.services.createProposal).toHaveBeenCalledTimes(1);
     await controls.click(screen.getByRole('button', { name: 'Xác nhận gửi đề xuất' }));
     await waitFor(() => expect(mock.services.createProposal).toHaveBeenCalledTimes(2));

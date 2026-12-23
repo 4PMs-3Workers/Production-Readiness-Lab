@@ -23,12 +23,19 @@ const json = (value: unknown, status = 200, headers?: HeadersInit) =>
   Response.json(value, { status, headers });
 
 describe('notification API services', () => {
-  it('only maps a room for a reminder with an authorized appointment link', async () => {
+  it('only maps a room for reminders and room updates with an authorized appointment link', async () => {
     const room = { ...notification, appointment_location: 'Phòng 201' };
     const reminder = { ...room, event_type: 'APPOINTMENT_REMINDER_15M' };
-    const items = [reminder, room, { ...reminder, appointment_id: null }];
+    const updated = { ...room, event_type: 'APPOINTMENT_LOCATION_UPDATED' };
+    const items = [
+      reminder,
+      room,
+      { ...reminder, appointment_id: null },
+      updated,
+      { ...updated, appointment_id: null },
+    ];
     const fetcher = vi.fn<typeof fetch>(async () =>
-      json({ items, page: 1, page_size: 20, total: 3 }),
+      json({ items, page: 1, page_size: 20, total: items.length }),
     );
     const page = await new ApiServices(fetcher).notificationPage({
       page: 1,
@@ -38,6 +45,8 @@ describe('notification API services', () => {
     expect(page.items.map((item) => item.appointmentLocation)).toEqual([
       'Phòng 201',
       undefined,
+      undefined,
+      'Phòng 201',
       undefined,
     ]);
   });
