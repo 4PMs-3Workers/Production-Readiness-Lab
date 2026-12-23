@@ -44,7 +44,14 @@ jobs:
         run: |
           python -m black --check tools/deploy/rollout*.py tests/rollout tests/backend/unit/test_rollout*.py tests/backend/unit/rollout_fixtures.py tests/backend/unit/smoke_fixtures.py
           python -m ruff check tools/deploy/rollout*.py tests/rollout tests/backend/unit/test_rollout*.py tests/backend/unit/rollout_fixtures.py tests/backend/unit/smoke_fixtures.py
-      - name: Required isolated Linux rollback and committed-data proof
+      - name: Install the loopback SSH transport dependency
+        # Loopback SSH test uses its own key, daemon, port and forced command.
+        # No staging/EC2 credentials are available in this reusable CI job.
+        # Installation runs only on the ephemeral GitHub runner.
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends openssh-server
+      - name: Required isolated Linux rollback, staging transport and committed-data proof
         run: |
           python -m pytest tests/rollout -q --tb=short --junitxml=build/rollback-tests.xml
           python - <<'PY'

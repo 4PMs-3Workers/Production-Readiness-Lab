@@ -316,11 +316,23 @@ class RolloutController:
             return self.store.manifest(state.stable).accepted_schema_revisions
         return prepared.manifest.accepted_schema_revisions
 
-    def deploy(self, reference: str, *, resume: bool = False) -> HostState:
+    @staticmethod
+    def _expected_stable(state: HostState, expected: str | None) -> HostState:
+        # CD preconditions are checked under the lifecycle lock, before recording
+        # an interruption/refusal or replacing the pending operation.
+        if expected is not None and (state.stable is None or state.stable.reference != expected):
+            raise RolloutError("incompatible-configuration")
+        return state
+
+    def deploy(
+        self, reference: str, *, resume: bool = False, expected_stable: str | None = None
+    ) -> HostState:
         with operation_lock(self.store):
             self._budget(600)
             self.started, self.started_at = time.monotonic(), timestamp()
-            state = self._interrupted(self._host(allow_transition=True))
+            state = self._interrupted(
+                self._expected_stable(self._host(allow_transition=True), expected_stable)
+            )
             rebind = state.configuration_sha256 != self.configuration_sha256
             if self._needs_recovery(state):
                 op = state.operation
@@ -548,11 +560,11 @@ class RolloutController:
             previous_stable=previous.model_dump(mode="json") if previous else None,
         )
 
-    def rollback(self) -> HostState:
+    def rollback(self, *, expected_stable: str | None = None) -> HostState:
         with operation_lock(self.store):
             self._budget(300)
             self.started, self.started_at = time.monotonic(), timestamp()
-            state = self._interrupted(self._host())
+            state = self._interrupted(self._expected_stable(self._host(), expected_stable))
             target = state.previous_stable
             source = state.stable
             if self._needs_recovery(state):
