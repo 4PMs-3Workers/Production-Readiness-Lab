@@ -1,0 +1,45 @@
+name: Staging rollback
+on:
+  workflow_dispatch:
+    inputs:
+      expected_stable:
+        description: Current verified stable manifest digest on the staging host
+        type: string
+        required: true
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  rollback:
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: staging
+    concurrency:
+      group: staging-deployment
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Require reviewed develop source before using the staging key
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python -m tools.deploy.release_staging authorize
+      - uses: ./.github/actions/staging-operation
+        with:
+          operation: rollback
+          expected_stable: ${{ inputs.expected_stable }}
+        env:
+          STAGING_CD_ENABLED: ${{ vars.STAGING_CD_ENABLED }}
+          STAGING_SSH_DESTINATION: ${{ vars.STAGING_SSH_DESTINATION }}
+          STAGING_SSH_PORT: ${{ vars.STAGING_SSH_PORT || '22' }}
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          STAGING_KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}

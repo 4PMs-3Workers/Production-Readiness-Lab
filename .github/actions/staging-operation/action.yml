@@ -1,0 +1,32 @@
+name: Staging operation
+description: Send one bounded operation to the pinned staging SSH forced command
+inputs:
+  operation:
+    required: true
+    description: deploy or rollback
+  expected_stable:
+    required: true
+    description: Current verified stable manifest digest precondition
+  source_sha:
+    default: ''
+    description: Exact tested source for a deploy
+  reference_file:
+    default: ''
+    description: Same-run published manifest reference file
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: '3.12'
+    - shell: bash
+      run: |
+        python -m pip install -r requirements.txt
+        python -m pip install -e .
+    - shell: bash
+      env:
+        STAGING_OPERATION: ${{ inputs.operation }}
+        STAGING_EXPECTED_STABLE: ${{ inputs.expected_stable }}
+        STAGING_SOURCE_SHA: ${{ inputs.source_sha }}
+        STAGING_REFERENCE_FILE: ${{ inputs.reference_file }}
+      run: python -m tools.deploy.release_staging client
