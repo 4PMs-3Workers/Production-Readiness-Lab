@@ -50,3 +50,22 @@ four updated provider fixtures passed 23 tests. Formatting, lint, typecheck and
 the production API-mode build passed. Full-suite and real MySQL 8.4.11 E2E results
 are recorded in the associated PR. Local lab results do not certify the deployed
 website; rollout is separate from this change.
+
+## CI follow-up
+
+At head `5a1e408`, the full real-API PR run `51346435043` completed 318 cases.
+Its six failures were the three staff-portal scenarios on desktop and mobile
+that still expected the old student access-denied screen immediately after
+signing out of staff and signing in as student. The focused login/logout run
+had not included these existing business scenarios.
+
+The follow-up asserts the new account's exact landing URL and visible portal
+heading at all four student login points in those scenarios. The separate
+assertion that a student or admin manually opening `/staff/appointments` sees
+the staff access-denied gate remains intact, as do the availability, persisted
+appointment and audit-event checks. No tests are skipped and no timeouts are
+increased. The branch also incorporates `develop` at `31f9478` through a merge.
+
+The push run `51346388327` had five additional failures, all of which passed in
+the PR run at the same head; those are not attributed to the stale staff-portal
+expectations. Fresh CI must verify the complete updated branch.
