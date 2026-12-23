@@ -13,6 +13,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
+from tools.deploy import staging_layout
 from tools.deploy.release import render
 from tools.deploy.release_images import LOCAL_IMAGE_FORMAT, local_image_identity
 from tools.deploy.release_manifest import (
@@ -180,6 +181,29 @@ class ReleaseRuntime:
                     or helper.get("network_mode") != "service:gateway"
                 ):
                     raise ValueError()
+            if staging_layout.isolated(self.project):
+                staging_layout.validate_plan(config, self.project, self.origin)
+                identifiers = (
+                    self.command(
+                        ["docker", "network", "ls", "--quiet"],
+                        reason="incompatible-configuration",
+                        cap=10,
+                    )
+                    .decode()
+                    .split()
+                )
+                if identifiers:
+                    networks = self.command(
+                        ["docker", "network", "inspect", *identifiers],
+                        reason="incompatible-configuration",
+                        cap=10,
+                    )
+                    if len(networks) > MAX_JSON:
+                        raise ValueError()
+                    records = json.loads(networks)
+                    if not isinstance(records, list):
+                        raise ValueError()
+                    staging_layout.validate_networks(records, self.project)
             return config
         except (ValueError, KeyError, TypeError):
             raise RolloutError("incompatible-configuration") from None

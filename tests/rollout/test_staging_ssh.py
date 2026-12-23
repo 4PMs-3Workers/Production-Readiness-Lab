@@ -47,6 +47,7 @@ def test_pinned_loopback_ssh_forced_command_with_real_client_and_private_key(ssh
         + "request=parse(sys.stdin.buffer.read(4097),Request)\n"
         + "with tempfile.TemporaryDirectory() as private:\n"
         + " h=controller(Path(private))\n"
+        + " h.runtime.project='prl-staging'\n"
         + " first=h.deploy(reference())\n"
         + " h.runtime.previous_stable=first.stable\n"
         + " h.registry.releases[reference(2)]=release(124,reference())\n"

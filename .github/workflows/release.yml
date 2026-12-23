@@ -64,12 +64,14 @@ jobs:
           DEPLOY_STAGING: ${{ inputs.deploy_staging }}
           RELEASE_BOOTSTRAP: ${{ inputs.bootstrap }}
           RELEASE_OVERLAY: ${{ inputs.overlay }}
+          RELEASE_OBSERVABILITY: ${{ inputs.observability }}
         run: |
           mkdir -p build/release
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
             if [ "$DEPLOY_STAGING" = true ]; then
               test "$RELEASE_BOOTSTRAP" = false
               test "$RELEASE_OVERLAY" = https
+              test "$RELEASE_OBSERVABILITY" = false
             fi
             python -m tools.deploy.release source --trusted --output build/release/source.json
           else

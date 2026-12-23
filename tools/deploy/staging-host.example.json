@@ -5,5 +5,6 @@
   "checkout": "/opt/prl/canonical-staging",
   "repository": "ghcr.io/4pms-3workers/production-readiness-lab/releases",
   "overlay": "https",
-  "observability": true
+  "observability": false,
+  "project": "prl-staging"
 }
