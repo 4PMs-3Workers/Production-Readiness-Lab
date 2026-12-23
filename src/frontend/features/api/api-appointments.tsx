@@ -102,9 +102,7 @@ export function ApiHistory() {
     <div className={styles.booking}>
       <div className={styles.pageHeading}>
         <div>
-          <p className={styles.eyebrow}>CUỘC HẸN CỦA BẠN</p>
           <h1>Lịch đã đặt</h1>
-          <p>Lịch hẹn được lưu trong hệ thống, kể cả sau khi tải lại trang.</p>
         </div>
       </div>
       <label htmlFor="appointment-status">Trạng thái lịch hẹn </label>

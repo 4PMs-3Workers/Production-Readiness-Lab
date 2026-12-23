@@ -11,7 +11,7 @@ test('admin route selection retains focus on its menu control after navigation',
   await login(page);
   await page.goto('/admin/booking-settings');
   await expect(
-    page.getByRole('spinbutton', { name: 'Số lịch hẹn đang hoạt động tối đa' }),
+    page.getByRole('spinbutton', { name: 'Số lịch hẹn đang hoạt động tối đa mỗi sinh viên' }),
   ).toBeVisible();
   await openPortalNavigation(page);
   await page
@@ -331,7 +331,9 @@ test('admin configuration draft survives disclosure and navigation between confi
   await page.setViewportSize({ width: 390, height: 844 });
   await login(page);
   await page.goto('/admin/booking-settings');
-  const quota = page.getByRole('spinbutton', { name: 'Số lịch hẹn đang hoạt động tối đa' });
+  const quota = page.getByRole('spinbutton', {
+    name: 'Số lịch hẹn đang hoạt động tối đa mỗi sinh viên',
+  });
   await quota.fill('5');
   await openPortalNavigation(page);
   await page.getByRole('button', { name: 'Đóng menu điều hướng' }).click();

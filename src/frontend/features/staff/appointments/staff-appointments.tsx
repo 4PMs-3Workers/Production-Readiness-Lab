@@ -93,9 +93,8 @@ export function StaffAppointmentList() {
     <div className={styles.booking}>
       <div className={styles.pageHeading}>
         <div>
-          <p className={styles.eyebrow}>LỊCH TƯ VẤN</p>
           <h1>Lịch được giao</h1>
-          <p>Lịch và ngày được hiển thị theo {formatTimeZoneLabel(timezone)}.</p>
+          <p>Múi giờ: {formatTimeZoneLabel(timezone)}</p>
         </div>
       </div>
       <section className={staffStyles.filters} aria-label="Lọc lịch được giao">
@@ -247,7 +246,6 @@ function StaffAppointmentDetailContent({ appointmentId }: { appointmentId: strin
     <div className={styles.booking}>
       <div className={styles.pageHeading}>
         <div>
-          <p className={styles.eyebrow}>CHI TIẾT LỊCH</p>
           <h1>{appointment.purposeName}</h1>
           <p>Mã lịch: {appointment.id}</p>
         </div>
@@ -673,7 +671,6 @@ export function StaffAppointmentActions({
             onKeyDown={(event) => handleDialogKeyDown(event, () => closeCancel())}
           >
             <h2 id="cancel-title">Xác nhận hủy lịch</h2>
-            <p>Thao tác này cập nhật lịch trên hệ thống.</p>
             {error && (
               <p className={staffStyles.error} role="alert">
                 {error}

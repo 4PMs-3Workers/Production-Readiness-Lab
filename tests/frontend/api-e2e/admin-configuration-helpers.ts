@@ -89,9 +89,7 @@ export async function saveConfiguration(page: Page) {
   await page.getByRole('button', { name: 'Xác nhận lưu cấu hình', exact: true }).click();
 }
 export async function confirmed(page: Page) {
-  await expect(
-    page.getByText('Backend đã xác nhận trạng thái yêu cầu.', { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText('Đã lưu thay đổi.', { exact: true })).toBeVisible();
 }
 export async function openStudentDateSelection(page: Page) {
   await page.goto('/booking');

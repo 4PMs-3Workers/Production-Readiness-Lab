@@ -17,7 +17,6 @@ export function StaffProfile() {
   return (
     <div className={styles.profilePage}>
       <header className={styles.heading}>
-        <p>HỒ SƠ CỦA BẠN</p>
         <h1>Hồ sơ cá nhân</h1>
         <span>Thông tin tài khoản hiện tại. Việc cập nhật do quản trị viên thực hiện.</span>
       </header>
