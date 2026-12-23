@@ -26,7 +26,10 @@ Before activation, an operator must provision:
    IPv4. Set environment secrets `STAGING_SSH_KEY` and `STAGING_KNOWN_HOSTS`.
    Obtain and verify the host key through an independent trusted channel; the
    workflow never uses `ssh-keyscan` or disables host-key verification.
-3. One canonical Linux host checkout, a pinned Python environment and the
+3. One canonical Linux host checkout, a pinned Python environment with
+   `requirements-dev.txt` and the editable project installed (the host's real
+   HTTP smoke needs pinned `httpx`; runner client/authorization only need
+   `requirements.txt` and the editable project), and the
    Docker/ORAS/Skopeo tools, private file-secret inputs, pull-only registry auth,
    dedicated fictional smoke account/calendar, TLS and observability stack
    required by the rollout guide. Provisioning and migration from the existing

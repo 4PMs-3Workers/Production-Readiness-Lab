@@ -1,18 +1,54 @@
 """CD authorization, immutable handoff, persisted preconditions and exit semantics."""
 
+import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 import yaml
 from tests.backend.unit.rollout_fixtures import controller, reference, release
 from tools.deploy import release_staging as staging
+from tools.deploy import rollout
 from tools.deploy.release_manifest import ROOT, ReleaseError, canonical, parse
 from tools.deploy.rollout_evidence import Result, result
 from tools.deploy.rollout_state import RolloutError
 from tools.deploy.rollout_store import replace_state
 
 REPOSITORY = "ghcr.io/example/releases"
+
+
+@pytest.mark.parametrize("command", ["client", "authorize"])
+def test_runner_commands_work_without_host_only_httpx(command):
+    script = """
+import importlib.abc
+import runpy
+import sys
+
+class Unavailable(importlib.abc.MetaPathFinder):
+    def find_spec(self, fullname, path=None, target=None):
+        if fullname == "httpx" or fullname.startswith("httpx."):
+            raise ModuleNotFoundError("httpx is not installed on the CD runner")
+
+sys.meta_path.insert(0, Unavailable())
+sys.argv = ["tools.deploy.release_staging", sys.argv[1]]
+runpy.run_module("tools.deploy.release_staging", run_name="__main__")
+"""
+    environment = dict(os.environ, STAGING_CD_ENABLED="false", GITHUB_EVENT_NAME="pull_request")
+    environment.update(GITHUB_REPOSITORY="owner/repo", GITHUB_SHA="a" * 40)
+    outcome = subprocess.run(
+        [sys.executable, "-c", script, command],
+        cwd=ROOT,
+        env=environment,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert outcome.returncode == 1 and outcome.stderr == ""
+    assert outcome.stdout.strip() == (
+        '{"format":"prl-staging-error","reason":"staging-operation-failed"}'
+    )
 
 
 def prepared(tmp_path):
@@ -185,7 +221,7 @@ def test_disabled_host_never_constructs_a_controller(tmp_path, monkeypatch):
     config = tmp_path / "host.json"
     config.write_text(canonical(staging.Host(checkout=str(ROOT), repository=REPOSITORY)).decode())
     monkeypatch.setattr(
-        staging, "controller", lambda *_: pytest.fail("Disabled host reached controller")
+        rollout, "controller", lambda *_: pytest.fail("Disabled host reached controller")
     )
     with pytest.raises(ValueError):
         staging.serve(

@@ -10,7 +10,7 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from typing import Literal
+from typing import TYPE_CHECKING, Literal
 
 from pydantic import model_validator
 from tools.deploy.evidence import lifecycle_directory
@@ -25,10 +25,11 @@ from tools.deploy.release_manifest import (
     read,
 )
 from tools.deploy.release_trust import approved_merge, require_clean_source
-from tools.deploy.rollout import controller
-from tools.deploy.rollout_controller import RolloutController
 from tools.deploy.rollout_evidence import Result, result
 from tools.deploy.rollout_store import StateStore
+
+if TYPE_CHECKING:
+    from tools.deploy.rollout_controller import RolloutController
 
 MAX_REQUEST = 4096
 MAX_RESPONSE = 1024 * 1024
@@ -143,6 +144,9 @@ def serve(config: Path, raw: bytes) -> tuple[Result, int]:
     ):
         raise ValueError("Host has not been provisioned for this checkout")
     request = parse(raw, Request)
+    # Runner client/authorization commands do not need host smoke dependencies.
+    from tools.deploy.rollout import controller
+
     # The canonical checkout and private lifecycle history stay in place.
     args = argparse.Namespace(
         overlay=settings.overlay, observability=settings.observability, plain_http=False
