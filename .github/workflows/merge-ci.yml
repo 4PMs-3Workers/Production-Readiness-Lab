@@ -38,6 +38,13 @@ jobs:
       source_sha: ${{ needs.preflight.outputs.sha }}
       pr_head_sha: ${{ github.event.pull_request.head.sha }}
 
+  mobile:
+    needs: preflight
+    uses: ./.github/workflows/mobile.yml
+    with:
+      source_sha: ${{ needs.preflight.outputs.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha }}
+
   security:
     needs: preflight
     uses: ./.github/workflows/dependency-security.yml
@@ -83,7 +90,8 @@ jobs:
   required:
     name: Required merge CI
     if: always()
-    needs: [preflight, backend, frontend, security, containers, recovery, offhost, rollback, nfr]
+    needs:
+      [preflight, backend, frontend, mobile, security, containers, recovery, offhost, rollback, nfr]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

@@ -1,0 +1,74 @@
+name: Mobile
+
+on:
+  workflow_call:
+    outputs:
+      checks:
+        value: ${{ jobs.mobile.outputs.checks }}
+      bundle:
+        value: ${{ jobs.mobile.outputs.bundle }}
+    inputs:
+      source_sha:
+        required: true
+        type: string
+      pr_head_sha:
+        default: ''
+        type: string
+  push:
+    branches: [develop, main, 'feature/**', 'fixbug/**', 'hotfix/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-${{ inputs.source_sha && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mobile:
+    outputs:
+      checks: ${{ steps.proof.outputs.checks }}
+      bundle: ${{ steps.proof.outputs.bundle }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      CI: 'true'
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_ANDROID_PACKAGE: com.example.prl.mobile
+      EXPO_IOS_BUNDLE_IDENTIFIER: com.example.prl.mobile
+      EXPO_PUBLIC_API_BASE_URL: https://api.example.invalid
+      EXPO_PUBLIC_APPLICATION_ORIGIN: https://app.example.invalid
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.source_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - name: Use the project npm version
+        run: npm install --global npm@12.2.0
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Check formatting
+        run: npm --workspace src/mobile run format:check
+      - name: Lint
+        run: npm --workspace src/mobile run lint
+      - name: Typecheck
+        run: npm --workspace src/mobile run typecheck
+      - name: Unit and component tests
+        run: npm --workspace src/mobile run test
+      - name: Check Expo package compatibility
+        run: npm --workspace src/mobile run check:dependencies
+      - name: Export Android and iOS bundles
+        run: npm --workspace src/mobile run check:bundle
+      - id: proof
+        shell: bash
+        run: |
+          actual=$(git rev-parse HEAD)
+          echo "checkout=$actual"
+          test "$actual" = "$GITHUB_SHA"
+          echo "checks=$actual" >> "$GITHUB_OUTPUT"
+          echo "bundle=$actual" >> "$GITHUB_OUTPUT"
