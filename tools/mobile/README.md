@@ -15,7 +15,9 @@ Expo Go also needs Metro. Standalone iOS IPA/TestFlight distribution is deferred
   can live outside the source checkout. On Windows, source, installed dependencies and native
   output must be on the same drive: React Native codegen calculates relative paths between them.
   Stage a committed source snapshot and locked dependencies on the build drive if necessary.
-The Gradle init script caps each CMake/Ninja compile pool at two jobs to limit host resource use.
+  The Gradle init script caps each CMake/Ninja compile pool at two jobs to limit host resource use.
+  It also forwards the stable Worklets C++ API target declared by the pinned native dependency to
+  Expo Modules Core's Worklets bridge, whose CMake target otherwise omits that required definition.
   Its `OWNER.json` must identify this task:
 
 ```json

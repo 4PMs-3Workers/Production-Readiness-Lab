@@ -32,6 +32,13 @@ foreach ($name in @('storeFile', 'storePassword', 'keyAlias', 'keyPassword')) {
 }
 if (!(Test-Path -LiteralPath $signing.storeFile -PathType Leaf)) { throw 'Private signing keystore not found.' }
 if (!(Test-Path "$env:JAVA_HOME/bin/java.exe" -PathType Leaf)) { throw 'Set JAVA_HOME to the JDK required by the generated Gradle toolchain.' }
+$workletsCmake = Get-Content -LiteralPath "$checkout/node_modules/react-native-worklets/android/CMakeLists.txt" -Raw
+$workletsApiVersion = [Regex]::Match(
+    [Regex]::Match($workletsCmake, 'WORKLETS_STABLE_API_TARGET=.*').Value,
+    '\d+\.\d+\.\d+'
+).Value
+if (!$workletsApiVersion) { throw 'Cannot read the supported native Worklets stable API target from the pinned dependency.' }
+if (!(Test-Path -LiteralPath "$checkout/tools/mobile/issue-190-worklets.cmake" -PathType Leaf)) { throw 'The Expo Modules Core Worklets CMake hook is missing.' }
 
 $values = @{
     'PATH' = "$(Split-Path $NodePath);$env:JAVA_HOME/bin;$env:PATH"
@@ -52,6 +59,8 @@ $values = @{
     'PRL_ANDROID_STORE_PASSWORD' = $signing.storePassword
     'PRL_ANDROID_KEY_ALIAS' = $signing.keyAlias
     'PRL_ANDROID_KEY_PASSWORD' = $signing.keyPassword
+    'PRL_WORKLETS_CMAKE_HOOK' = "$checkout/tools/mobile/issue-190-worklets.cmake"
+    'PRL_WORKLETS_STABLE_API_TARGET' = $workletsApiVersion
 }
 $previous = @{}
 foreach ($name in $values.Keys) { $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }

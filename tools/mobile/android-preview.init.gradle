@@ -28,6 +28,11 @@ gradle.beforeProject { project ->
                     '-DCMAKE_JOB_POOL_COMPILE=prl_compile',
                     '-DCMAKE_JOB_POOL_LINK=prl_link'
                 ])
+                if (project.name == 'expo-modules-core') {
+                    def cmakeArguments = android.defaultConfig.externalNativeBuild.cmake.arguments
+                    cmakeArguments.add('-DCMAKE_PROJECT_INCLUDE=' + requiredEnv('PRL_WORKLETS_CMAKE_HOOK'))
+                    cmakeArguments.add('-DPRL_WORKLETS_STABLE_API_TARGET=' + requiredEnv('PRL_WORKLETS_STABLE_API_TARGET'))
+                }
                 if (pluginId == 'com.android.application') {
                     def signing = android.signingConfigs.maybeCreate('prlLocalPreview')
                     signing.storeFile = new File(requiredEnv('PRL_ANDROID_KEYSTORE'))
