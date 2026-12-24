@@ -254,9 +254,10 @@ def test_workflow_secret_boundary_same_run_artifact_and_shared_staging_lock():
         if step.get("uses", "").startswith("actions/download-artifact@")
     )
     assert download["with"]["artifact-ids"] == "${{ needs.publish.outputs.artifact_id }}"
-    rollback = yaml.safe_load((ROOT / ".github/workflows/staging-rollback.yml").read_text())[
+    rollback_jobs = yaml.safe_load((ROOT / ".github/workflows/staging-rollback.yml").read_text())[
         "jobs"
-    ]["rollback"]
+    ]
+    rollback = rollback_jobs["rollback"]
     assert rollback["environment"] == "staging" and "refs/heads/develop" in rollback["if"]
     assert (
         rollback["concurrency"]
@@ -267,20 +268,29 @@ def test_workflow_secret_boundary_same_run_artifact_and_shared_staging_lock():
         text = canonical(job).decode()
         if name != "staging":
             assert "secrets.STAGING_SSH_KEY" not in text
-    steps = rollback["steps"]
-    gate = next(
-        i for i, step in enumerate(steps) if "release_staging authorize" in step.get("run", "")
+    # Approval now completes in a separate job before OIDC is available at all.
+    # A job-level id-token permission would otherwise reach install steps before
+    # the old in-job authorization check.
+    authorization = rollback_jobs["authorize"]
+    assert rollback["needs"] == "authorize"
+    assert "environment" not in authorization and "permissions" not in authorization
+    assert any(
+        "release_staging authorize" in step.get("run", "") for step in authorization["steps"]
     )
-    use = next(
-        i
-        for i, step in enumerate(steps)
-        if step.get("uses") == "./.github/actions/staging-operation"
-    )
-    assert gate < use
+    assert "STAGING_SSH_KEY" not in canonical(authorization).decode()
+    assert "AWS_ROLE_ARN" not in canonical(authorization).decode()
+    for name, job in release_workflow["jobs"].items():
+        if name != "staging":
+            assert job.get("permissions", {}).get("id-token") != "write"
     composite = yaml.safe_load((ROOT / ".github/actions/staging-operation/action.yml").read_text())
-    assert len(composite["runs"]["steps"]) == 1
-    assert composite["runs"]["steps"][0]["run"] == "python -m tools.deploy.release_staging client"
+    steps = composite["runs"]["steps"]
+    assert len(steps) == 2
+    assert steps[0]["run"] == "python -m tools.deploy.staging_network client"
+    assert steps[1]["run"] == "python -m tools.deploy.staging_network cleanup"
+    assert steps[1]["if"] == "${{ always() }}"
     for job in [staging_job, rollback]:
+        assert job["permissions"]["id-token"] == "write"
+        assert job["env"]["STAGING_SSH_INGRESS_MODE"] == "${{ vars.STAGING_SSH_INGRESS_MODE }}"
         key_steps = [
             step for step in job["steps"] if "secrets.STAGING_SSH_KEY" in canonical(step).decode()
         ]
@@ -290,6 +300,7 @@ def test_workflow_secret_boundary_same_run_artifact_and_shared_staging_lock():
             i for i, step in enumerate(job["steps"]) if "pip install" in step.get("run", "")
         )
         assert installation < job["steps"].index(key_steps[0])
+        assert "requirements-offhost.txt" in job["steps"][installation]["run"]
 
 
 @pytest.mark.parametrize("bad", [None, "event", "ref", "workflow", "source", "repository"])
