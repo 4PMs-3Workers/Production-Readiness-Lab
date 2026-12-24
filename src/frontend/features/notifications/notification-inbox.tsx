@@ -1,5 +1,7 @@
 'use client';
 
+import { formatAppointmentLocation } from '@/lib/appointment-location';
+
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useApi } from '@/features/api/api-provider';
@@ -253,7 +255,9 @@ function OwnedNotificationInbox({
                   </p>
                 )}
                 {item.appointmentId && item.appointmentLocation && (
-                  <p className={styles.appointmentTime}>Địa điểm: {item.appointmentLocation}</p>
+                  <p className={styles.appointmentTime}>
+                    Địa điểm: {formatAppointmentLocation(item.appointmentLocation)}
+                  </p>
                 )}
                 <div className={styles.actions}>
                   {item.supportRequestId && (

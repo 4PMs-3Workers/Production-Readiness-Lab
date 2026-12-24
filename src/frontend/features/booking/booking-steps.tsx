@@ -1,5 +1,7 @@
 'use client';
 
+import { formatAppointmentLocation } from '@/lib/appointment-location';
+
 import { useCallback, useEffect, useRef } from 'react';
 
 import { useDemo } from '@/features/demo/demo-provider';
@@ -339,7 +341,7 @@ export function SelectionSummary({
       {selection.slot && (
         <div>
           <dt>Địa điểm</dt>
-          <dd>{selection.slot.location ?? 'Địa điểm sẽ được thông báo sau'}</dd>
+          <dd>{formatAppointmentLocation(selection.slot.location)}</dd>
         </div>
       )}
       {selection.description.trim() && (

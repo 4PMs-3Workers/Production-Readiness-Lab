@@ -30,6 +30,7 @@ import type {
   StaffAppointmentQuery,
   StaffContext,
   StaffOutcomeStatus,
+  StaffLocationBody,
   StaffPage,
   StaffPurpose,
   StaffUnavailability,
@@ -364,7 +365,8 @@ function notification(data: WireNotification): NotificationItem {
     appointmentId: data.appointment_id,
     ...(data.support_request_id ? { supportRequestId: data.support_request_id } : {}),
     appointmentStartsAt: data.appointment_starts_at,
-    ...(data.event_type === 'APPOINTMENT_REMINDER_15M' &&
+    ...((data.event_type === 'APPOINTMENT_REMINDER_15M' ||
+      data.event_type === 'APPOINTMENT_LOCATION_UPDATED') &&
     data.appointment_id &&
     data.appointment_location
       ? { appointmentLocation: data.appointment_location }
@@ -1109,6 +1111,18 @@ export class ApiServices {
       cancelReason: data.cancel_reason,
       outcomeBy: data.outcome_by,
     };
+  }
+  updateStaffLocation(id: string, body: StaffLocationBody, options: StaffWriteOptions) {
+    return this.write<{ id: string; location: string; status: string; proposal_version: number }>(
+      `/staff/me/appointments/${encodeURIComponent(id)}/location`,
+      { ...body },
+      options,
+      {},
+      options.expectedUserId,
+      undefined,
+      'PUT',
+      'STAFF',
+    );
   }
   cancelStaffAppointment(id: string, reason: string | undefined, options: StaffWriteOptions) {
     return this.write<{ id: string; status: 'CANCELLED'; cancelled_at: string }>(

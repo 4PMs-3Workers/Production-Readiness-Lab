@@ -54,6 +54,14 @@ Cookie: prl_session=...
 }
 ```
 
+## Cập nhật phòng (issue #185)
+
+Giảng viên được phân công dùng `PUT /api/v1/staff/me/appointments/{appointment_id}/location`
+để lưu phòng trước giờ bắt đầu và thông báo cho sinh viên, không cần xác nhận lại lịch.
+Ngày giờ, thời lượng và trạng thái giữ nguyên. PUT cần Origin/CSRF như POST và từ chối query.
+Chi tiết stale-write, retry và tương tác với đề xuất đổi giờ tại
+[hợp đồng cập nhật phòng](issue-185-direct-room-update.md).
+
 ## Hủy lịch
 
 `POST /api/v1/staff/me/appointments/{appointment_id}/cancel` nhận body JSON strict, bắt buộc

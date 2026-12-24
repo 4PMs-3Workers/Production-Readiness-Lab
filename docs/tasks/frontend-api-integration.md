@@ -59,7 +59,7 @@ dữ liệu riêng tư. Không có response cá nhân trong server-rendered HTML
 Request cũ bị hủy khi đổi lựa chọn; resource hook dùng danh tính request để xử lý
 A → B → A. Giờ hiển thị theo timezone server, kể cả khi browser ở múi giờ khác.
 Không giả định availability trả slot ID hay địa điểm. Null location hiển thị
-“Địa điểm sẽ được thông báo sau”.
+“Chưa cập nhật phòng”.
 
 Ngày chỉ chọn được khi ISO weekday có cửa sổ phục vụ. Khi context mới đóng ngày đang chọn,
 giữ nhu cầu và người tư vấn, xóa ngày/slot và yêu cầu sinh viên chọn ngày lại. Kết quả

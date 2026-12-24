@@ -3,6 +3,7 @@ import type { AppointmentStatus, Page } from '@/types/api';
 export type NotificationEventType =
   | 'APPOINTMENT_CREATED'
   | 'APPOINTMENT_REMINDER_15M'
+  | 'APPOINTMENT_LOCATION_UPDATED'
   | 'APPOINTMENT_CANCELLED'
   | 'APPOINTMENT_OUTCOME_RECORDED'
   | 'CHANGE_PROPOSAL_CREATED'

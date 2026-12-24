@@ -277,6 +277,15 @@ def configuration(overlay: str, observability: bool, root: Path = ROOT) -> Confi
 
 GRANTS_PATH = "tools/deploy/mysql/grants.sql"
 
+# develop e531180 -> direct appointment room updates (#185).
+ROOM_ROUTE_SHA256 = "8cba5fcb57c21beb1617815d1a0824b6e0667622122b1b872e28b0fec8efbb95"
+ROOM_TRANSITION = {
+    "tools/deploy/nginx/route-map.conf": (
+        "ccf3dae0f68ebcce194aa4ea64831118259eeb7ea70a109fcdeec07489ee5c96",
+        ROOM_ROUTE_SHA256,
+    ),
+}
+
 # Exact identities for the reviewed transition from the PR's actual base (12a74f7)
 # to this release. Keep both sides pinned so a different local tree cannot claim
 # the same predecessor transition.
@@ -291,10 +300,11 @@ ACCOUNT_LIFECYCLE_TRANSITION = {
     ),
     "tools/deploy/nginx/route-map.conf": (
         "47b24ed0346691dbc949d958fe351f29af893727bbecdde172793358a83fd90c",
-        "ccf3dae0f68ebcce194aa4ea64831118259eeb7ea70a109fcdeec07489ee5c96",
+        ROOM_ROUTE_SHA256,
     ),
 }
 ADMIN_POLICY_TRANSITION = {
+    **ROOM_TRANSITION,
     GRANTS_PATH: (
         "8a7277032db2552dc45e9031dd0947d1b0aa363b0d1ebd445366225af3af038a",
         "6b6dca8be138238ce63e7fa557f11aa6ad8ca3e99d50989373b2945bfa14514b",
@@ -318,7 +328,7 @@ ROUTING_TRANSITION = {
     ),
     "tools/deploy/nginx/route-map.conf": (
         "6cf73275201e4f740b85a9d4fc66e6654250808770cc9a60cd58b3a5af5fe950",
-        "ccf3dae0f68ebcce194aa4ea64831118259eeb7ea70a109fcdeec07489ee5c96",
+        ROOM_ROUTE_SHA256,
     ),
 }
 
@@ -338,9 +348,18 @@ INTAKE_TRANSITION = {
     ),
     "tools/deploy/nginx/route-map.conf": (
         "8c8ec24f1621c7d68c801fbe134a7824f3423b0164f9f7cc9df40413209981d1",
-        "ccf3dae0f68ebcce194aa4ea64831118259eeb7ea70a109fcdeec07489ee5c96",
+        ROOM_ROUTE_SHA256,
     ),
 }
+
+
+REVIEWED_TRANSITIONS = (
+    ROUTING_TRANSITION,
+    ADMIN_POLICY_TRANSITION,
+    ACCOUNT_LIFECYCLE_TRANSITION,
+    INTAKE_TRANSITION,
+    ROOM_TRANSITION,
+)
 
 
 def previous_configuration(
@@ -364,11 +383,9 @@ def require_configuration(
     current = configuration(config.overlay, config.observability, root)
     if config != current and (
         not allow_previous
-        or (
-            config != previous_configuration(current, transition=INTAKE_TRANSITION)
-            and config != previous_configuration(current, transition=ROUTING_TRANSITION)
-            and config != previous_configuration(current)
-            and config != previous_configuration(current, transition=ACCOUNT_LIFECYCLE_TRANSITION)
+        or not any(
+            config == previous_configuration(current, transition=transition)
+            for transition in REVIEWED_TRANSITIONS
         )
     ):
         raise ReleaseError("incompatible-configuration")

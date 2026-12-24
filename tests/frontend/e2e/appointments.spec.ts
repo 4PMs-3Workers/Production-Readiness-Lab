@@ -45,7 +45,7 @@ test('keeps every confirmed booking and opens each detail without replacing the 
   await page.getByRole('link', { name: 'Xem chi tiết lịch DEMO-0002' }).click();
   await expect(page.getByText('Mã lịch hẹn: DEMO-0002')).toBeVisible();
   await expect(page.getByText('09:30 – 10:00', { exact: true })).toBeVisible();
-  await expect(page.getByText('Địa điểm sẽ được thông báo sau', { exact: true })).toBeVisible();
+  await expect(page.getByText('Chưa cập nhật phòng', { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
   await page.getByRole('banner').getByRole('link', { name: 'Trang chủ', exact: true }).click();
