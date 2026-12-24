@@ -106,10 +106,17 @@ function SessionProbe() {
 
 describe('mobile session provider', () => {
   it('routes the in-memory session to the server-provided role and clears it on login', async () => {
+    let loginComplete = false;
     const fetcher = mockFetcher(async (input) => {
-      if (String(input).endsWith('/auth/me'))
+      if (String(input).endsWith('/auth/me')) {
+        if (loginComplete) return jsonResponse(wireUser(student));
         return jsonResponse({ error: { code: 'INVALID_SESSION' } }, 401);
-      return jsonResponse(wireUser(student));
+      }
+      if (String(input).endsWith('/auth/login')) {
+        loginComplete = true;
+        return jsonResponse(wireUser(student));
+      }
+      return jsonResponse({ items: [], page: 1, page_size: 1, total: 0 });
     });
     const api = new MobileApiClient(environment, new FetchCookieTransport(fetcher));
     await render(
@@ -121,18 +128,21 @@ describe('mobile session provider', () => {
     expect(await screen.findByText('session:anonymous')).toBeTruthy();
     await fireEvent.press(screen.getByText('login'));
     expect(await screen.findByText('private:Fictional Student:STUDENT')).toBeTruthy();
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(
+      fetcher.mock.calls.filter(([input]) => String(input).endsWith('/auth/login')),
+    ).toHaveLength(1);
   });
 
   it('hides the previous user while a resume check loads a different session', async () => {
     let finishRefresh!: (response: Response) => void;
     let meCalls = 0;
-    const fetcher = mockFetcher(async (input) => {
+    const fetcher = mockFetcher(async (input, init) => {
       if (!String(input).endsWith('/auth/me')) return jsonResponse({});
       meCalls += 1;
       if (meCalls === 1) return jsonResponse(wireUser(student));
       return await new Promise<Response>((resolve) => {
         finishRefresh = resolve;
+        init?.signal?.addEventListener('abort', () => resolve(jsonResponse({})), { once: true });
       });
     });
     const api = new MobileApiClient(environment, new FetchCookieTransport(fetcher));
@@ -208,9 +218,9 @@ describe('mobile session provider', () => {
     await fireEvent.press(screen.getByText('logout'));
     expect(await screen.findByText('session:anonymous')).toBeTruthy();
     expect(screen.queryByText('private:Fictional Student:STUDENT')).toBeNull();
-    expect(fetcher).toHaveBeenCalledTimes(4);
-
-    const [, logoutInit] = fetcher.mock.calls[3]!;
+    const logoutCall = fetcher.mock.calls.find(([input]) => String(input).endsWith('/auth/logout'));
+    expect(logoutCall).toBeDefined();
+    const [, logoutInit] = logoutCall!;
     const headers = new Headers(logoutInit?.headers);
     expect(logoutInit?.method).toBe('POST');
     expect(headers.get('Origin')).toBe(environment.applicationOrigin);
@@ -243,6 +253,6 @@ describe('mobile session provider', () => {
     expect(
       fetcher.mock.calls.filter(([input]) => String(input).endsWith('/auth/login')),
     ).toHaveLength(1);
-    expect(meCalls).toBe(2);
+    expect(meCalls).toBe(4);
   });
 });

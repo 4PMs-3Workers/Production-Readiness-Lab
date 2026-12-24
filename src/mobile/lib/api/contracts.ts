@@ -35,10 +35,17 @@ export interface NotificationReadReceipt {
 export interface MobileNotification {
   id: string;
   eventType: string;
+  supportRequestId: string | null;
+  appointmentId: string | null;
+  appointmentStartsAt: string | null;
+  appointmentStatus: string | null;
+  appointmentLocation: string | null;
   summary: string;
   createdAt: string;
   readAt: string | null;
 }
+
+export type NotificationTimezoneContext = { timezone: string };
 
 export interface MobileNotificationPage {
   items: MobileNotification[];

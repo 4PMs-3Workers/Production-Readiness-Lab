@@ -161,7 +161,7 @@ describe('mobile authenticated API client', () => {
       items: [{ id: notificationId, summary: 'Một lịch tư vấn đã được tạo.', readAt: null }],
     });
 
-    expect(fetcher).toHaveBeenCalledTimes(2);
+    expect(fetcher).toHaveBeenCalledTimes(3);
     const [inboxUrl, inboxInit] = fetcher.mock.calls[1]!;
     expect(String(inboxUrl)).toContain('/notifications?page=1&page_size=20&unread_only=false');
     const headers = new Headers(inboxInit?.headers);
@@ -213,18 +213,48 @@ describe('mobile authenticated API client', () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
-  it('refuses admin notification writes before contacting the API', async () => {
-    const fetcher = mockFetcher(async () => jsonResponse({}));
+  it('allows an admin to mark a recipient-owned notification as read', async () => {
+    const notificationId = '30000000-0000-4000-8000-000000000001';
+    const fetcher = mockFetcher(async (input) => {
+      if (String(input).endsWith('/auth/csrf'))
+        return jsonResponse({
+          csrf_token: 'signed-csrf-token',
+          user_id: user.id,
+          session_generation: user.sessionGeneration,
+        });
+      if (String(input).endsWith('/auth/me')) return jsonResponse({ ...wireUser, role: 'ADMIN' });
+      return jsonResponse({ id: notificationId, read_at: '2026-12-24T10:30:00Z' });
+    });
     const client = clientWith(fetcher);
 
     await expect(
-      client.markNotificationRead('notification-id', {
+      client.markNotificationRead(notificationId, {
         userId: user.id,
         role: 'ADMIN',
         sessionGeneration: user.sessionGeneration,
       }),
-    ).rejects.toMatchObject({ code: 'FORBIDDEN_ROLE', outcome: 'not-dispatched' });
-    expect(fetcher).not.toHaveBeenCalled();
+    ).resolves.toEqual({ id: notificationId, readAt: '2026-12-24T10:30:00Z' });
+    expect(fetcher.mock.calls.some(([input]) => String(input).endsWith('/read'))).toBe(true);
+  });
+
+  it('loads and validates role-specific business timezone context', async () => {
+    const fetcher = mockFetcher(async (input) => {
+      const path = String(input);
+      if (path.endsWith('/auth/me')) return jsonResponse(wireUser);
+      return jsonResponse({ timezone: 'Pacific/Auckland', business_date: '2026-12-25' });
+    });
+    const client = clientWith(fetcher);
+    await expect(
+      client.notificationTimezone({
+        userId: user.id,
+        role: user.role,
+        sessionGeneration: user.sessionGeneration,
+      }),
+    ).resolves.toEqual({ timezone: 'Pacific/Auckland' });
+    expect(String(fetcher.mock.calls[1]?.[0])).toBe(
+      'https://api.example.invalid/api/v1/booking-context',
+    );
+    expect(fetcher).toHaveBeenCalledTimes(3);
   });
 
   it('keeps error codes and request IDs while dropping server message text', async () => {
