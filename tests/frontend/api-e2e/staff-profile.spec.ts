@@ -37,9 +37,9 @@ test('current staff profile supports direct login, reload, keyboard menu and res
   await expect(
     card(page).getByText('staff@frontend.example.invalid', { exact: true }),
   ).toBeVisible();
-  await expect(card(page).getByText('Nhân viên', { exact: true })).toBeVisible();
+  await expect(card(page).getByText('Giảng viên', { exact: true })).toBeVisible();
   await expect(card(page).locator('input,select,textarea,button,a')).toHaveCount(0);
-  await expect(card(page).locator('dt')).toHaveText(['Họ và tên', 'Email', 'Vai trò']);
+  await expect(card(page).locator('dt')).toHaveText(['Họ và tên', 'Email', 'Vai trò', 'Khoa']);
   const me = await page.request.get('/api/v1/auth/me?user_id=another-account');
   expect(me.status()).toBe(200);
   const identity = await me.json();
