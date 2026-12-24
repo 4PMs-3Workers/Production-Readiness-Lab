@@ -12,7 +12,10 @@ Expo Go also needs Metro. Standalone iOS IPA/TestFlight distribution is deferred
   template. The current template selects compile SDK 37, build tools 37.0.0, NDK 27.1.12297006 and
   CMake 3.22.1. The official platform package is named `platforms;android-37.0`.
 - Use a separate build directory with enough free disk space. SDK, Gradle caches and native output
-  can live outside the source checkout. Its `OWNER.json` must identify this task:
+  can live outside the source checkout. On Windows, source, installed dependencies and native
+  output must be on the same drive: React Native codegen calculates relative paths between them.
+  Stage a committed source snapshot and locked dependencies on the build drive if necessary.
+  Its `OWNER.json` must identify this task:
 
 ```json
 {

@@ -15,6 +15,7 @@ $mobile = Join-Path $checkout 'src/mobile'
 $SdkRoot = (Resolve-Path -LiteralPath $SdkRoot).Path
 $BuildRoot = (Resolve-Path -LiteralPath $BuildRoot).Path
 $NodePath = (Resolve-Path -LiteralPath $NodePath).Path
+if ([IO.Path]::GetPathRoot($checkout) -ne [IO.Path]::GetPathRoot($BuildRoot)) { throw 'React Native codegen requires source/dependencies and native output on the same Windows drive. Stage a clean source snapshot and locked dependencies beside BuildRoot.' }
 if ($ApplicationId -notmatch '^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$') { throw 'Invalid approved Android application ID.' }
 if ($Architectures -notmatch '^(arm64-v8a|armeabi-v7a|x86|x86_64)(,(arm64-v8a|armeabi-v7a|x86|x86_64))*$') { throw 'Invalid Android architectures.' }
 foreach ($origin in @($ApiBaseUrl, $ApplicationOrigin)) {
