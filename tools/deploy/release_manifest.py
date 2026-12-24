@@ -277,9 +277,18 @@ def configuration(overlay: str, observability: bool, root: Path = ROOT) -> Confi
 
 GRANTS_PATH = "tools/deploy/mysql/grants.sql"
 
+# Exact release-configuration transition for the shared mobile workspace foundation.
+MOBILE_WORKSPACE_TRANSITION = {
+    "Dockerfile.frontend": (
+        "b0569fa1f5faf1732cb14c7eb91aa231372c0922cd4f11a3173825d72fb8599a",
+        "4325543dfce5775e40beaa0bcd8a793cd0062294ca5780568633127203d15c78",
+    ),
+}
+
 # develop e531180 -> direct appointment room updates (#185).
 ROOM_ROUTE_SHA256 = "8cba5fcb57c21beb1617815d1a0824b6e0667622122b1b872e28b0fec8efbb95"
 ROOM_TRANSITION = {
+    **MOBILE_WORKSPACE_TRANSITION,
     "tools/deploy/nginx/route-map.conf": (
         "ccf3dae0f68ebcce194aa4ea64831118259eeb7ea70a109fcdeec07489ee5c96",
         ROOM_ROUTE_SHA256,
@@ -290,6 +299,7 @@ ROOM_TRANSITION = {
 # to this release. Keep both sides pinned so a different local tree cannot claim
 # the same predecessor transition.
 ACCOUNT_LIFECYCLE_TRANSITION = {
+    **MOBILE_WORKSPACE_TRANSITION,
     GRANTS_PATH: (
         "8a7277032db2552dc45e9031dd0947d1b0aa363b0d1ebd445366225af3af038a",
         "6b6dca8be138238ce63e7fa557f11aa6ad8ca3e99d50989373b2945bfa14514b",
@@ -318,6 +328,7 @@ ADMIN_POLICY_TRANSITION = {
 
 # Exact reviewed transition from develop 1e7b5cf to BIZ-03.
 ROUTING_TRANSITION = {
+    **MOBILE_WORKSPACE_TRANSITION,
     "tools/deploy/mysql/grants.sql": (
         "bdede7d278ee16b114ed2da85ac9e350cfdacec1aa0b4f125237b2765229f3a3",
         "6b6dca8be138238ce63e7fa557f11aa6ad8ca3e99d50989373b2945bfa14514b",
@@ -334,6 +345,7 @@ ROUTING_TRANSITION = {
 
 
 INTAKE_TRANSITION = {
+    **MOBILE_WORKSPACE_TRANSITION,
     "tools/deploy/compose.yaml": (
         "6d9d65166efbf06edf15360a2facdfeab5147b6884ee234d924261a729e65caf",
         "72bff564801fc0ece4be18204bfb19e14d84f030c27c8d00dcd623aa72477196",
@@ -359,6 +371,7 @@ REVIEWED_TRANSITIONS = (
     ACCOUNT_LIFECYCLE_TRANSITION,
     INTAKE_TRANSITION,
     ROOM_TRANSITION,
+    MOBILE_WORKSPACE_TRANSITION,
 )
 
 
