@@ -4,7 +4,7 @@ This matrix covers [mandatory scope](scope.md). Its final-candidate column recor
 actual evidence status. The assessed source is
 `5a5f39d3cad3a29db640514c0405385712cf5de9`; final published source, digests, target
 and approved configuration remain unverified.
-The [latest integration](integration-combined.json) is `214335b` with schema
+The [latest integration](integration-dec24.json) is `cc88ac3` with schema
 `20261212_1200_support`. E1–E8 retain baseline evidence. E9 traces #125 and
 E10 tracks all four intake follow-ups separately from final-target acceptance.
 
@@ -65,6 +65,19 @@ target or signed results for these rows were supplied.
 | #160 STUDENT and ADMIN | Check duration and both changes of the description flag, including empty days. Malformed metadata blocks booking. Revalidate policy at commit, preserve the key for uncertainty and verify one valid link, duration, audits and recipients.                                                                                                                            | UNVERIFIED |
 | #161 ADMIN             | Revoke the last eligible advisor on a continuation. Return by keyboard and at mobile width to page one of the same purpose. Distinguish empty first page from read failure, discard stale selections and late responses. Paging writes no classification.                                                                                                              | UNVERIFIED |
 | #162 Session lifecycle | Lose a committed receipt, reload and replay once within the same session. Retain intent on cancelled logout or transient verification. Check invalidation, logout while unmounted, same-account replacement, user/role change, late replies and denied storage. Verify exactly one request, one audit and the expected individual notices for the original submission. | UNVERIFIED |
+
+## Integrated role checks
+
+These checks supplement the existing matrix. Record the frozen identity,
+executor, role, observed state, evidence and independent verdict for each.
+
+| Flow                                                                                     | Required observation                                                                                                                                                                                       | Final target               |
+| ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| [#179 demo routing](../../tasks/demo-routing.md)                                         | Verify the selected routing fixture for all ten STAFF, explicit scope and acceptance flags, and rejection when a matching faculty lacks the required specialty.                                            | UNVERIFIED — QA/business   |
+| [#182 logout](../../tasks/issue-182-logout-role-redirect.md)                             | Explicit logout returns to login without the previous destination. Session expiry preserves valid same-role destinations. A different role cannot restore the prior account's page.                        | UNVERIFIED — QA/business   |
+| [#185 room change](../../tasks/issue-185-direct-room-update.md)                          | Only assigned STAFF can change a room before start. Preserve time, status and pending proposal. Verify one audit and student notice, same-room replay, stale conflict and readback after uncertain commit. | UNVERIFIED — QA/business   |
+| [#197 elapsed label](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/197) | Check student and STAFF views at and after the end time. The display changes after the end for UPCOMING. Only a recorded outcome changes the persisted business status.                                    | UNVERIFIED — QA/business   |
+| [#169 reminders](../../tasks/appointment-reminder-acceptance.md)                         | Recheck S09/F05/A06 and worker progress across load, restart, cancellation, rescheduling and room updates. Confirm timely delivery once per participant and start, owner-only reads and no late sends.     | UNVERIFIED — QA/operations |
 
 ## Runtime and handover
 

@@ -1,6 +1,6 @@
 {
   "record_version": 1,
-  "dossier_version": "assessment-2026-12-22-v7",
+  "dossier_version": "assessment-2026-12-24-v8",
   "assessed_at_utc": "2026-12-12T09:44:24.876746+00:00",
   "assessed_source_sha": "5a5f39d3cad3a29db640514c0405385712cf5de9",
   "release_version": null,
@@ -41,7 +41,7 @@
   "runtime_proposal": {
     "status": "PROPOSED_NOT_APPROVED",
     "profile": "https+observability",
-    "template_configuration_sha256": "fd70a21d3d2abd76838c17f05294f5c9aafa5e5894312d359d46e49db635449b",
+    "template_configuration_sha256": "93385cc2704c71c7deff8b509492f68dcd0dbf5bedcad09be3254329d2c79c6c",
     "api_processes": 1,
     "worker_processes": 1,
     "source_default_pool_per_process": 5,
@@ -56,7 +56,7 @@
     "backup_schedule_store": null,
     "recovery_key_custody": null,
     "retention": null,
-    "source_sha": "214335b48b507708d7914c1f489461e826fcbafa"
+    "source_sha": "cc88ac34145770cab08e465a30c773e0449ec19c"
   },
   "previous_stable": {
     "manifest_reference": null,
@@ -90,7 +90,7 @@
         "independent QA/business"
       ],
       "required_evidence": "Keep #125 / #158 closed. Require #159, #160, #161 and #162 on one reviewed source before freeze, with accepted merge SHAs and combined CI. Independent QA/business must then verify all four flows, T01–T14, intake/triage/inbox/retry, exactly one linked booking and OTHER cutover against the approved source, images, configuration and target.",
-      "next_action": "@nhungnt795 verifies fresh CI on the selected source after any change. All four deliveries are in develop at 214335b. Obtain independent E9/E10 receipts for the approved target, including T01 through T14 and OTHER cutover.",
+      "next_action": "@nhungnt795 verifies current H/B/M checks after integrating through #197. Preserve the earlier combined intake results and obtain independent role, E9/E10, T01–T14, OTHER cutover and updated workflow receipts on the frozen target.",
       "resolution_evidence": null,
       "delivery_record": "integration-combined.json"
     },
@@ -104,7 +104,8 @@
       "accountable_roles": ["@ngynneyu", "repository administrator"],
       "required_evidence": "Reuse merged PR #155's two producer contexts, then verify effective required-check/freshness/approval/bypass enforcement on develop and main plus publishing-environment policy through the existing administrator acceptance handoff. Merged tooling/closed #148 is not target-policy proof.",
       "policy_observation": "hosted-controls.md",
-      "next_action": "@ngynneyu and the administrator confirm classic and bypass settings, main bootstrap and both main producers, then complete hosted approval and enforcement cases with an independent maintainer.",
+      "latest_controls": "integration-checkpoint.md",
+      "next_action": "@ngynneyu and the administrator confirm effective bypass and approval controls, including the missing reviewer rules in the 24 December environment responses. Verify main producers through #175 and complete the hosted matrix with an independent reviewer.",
       "resolution_evidence": null
     },
     {
@@ -116,7 +117,7 @@
         "independent release maintainer/consumer"
       ],
       "required_evidence": "Approve the intermediate source/config/target freeze, verify the trusted publishing environment and exact-source checks, publish and independently consume actual manifest/image digests; record source/release-branch/main/tag relationships.",
-      "next_action": "After mandatory engineering, policy, runtime and baseline prerequisites, the coordinator obtains the dated exact source/configuration/target freeze. The authorized release maintainer then supplies trusted publishing run/artifact references and an independent consumer's digest-verification receipt. Final #150 closure is not a prerequisite for these intermediate stages.",
+      "next_action": "Release and operations maintainers reconcile both failed staging attempts against the host journal before retrying. The published 1872f58 references are historical. Obtain the approved freeze, exact-source publication, independent registry pull and verified service identities for the selected release.",
       "resolution_evidence": null
     },
     {
@@ -142,6 +143,9 @@
       "required_evidence": "Supply the approved complete 168-hour final-candidate report, population/probe reconciliation, independent recomputation and separate adequate SLO verdicts.",
       "scoped_acceptance": {
         "issue": 149,
+        "independent_qa": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/149#issuecomment-7889867488",
+        "availability_counts": [26302, 26303],
+        "fast_success_counts": [26294, 26302],
         "closed_at_utc": "2026-12-21T17:27:25Z",
         "source_sha": "dda95650c47ac16c6bce8b461971f849d75299f4",
         "window_start_utc": "2026-12-13T14:20:00Z",
@@ -203,7 +207,7 @@
       "status": "UNVERIFIED",
       "accountable_roles": ["release coordinator", "independent release/recovery maintainers"],
       "required_evidence": "Verify retained compatible previous stable original artifacts and rehearsal, or approve explicit bootstrap and recovery baseline.",
-      "next_action": "The release/recovery maintainers supply the retained stable manifest reference and original digest/rehearsal proofs, or obtain a dated explicit first-release bootstrap decision with its recovery baseline before dispatch. Do not infer bootstrap from a missing reference.",
+      "next_action": "Verify retention, consumability, schema compatibility and rollback rehearsal for the proposed baseline. The bootstrap flag and the second publication’s declared predecessor are recorded in integration-dec24.json. Neither supplies approval or a successful rehearsal.",
       "resolution_evidence": null
     },
     {
@@ -220,9 +224,9 @@
       "resolution_evidence": null
     }
   ],
-  "integration_base_sha": "214335b48b507708d7914c1f489461e826fcbafa",
-  "integration_application_tree": "554e36ee7ae8d36e85cbd1f153d8eb21c8a51cc0",
+  "integration_base_sha": "cc88ac34145770cab08e465a30c773e0449ec19c",
+  "integration_application_tree": "c70bde75f3f4a77178422b74e4cf6b1949f43d43",
   "required_contexts": ["Required merge CI", "Immutable candidate verified"],
-  "latest_integration_record": "integration-combined.json",
-  "latest_integration_observed_at_utc": "2026-12-21T02:54:44.601340+00:00"
+  "latest_integration_record": "integration-dec24.json",
+  "latest_integration_observed_at_utc": "2026-12-24T13:04:39+00:00"
 }

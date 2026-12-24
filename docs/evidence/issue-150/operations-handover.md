@@ -2,7 +2,7 @@
 
 Status: **proposed procedure; selected environment and operational acceptance are
 UNVERIFIED**. Use the historical [source record](source-identity.json),
-[latest integration identity](integration-combined.json) and
+[latest integration identity](integration-dec24.json) and
 [decision/blockers](decision.json). The coordinator owns the dossier; existing
 release, backup, monitoring, workload and drill maintainers execute their work.
 
@@ -19,8 +19,8 @@ release, backup, monitoring, workload and drill maintainers execute their work.
 3. The current publishing job accepts only a trusted dispatch on `develop`.
    Record that relationship to the release branch/main/tag; do not dispatch a
    `release/*` ref and assume it can publish. If policy must change, resolve it
-   through #148/review before use. The default-branch workflow exists, but the
-   environment/protection reads and successful publication remain unverified.
+   through #148/review before use. Review the two [historical publications](integration-checkpoint.md#publication-and-staging)
+   and verify the effective environment policy before selecting a new source.
 4. Keep the approved source fixed during dispatch. Verify the workflow's actual
    `source.json`, exact-source checks and source labels against the selected SHA.
    If develop advances or the workflow selects another source, stop/reconcile the
@@ -47,13 +47,17 @@ release, backup, monitoring, workload and drill maintainers execute their work.
 Trusted publishing uses [the existing workflow](../../../.github/workflows/release.yml)
 and [release contract](../../tasks/immutable-releases.md). A repository administrator
 must verify the `release-publish` reviewer/ref/bypass policy and protected registry
-credentials, with pull-only consumer access. The [22 December check](hosted-controls.md) confirmed the develop-only environment and independent review requirement. No publication or digest retrieval was observed.
+credentials, with pull-only consumer access. The [24 December check](integration-checkpoint.md#hosted-controls)
+returned branch restrictions only. Obtain evidence of independent review before
+another dispatch. For an uncertain deployment, first reconcile the staging host
+journal and actual running digests using the [staging runbook](../../tasks/staging-cd.md).
+A failed job can also represent a recovered deployment.
 
 The integrated #155 contract emits **Required merge CI** and **Immutable candidate
 verified** on the actual PR merge checkout. Follow
 [the delivered gate handoff](../../tasks/ci-merge-gates.md) for fetched base-tip,
 ordered H/B/M parents, suite applicability/source outputs and fresh verdicts after
-push/retarget. The [current policy record](hosted-controls.md) lists both checks on develop. Complete the main bootstrap, review bypass actors and verify hosted behavior.
+push/retarget. The [current policy record](integration-checkpoint.md#hosted-controls) lists both checks on develop. Complete the main bootstrap, review bypass actors and verify hosted behavior.
 The workflows also subscribe to PR `edited` events; metadata/description edits can
 start another pair. Verify the latest applicable event rather than treating an
 older successful pair as its result.
@@ -92,9 +96,9 @@ controller for migration/deploy/recovery rather than switching images manually.
 Proposed operational profile: **HTTPS + observability, one API process and one
 worker process**, subject to operator/QA approval and target capacity. This is not
 a selected deployment. Its assessed public template hash is
-`fd70a21d3d2abd76838c17f05294f5c9aafa5e5894312d359d46e49db635449b`
-at `214335b`, with schema `20261212_1200_support`;
-local HTTP is a loopback lab profile and cannot establish deployed TLS/SLO proof.
+`93385cc2704c71c7deff8b509492f68dcd0dbf5bedcad09be3254329d2c79c6c`
+at `cc88ac3`, with schema `20261212_1200_support`.
+Local HTTP is a loopback lab profile and cannot establish deployed TLS/SLO proof.
 
 | Template input        | Observed source default / cap                                                                                                                                         | Final runtime evidence required                                                                                                                                                                                                           |
 | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -103,7 +107,7 @@ local HTTP is a loopback lab profile and cannot establish deployed TLS/SLO proof
 | Gateway               | 128 MiB / 0.5 CPU                                                                                                                                                     | Approved TLS hostname/CA, origin/cookie checks and gateway smoke from outside the container                                                                                                                                               |
 | Observability         | Rotator 128 MiB/0.25 CPU; collector/Prometheus/Tempo/Grafana 512 MiB/1 CPU each; Loki 768 MiB/1 CPU; Alertmanager/local receiver/backup exporter 128 MiB/0.5 CPU each | Resolve enabled profiles/options; total steady/transient caps, storage/retention and OS reserve. Caps are not measured usage.                                                                                                             |
 | Connection pools      | API and worker each default to pool 5 + overflow 5                                                                                                                    | With one process each, pool ceilings alone total 20; add migration/schema, backup/recovery, health/admin/other clients and reserve. Record all effective values; do not assume the database limit or that a service has only one process. |
-| Public configuration  | Three template hashes reverified in integration-combined.json. The earlier baseline is in source-identity.json.                                                       | Approved chosen profile plus reviewed nonsecret runtime configuration/attestation. Template identity excludes private env.                                                                                                                |
+| Public configuration  | Three template hashes reverified in integration-dec24.json. The earlier baseline is in source-identity.json.                                                          | Approved chosen profile plus reviewed nonsecret runtime configuration/attestation. Template identity excludes private env.                                                                                                                |
 
 The coordinator must retain the actual approved budget, not copy this proposal
 into a PASS. Preserve production deadlines/admission/security settings; capacity
@@ -131,11 +135,11 @@ whole-host outage. Store actual acknowledgements and redacted evidence, not secr
 
 ## Previous stable or explicit bootstrap
 
-The retained previous stable manifest is **UNVERIFIED**. No GitHub release/tag was
-returned by the observed API, which does not disprove an external/private OCI
-baseline. If one exists, retrieve it independently, verify original image bytes,
-schema/config compatibility and retention roots, and rehearse the actual rollback
-and forward-recovery paths. Rebuilding an old SHA is not retaining its artifact.
+The second [publication](integration-dec24.json) names the first as previous
+stable. Independent availability and compatibility remain **UNVERIFIED**.
+Verify the original images, schema, retention roots and the actual rollback
+and forward-recovery paths. Preserve the host journal and receipts through
+the investigation of the failed staging steps.
 
 If this is truly the first release, the coordinator/release and recovery reviewers
 must approve explicit bootstrap and record its recovery/rehearsal baseline before

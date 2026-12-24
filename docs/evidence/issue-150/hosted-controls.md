@@ -1,5 +1,8 @@
 # B02 and B03 | GitHub controls on 22 December 2026
 
+Historical checkpoint. See the [24 December update](integration-checkpoint.md#hosted-controls)
+for merged ownership, changed environment rules and subsequent dispatches.
+
 Read-only observations at approximately 07:57 UTC. These update the [12 December snapshot](publication-policy.json).
 The public endpoints below describe live settings that can change. Keep this record tied to the listed refs.
 

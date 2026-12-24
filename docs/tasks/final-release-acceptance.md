@@ -1,6 +1,7 @@
 # Final release candidate acceptance — issue #150
 
 Entry point: [dossier](../evidence/issue-150/README.md),
+[24 December source and publication evidence](../evidence/issue-150/integration-checkpoint.md),
 [scope](../evidence/issue-150/scope.md),
 [role matrix](../evidence/issue-150/acceptance.md),
 [operational handover](../evidence/issue-150/operations-handover.md) and

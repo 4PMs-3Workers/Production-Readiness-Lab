@@ -1,6 +1,6 @@
 # Mandatory scope and freeze rules
 
-Initial assessment **12 December 2026**, B01 updated **13 December 2026**.
+Initial assessment **12 December 2026**, integration updated **24 December 2026**.
 Coordinator **@nhungnt795**. QA/business
 acceptance and independent release, backup and monitoring maintainers remain the
 required reviewers. The scope below follows #150 as written; **no scope reduction,
@@ -51,6 +51,16 @@ source against the [B01 integration handoff](intake-followup.md).
 [The role matrix](acceptance.md#intake-follow-up-acceptance) tracks the
 separate final-target obligations. Assignments identify the delivery contacts.
 They do not imply acknowledgements or independent sign-off.
+
+## Changes on the integrated base
+
+[The merge inventory](integration-dec24.json) includes CI ownership (#174),
+Grafana memory parity (#178), staging delivery and isolation (#181 and #187),
+demo routing (#180 and #184), logout (#183), direct room changes (#186)
+and elapsed status labels (#197). Recheck the [affected role cases](acceptance.md#integrated-role-checks)
+on the approved target. The earlier #169 reminder delivery is also included.
+Record any approved scope change separately. Session cleanup remains subject
+to [#177](https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/177).
 
 ## Source and scope changes
 

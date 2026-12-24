@@ -1,7 +1,9 @@
 # Final release acceptance dossier — #150
 
 **Readiness recommendation: NO-GO. Accountable QA/business/operations sign-off is pending.**
-Start with the [22 December closure checklist](closure.md) and [verified seven-day results](slo-review.md).
+Start with the [24 December integration](integration-checkpoint.md), [closure checklist](closure.md)
+and [verified seven-day results](slo-review.md). The base is `cc88ac3`. Both observed
+publications used its parent `1872f58`. Staging acceptance remains unverified.
 #149 closed for the measured deployment at `dda9565`. B05 remains open for the later integrated candidate.
 
 This is the integrated release preparation record for the requirements in
@@ -45,7 +47,10 @@ labels bind the source SHA used to build an image. A PR candidate cannot be
 relabelled as publication proof for a different SHA. Unknown final image digests,
 manifest reference, runtime profile, release branch and tag remain `null`.
 
-The [22 December controls check](hosted-controls.md) confirms both strict checks on develop and a restricted release-publish environment. Main bootstrap, full enforcement evidence and independent consumption remain outstanding. Earlier snapshots describe previous settings.
+The [latest controls check](integration-checkpoint.md#hosted-controls) found strict
+checks on develop. Main bootstrap, independent environment review and a separate
+consumer receipt remain outstanding. The [22 December observation](hosted-controls.md)
+retains the earlier policy and publication state.
 
 Issue closure requires the agreed final source/artifact/configuration identities,
 all mandatory evidence, actual GO approvals and completed handover. A closed
