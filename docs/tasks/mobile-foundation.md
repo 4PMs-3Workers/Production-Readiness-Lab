@@ -4,6 +4,13 @@ This task contract covers the shared Expo application foundation for the Android
 [issue #190](https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/190). It is one app
 with `STUDENT`, `STAFF`, and `ADMIN` workspaces using the existing FastAPI API.
 
+The user confirmed that both Android and iOS remain in scope and selected Expo Go for the current
+preview workflow. `npm --workspace src/mobile run start` starts Expo Go; `start:dev-client` retains
+the native development-client workflow. Expo Go startup does not need native registration IDs.
+EAS builds still require the selected platform's approved ID. Record Expo Go observations as
+preview evidence; the signed-development-build and native transport acceptance below remain
+separate and must not be marked passed from Expo Go results.
+
 ## Boundaries
 
 - Use the repository's Node/npm pins and the Expo SDK package set recorded in the mobile workspace
