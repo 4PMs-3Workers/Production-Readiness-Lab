@@ -38,8 +38,6 @@ export function ProposalForm({
   const original = proposalDateTime(appointment.startsAt, timezone);
   const [date, setDate] = useState(original.date);
   const [time, setTime] = useState(original.time);
-  const [locationMode, setLocationMode] = useState<'keep' | 'change' | 'clear'>('keep');
-  const [location, setLocation] = useState('');
   const [error, setError] = useState('');
   const [review, setReview] = useState<ProposalCreateBody | null>(null);
   const dateInput = useRef<HTMLInputElement>(null);
@@ -50,24 +48,17 @@ export function ProposalForm({
     if (busy) return;
     setError('');
     try {
-      if (locationMode === 'change' && (!location.trim() || [...location].length > 500))
-        throw new RangeError('Nhập địa điểm từ 1 đến 500 ký tự, không chỉ gồm khoảng trắng.');
       const body: ProposalCreateBody = {
         expected_proposal_version: context.proposalVersion,
         expected_pending_proposal_id: context.pendingProposalId,
         proposed_starts_at: proposalTimestamp(date, time, timezone, appointment.startsAt),
-        proposed_location:
-          locationMode === 'keep'
-            ? appointment.location
-            : locationMode === 'clear'
-              ? null
-              : location,
+        proposed_location: appointment.location,
       };
       if (
         body.proposed_starts_at === appointment.startsAt &&
         body.proposed_location === appointment.location
       )
-        throw new RangeError('Hãy thay đổi thời gian hoặc địa điểm trước khi gửi đề xuất.');
+        throw new RangeError('Hãy thay đổi ngày hoặc giờ trước khi gửi đề xuất.');
       setReview(Object.freeze(body));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Thông tin đề xuất chưa hợp lệ.');
@@ -83,7 +74,7 @@ export function ProposalForm({
           gửi; lịch gốc tiếp tục giữ chỗ trong khi chờ sinh viên phản hồi.
         </p>
         <fieldset disabled={busy || review !== null}>
-          <legend className={booking.srOnly}>Thời gian và địa điểm đề xuất</legend>
+          <legend className={booking.srOnly}>Thời gian đề xuất</legend>
           <div className={styles.fields}>
             <label>
               Ngày đề xuất
@@ -105,28 +96,6 @@ export function ProposalForm({
                 onChange={(e) => setTime(e.target.value)}
               />
             </label>
-            <label>
-              Thay đổi địa điểm
-              <select
-                value={locationMode}
-                onChange={(e) => setLocationMode(e.target.value as typeof locationMode)}
-              >
-                <option value="keep">Giữ nguyên địa điểm</option>
-                <option value="change">Đổi địa điểm</option>
-                <option value="clear">Bỏ địa điểm</option>
-              </select>
-            </label>
-            {locationMode === 'change' && (
-              <label>
-                Địa điểm đề xuất
-                <input
-                  required
-                  maxLength={1000}
-                  value={location}
-                  onChange={(e) => setLocation(e.target.value)}
-                />
-              </label>
-            )}
           </div>
         </fieldset>
         {error && <p role="alert">{error}</p>}

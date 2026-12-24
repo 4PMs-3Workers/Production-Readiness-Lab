@@ -84,7 +84,7 @@ for (const [account, path] of accounts) {
       const response = page.waitForResponse((value) => value.url().endsWith('/auth/logout'));
       await confirmLogout(page);
       expect((await response).status()).toBe(204);
-      await expect(page).toHaveURL(/\/login/);
+      await expect(page).toHaveURL(new URL('/login', page.url()).href);
       expect(writes).toBe(1);
       expect(csrf).toBe(1);
       const persisted = JSON.parse(harness('inspect-admin', '--id', identity.id));

@@ -1,6 +1,8 @@
 # Immutable application releases — issue #44
 
 Release workflow: `.github/workflows/release.yml`. CLI: `python -m tools.deploy.release`.
+Optional protected [staging CD](staging-cd.md) follows successful publication;
+it is disabled by default and does not adopt an unmanaged EC2 deployment.
 Requires Python with the repository's locked dependencies, Docker/Compose with `!reset`
 support, Skopeo and ORAS. CI pins Ubuntu 24.04 Skopeo
 `1.13.3+ds1-2ubuntu0.24.04.3` and ORAS `1.3.6`.

@@ -6,7 +6,7 @@ import type { AdminPurpose } from '@/services/admin-catalog-contracts';
 import { purposeMatches } from '@/services/api/admin-catalog-mapping';
 import { useAdminWorkspace } from '../admin-workspace';
 import type { AdminOperation } from '../use-admin-mutation';
-import { AvailabilityNotice, PurposeSummary } from '../resource-summary';
+import { PurposeSummary } from '../resource-summary';
 import { purposeBody, purposeDraft, purposeErrors, type PurposeDraft } from './purpose-fields';
 import styles from '../admin-configuration.module.css';
 
@@ -66,7 +66,6 @@ export function PurposeForm({ original }: { original: AdminPurpose | null }) {
   return (
     <section className={styles.panel}>
       <h2>{original ? `Sửa nhu cầu ${original.code}` : 'Tạo nhu cầu tư vấn'}</h2>
-      <AvailabilityNotice />
       <div ref={summary} tabIndex={-1} role={Object.keys(errors).length ? 'alert' : undefined}>
         {Object.entries(errors).map(([key, text]) => (
           <p key={key} className={styles.error}>

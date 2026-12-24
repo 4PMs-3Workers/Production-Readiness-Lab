@@ -293,6 +293,9 @@ class ProbeCommittedResponse:
                     and (
                         scope["path"] == "/api/v1/admin/booking-configuration"
                         or re.fullmatch(
+                            r"/api/v1/staff/me/appointments/[a-f0-9-]{36}/location", scope["path"]
+                        )
+                        or re.fullmatch(
                             r"/api/v1/admin/purposes/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}",
                             scope["path"],
                         )
@@ -827,6 +830,7 @@ async def operate(args):
                     )
                 ).all()
                 actions = (
+                    "APPOINTMENT_LOCATION_UPDATED",
                     "CHANGE_PROPOSAL_CREATED",
                     "CHANGE_PROPOSAL_REPLACED",
                     "CHANGE_PROPOSAL_ACCEPTED",
@@ -857,7 +861,9 @@ async def operate(args):
                                     select(func.count())
                                     .select_from(AuditEvent)
                                     .where(
-                                        AuditEvent.entity_id.in_([str(p.id) for p in proposals]),
+                                        AuditEvent.entity_id.in_(
+                                            [str(appointment.id), *[str(p.id) for p in proposals]]
+                                        ),
                                         AuditEvent.action == action,
                                     )
                                 )

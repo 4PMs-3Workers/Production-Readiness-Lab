@@ -4,7 +4,7 @@ from datetime import date as Date
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.schemas.appointments import AppointmentStatus
 from app.schemas.availability import require_ascii_iso_date
@@ -70,3 +70,27 @@ class StaffAppointmentOutcomeResponse(BaseModel):
     id: UUID
     status: StaffAppointmentOutcomeStatus
     outcome_at: UtcTimestamp
+
+
+class StaffAppointmentLocationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    location: str = Field(min_length=1, max_length=500)
+    expected_location: str | None = Field(max_length=500)
+    expected_proposal_version: int = Field(ge=0, le=9007199254740991)
+
+    @field_validator("location")
+    @classmethod
+    def require_room(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("Room must not be blank")
+        return value
+
+
+class StaffAppointmentLocationResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    id: UUID
+    location: str
+    status: AppointmentStatus
+    proposal_version: int

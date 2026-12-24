@@ -1,5 +1,8 @@
 'use client';
 
+import { formatAppointmentLocation } from '@/lib/appointment-location';
+import { AppointmentStatusLabel } from '@/components/appointment-status-label';
+
 import Link from 'next/link';
 import {
   useCallback,
@@ -12,6 +15,7 @@ import {
 import { useApi } from '@/features/api/api-provider';
 import { ApiFeedback } from '@/features/api/api-feedback';
 import { ProposalPanel } from '@/features/proposals/proposal-panel';
+import { StaffAppointmentLocation } from './staff-appointment-location';
 import { formatCancellationReason } from '@/lib/appointment-reason';
 import { Pagination } from '@/features/api/api-booking-fields';
 import { useApiResource } from '@/features/api/use-api-resource';
@@ -93,9 +97,8 @@ export function StaffAppointmentList() {
     <div className={styles.booking}>
       <div className={styles.pageHeading}>
         <div>
-          <p className={styles.eyebrow}>LỊCH TƯ VẤN</p>
           <h1>Lịch được giao</h1>
-          <p>Lịch và ngày được hiển thị theo {formatTimeZoneLabel(timezone)}.</p>
+          <p>Múi giờ: {formatTimeZoneLabel(timezone)}</p>
         </div>
       </div>
       <section className={staffStyles.filters} aria-label="Lọc lịch được giao">
@@ -163,7 +166,13 @@ export function StaffAppointmentList() {
                   <article className={styles.historyCard}>
                     <header className={styles.historyHeader}>
                       <span className={styles.historyReference}>{appointment.id}</span>
-                      <span>{STATUS_LABELS[appointment.status]}</span>
+                      <span>
+                        <AppointmentStatusLabel
+                          status={appointment.status}
+                          endsAt={appointment.endsAt}
+                          label={STATUS_LABELS[appointment.status]}
+                        />
+                      </span>
                     </header>
                     <h2>{appointment.purposeName}</h2>
                     <dl className={styles.historyDetails}>
@@ -181,7 +190,7 @@ export function StaffAppointmentList() {
                       </div>
                       <div>
                         <dt>Địa điểm</dt>
-                        <dd>{appointment.location ?? 'Địa điểm sẽ được thông báo sau'}</dd>
+                        <dd>{formatAppointmentLocation(appointment.location)}</dd>
                       </div>
                     </dl>
                     <Link
@@ -208,6 +217,7 @@ export function StaffAppointmentDetailView({ appointmentId }: { appointmentId: s
 
 function StaffAppointmentDetailContent({ appointmentId }: { appointmentId: string }) {
   const { services } = useApi();
+  const [roomRevision, setRoomRevision] = useState(0);
   const context = useStaffContext();
   const [confirmed, setConfirmed] = useState<{ id: string; detail: StaffAppointmentDetail } | null>(
     null,
@@ -247,7 +257,6 @@ function StaffAppointmentDetailContent({ appointmentId }: { appointmentId: strin
     <div className={styles.booking}>
       <div className={styles.pageHeading}>
         <div>
-          <p className={styles.eyebrow}>CHI TIẾT LỊCH</p>
           <h1>{appointment.purposeName}</h1>
           <p>Mã lịch: {appointment.id}</p>
         </div>
@@ -271,11 +280,17 @@ function StaffAppointmentDetailContent({ appointmentId }: { appointmentId: strin
           </div>
           <div>
             <dt>Trạng thái</dt>
-            <dd>{STATUS_LABELS[appointment.status]}</dd>
+            <dd>
+              <AppointmentStatusLabel
+                status={appointment.status}
+                endsAt={appointment.endsAt}
+                label={STATUS_LABELS[appointment.status]}
+              />
+            </dd>
           </div>
           <div>
             <dt>Địa điểm</dt>
-            <dd>{appointment.location ?? 'Địa điểm sẽ được thông báo sau'}</dd>
+            <dd>{formatAppointmentLocation(appointment.location)}</dd>
           </div>
           <div className={staffStyles.description}>
             <dt>Nội dung trao đổi</dt>
@@ -335,8 +350,14 @@ function StaffAppointmentDetailContent({ appointmentId }: { appointmentId: strin
           )}
         </dl>
       </section>
+      <StaffAppointmentLocation
+        appointment={appointment}
+        onReload={refresh}
+        onSaved={() => setRoomRevision((value) => value + 1)}
+      />
       <StaffAppointmentActions key={appointment.id} appointment={appointment} onReload={refresh} />
       <ProposalPanel
+        key={`${appointment.id}:${roomRevision}`}
         appointment={appointment}
         role="STAFF"
         timezone={context.state.data.timezone}
@@ -673,7 +694,6 @@ export function StaffAppointmentActions({
             onKeyDown={(event) => handleDialogKeyDown(event, () => closeCancel())}
           >
             <h2 id="cancel-title">Xác nhận hủy lịch</h2>
-            <p>Thao tác này cập nhật lịch trên hệ thống.</p>
             {error && (
               <p className={staffStyles.error} role="alert">
                 {error}

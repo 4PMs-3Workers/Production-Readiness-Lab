@@ -148,6 +148,13 @@ Khóa và xử lý retry được trình bày sau phần thời gian và nhất 
 
 ### 3.2. Đổi giờ hoặc địa điểm
 
+Theo [issue #185](../tasks/issue-185-direct-room-update.md), giảng viên lưu phòng trực tiếp
+trước giờ bắt đầu bằng PUT location. Phòng, audit và một thông báo sinh viên commit cùng nhau;
+không đổi ngày giờ/trạng thái và không cần sinh viên xác nhận. Counter `proposal_version` tăng
+khi lưu phòng thực sự. Nếu đang có đề nghị, chấp thuận đổi giờ giữ phòng mới hơn bằng cách so
+counter với `created_version` của đề nghị. UI chỉ đề xuất đổi thời gian; API legacy vẫn xử lý
+trường phòng theo quy tắc ưu tiên trên.
+
 Nhân viên của lịch tạo đề nghị; sinh viên quyết định chấp thuận hoặc từ chối.
 
 1. Backend kiểm tra đề nghị và chuyển lịch sang `CHANGE_PENDING`.
@@ -158,7 +165,7 @@ Nhân viên của lịch tạo đề nghị; sinh viên quyết định chấp t
 
 Nhân viên đề nghị lại bằng cách kết thúc bản chờ cũ với `SUPERSEDED` và tạo bản mới trong cùng giao dịch. Quyết định đã hoàn tất được đọc lại khi retry; phản hồi trái ngược trả xung đột.
 
-POST đề nghị dùng `Idempotency-Key` riêng và context gồm version tạo đề nghị cùng pending ID/null. Khóa lịch trước khi tra receipt; replay trả biên nhận tạo ban đầu trước khi kiểm tra trạng thái/hạn, nên retry P1 không thay thế P2. Ý định mới có context cũ trả `409 PROPOSAL_PRECONDITION_FAILED`. Counter chỉ tăng lúc tạo/thay; quyết định, hủy và expiry giữ counter nhưng thay pending ID. Metadata replay được lưu bền vững bằng migration `20261019_1200_proposal_replay`, không dùng lại key đặt lịch. Xem [hợp đồng đầy đủ](../tasks/appointment-change-proposals.md).
+POST đề nghị dùng `Idempotency-Key` riêng và context gồm version tạo đề nghị cùng pending ID/null. Khóa lịch trước khi tra receipt; replay trả biên nhận tạo ban đầu trước khi kiểm tra trạng thái/hạn, nên retry P1 không thay thế P2. Ý định mới có context cũ trả `409 PROPOSAL_PRECONDITION_FAILED`. Counter tăng lúc tạo/thay hoặc lưu phòng trực tiếp; quyết định, hủy và expiry giữ counter nhưng thay pending ID. Metadata replay được lưu bền vững bằng migration `20261019_1200_proposal_replay`, không dùng lại key đặt lịch. Xem [hợp đồng đầy đủ](../tasks/appointment-change-proposals.md).
 
 ### 3.3. Hủy, hết hạn và ghi kết quả
 

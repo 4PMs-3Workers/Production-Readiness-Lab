@@ -249,13 +249,14 @@ async def availability_env(auth_env):
 
 
 @pytest_asyncio.fixture
-async def booking_env(availability_env):
+async def booking_env(availability_env, request):
     """Seed one current service day and return a valid upcoming appointment slot."""
     env = availability_env
     zone = ZoneInfo("Asia/Ho_Chi_Minh")
     async with env.factory() as db:
         now = await users.utc_now(db)
-    selected_date = now.astimezone(zone).date() + timedelta(days=1)
+    days_ahead = getattr(request, "param", 1)
+    selected_date = now.astimezone(zone).date() + timedelta(days=days_ahead)
     async with env.factory.begin() as db:
         await db.execute(delete(ServiceHour))
         db.add(

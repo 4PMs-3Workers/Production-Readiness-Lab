@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import {
   createContext,
   useCallback,
@@ -22,7 +23,8 @@ import { reconcileSupportStorage } from '@/features/support/support-storage';
 import type { SessionUser } from '@/types/api';
 
 type Session =
-  | { status: 'loading' | 'anonymous' }
+  | { status: 'loading' }
+  | { status: 'anonymous'; reason?: 'logout' }
   | { status: 'authenticated'; user: SessionUser; verifying?: boolean }
   | { status: 'error'; error: unknown };
 interface ApiContextValue {
@@ -46,6 +48,7 @@ export function ApiProvider({
   children: ReactNode;
   services?: ApiServices;
 }) {
+  const router = useRouter();
   const [services] = useState(() => supplied ?? new ApiServices());
   const [intents] = useState(() => new BookingIntentStore());
   const [staffChanges] = useState(() => new StaffChangeIntentStore());
@@ -195,12 +198,14 @@ export function ApiProvider({
     try {
       await services.logout(undefined, expectedUser);
       setStorageWarning(!reconcileSupportStorage());
-      setSession({ status: 'anonymous' });
+      setSession({ status: 'anonymous', reason: 'logout' });
+      router.replace('/login');
     } catch (error) {
       // Private UI stays cleared. A failure is never reported as successful revocation.
-      if (error instanceof ApiError && error.code === 'INVALID_SESSION')
-        setSession({ status: 'anonymous' });
-      else {
+      if (error instanceof ApiError && error.code === 'INVALID_SESSION') {
+        setSession({ status: 'anonymous', reason: 'logout' });
+        router.replace('/login');
+      } else {
         setSession({ status: 'error', error });
         throw error;
       }

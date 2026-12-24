@@ -270,13 +270,17 @@ def _configuration_identity(
     root: Path | None = None,
     overrides: Mapping[str, str] | None = None,
 ) -> str:
-    files = list(CONFIG_COMMON)
+    files: list[str] = list(CONFIG_COMMON)
     if overlay == "local":
         files.append("tools/deploy/compose.local.yaml")
     else:
         files.extend(CONFIG_HTTPS)
     if observability:
         files.extend(CONFIG_OBSERVABILITY)
+    if selections.get("project"):
+        from tools.deploy.staging_layout import OVERLAY
+
+        files.append(OVERLAY)
     inputs = []
     for relative in files:
         path = (root or CONFIG_ROOT) / relative
@@ -321,7 +325,16 @@ class Demo:
         observability=False,
         *,
         validate_grafana_credential_format=True,
+        project: str = "prl-demo",
     ):
+        from tools.deploy.staging_layout import OVERLAY, isolated, origin_port, project_name
+
+        try:
+            project_name(project)
+        except (ValueError, TypeError):
+            raise OperationFailed() from None
+        if isolated(project) and (overlay != "https" or observability):
+            raise OperationFailed()
         if (
             overlay not in {"local", "https"}
             or type(observability) is not bool
@@ -335,13 +348,14 @@ class Demo:
         self.overlay = overlay
         self.source_sha = source_sha
         self.observability = observability
+        self.project = project
         (ROOT / "build/deploy").mkdir(parents=True, exist_ok=True)
         self.locked_images = _image_lock()
         self.base = [
             "docker",
             "compose",
             "--project-name",
-            "prl-demo",
+            project,
             "-f",
             str(ROOT / "tools/deploy/compose.yaml"),
             "-f",
@@ -349,6 +363,8 @@ class Demo:
         ]
         if observability:
             self.base.extend(["-f", str(ROOT / "tools/deploy/compose.observability.yaml")])
+        if isolated(project):
+            self.base.extend(["-f", str(ROOT / OVERLAY)])
         for name in ENV_FILES:
             raw = os.environ.get(name, "")
             try:
@@ -358,7 +374,7 @@ class Demo:
             except (OSError, ValueError):
                 raise OperationFailed() from None
         self.compose_environment = {"SERVICE_RELEASE": source_sha}
-        selections: dict[str, object] = {}
+        selections: dict[str, object] = {"project": project} if isolated(project) else {}
         if overlay == "https":
             for name in ("PRL_TLS_CERT_FILE", "PRL_TLS_KEY_FILE"):
                 _safe_file(name)
@@ -373,6 +389,11 @@ class Demo:
             port = _port("PRL_HTTPS_PORT", 8443)
             if port != app_port:
                 raise OperationFailed()
+            if isolated(project):
+                try:
+                    origin_port(self.origin, bind)
+                except ValueError:
+                    raise OperationFailed() from None
             self.compose_environment.update(
                 {
                     "PRL_HTTPS_ORIGIN": self.origin,
@@ -427,6 +448,12 @@ class Demo:
                 raise OperationFailed()
         self.configuration_selections = selections
         self.configuration_sha256 = _configuration_identity(overlay, observability, selections)
+        if isolated(project):
+            from tools.deploy.staging_layout import gateway_configuration
+
+            self.compose_environment.update(
+                gateway_configuration(ROOT, CONFIG_ROOT / "tools/deploy/nginx")
+            )
         self.observability_result = None
 
     @contextmanager

@@ -60,28 +60,18 @@ async function openStaff(page: Page, fixture: Fixture) {
   await expect(page.getByRole('button', { name: 'Đề xuất đổi lịch', exact: true })).toBeEnabled();
 }
 
-async function reviewProposal(
-  page: Page,
-  fixture: Fixture,
-  time = '11:00',
-  location: 'keep' | 'clear' | string = 'keep',
-) {
+async function reviewProposal(page: Page, fixture: Fixture, time = '11:00') {
   await page.getByRole('button', { name: /^(Đề xuất đổi lịch|Thay thế đề xuất)$/ }).click();
   await page.getByLabel('Ngày đề xuất', { exact: true }).fill(fixture.nextDate);
   await page.getByLabel('Giờ đề xuất', { exact: true }).fill(time);
-  await page
-    .getByRole('combobox', { name: 'Thay đổi địa điểm', exact: true })
-    .selectOption(location === 'keep' || location === 'clear' ? location : 'change');
-  if (location !== 'keep' && location !== 'clear')
-    await page.getByLabel('Địa điểm đề xuất', { exact: true }).fill(location);
   await page.getByRole('button', { name: 'Xem lại đề xuất', exact: true }).click();
   await expect(
     page.getByRole('button', { name: 'Xác nhận gửi đề xuất', exact: true }),
   ).toBeVisible();
 }
 
-async function submitProposal(page: Page, fixture: Fixture, time = '11:00', location = 'keep') {
-  await reviewProposal(page, fixture, time, location);
+async function submitProposal(page: Page, fixture: Fixture, time = '11:00') {
+  await reviewProposal(page, fixture, time);
   const response = page.waitForResponse(
     (r) =>
       r.request().method() === 'POST' &&
@@ -165,9 +155,9 @@ test('staff creates and replaces proposals, then student accepts persisted chang
   );
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Đề xuất đổi lịch', exact: true })).toBeVisible();
-  state = await submitProposal(page, fixture, '12:00', 'clear');
+  state = await submitProposal(page, fixture, '12:00');
   expect(state.proposals.map((p) => p.status)).toEqual(['SUPERSEDED', 'PENDING']);
-  expect(state.proposals[1].location).toBeNull();
+  expect(state.proposals[1].location).toBe(fixture.location);
   await screenshot(page, info, 'staff-replaced');
 
   const studentContext = await browser.newContext({
@@ -216,7 +206,7 @@ test('staff creates and replaces proposals, then student accepts persisted chang
     await screenshot(student, info, 'student-accepted');
     state = inspect(fixture.id);
     expect(state.proposals.map((p) => p.status)).toEqual(['SUPERSEDED', 'ACCEPTED']);
-    expect(state.location).toBeNull();
+    expect(state.location).toBe(fixture.location);
     expect(state.durationMinutes).toBe(30);
     expect(Date.parse(state.endsAt) - Date.parse(state.startsAt)).toBe(30 * 60_000);
     expect(state.audits).toMatchObject({
@@ -244,7 +234,7 @@ test('declining a proposal explicitly cancels the appointment and survives reloa
   const fixture = seed();
   await login(page, 'staff');
   await openStaff(page, fixture);
-  await submitProposal(page, fixture, '11:30', 'Phòng kiểm thử B305');
+  await submitProposal(page, fixture, '11:30');
   const studentContext = await browser.newContext({
     baseURL: new URL(page.url()).origin,
     timezoneId: 'America/Los_Angeles',
@@ -310,7 +300,7 @@ test('unknown create survives reload and replay returns its old receipt without 
     )
       dispatched.push({ body: request.postData(), key: request.headers()['idempotency-key'] });
   });
-  await reviewProposal(page, fixture, '11:00', 'Phòng mất phản hồi A');
+  await reviewProposal(page, fixture, '11:00');
   harness('arm-loss');
   await page.getByRole('button', { name: 'Xác nhận gửi đề xuất', exact: true }).click();
   await expect(
@@ -353,7 +343,7 @@ test('two browsers reject a stale confirmed intention instead of silently replac
   const fixture = seed();
   await login(page, 'staff');
   await openStaff(page, fixture);
-  await reviewProposal(page, fixture, '11:00', 'Ý định từ tab cũ');
+  await reviewProposal(page, fixture, '11:00');
   const secondContext = await browser.newContext({ baseURL: new URL(page.url()).origin });
   try {
     const second = await secondContext.newPage();

@@ -12,11 +12,8 @@ from tools.deploy import demo
 from tools.deploy.evidence import lifecycle_directory
 from tools.deploy.release_images import Registry, command
 from tools.deploy.release_manifest import (
-    ACCOUNT_LIFECYCLE_TRANSITION,
-    ADMIN_POLICY_TRANSITION,
-    INTAKE_TRANSITION,
+    REVIEWED_TRANSITIONS,
     ROOT,
-    ROUTING_TRANSITION,
     SCHEMA,
     Configuration,
     canonical,
@@ -33,6 +30,7 @@ from tools.deploy.rollout_smoke import business_smoke
 from tools.deploy.rollout_smoke_journal import SmokeJournal
 from tools.deploy.rollout_state import RolloutError
 from tools.deploy.rollout_store import StateStore
+from tools.deploy.staging_layout import project_name
 
 
 class Parser(argparse.ArgumentParser):
@@ -48,6 +46,7 @@ def parser() -> Parser:
         selected = commands.add_parser(name)
         selected.add_argument("--overlay", choices=["local", "https"], required=True)
         selected.add_argument("--observability", action="store_true")
+        selected.add_argument("--project", type=project_name, default="prl-demo")
         if name == "deploy":
             selected.add_argument("reference")
             selected.add_argument("--resume", action="store_true")
@@ -66,12 +65,7 @@ def reviewed_transition(
 ) -> ConfigurationTransition | None:
     current = configuration(overlay, observability, root)
     current_host = demo._configuration_identity(overlay, observability, selections, root=root)
-    for transition in (
-        ROUTING_TRANSITION,
-        ADMIN_POLICY_TRANSITION,
-        ACCOUNT_LIFECYCLE_TRANSITION,
-        INTAKE_TRANSITION,
-    ):
+    for transition in REVIEWED_TRANSITIONS:
         previous = previous_configuration(current, transition=transition)
         if previous is None:
             continue
@@ -93,7 +87,13 @@ def controller(args, store: StateStore) -> RolloutController:
     try:
         source = command(["git", "rev-parse", "HEAD"], timeout=5).decode().strip()
         require_clean_source(source)
-        host = demo.Demo(args.overlay, source, observability=args.observability)
+        project = getattr(args, "project", "prl-demo")
+        if project == "prl-demo":
+            host = demo.Demo(args.overlay, source, observability=args.observability)
+        else:
+            host = demo.Demo(
+                args.overlay, source, observability=args.observability, project=project
+            )
         with host._compose_environment():
             environment = dict(os.environ)
         account = credentials(Path(os.environ["PRL_SMOKE_CREDENTIALS_FILE"]))
@@ -107,7 +107,7 @@ def controller(args, store: StateStore) -> RolloutController:
             host.base,
             environment,
             host.origin,
-            "prl-demo",
+            project,
             store.directory / "rendered",
             overlay=args.overlay,
             observability=args.observability,

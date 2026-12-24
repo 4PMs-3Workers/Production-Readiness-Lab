@@ -93,6 +93,22 @@ beforeEach(() => {
 });
 
 describe('staff assigned appointments', () => {
+  it.each(['list', 'detail'])('shows the pending outcome for an elapsed staff %s', async (view) => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-24T02:00:00Z'));
+    render(
+      view === 'list' ? (
+        <StaffAppointmentList />
+      ) : (
+        <StaffAppointmentDetailView appointmentId={detail.id} />
+      ),
+    );
+    expect(await screen.findByText('Đã qua giờ · Chờ ghi nhận kết quả')).toBeVisible();
+    if (view === 'detail') {
+      expect(screen.getByRole('button', { name: 'Đánh dấu hoàn thành' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Đánh dấu vắng mặt' })).toBeEnabled();
+    }
+  });
+
   it('filters and paginates assigned appointments without rendering private text in summaries', async () => {
     const user = userEvent.setup();
     render(<StaffAppointmentList />);
@@ -124,7 +140,7 @@ describe('staff assigned appointments', () => {
     render(<StaffAppointmentDetailView appointmentId="appointment-1" />);
 
     expect(await screen.findByText('Nội dung trao đổi riêng')).toBeVisible();
-    expect(screen.getByText('Địa điểm sẽ được thông báo sau')).toBeVisible();
+    expect(screen.getByText('Chưa cập nhật phòng')).toBeVisible();
     expect(services.staffAppointment).toHaveBeenCalledWith('appointment-1', {
       signal: expect.any(AbortSignal),
     });

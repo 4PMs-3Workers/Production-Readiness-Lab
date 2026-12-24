@@ -1,3 +1,4 @@
+import { formatAppointmentLocation } from '@/lib/appointment-location';
 import type { ProposalHistoryItem } from '@/services/proposal-contracts';
 import { formatBusinessDate, formatBusinessTime, getBusinessDate } from '@/lib/business-time';
 import styles from './proposals.module.css';
@@ -52,7 +53,7 @@ export function ProposalValues({
       </div>
       <div>
         <dt>Địa điểm</dt>
-        <dd className={styles.exactText}>{location ?? 'Chưa có địa điểm'}</dd>
+        <dd className={styles.exactText}>{formatAppointmentLocation(location)}</dd>
       </div>
     </dl>
   );

@@ -60,14 +60,16 @@ function Harness({ section = 'settings' }: { section?: 'settings' | 'hours' }) {
 const writes = () => fetcher.mock.calls.filter(([, init]) => init?.method === 'PUT');
 const settingsReady = () => screen.findByLabelText('Múi giờ nghiệp vụ');
 const quotaInput = () =>
-  screen.getByRole('spinbutton', { name: 'Số lịch hẹn đang hoạt động tối đa' });
+  screen.getByRole('spinbutton', { name: 'Số lịch hẹn đang hoạt động tối đa mỗi sinh viên' });
 async function changeQuota(value = '5') {
   await settingsReady();
   fireEvent.change(quotaInput(), { target: { value } });
 }
 async function changeStep(value = '20') {
   await settingsReady();
-  fireEvent.change(screen.getByLabelText('Bước bắt đầu slot (phút)'), { target: { value } });
+  fireEvent.change(screen.getByLabelText('Khoảng cách giữa các giờ bắt đầu (phút)'), {
+    target: { value },
+  });
 }
 async function confirm() {
   await userEvent.click(screen.getByRole('button', { name: 'Lưu cấu hình' }));
@@ -94,10 +96,16 @@ describe('ADMIN booking configuration workspace', () => {
     configuration = { ...configuration, max_active_appointments: 5 };
     render(<Harness />);
     const quota = await screen.findByRole('spinbutton', {
-      name: 'Số lịch hẹn đang hoạt động tối đa',
+      name: 'Số lịch hẹn đang hoạt động tối đa mỗi sinh viên',
     });
     expect(quota).toHaveValue(5);
+    expect(
+      screen.queryByText(
+        /Thay đổi áp dụng cho khả dụng|đã tải từ backend|draft được giữ|Có thay đổi chưa lưu/,
+      ),
+    ).not.toBeInTheDocument();
     fireEvent.change(quota, { target: { value: '7' } });
+    expect(screen.getByText('Có thay đổi chưa lưu.')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Lưu cấu hình' }));
     const confirmation = screen.getByRole('region', { name: 'Xác nhận cấu hình đặt lịch' });
     const original = within(confirmation).getByRole('heading', { name: 'Bản gốc' }).parentElement!;
@@ -109,7 +117,7 @@ describe('ADMIN booking configuration workspace', () => {
     expect(quota).toBeDisabled();
     expect(writes()).toHaveLength(0);
     await userEvent.click(screen.getByRole('button', { name: 'Xác nhận lưu cấu hình' }));
-    await screen.findByText('Backend đã xác nhận trạng thái yêu cầu.');
+    await screen.findByText('Đã lưu thay đổi.');
     expect(writes()).toHaveLength(1);
     expect(JSON.parse(String(writes()[0][1]?.body))).toEqual({
       timezone: configurationFixture.timezone,
@@ -131,9 +139,9 @@ describe('ADMIN booking configuration workspace', () => {
     view.rerender(<Harness />);
     expect(quotaInput()).toHaveValue(5);
     view.rerender(<Harness section="hours" />);
-    expect(screen.getAllByText('Đóng cửa')).toHaveLength(6);
+    expect(screen.getAllByText('Đóng cửa', { selector: 'p' })).toHaveLength(6);
     await confirm();
-    await screen.findByText('Backend đã xác nhận trạng thái yêu cầu.');
+    await screen.findByText('Đã lưu thay đổi.');
     expect(writes()).toHaveLength(1);
     expect(JSON.parse(String(writes()[0][1]?.body))).toEqual({
       timezone: configurationFixture.timezone,
@@ -151,8 +159,8 @@ describe('ADMIN booking configuration workspace', () => {
       render(<Harness section={field === 'hours' ? 'hours' : 'settings'} />);
       const label = {
         timezone: 'Múi giờ nghiệp vụ',
-        step: 'Bước bắt đầu slot (phút)',
-        horizon: 'Cửa sổ đặt lịch (ngày)',
+        step: 'Khoảng cách giữa các giờ bắt đầu (phút)',
+        horizon: 'Số ngày được đặt trước',
         hours: 'Mở cửa Thứ Hai, khoảng 1',
       }[field]!;
       fireEvent.change(await screen.findByLabelText(label), {
@@ -162,7 +170,7 @@ describe('ADMIN booking configuration workspace', () => {
       const review = screen.getByRole('region', { name: 'Xác nhận cấu hình đặt lịch' });
       expect(within(review).getAllByText('7')).toHaveLength(2);
       await userEvent.click(screen.getByRole('button', { name: 'Xác nhận lưu cấu hình' }));
-      await screen.findByText('Backend đã xác nhận trạng thái yêu cầu.');
+      await screen.findByText('Đã lưu thay đổi.');
       expect(JSON.parse(String(writes()[0][1]?.body)).max_active_appointments).toBe(7);
     },
   );
@@ -212,7 +220,7 @@ describe('ADMIN booking configuration workspace', () => {
     render(<Harness />);
     await changeQuota(value);
     await confirm();
-    await screen.findByText('Backend đã xác nhận trạng thái yêu cầu.');
+    await screen.findByText('Đã lưu thay đổi.');
     expect(JSON.parse(String(writes()[0][1]?.body)).max_active_appointments).toBe(expected);
   });
   it('retains a quota draft on return to edit, discards only on confirmation, and avoids no-op writes', async () => {
@@ -261,9 +269,9 @@ describe('ADMIN booking configuration workspace', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Lưu cấu hình' }));
     expect(screen.getByText('Nhập số nguyên từ 1 đến 32767.')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Tải lại cấu hình' }));
-    expect(screen.getByLabelText('Bước bắt đầu slot (phút)')).toHaveValue(0);
+    expect(screen.getByLabelText('Khoảng cách giữa các giờ bắt đầu (phút)')).toHaveValue(0);
     await userEvent.click(screen.getByRole('button', { name: 'Tiếp tục chỉnh sửa' }));
-    expect(screen.getByLabelText('Bước bắt đầu slot (phút)')).toHaveValue(0);
+    expect(screen.getByLabelText('Khoảng cách giữa các giờ bắt đầu (phút)')).toHaveValue(0);
     expect(writes()).toHaveLength(0);
   });
   it('blocks repeated submissions and waits for the actual receipt', async () => {
@@ -280,7 +288,7 @@ describe('ADMIN booking configuration workspace', () => {
     fireEvent.click(button);
     fireEvent.click(button);
     await waitFor(() => expect(writes()).toHaveLength(1));
-    expect(screen.queryByText('Backend đã xác nhận trạng thái yêu cầu.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Đã lưu thay đổi.')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Lưu cấu hình' })).toBeDisabled();
     expect(quotaInput()).toBeDisabled();
     await act(async () =>
@@ -288,7 +296,7 @@ describe('ADMIN booking configuration workspace', () => {
         Response.json({ ...configuration, start_step_minutes: 20, max_active_appointments: 5 }),
       ),
     );
-    await screen.findByText('Backend đã xác nhận trạng thái yêu cầu.');
+    await screen.findByText('Đã lưu thay đổi.');
   });
   it('reviews a stale conflict and never rebases or writes automatically', async () => {
     const original = fetcher.getMockImplementation()!;
@@ -321,8 +329,8 @@ describe('ADMIN booking configuration workspace', () => {
       screen.getByRole('button', { name: 'Tôi đã xem kết quả, bắt đầu chỉnh sửa mới' }),
     );
     expect(quotaInput()).toHaveValue(7);
-    expect(screen.getByLabelText('Cửa sổ đặt lịch (ngày)')).toHaveValue(10);
-    expect(screen.getByLabelText('Bước bắt đầu slot (phút)')).toHaveValue(15);
+    expect(screen.getByLabelText('Số ngày được đặt trước')).toHaveValue(10);
+    expect(screen.getByLabelText('Khoảng cách giữa các giờ bắt đầu (phút)')).toHaveValue(15);
     expect(writes()).toHaveLength(1);
   });
   it('recovers a lost receipt by comparing every submitted field and windows', async () => {
@@ -354,7 +362,7 @@ describe('ADMIN booking configuration workspace', () => {
     );
     expect(writes()).toHaveLength(1);
     expect(quotaInput()).toHaveValue(4);
-    expect(screen.getByLabelText('Bước bắt đầu slot (phút)')).toHaveValue(20);
+    expect(screen.getByLabelText('Khoảng cách giữa các giờ bắt đầu (phút)')).toHaveValue(20);
   });
   it('keeps uncertainty locked after recovery reads fail, then replays exactly the original body', async () => {
     const original = fetcher.getMockImplementation()!;
@@ -379,7 +387,7 @@ describe('ADMIN booking configuration workspace', () => {
     expect(screen.queryByRole('button', { name: /Tôi đã xem/ })).not.toBeInTheDocument();
     failRead = false;
     await userEvent.click(screen.getByRole('button', { name: 'Gửi lại đúng yêu cầu cũ' }));
-    await screen.findByText('Backend đã xác nhận trạng thái yêu cầu.');
+    await screen.findByText('Đã lưu thay đổi.');
     expect(writes()).toHaveLength(2);
     expect(writes()[0][1]?.body).toBe(writes()[1][1]?.body);
     expect(JSON.parse(String(writes()[1][1]?.body)).max_active_appointments).toBe(5);
@@ -396,7 +404,7 @@ describe('ADMIN booking configuration workspace', () => {
     context.value.session = actorSession();
     view.rerender(<Harness />);
     expect(quotaInput()).toHaveValue(99);
-    expect(screen.getByLabelText('Bước bắt đầu slot (phút)')).toHaveValue(98);
+    expect(screen.getByLabelText('Khoảng cách giữa các giờ bắt đầu (phút)')).toHaveValue(98);
     context.value.session = actorSession('b'.repeat(43));
     view.rerender(<Harness />);
     // The actual transport denies the old session's marker; its old draft is gone.

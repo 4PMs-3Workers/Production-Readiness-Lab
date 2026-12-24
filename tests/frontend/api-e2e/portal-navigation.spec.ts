@@ -11,7 +11,7 @@ test('admin route selection retains focus on its menu control after navigation',
   await login(page);
   await page.goto('/admin/booking-settings');
   await expect(
-    page.getByRole('spinbutton', { name: 'Số lịch hẹn đang hoạt động tối đa' }),
+    page.getByRole('spinbutton', { name: 'Số lịch hẹn đang hoạt động tối đa mỗi sinh viên' }),
   ).toBeVisible();
   await openPortalNavigation(page);
   await page
@@ -275,7 +275,15 @@ for (const { role, label, entries } of portals) {
           const bellBounds = (await bell.boundingBox())!;
           const badgeBounds = (await badge.boundingBox())!;
           const iconBounds = (await bell.locator('svg').boundingBox())!;
-          expect(iconBounds.x + iconBounds.width).toBeLessThanOrEqual(badgeBounds.x);
+          // The badge is attached to the upper-right corner of the bell.
+          expect(badgeBounds.x).toBeLessThan(iconBounds.x + iconBounds.width);
+          expect(badgeBounds.x + badgeBounds.width).toBeGreaterThan(
+            iconBounds.x + iconBounds.width,
+          );
+          expect(badgeBounds.y).toBeLessThan(iconBounds.y);
+          expect(badgeBounds.y + badgeBounds.height).toBeGreaterThan(iconBounds.y);
+          expect(badgeBounds.x).toBeGreaterThanOrEqual(bellBounds.x);
+          expect(badgeBounds.y).toBeGreaterThanOrEqual(bellBounds.y);
           expect(badgeBounds.x + badgeBounds.width).toBeLessThanOrEqual(
             bellBounds.x + bellBounds.width,
           );
@@ -331,7 +339,9 @@ test('admin configuration draft survives disclosure and navigation between confi
   await page.setViewportSize({ width: 390, height: 844 });
   await login(page);
   await page.goto('/admin/booking-settings');
-  const quota = page.getByRole('spinbutton', { name: 'Số lịch hẹn đang hoạt động tối đa' });
+  const quota = page.getByRole('spinbutton', {
+    name: 'Số lịch hẹn đang hoạt động tối đa mỗi sinh viên',
+  });
   await quota.fill('5');
   await openPortalNavigation(page);
   await page.getByRole('button', { name: 'Đóng menu điều hướng' }).click();

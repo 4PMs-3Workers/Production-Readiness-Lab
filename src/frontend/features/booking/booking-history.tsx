@@ -1,5 +1,7 @@
 'use client';
 
+import { formatAppointmentLocation } from '@/lib/appointment-location';
+
 import Link from 'next/link';
 
 import { useDemo } from '@/features/demo/demo-provider';
@@ -18,7 +20,6 @@ function MockBookingHistoryView() {
     <div className={styles.booking}>
       <div className={styles.pageHeading}>
         <div>
-          <p className={styles.eyebrow}>CUỘC HẸN CỦA BẠN</p>
           <h1>Lịch đã đặt</h1>
           <p>Các lịch tư vấn đã xác nhận trong phiên demo · Giờ Việt Nam.</p>
         </div>
@@ -67,7 +68,7 @@ function MockBookingHistoryView() {
                     </div>
                     <div>
                       <dt>Địa điểm</dt>
-                      <dd>{booking.slot.location ?? 'Địa điểm sẽ được thông báo sau'}</dd>
+                      <dd>{formatAppointmentLocation(booking.slot.location)}</dd>
                     </div>
                   </dl>
                   <div className={styles.historyActions}>

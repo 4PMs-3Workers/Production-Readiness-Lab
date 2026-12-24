@@ -7,6 +7,10 @@ For the separate opt-in appointment/history fixture, see
 [workflow scenarios (DEMO-02/#122)](demo-scenarios.md). It requires a dedicated target
 after this base command; rerunning `seed_demo.py` never initializes or resets scenarios.
 
+Existing HTTPS demo deployments can reconcile all ten staff with the reviewed faculty
+and specialty assignments using the [staff routing sync](demo-routing.md#existing-staging-staff).
+The base account seed does not supply these normalized assignments.
+
 For an explicitly owned disposable target, [guarded reset (DEMO-03/#123)](demo-reset.md)
 provides separate fresh provisioning, read-only preview and confirmed atomic reset.
 

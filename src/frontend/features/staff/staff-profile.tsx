@@ -12,12 +12,11 @@ export function StaffProfile() {
   const fields = [
     ['Họ và tên', session.user.displayName],
     ['Email', session.user.email],
-    ['Vai trò', 'Nhân viên'],
+    ['Vai trò', 'Giảng viên'],
   ];
   return (
     <div className={styles.profilePage}>
       <header className={styles.heading}>
-        <p>HỒ SƠ CỦA BẠN</p>
         <h1>Hồ sơ cá nhân</h1>
         <span>Thông tin tài khoản hiện tại. Việc cập nhật do quản trị viên thực hiện.</span>
       </header>
@@ -29,9 +28,9 @@ export function StaffProfile() {
               <dd>{value}</dd>
             </div>
           ))}
+          <ManagedRouting user={session.user} asField />
         </dl>
       </section>
-      <ManagedRouting user={session.user} />
     </div>
   );
 }

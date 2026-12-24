@@ -1,0 +1,64 @@
+# Added only for the operator-selected prl-staging namespace. Base files stay byte-identical.
+x-budget: &budget
+  mem_limit: 256m
+  cpus: 0.25
+  cpu_shares: 128
+  oom_score_adj: 800
+
+services:
+  mysql:
+    mem_limit: 768m
+    cpus: 0.5
+    cpu_shares: 128
+    oom_score_adj: 800
+  api:
+    <<: *budget
+    environment:
+      TRUSTED_GATEWAY_CIDRS: 172.30.54.2/32
+    networks:
+      gateway_api:
+        ipv4_address: 172.30.54.3
+  worker:
+    <<: *budget
+  frontend:
+    <<: *budget
+  migrate:
+    <<: *budget
+  schema:
+    <<: *budget
+  seed:
+    <<: *budget
+  gateway:
+    mem_limit: 128m
+    cpus: 0.25
+    cpu_shares: 128
+    oom_score_adj: 800
+    volumes:
+      - type: bind
+        source: ${PRL_STAGING_NGINX_CONF:?Operator must render the staging gateway configuration}
+        target: /etc/nginx/nginx.conf
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ${PRL_STAGING_NGINX_ROUTES:?Operator must render the staging gateway routes}
+        target: /etc/nginx/prl/routes.conf
+        read_only: true
+        bind: { create_host_path: false }
+    ports: !override ['127.0.0.1:${PRL_HTTPS_PORT:-18443}:8443']
+    networks:
+      gateway_api:
+        ipv4_address: 172.30.54.2
+
+networks:
+  data:
+    ipam:
+      config: !override [{ subnet: 172.30.54.16/28, gateway: 172.30.54.17 }]
+  proxy:
+    ipam:
+      config: !override [{ subnet: 172.30.54.32/28, gateway: 172.30.54.33 }]
+  edge:
+    ipam:
+      config: !override [{ subnet: 172.30.54.48/28, gateway: 172.30.54.49 }]
+  gateway_api:
+    ipam:
+      config: !override [{ subnet: 172.30.54.0/29, gateway: 172.30.54.1 }]

@@ -61,16 +61,16 @@ describe('current staff profile', () => {
     const card = screen.getByRole('region', { name: 'Thông tin tài khoản nhân viên' });
     expect(within(card).getByText(staff.name)).toBeVisible();
     expect(within(card).getByText(staff.email)).toBeVisible();
-    expect(within(card).getByText('Nhân viên')).toBeVisible();
+    expect(within(card).getByText('Giảng viên')).toBeVisible();
     expect(card.querySelectorAll('input,select,textarea,button,a')).toHaveLength(0);
     expect(
       within(card)
         .getAllByRole('term')
         .map((node) => node.textContent),
-    ).toEqual(['Họ và tên', 'Email', 'Vai trò']);
+    ).toEqual(['Họ và tên', 'Email', 'Vai trò', 'Khoa']);
     expect(card).not.toHaveTextContent(staff.session_generation);
     expect(card).not.toHaveTextContent(staff.id);
-    expect(within(card).queryByText(/Mã nhân viên|Khoa|Chuyên ngành|Mật khẩu/)).toBeNull();
+    expect(within(card).queryByText(/Mã nhân viên|Chuyên ngành|Mật khẩu/)).toBeNull();
     const navigation = screen.getByRole('navigation', { name: 'Điều hướng nhân viên' });
     expect(within(navigation).getByRole('link', { name: 'Hồ sơ cá nhân' })).toHaveAttribute(
       'aria-current',
@@ -123,10 +123,8 @@ describe('current staff profile', () => {
     );
     expect(screen.queryByText(staff.email)).toBeNull();
     expect(safeStaffReturnPath('/staff/profile')).toBe('/staff/profile');
-    expect(safeReturnPath('/staff/profile')).toBe('/staff/profile');
-    expect(safeReturnPath('/staff/profile?ignored=account-b')).toBe(
-      '/staff/profile?ignored=account-b',
-    );
+    expect(safeReturnPath('/staff/profile')).toBe('/home');
+    expect(safeReturnPath('/staff/profile?ignored=account-b')).toBe('/home');
     expect(safeStaffReturnPath('/staff/profile/another-user')).toBe('/staff/appointments');
     expect(safeReturnPath('//evil.invalid/staff/profile')).toBe('/home');
   });

@@ -20,6 +20,10 @@ on:
         description: First release only; no previous stable baseline
         type: boolean
         default: false
+      deploy_staging:
+        description: Deploy the published release to the provisioned staging host
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -57,9 +61,18 @@ jobs:
           GITHUB_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          DEPLOY_STAGING: ${{ inputs.deploy_staging }}
+          RELEASE_BOOTSTRAP: ${{ inputs.bootstrap }}
+          RELEASE_OVERLAY: ${{ inputs.overlay }}
+          RELEASE_OBSERVABILITY: ${{ inputs.observability }}
         run: |
           mkdir -p build/release
           if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+            if [ "$DEPLOY_STAGING" = true ]; then
+              test "$RELEASE_BOOTSTRAP" = false
+              test "$RELEASE_OVERLAY" = https
+              test "$RELEASE_OBSERVABILITY" = false
+            fi
             python -m tools.deploy.release source --trusted --output build/release/source.json
           else
             python -m tools.deploy.release source --output build/release/source.json
@@ -259,6 +272,8 @@ jobs:
           test "$CANDIDATE_ID" -gt 0
 
   publish:
+    outputs:
+      artifact_id: ${{ steps.published.outputs.artifact-id }}
     permissions:
       contents: read
       pull-requests: read
@@ -332,6 +347,7 @@ jobs:
             --candidate-artifact-id "${{ needs.candidate.outputs.artifact_id }}" \
             --checks backend containers frontend recovery security --output build/release/reference.txt
       - uses: actions/upload-artifact@v7
+        id: published
         with:
           name: published-release-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -345,3 +361,46 @@ jobs:
         if: always()
         run: |
           rm -f "$REGISTRY_AUTH_FILE" "$HOME/.docker/config.json"
+
+  staging:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop' && inputs.deploy_staging
+    needs: [source, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: staging
+    concurrency:
+      group: staging-deployment
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.source.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install the client before exposing the staging key
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install -e .
+      - name: Require the same-run published artifact identity
+        env:
+          PUBLISHED_ARTIFACT_ID: ${{ needs.publish.outputs.artifact_id }}
+        run: '[[ "$PUBLISHED_ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]'
+      - uses: actions/download-artifact@v8
+        with:
+          artifact-ids: ${{ needs.publish.outputs.artifact_id }}
+          path: build/staging
+          merge-multiple: true
+      - uses: ./.github/actions/staging-operation
+        with:
+          operation: deploy
+          source_sha: ${{ needs.source.outputs.sha }}
+          reference_file: build/staging/reference.txt
+          expected_stable: ${{ inputs.previous_stable }}
+        env:
+          STAGING_CD_ENABLED: ${{ vars.STAGING_CD_ENABLED }}
+          STAGING_SSH_DESTINATION: ${{ vars.STAGING_SSH_DESTINATION }}
+          STAGING_SSH_PORT: ${{ vars.STAGING_SSH_PORT || '22' }}
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          STAGING_KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}

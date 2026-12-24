@@ -64,7 +64,13 @@ function ProposalPanelContent({
   const newTrigger = useRef<HTMLButtonElement>(null);
   const statusFocus = useRef<HTMLParagraphElement>(null);
   const read = resource.state.status === 'success' ? resource.state.data : null;
-  const pending = read?.pending ?? null;
+  const storedPending = read?.pending ?? null;
+  const pending =
+    storedPending &&
+    read &&
+    read.history.context.proposalVersion > (storedPending.createdVersion ?? 0)
+      ? { ...storedPending, proposedLocation: appointment.location }
+      : storedPending;
   const locked =
     resource.busy ||
     resource.saved !== null ||

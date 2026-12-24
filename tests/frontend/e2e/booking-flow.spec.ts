@@ -163,7 +163,7 @@ test('refreshes after a conflict and completes with another slot and unspecified
   await page.getByRole('button', { name: 'Tiếp tục' }).click();
   await page.getByRole('button', { name: 'Xác nhận đặt lịch' }).click();
   await expect(page).toHaveURL('/booking/result');
-  await expect(page.getByText('Địa điểm sẽ được thông báo sau', { exact: true })).toBeVisible();
+  await expect(page.getByText('Chưa cập nhật phòng', { exact: true })).toBeVisible();
 });
 
 test('ignores old staff and slot responses after a newer selection', async ({ page }) => {

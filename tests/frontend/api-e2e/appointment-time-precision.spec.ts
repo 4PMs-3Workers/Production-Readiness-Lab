@@ -22,7 +22,7 @@ async function screenshot(page: Page, info: TestInfo, name: string) {
 test.beforeEach(() => harness('reset'));
 
 for (const timezone of ['UTC', 'Asia/Ho_Chi_Minh']) {
-  test(`keeps meaningful seconds through real booking and location-only proposals in ${timezone}`, async ({
+  test(`keeps meaningful seconds through real booking and direct room updates in ${timezone}`, async ({
     page,
     browser,
   }, info) => {
@@ -115,40 +115,31 @@ for (const timezone of ['UTC', 'Asia/Ho_Chi_Minh']) {
       await expect(staffTab.getByText(/08:00:30–08:30:30/)).toBeVisible();
       await staffTab.goto(`/staff/appointments/${id}`);
       await expect(staffTab.getByText(/08:00:30–08:30:30/)).toBeVisible();
-      await staffTab.getByRole('button', { name: 'Đề xuất đổi lịch', exact: true }).click();
-      const clock = staffTab.getByLabel('Giờ đề xuất', { exact: true });
-      await expect(clock).toHaveValue('08:00:30');
-      expect(await clock.evaluate((input: HTMLInputElement) => input.checkValidity())).toBe(true);
-      await staffTab.getByLabel('Thay đổi địa điểm').selectOption('change');
-      await staffTab.getByLabel('Địa điểm đề xuất', { exact: true }).fill('Fictional room 116');
-      await staffTab.getByRole('button', { name: 'Xem lại đề xuất', exact: true }).click();
-      const dialog = staffTab.getByRole('dialog');
-      await expect(dialog.getByText(/08:00:30/).first()).toBeVisible();
-      if (timezone === 'UTC') await screenshot(staffTab, info, 'proposal-confirmation');
-      const proposalResponse = staffTab.waitForResponse(
-        (response) =>
-          response.request().method() === 'POST' &&
-          response.url().endsWith(`/appointments/${id}/change-proposals`),
+      await staffTab.getByRole('button', { name: 'Cập nhật phòng', exact: true }).click();
+      await staffTab.getByLabel('Phòng tư vấn', { exact: true }).fill('Fictional room 116');
+      const savedRoom = staffTab.waitForResponse(
+        (response) => response.request().method() === 'PUT' && response.url().endsWith('/location'),
       );
-      await staffTab.getByRole('button', { name: 'Xác nhận gửi đề xuất', exact: true }).click();
-      const proposal = await proposalResponse;
-      expect(proposal.status()).toBe(201);
-      expect(proposal.request().postDataJSON().proposed_starts_at).toBe(saved.starts_at);
+      await staffTab.getByRole('button', { name: 'Lưu phòng và thông báo', exact: true }).click();
+      expect((await savedRoom).status()).toBe(200);
+      await expect(staffTab.getByText('Đã lưu phòng và thông báo cho sinh viên.')).toBeVisible();
+      if (timezone === 'UTC') await screenshot(staffTab, info, 'room-updated');
       await tab.goto(`/appointments/${id}`);
-      await expect(
-        tab.getByRole('button', { name: 'Chấp nhận đề xuất', exact: true }),
-      ).toBeVisible();
+      await expect(tab.getByText('Fictional room 116', { exact: true })).toBeVisible();
+      await expect(tab.getByRole('button', { name: 'Chấp nhận đề xuất', exact: true })).toHaveCount(
+        0,
+      );
       await expect(tab.getByText(/08:00:30/).first()).toBeVisible();
       const historyResponse = await tab.request.get(`/api/v1/appointments/${id}/change-proposals`);
       expect(historyResponse.status()).toBe(200);
-      const history = await historyResponse.json();
-      expect(history.items[0].proposed_starts_at).toBe(saved.starts_at);
+      expect((await historyResponse.json()).items).toHaveLength(0);
       const persistedResponse = await tab.request.get(`/api/v1/appointments/${id}`);
       expect(persistedResponse.status()).toBe(200);
       const persisted = await persistedResponse.json();
       expect(persisted.starts_at).toBe(saved.starts_at);
       expect(persisted.ends_at).toBe(saved.ends_at);
-      expect(persisted.status).toBe('CHANGE_PENDING');
+      expect(persisted.location).toBe('Fictional room 116');
+      expect(persisted.status).toBe('UPCOMING');
       await staffTab.goto('/staff/notifications');
       await expect(staffTab.getByText(/Lịch hẹn: 08:00:30/).first()).toBeVisible();
       expect(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
