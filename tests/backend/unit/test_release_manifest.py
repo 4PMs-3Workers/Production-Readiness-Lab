@@ -385,3 +385,21 @@ def test_cli_sanitizes_errors_and_missing_artifacts(tmp_path):
         assert result.returncode == 1
         assert "synthetic-secret" not in result.stdout + result.stderr
         assert "Traceback" not in result.stdout + result.stderr
+
+
+def test_support_manifest_requires_explicit_predecessor_compatibility():
+    from tools.deploy.release_manifest import ROOM_CATALOG_TRANSITION, SUPPORT_SCHEMA
+
+    data = spec_data()
+    data["accepted_schema_revisions"] = [SUPPORT_SCHEMA]
+    with pytest.raises(ReleaseError, match="incompatible-schema"):
+        require_compatible(parse(canonical(data), Spec))
+    previous = previous_configuration(
+        configuration("local", False), transition=ROOM_CATALOG_TRANSITION
+    )
+    assert previous is not None
+    data["configuration"] = previous.model_dump()
+    manifest = parse(canonical(data), Spec)
+    require_compatible(manifest, allow_previous=True)
+    with pytest.raises(ReleaseError, match="incompatible-configuration"):
+        require_compatible(manifest)

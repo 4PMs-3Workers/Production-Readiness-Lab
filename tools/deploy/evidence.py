@@ -22,6 +22,7 @@ SCHEMA_REVISION = "20261224_1200_rooms"
 HISTORICAL_SCHEMA_REVISION = "20261019_1200_proposal_replay"
 REVIEWED_SCHEMA_REVISIONS = {
     SCHEMA_REVISION,
+    "20261212_1200_support",
     "20261019_1200_proposal_replay",
     "20261127_1200_quota_acct_merge",
     "20261113_1200_booking_quota",

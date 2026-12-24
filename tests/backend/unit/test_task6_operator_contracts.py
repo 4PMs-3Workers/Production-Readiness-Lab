@@ -60,9 +60,10 @@ def test_v2_manifest_records_independent_telemetry_result_and_services():
 
 
 @pytest.mark.parametrize("has_target_origin", [True, False])
-def test_v2_manifest_accepts_historical_schema_revision(has_target_origin):
+@pytest.mark.parametrize("revision", ["20261019_1200_proposal_replay", "20261212_1200_support"])
+def test_v2_manifest_accepts_historical_schema_revision(has_target_origin, revision):
     evidence = module("evidence")
-    historical = v2_manifest(schema_revisions=["20261019_1200_proposal_replay"])
+    historical = v2_manifest(schema_revisions=[revision])
     if not has_target_origin:
         del historical["target_origin"]
 

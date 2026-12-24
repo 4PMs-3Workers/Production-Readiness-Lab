@@ -13,6 +13,7 @@ from tools.deploy import demo, rollout
 from tools.deploy.release_manifest import (
     ACCOUNT_LIFECYCLE_TRANSITION,
     ADMIN_POLICY_TRANSITION,
+    ROOM_CATALOG_TRANSITION,
     ROOM_TRANSITION,
     ROOT,
     ROUTING_TRANSITION,
@@ -27,7 +28,10 @@ from tools.infra.generate_gateway_routes import OPENAPI, business_routes, render
 @pytest.mark.parametrize(
     "overlay,observability", [("local", False), ("https", False), ("https", True)]
 )
-def test_room_upgrade_only_accepts_exact_pre_room_route_map(tmp_path, overlay, observability):
+@pytest.mark.parametrize("direct_updates", [True, False])
+def test_room_upgrade_only_accepts_exact_pre_room_route_map(
+    tmp_path, overlay, observability, direct_updates
+):
     current = configuration(overlay, observability)
     for item in current.files:
         target = tmp_path / item.path
@@ -38,9 +42,24 @@ def test_room_upgrade_only_accepts_exact_pre_room_route_map(tmp_path, overlay, o
     name = "tools/deploy/nginx/route-map.conf"
     route_map = tmp_path / name
     routes = business_routes(yaml.safe_load(OPENAPI.read_bytes()))
-    routes.remove(("PUT", "/api/v1/staff/me/appointments/{appointment_id}/location"))
+    routes.remove(("GET", "/api/v1/admin/rooms"))
+    routes.remove(("POST", "/api/v1/admin/rooms"))
+    routes.remove(("GET", "/api/v1/staff/me/rooms"))
+    transition = ROOM_CATALOG_TRANSITION if direct_updates else ROOM_TRANSITION
+    if not direct_updates:
+        routes.remove(("PUT", "/api/v1/staff/me/appointments/{appointment_id}/location"))
+    compose = tmp_path / "tools/deploy/compose.yaml"
+    compose.write_bytes(
+        compose.read_bytes().replace(b"20261224_1200_rooms", b"20261212_1200_support")
+    )
+    grants = tmp_path / "tools/deploy/mysql/grants.sql"
+    grants.write_bytes(
+        b"".join(
+            line for line in grants.read_bytes().splitlines(True) if b"ON prl.rooms " not in line
+        )
+    )
     route_map.write_bytes(render(routes).encode())
-    assert hashlib.sha256(route_map.read_bytes()).hexdigest() == ROOM_TRANSITION[name][0]
+    assert hashlib.sha256(route_map.read_bytes()).hexdigest() == transition[name][0]
     previous = configuration(overlay, observability, tmp_path)
     selections: dict[str, object] = {"http_port": 8080}
     host = demo._configuration_identity(overlay, observability, selections, root=tmp_path)

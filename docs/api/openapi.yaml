@@ -1208,8 +1208,7 @@ components:
           - maxLength: 500
             type: string
           - type: 'null'
-          description: Current effective location for an authorized booking, reminder
-            or room-update notice.
+          description: Current room for an authorized booking, reminder or room update.
           title: Appointment Location
         appointment_starts_at:
           anyOf:
