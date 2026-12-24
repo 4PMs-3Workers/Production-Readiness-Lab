@@ -24,6 +24,7 @@ def test_staff_appointment_routes_use_private_headers_and_request_deadlines():
         ("GET", "/api/v1/staff/me/appointments/00000000-0000-0000-0000-000000000001"),
         ("POST", "/api/v1/staff/me/appointments/00000000-0000-0000-0000-000000000001/cancel"),
         ("POST", "/api/v1/staff/me/appointments/00000000-0000-0000-0000-000000000001/outcome"),
+        ("PUT", "/api/v1/staff/me/appointments/00000000-0000-0000-0000-000000000001/location"),
     ):
         scope: Scope = {"type": "http", "method": method, "path": path, "root_path": ""}
         assert uses_private_api_middleware(scope)
@@ -76,7 +77,16 @@ async def test_notification_validation_error_is_private(auth_settings):
     assert dict(sent[0]["headers"])[b"cache-control"] == b"private, no-store"
 
 
-async def test_appointment_middleware_uses_the_configured_stress_deadline(auth_settings):
+@pytest.mark.parametrize(
+    "method,path",
+    [
+        ("POST", "/api/v1/appointments"),
+        ("PUT", "/api/v1/staff/me/appointments/00000000-0000-0000-0000-000000000001/location"),
+    ],
+)
+async def test_appointment_middleware_uses_the_configured_stress_deadline(
+    auth_settings, method, path
+):
     settings = auth_settings.model_copy(update={"request_timeout_seconds": 20.0})
     captured = {}
 
@@ -94,10 +104,10 @@ async def test_appointment_middleware_uses_the_configured_stress_deadline(auth_s
         "type": "http",
         "asgi": {"version": "3.0", "spec_version": "2.3"},
         "http_version": "1.1",
-        "method": "POST",
+        "method": method,
         "scheme": "http",
-        "path": "/api/v1/appointments",
-        "raw_path": b"/api/v1/appointments",
+        "path": path,
+        "raw_path": path.encode(),
         "query_string": b"",
         "root_path": "",
         "headers": [],
@@ -151,10 +161,17 @@ def body_scope(path, method="POST"):
     }
 
 
-@pytest.mark.parametrize("method", ["PATCH", "DELETE"])
-async def test_oversized_admin_request_is_rejected_before_routing(auth_settings, method):
+@pytest.mark.parametrize(
+    "method,path",
+    [
+        ("PATCH", "/api/v1/admin/accounts/00000000-0000-0000-0000-000000000001"),
+        ("DELETE", "/api/v1/admin/accounts/00000000-0000-0000-0000-000000000001"),
+        ("PUT", "/api/v1/staff/me/appointments/00000000-0000-0000-0000-000000000001/location"),
+    ],
+)
+async def test_oversized_private_request_is_rejected_before_routing(auth_settings, method, path):
     settings = auth_settings.model_copy(update={"api_max_body_bytes": 3})
-    scope = body_scope("/api/v1/admin/accounts/00000000-0000-0000-0000-000000000001", method)
+    scope = body_scope(path, method)
     routed = False
     sent = []
 
@@ -278,6 +295,7 @@ async def test_buffered_body_replays_once_then_preserves_disconnect(auth_setting
         ("POST", "/api/v1/auth/logout"),
         ("POST", "/api/v1/auth/login"),
         ("DELETE", "/api/v1/admin/accounts/00000000-0000-0000-0000-000000000001"),
+        ("PUT", "/api/v1/staff/me/appointments/00000000-0000-0000-0000-000000000001/location"),
     ],
 )
 async def test_body_read_is_inside_existing_request_deadline(auth_settings, method, path):

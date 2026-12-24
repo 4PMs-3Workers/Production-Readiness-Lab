@@ -139,9 +139,7 @@ for (const timezoneId of ['UTC', 'America/Los_Angeles']) {
       const review = page.getByRole('region', { name: 'Kiểm tra và xác nhận' });
       await expect(review.getByText('20/10/2026', { exact: true })).toBeVisible();
       await expect(review.getByText('14:15 – 14:45', { exact: true })).toBeVisible();
-      await expect(
-        review.getByText('Địa điểm sẽ được thông báo sau', { exact: true }),
-      ).toBeVisible();
+      await expect(review.getByText('Chưa cập nhật phòng', { exact: true })).toBeVisible();
       await page.getByRole('button', { name: 'Xác nhận đặt lịch' }).click();
       await expect(page).toHaveURL('/booking/result');
       await expect(page.getByText('20/10/2026', { exact: true })).toBeVisible();

@@ -1208,8 +1208,8 @@ components:
           - maxLength: 500
             type: string
           - type: 'null'
-          description: Current effective location for an authorized appointment reminder
-            only.
+          description: Current effective location for an authorized reminder or room-update
+            notice.
           title: Appointment Location
         appointment_starts_at:
           anyOf:
@@ -2330,6 +2330,60 @@ components:
       - cancelled_at
       - outcome_at
       title: StaffAppointmentListItem
+      type: object
+    StaffAppointmentLocationRequest:
+      additionalProperties: false
+      properties:
+        expected_location:
+          anyOf:
+          - maxLength: 500
+            type: string
+          - type: 'null'
+          title: Expected Location
+        expected_proposal_version:
+          maximum: 9007199254740991.0
+          minimum: 0.0
+          title: Expected Proposal Version
+          type: integer
+        location:
+          maxLength: 500
+          minLength: 1
+          title: Location
+          type: string
+      required:
+      - location
+      - expected_location
+      - expected_proposal_version
+      title: StaffAppointmentLocationRequest
+      type: object
+    StaffAppointmentLocationResponse:
+      additionalProperties: false
+      properties:
+        id:
+          format: uuid
+          title: Id
+          type: string
+        location:
+          title: Location
+          type: string
+        proposal_version:
+          title: Proposal Version
+          type: integer
+        status:
+          enum:
+          - UPCOMING
+          - CHANGE_PENDING
+          - CANCELLED
+          - COMPLETED
+          - NO_SHOW
+          title: Status
+          type: string
+      required:
+      - id
+      - location
+      - status
+      - proposal_version
+      title: StaffAppointmentLocationResponse
       type: object
     StaffAppointmentOutcomeRequest:
       additionalProperties: false
@@ -10844,6 +10898,215 @@ paths:
       summary: Create or replace a proposal using a durable key and expected context
       tags:
       - change proposals
+  /api/v1/staff/me/appointments/{appointment_id}/location:
+    put:
+      description: 'The assigned active lecturer saves a nonblank room before the
+        appointment starts.
+
+
+        Preserve start/end/duration/status and notify only the owning student atomically.
+
+        No proposal or student confirmation is created. A same-room retry is a no-op;
+
+        otherwise both expected fields must match, or return APPOINTMENT_LOCATION_CONFLICT.
+
+        Terminal appointments return APPOINTMENT_STATE_CONFLICT; at or after the start
+
+        return APPOINTMENT_ALREADY_STARTED. Uncertain commits return 503; read back
+
+        current detail and proposal context before making another change.'
+      operationId: update_staff_appointment_location_api_v1_staff_me_appointments__appointment_id__location_put
+      parameters:
+      - in: path
+        name: appointment_id
+        required: true
+        schema:
+          format: uuid
+          title: Appointment Id
+          type: string
+      - description: Signed token matching the prl_csrf cookie; required for this
+          POST.
+        in: header
+        name: X-CSRF-Token
+        required: true
+        schema:
+          type: string
+      - description: Preferred same-origin header. If present, it takes precedence
+          over Referer and must match the configured application origin.
+        in: header
+        name: Origin
+        required: false
+        schema:
+          format: uri
+          type: string
+      - description: Accepted only when Origin is absent; its origin must match the
+          configured application origin.
+        in: header
+        name: Referer
+        required: false
+        schema:
+          format: uri
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffAppointmentLocationRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffAppointmentLocationResponse'
+          description: Successful Response
+          headers:
+            Cache-Control:
+              description: Private responses are not stored
+              schema:
+                type: string
+            X-Request-ID:
+              description: Identifier for this request
+              schema:
+                type: string
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized appointment error
+          headers:
+            Cache-Control:
+              description: Private responses are not stored
+              schema:
+                type: string
+            X-Error-Class:
+              description: Classification of the sanitized error
+              schema:
+                type: string
+            X-Request-ID:
+              description: Identifier for this request
+              schema:
+                type: string
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized appointment error
+          headers:
+            Cache-Control:
+              description: Private responses are not stored
+              schema:
+                type: string
+            X-Error-Class:
+              description: Classification of the sanitized error
+              schema:
+                type: string
+            X-Request-ID:
+              description: Identifier for this request
+              schema:
+                type: string
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized appointment error
+          headers:
+            Cache-Control:
+              description: Private responses are not stored
+              schema:
+                type: string
+            X-Error-Class:
+              description: Classification of the sanitized error
+              schema:
+                type: string
+            X-Request-ID:
+              description: Identifier for this request
+              schema:
+                type: string
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized appointment error
+          headers:
+            Cache-Control:
+              description: Private responses are not stored
+              schema:
+                type: string
+            X-Error-Class:
+              description: Classification of the sanitized error
+              schema:
+                type: string
+            X-Request-ID:
+              description: Identifier for this request
+              schema:
+                type: string
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized appointment error
+          headers:
+            Cache-Control:
+              description: Private responses are not stored
+              schema:
+                type: string
+            X-Error-Class:
+              description: Classification of the sanitized error
+              schema:
+                type: string
+            X-Request-ID:
+              description: Identifier for this request
+              schema:
+                type: string
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized appointment error
+          headers:
+            Cache-Control:
+              description: Private responses are not stored
+              schema:
+                type: string
+            X-Error-Class:
+              description: Classification of the sanitized error
+              schema:
+                type: string
+            X-Request-ID:
+              description: Identifier for this request
+              schema:
+                type: string
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized appointment error
+          headers:
+            Cache-Control:
+              description: Private responses are not stored
+              schema:
+                type: string
+            X-Error-Class:
+              description: Classification of the sanitized error
+              schema:
+                type: string
+            X-Request-ID:
+              description: Identifier for this request
+              schema:
+                type: string
+      security:
+      - prl_session: []
+      summary: Save the room and notify the student without rescheduling
+      tags:
+      - staff appointments
   /api/v1/staff/me/appointments/{appointment_id}/outcome:
     post:
       description: Only an assigned active staff member can record COMPLETED or NO_SHOW

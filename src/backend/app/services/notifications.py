@@ -37,6 +37,7 @@ _LOGGER = logging.getLogger(__name__)
 _EVENT_SUMMARIES = {
     REMINDER_EVENT: "Nhắc lịch hẹn trước 15 phút",
     "APPOINTMENT_CREATED": "Lịch hẹn đã được tạo",
+    "APPOINTMENT_LOCATION_UPDATED": "Phòng tư vấn đã được cập nhật",
     "APPOINTMENT_CANCELLED": "Lịch hẹn đã bị hủy",
     "APPOINTMENT_OUTCOME_RECORDED": "Kết quả lịch hẹn đã được cập nhật",
     _NO_SHOW_EVENT: "Lịch hẹn được ghi nhận vắng mặt",
@@ -146,7 +147,9 @@ async def list_notifications(
                     appointment_status=row.appointment_status if can_link else None,
                     appointment_location=(
                         row.appointment_location
-                        if can_link and notification.event_type == REMINDER_EVENT
+                        if can_link
+                        and notification.event_type
+                        in {REMINDER_EVENT, "APPOINTMENT_LOCATION_UPDATED"}
                         else None
                     ),
                 )

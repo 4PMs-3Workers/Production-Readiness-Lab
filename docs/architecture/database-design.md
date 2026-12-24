@@ -294,7 +294,7 @@ Lưu lịch hẹn đã xác nhận, dữ liệu tạo ban đầu và kết quả
 | `status`                   | `varchar(20)`   | NN, `'UPCOMING'`               | Trạng thái lịch.                                             |
 | `creation_request_key`     | `varchar(128)`  | NN                             | Mã yêu cầu tạo lịch do client sinh.                          |
 | `creation_request_hash`    | `varbinary(32)` | NN                             | Hash 32 byte của nội dung yêu cầu đã chuẩn hóa.              |
-| `proposal_version`         | `bigint`        | NN, `0`                        | Bộ đếm tạo/thay đề nghị, không tăng khi quyết định hoặc hủy. |
+| `proposal_version`         | `bigint`        | NN, `0`                        | Tăng khi tạo/thay đề nghị hoặc lưu phòng; không tăng khi quyết định/hủy. |
 | `cancelled_at`             | `datetime(6)`   | NULL                           | Lúc hủy.                                                     |
 | `cancelled_by`             | `binary(16)`    | NULL, FK → `users.id`          | Sinh viên/nhân viên hủy; NULL cho hệ thống.                  |
 | `cancel_reason`            | `varchar(2000)` | NULL                           | Lý do hủy tùy chọn.                                          |
@@ -316,7 +316,7 @@ Lưu lịch hẹn đã xác nhận, dữ liệu tạo ban đầu và kết quả
 - `cancelled_by` là sinh viên/nhân viên của lịch hoặc NULL khi hệ thống hủy; để NULL khi lịch không ở trạng thái `CANCELLED`.
 - `COMPLETED/NO_SHOW` có `outcome_by = staff_id`; các trạng thái khác để `outcome_by` NULL. Kiểm tra danh tính và quyền trước khi ghi kết quả.
 
-Người tham gia, nhu cầu, mô tả, thời lượng, mã/hash yêu cầu và `created_at` giữ nguyên sau khi tạo. Dịch vụ kiểm tra `requires_free_text` lúc đặt; mô tả đã có giữ nguyên khi danh mục thay đổi. Giờ/địa điểm chỉ cập nhật qua đề nghị được sinh viên chấp thuận. Giới hạn ba lịch được kiểm tra theo §6.
+Người tham gia, nhu cầu, mô tả, thời lượng, mã/hash yêu cầu và `created_at` giữ nguyên sau khi tạo. Dịch vụ kiểm tra `requires_free_text` lúc đặt; mô tả đã có giữ nguyên khi danh mục thay đổi. Giờ cập nhật qua đề nghị được sinh viên chấp thuận. Giảng viên lưu phòng trực tiếp trước giờ bắt đầu và thông báo sinh viên theo [issue #185](../tasks/issue-185-direct-room-update.md). Hạn mức lịch đọc từ cấu hình theo §6.
 
 | `routing_snapshot` | `JSON` | NULL | Immutable normalized decision at booking; legacy rows remain NULL. |
 
@@ -656,7 +656,7 @@ Thời lượng lấy từ nhu cầu và được lưu tại lúc đặt. Thay �
 | Hủy trực tiếp                      | `CANCELLED`                         | Đề nghị đang chờ thành `CANCELLED`     |
 | Nhân viên ghi kết quả sau buổi gặp | `COMPLETED` hoặc `NO_SHOW`          | —                                      |
 
-Lịch mới luôn là `UPCOMING`. `CHANGE_PENDING` có đúng một đề nghị `PENDING`. Các trạng thái kết thúc giữ nguyên khi retry; mọi cập nhật giờ/địa điểm đi qua luồng chấp thuận đề nghị. Chỉ nhân viên nhận lịch được ghi kết quả trên lịch `UPCOMING` sau `ends_at`.
+Lịch mới luôn là `UPCOMING`. `CHANGE_PENDING` có đúng một đề nghị `PENDING`. Các trạng thái kết thúc giữ nguyên khi retry; cập nhật giờ đi qua luồng chấp thuận đề nghị. Lưu phòng trực tiếp giữ nguyên trạng thái/ngày giờ và thông báo sinh viên. Chỉ nhân viên nhận lịch được ghi kết quả trên lịch `UPCOMING` sau `ends_at`.
 
 Staff đọc lịch qua `/api/v1/staff/me/appointments`; truy vấn luôn giới hạn `appointments.staff_id`
 theo session. Bộ lọc `date` dùng ngày trong `service_settings.timezone` và khoảng UTC nửa mở.
@@ -749,7 +749,7 @@ Ngay cả khi lịch đã hủy hoặc đổi giờ, replay vẫn trả kết qu
 POST đề nghị nhận key riêng và hai precondition: version tạo gần nhất và pending ID/null đã đọc. Sau khi khóa và xác minh quyền, tra receipt trước khi kiểm tra precondition/trạng thái/hạn: cùng key/hash trả biên nhận bất biến, khác hash trả `409 IDEMPOTENCY_CONFLICT`. Chỉ ý định mới có context khớp mới tạo proposal và tăng counter. Thay pending phải flush trạng thái `SUPERSEDED` trước INSERT mới trong cùng transaction để giữ unique pending. Quyết định/hủy/hết hạn không tăng counter; thay đổi pending ID bảo vệ request thay đã cũ. Chi tiết [protocol và migration](../tasks/appointment-change-proposals.md).
 
 - **Đề nghị:** lấy đủ khóa theo mục 6.1, xác minh nhân viên nhận lịch; kiểm tra trạng thái, giá trị thay đổi, thời lượng, hạn phản hồi và khả dụng của giờ đề nghị, bỏ qua chính lịch đang đổi khi xét giao khoảng; tạo đề nghị rồi chuyển lịch `CHANGE_PENDING`. Đề nghị lại kết thúc bản đang chờ và tạo bản mới trong cùng giao dịch.
-- **Chấp thuận:** khóa lịch/đề nghị, xác minh sinh viên và hạn; kiểm tra lại toàn bộ khả dụng, bỏ qua chính lịch đang đổi khi xét xung đột; cập nhật giờ/địa điểm và hai trạng thái. Nếu giờ mới đã kín, giữ nguyên lịch/đề nghị và trả xung đột.
+- **Chấp thuận:** khóa lịch/đề nghị, xác minh sinh viên và hạn; kiểm tra lại toàn bộ khả dụng, bỏ qua chính lịch đang đổi khi xét xung đột; cập nhật giờ và hai trạng thái; chỉ áp dụng phòng đề nghị nếu chưa có lần lưu phòng trực tiếp mới hơn (issue #185). Nếu giờ mới đã kín, giữ nguyên lịch/đề nghị và trả xung đột.
 - **Từ chối:** hủy lịch và kết thúc đề nghị bằng `DECLINED`.
 - **Hủy trực tiếp:** kiểm tra người thao tác và hạn, ghi metadata hủy; đóng đề nghị đang chờ nếu có.
 - **Kết quả:** nhân viên nhận lịch ghi `COMPLETED/NO_SHOW` trên lịch `UPCOMING` sau giờ kết thúc.

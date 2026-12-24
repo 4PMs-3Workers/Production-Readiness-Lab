@@ -6,17 +6,55 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 from tests.backend.unit.rollout_fixtures import controller as fixture_controller
 from tests.backend.unit.rollout_fixtures import reference
 from tools.deploy import demo, rollout
 from tools.deploy.release_manifest import (
     ACCOUNT_LIFECYCLE_TRANSITION,
     ADMIN_POLICY_TRANSITION,
+    ROOM_TRANSITION,
     ROOT,
     ROUTING_TRANSITION,
+    ReleaseError,
     configuration,
+    require_configuration,
 )
 from tools.deploy.rollout_store import StateStore
+from tools.infra.generate_gateway_routes import OPENAPI, business_routes, render
+
+
+@pytest.mark.parametrize(
+    "overlay,observability", [("local", False), ("https", False), ("https", True)]
+)
+def test_room_upgrade_only_accepts_exact_pre_room_route_map(tmp_path, overlay, observability):
+    current = configuration(overlay, observability)
+    for item in current.files:
+        target = tmp_path / item.path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(ROOT / item.path, target)
+
+    # Reconstruct develop e531180 without relying on Git history in shallow checkouts.
+    name = "tools/deploy/nginx/route-map.conf"
+    route_map = tmp_path / name
+    routes = business_routes(yaml.safe_load(OPENAPI.read_bytes()))
+    routes.remove(("PUT", "/api/v1/staff/me/appointments/{appointment_id}/location"))
+    route_map.write_bytes(render(routes).encode())
+    assert hashlib.sha256(route_map.read_bytes()).hexdigest() == ROOM_TRANSITION[name][0]
+    previous = configuration(overlay, observability, tmp_path)
+    selections: dict[str, object] = {"http_port": 8080}
+    host = demo._configuration_identity(overlay, observability, selections, root=tmp_path)
+    selected = rollout.reviewed_transition(
+        overlay, observability, selections, previous_host_sha256=host
+    )
+    assert selected is not None and selected.previous_release == previous
+    with pytest.raises(ReleaseError, match="incompatible-configuration"):
+        require_configuration(previous)
+    require_configuration(previous, allow_previous=True)
+
+    route_map.write_bytes(route_map.read_bytes() + b"# unreviewed\n")
+    with pytest.raises(ReleaseError, match="incompatible-configuration"):
+        require_configuration(configuration(overlay, observability, tmp_path), allow_previous=True)
 
 
 @pytest.mark.parametrize(

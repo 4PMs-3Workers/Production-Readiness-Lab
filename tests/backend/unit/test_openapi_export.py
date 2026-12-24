@@ -107,6 +107,7 @@ def test_openapi_export_is_deterministic_without_database(tmp_path):
         "/api/v1/students/me",
         "/api/v1/staff/me/appointments",
         "/api/v1/staff/me/appointments/{appointment_id}",
+        "/api/v1/staff/me/appointments/{appointment_id}/location",
         "/api/v1/staff/me/appointments/{appointment_id}/cancel",
         "/api/v1/staff/me/appointments/{appointment_id}/outcome",
         "/api/v1/staff/me/appointments/{appointment_id}/change-proposals",
@@ -136,6 +137,11 @@ def test_openapi_export_is_deterministic_without_database(tmp_path):
         "/api/v1/notifications/{notification_id}/read",
     }
     staff_list = document["paths"]["/api/v1/staff/me/appointments"]["get"]
+    room = document["paths"]["/api/v1/staff/me/appointments/{appointment_id}/location"]["put"]
+    assert room["security"] == [{"prl_session": []}]
+    assert "X-CSRF-Token" in {parameter["name"] for parameter in room["parameters"]}
+    assert "APPOINTMENT_LOCATION_CONFLICT" in room["description"]
+    assert room["responses"]["200"]["headers"]["Cache-Control"]
     export = document["paths"]["/api/v1/appointments/export"]["get"]
     assert export["security"] == [{"prl_session": []}]
     assert {p["name"] for p in export["parameters"]} == {"status"}

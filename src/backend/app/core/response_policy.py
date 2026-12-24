@@ -129,7 +129,7 @@ def requires_request_deadline(scope: Scope) -> bool:
         or ((is_catalog_path(scope) or is_student_profile_path(scope)) and method == "GET")
         or (is_appointment_path(scope) and method in {"GET", "POST"})
         or (is_notification_path(scope) and method in {"GET", "POST"})
-        or (is_staff_appointment_path(scope) and method in {"GET", "POST"})
+        or (is_staff_appointment_path(scope) and method in {"GET", "POST", "PUT"})
         or (is_staff_configuration_path(scope) and method in {"GET", "PUT", "POST", "DELETE"})
         or (is_staff_context_path(scope) and method == "GET")
         or (is_admin_account_path(scope) and method in {"GET", "POST", "PATCH", "DELETE"})

@@ -560,7 +560,12 @@ async def _decide_proposal_impl(
             if end != proposal.proposed_ends_at:
                 raise ServiceUnavailable()
             row.starts_at, row.ends_at = proposal.proposed_starts_at, proposal.proposed_ends_at
-            row.location, row.status = proposal.proposed_location, "UPCOMING"
+            # Direct room writes advance the same revision without changing the
+            # pending proposal or its immutable creation receipt. A newer room
+            # must survive acceptance of that proposal's date/time change.
+            if row.proposal_version == (proposal.created_version or 0):
+                row.location = proposal.proposed_location
+            row.status = "UPCOMING"
         else:
             row.status, row.cancelled_at, row.cancelled_by = "CANCELLED", now, context.user_id
             row.cancel_reason = "CHANGE_PROPOSAL_DECLINED"

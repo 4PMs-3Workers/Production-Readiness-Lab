@@ -1,4 +1,6 @@
 const messages: Record<string, string> = {
+  APPOINTMENT_LOCATION_CONFLICT: 'Lịch hoặc phòng đã thay đổi. Hãy tải lại trước khi cập nhật.',
+  APPOINTMENT_ALREADY_STARTED: 'Chỉ có thể cập nhật phòng trước giờ bắt đầu lịch hẹn.',
   STALE_VERSION: 'Đề nghị đã thay đổi. Tải lại và xem xét quyết định mới.',
   INVALID_STATE: 'Trạng thái đề nghị đã thay đổi. Vui lòng tải lại.',
   OTHER_INTAKE_REQUIRED: 'Vui lòng gửi đề nghị hỗ trợ để được phân loại.',

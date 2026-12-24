@@ -23,10 +23,12 @@ from app.schemas.staff_appointments import (
     StaffAppointmentDetailResponse,
     StaffAppointmentListItem,
     StaffAppointmentListQuery,
+    StaffAppointmentLocationRequest,
+    StaffAppointmentLocationResponse,
     StaffAppointmentOutcomeRequest,
     StaffAppointmentOutcomeResponse,
 )
-from app.services import cancellation, notifications, staff_appointments
+from app.services import appointment_location, cancellation, notifications, staff_appointments
 
 router = APIRouter(tags=["staff appointments"])
 
@@ -73,6 +75,49 @@ async def get_staff_appointment(
         appointment_id=appointment_id,
         staff_id=context.user_id,
         settings=request.app.state.settings,
+    )
+
+
+@router.put(
+    "/staff/me/appointments/{appointment_id}/location",
+    response_model=StaffAppointmentLocationResponse,
+    responses=appointment_responses(
+        {200: StaffAppointmentLocationResponse}, 401, 403, 404, 409, 422, 500, 503
+    ),
+    summary="Save the room and notify the student without rescheduling",
+    openapi_extra=STUDENT_WRITE_OPENAPI,
+)
+async def update_staff_appointment_location(
+    appointment_id: UUID,
+    request: Request,
+    payload: StaffAppointmentLocationRequest,
+    context: Annotated[AuthContext, Depends(require_staff)],
+    _csrf_context: Annotated[AuthContext, Depends(require_csrf)],
+    _query_guard: Annotated[None, Depends(reject_staff_write_query)],
+    db: Annotated[AsyncSession, Depends(get_db_session)],
+) -> StaffAppointmentLocationResponse:
+    """The assigned active lecturer saves a nonblank room before the appointment starts.
+
+    Preserve start/end/duration/status and notify only the owning student atomically.
+    No proposal or student confirmation is created. A same-room retry is a no-op;
+    otherwise both expected fields must match, or return APPOINTMENT_LOCATION_CONFLICT.
+    Terminal appointments return APPOINTMENT_STATE_CONFLICT; at or after the start
+    return APPOINTMENT_ALREADY_STARTED. Uncertain commits return 503; read back
+    current detail and proposal context before making another change.
+    """
+    del _csrf_context, _query_guard
+    settings = request.app.state.settings
+    deadline = getattr(request.state, "request_deadline", None)
+    if deadline is None:
+        deadline = asyncio.get_running_loop().time() + settings.request_timeout_seconds
+    return await appointment_location.update_location(
+        db,
+        appointment_id=appointment_id,
+        payload=payload,
+        context=context,
+        request_id=getattr(request.state, "request_id", "unknown"),
+        settings=settings,
+        deadline=deadline,
     )
 
 

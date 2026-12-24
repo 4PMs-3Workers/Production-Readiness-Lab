@@ -15,7 +15,7 @@ Login không đổi giao diện; `/booking` vẫn cho trải nghiệm trực ti�
 
 Mỗi thẻ có mã `DEMO-xxxx`, trạng thái xác nhận demo, nhu cầu, cố vấn, ngày/giờ,
 thời lượng, địa điểm và liên kết **Xem chi tiết** có mã lịch trong accessible name.
-Địa điểm chưa xác định hiển thị **Địa điểm sẽ được thông báo sau**.
+Địa điểm chưa xác định hiển thị **Chưa cập nhật phòng**.
 Home giữ liên kết kết quả gần nhất và thêm liên kết xem tất cả lịch trong phiên.
 
 **Đặt lịch khác** mở draft mới nhưng giữ các lịch đã xác nhận. Lỗi hoặc request

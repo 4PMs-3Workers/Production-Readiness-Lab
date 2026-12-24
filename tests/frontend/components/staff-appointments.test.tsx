@@ -124,7 +124,7 @@ describe('staff assigned appointments', () => {
     render(<StaffAppointmentDetailView appointmentId="appointment-1" />);
 
     expect(await screen.findByText('Nội dung trao đổi riêng')).toBeVisible();
-    expect(screen.getByText('Địa điểm sẽ được thông báo sau')).toBeVisible();
+    expect(screen.getByText('Chưa cập nhật phòng')).toBeVisible();
     expect(services.staffAppointment).toHaveBeenCalledWith('appointment-1', {
       signal: expect.any(AbortSignal),
     });
