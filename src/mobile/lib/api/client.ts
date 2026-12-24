@@ -441,9 +441,6 @@ export class MobileApiClient {
     expected: SessionIdentity,
     options?: MobileRequestOptions,
   ): Promise<NotificationReadReceipt> {
-    if (expected.role === 'ADMIN') {
-      throw new MobileApiError('FORBIDDEN_ROLE', 403, undefined, undefined, 'not-dispatched');
-    }
     return this.withSessionFlow(options, async (flowOptions) => {
       const csrf = await this.verifyIdentity(expected, flowOptions);
       const response = await this.request<unknown>(
