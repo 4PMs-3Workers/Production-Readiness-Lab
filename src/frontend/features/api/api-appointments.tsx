@@ -1,6 +1,7 @@
 'use client';
 
 import { formatAppointmentLocation } from '@/lib/appointment-location';
+import { AppointmentStatusLabel } from '@/components/appointment-status-label';
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -155,7 +156,13 @@ export function ApiHistory() {
                 <article className={styles.historyCard}>
                   <header className={styles.historyHeader}>
                     <span className={styles.historyReference}>{appointment.id}</span>
-                    <span>{STATUS_LABELS[appointment.status]}</span>
+                    <span>
+                      <AppointmentStatusLabel
+                        status={appointment.status}
+                        endsAt={appointment.endsAt}
+                        label={STATUS_LABELS[appointment.status]}
+                      />
+                    </span>
                   </header>
                   <h2>{appointment.purpose.name}</h2>
                   <AppointmentSummary
@@ -256,7 +263,13 @@ function ApiDetail({ id }: { id: string }) {
             ▦
           </span>
           <h1>Chi tiết lịch hẹn</h1>
-          <p role="status">{STATUS_LABELS[appointment.status]}</p>
+          <p role="status">
+            <AppointmentStatusLabel
+              status={appointment.status}
+              endsAt={appointment.endsAt}
+              label={STATUS_LABELS[appointment.status]}
+            />
+          </p>
           <span className={styles.reference}>Mã lịch hẹn: {appointment.id}</span>
         </header>
         <div className={styles.resultBody}>

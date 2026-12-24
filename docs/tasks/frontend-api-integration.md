@@ -10,6 +10,14 @@ Phạm vi, danh sách từng file, các điểm đã rà soát
 và cách triển khai nằm trong [mô tả thay đổi issue #20](issue-20-change-description.md).
 Các số liệu ngày 17/10 ở cuối tài liệu được giữ làm lịch sử trước phần bổ sung hồ sơ.
 
+## Nhãn lịch đã qua giờ
+
+Danh sách và chi tiết lịch của sinh viên/nhân viên hiển thị “Đã qua giờ · Chờ ghi nhận
+kết quả” khi API trả `UPCOMING` và đồng hồ trình duyệt đã vượt `ends_at`. So sánh
+theo thời điểm tuyệt đối, giữ cả giây; nhãn tự cập nhật khi đang mở trang và kiểm tra
+lại khi quay về tab. Đây là nhãn trình bày, không ghi kết quả buổi gặp. Các trạng thái
+khác và bộ lọc API giữ nguyên; nhân viên vẫn ghi nhận `COMPLETED` hoặc `NO_SHOW`.
+
 ## Chế độ ứng dụng và chạy local
 
 `NEXT_PUBLIC_APP_MODE=api` là mặc định; `mock` phải được cấu hình rõ trước khi
@@ -45,16 +53,16 @@ tương đối, `credentials: same-origin`, `cache: no-store`, không theo redir
 AbortSignal và timeout 15 giây mỗi request. Backend trả `private, no-store` cho
 dữ liệu riêng tư. Không có response cá nhân trong server-rendered HTML tĩnh.
 
-| Hợp đồng backend                         | DTO/UI                                                                           |
-| ---------------------------------------- | -------------------------------------------------------------------------------- |
-| User `name`, `role`                      | `displayName`, role thực; STAFF/ADMIN chưa được hỗ trợ tại thời điểm issue #20   |
-| `duration_minutes`, `requires_free_text` | `durationMinutes`, `requiresFreeText`; chấp nhận code tùy backend                |
-| `items`, `page`, `page_size`, `total`    | `Page<T>`, điều khiển trang trước/sau cho catalog, staff, history                |
-| `booking-context`                        | timezone, business date, min/max, ISO weekdays phục vụ và revision cấu hình     |
+| Hợp đồng backend                         | DTO/UI                                                                                       |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------- |
+| User `name`, `role`                      | `displayName`, role thực; STAFF/ADMIN chưa được hỗ trợ tại thời điểm issue #20               |
+| `duration_minutes`, `requires_free_text` | `durationMinutes`, `requiresFreeText`; chấp nhận code tùy backend                            |
+| `items`, `page`, `page_size`, `total`    | `Page<T>`, điều khiển trang trước/sau cho catalog, staff, history                            |
+| `booking-context`                        | timezone, business date, min/max, ISO weekdays phục vụ và revision cấu hình                  |
 | `availability`                           | ngày, timezone, revision và slots; chỉ dùng snapshot nếu ngày/timezone/revision khớp context |
-| POST appointment                         | chỉ purpose_id, staff_id, starts_at và description khi cần                       |
-| Receipt 201/200                          | id, UPCOMING lúc tạo, created_at ban đầu; không dùng làm trạng thái hiện tại     |
-| List/detail                              | tên purpose/staff từ dữ liệu lịch sử, duration lưu lúc tạo, toàn bộ 5 trạng thái |
+| POST appointment                         | chỉ purpose_id, staff_id, starts_at và description khi cần                                   |
+| Receipt 201/200                          | id, UPCOMING lúc tạo, created_at ban đầu; không dùng làm trạng thái hiện tại                 |
+| List/detail                              | tên purpose/staff từ dữ liệu lịch sử, duration lưu lúc tạo, toàn bộ 5 trạng thái             |
 
 Request cũ bị hủy khi đổi lựa chọn; resource hook dùng danh tính request để xử lý
 A → B → A. Giờ hiển thị theo timezone server, kể cả khi browser ở múi giờ khác.
