@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Protocol
 
 from tools.deploy import release_staging
-from tools.deploy.release_manifest import Strict, canonical, read
+from tools.deploy.release_manifest import Strict, canonical, read, write
 from tools.deploy.staging_aws import Aws, oidc_token, runner_ip
 
 PREFIX = "STAGING_AWS_"
@@ -138,6 +138,7 @@ class Intent(Strict):
     repository: str
     owner: str
     cidr: str
+    closed: bool = False
 
 
 def tags(value: dict) -> dict[str, str]:
@@ -217,21 +218,34 @@ def matching(api: Api, config: Settings, intent: Intent) -> list[str]:
 def cleanup(api: Api, config: Settings, intent: Intent) -> None:
     validate_intent(config, intent)
     owned_group(api, config)
-    found = matching(api, config, intent)
-    for identifier in found:
+    # An empty read cannot distinguish a lost authorize response from delayed
+    # visibility. Keep the intent pending across both cleanup processes.
+    for delay in (0, 1, 2, 4, 8, 16):
+        if delay:
+            time.sleep(delay)
+        found = matching(api, config, intent)
+        if found or intent.closed:
+            break
+    else:
+        raise RuntimeError("Unresolved ingress authorization")
+
+    for attempt in range(5):
+        if not found:
+            break
         try:
-            api.revoke(config.group, identifier)
+            api.revoke(config.group, found[0])
         except Exception:
             # A lost response is not a reason to revoke by CIDR or delete a
             # different rule. Confirm absence independently below.
             pass
-    for attempt in range(5):
-        if not matching(api, config, intent):
-            print('{"format":"prl-staging-network","phase":"closed","verified_absent":true}')
-            return
-        if attempt < 4:
+        if attempt:
             time.sleep(1)
-    raise ValueError("Could not confirm owned ingress removal")
+        found = matching(api, config, intent)
+    if found:
+        raise ValueError("Could not confirm owned ingress removal")
+    if not intent.closed:
+        write(config.path, intent.model_copy(update={"closed": True}))
+    print('{"format":"prl-staging-network","phase":"closed","verified_absent":true}')
 
 
 def load_intent(config: Settings) -> Intent:

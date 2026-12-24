@@ -169,7 +169,8 @@ def test_ssh_result_or_interruption_always_removes_only_owned_ingress(config, ou
 
 
 @pytest.mark.parametrize("when", ["before", "after"])
-def test_authorize_failure_resolves_owned_rule_without_invoking_ssh(config, when):
+def test_authorize_failure_resolves_owned_rule_without_invoking_ssh(config, when, monkeypatch):
+    monkeypatch.setattr(network.time, "sleep", lambda _: None)
     api = FakeAws(config)
     baseline = copy.deepcopy(api.entries)
     api.authorize_failure = when
@@ -179,6 +180,41 @@ def test_authorize_failure_resolves_owned_rule_without_invoking_ssh(config, when
     assert api.calls == (
         ["authorize"] if when == "before" else ["authorize", ("revoke", "sgr-ddddddddddddddddd")]
     )
+
+
+@pytest.mark.parametrize("stale_reads", [4, 8, 20])
+def test_lost_authorize_waits_for_visibility_across_cleanup_steps(
+    config, monkeypatch, capsys, stale_reads
+):
+    api = FakeAws(config)
+    api.authorize_failure = "after"
+    baseline = copy.deepcopy(api.entries)
+    rules = api.rules
+    remaining = stale_reads
+
+    def delayed_rules(group):
+        nonlocal remaining
+        if api.calls and remaining:
+            remaining -= 1
+            return baseline
+        return rules(group)
+
+    monkeypatch.setattr(api, "rules", delayed_rules)
+    monkeypatch.setattr(network.time, "sleep", lambda _: None)
+    with pytest.raises(RuntimeError):
+        network.operate(api, config, CIDR, lambda: pytest.fail("Unexpected SSH"))
+    intent = network.load_intent(config)
+    assert ("verified_absent" in capsys.readouterr().out) == (stale_reads == 4)
+    if stale_reads == 20:
+        with pytest.raises(RuntimeError, match="Unresolved"):
+            network.cleanup(api, config, intent)
+        assert "verified_absent" not in capsys.readouterr().out
+        assert not network.load_intent(config).closed
+        return
+    network.cleanup(api, config, intent)
+    assert api.entries == baseline
+    assert api.calls == ["authorize", ("revoke", "sgr-ddddddddddddddddd")]
+    assert network.load_intent(config).closed
 
 
 def test_lost_revoke_response_is_verified_by_readback(config):
