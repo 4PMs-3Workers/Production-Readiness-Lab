@@ -172,8 +172,11 @@ test('admin manages stable catalogs and multi-unit scopes with compact keyboard 
   const staff = await context.newPage();
   await login(staff, 'staff');
   await staff.goto('/staff/profile');
-  const managed = staff.getByRole('region', { name: 'Phân công khoa và chuyên môn' });
+  const managed = staff.getByRole('region', { name: 'Thông tin tài khoản nhân viên' });
   await expect(managed.getByText(/Khoa Kinh tế kiểm thử/).first()).toBeVisible();
+  await expect(managed.getByText('Khoa', { exact: true })).toBeVisible();
+  await expect(managed).toContainText('Khoa kiểm thử');
+  await expect(managed).not.toContainText(/Ngành|Đang phân công|Được phân công|tiếp nhận/);
   await expect(managed.locator('input,select,textarea')).toHaveCount(0);
   await image(staff, info, 'staff-profile');
 });

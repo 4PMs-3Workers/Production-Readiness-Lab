@@ -2,9 +2,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  flex: 0 0 64px;
-  width: 64px;
-  padding-right: 28px;
+  flex: 0 0 44px;
+  width: 44px;
   height: 44px;
   border-radius: 6px;
 }

@@ -275,7 +275,15 @@ for (const { role, label, entries } of portals) {
           const bellBounds = (await bell.boundingBox())!;
           const badgeBounds = (await badge.boundingBox())!;
           const iconBounds = (await bell.locator('svg').boundingBox())!;
-          expect(iconBounds.x + iconBounds.width).toBeLessThanOrEqual(badgeBounds.x);
+          // The badge is attached to the upper-right corner of the bell.
+          expect(badgeBounds.x).toBeLessThan(iconBounds.x + iconBounds.width);
+          expect(badgeBounds.x + badgeBounds.width).toBeGreaterThan(
+            iconBounds.x + iconBounds.width,
+          );
+          expect(badgeBounds.y).toBeLessThan(iconBounds.y);
+          expect(badgeBounds.y + badgeBounds.height).toBeGreaterThan(iconBounds.y);
+          expect(badgeBounds.x).toBeGreaterThanOrEqual(bellBounds.x);
+          expect(badgeBounds.y).toBeGreaterThanOrEqual(bellBounds.y);
           expect(badgeBounds.x + badgeBounds.width).toBeLessThanOrEqual(
             bellBounds.x + bellBounds.width,
           );

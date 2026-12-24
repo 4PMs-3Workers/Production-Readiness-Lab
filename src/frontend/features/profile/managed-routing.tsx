@@ -8,11 +8,24 @@ import { ApiFeedback } from '@/features/api/api-feedback';
 import type { SessionUser } from '@/types/api';
 import styles from './profile.module.css';
 
-export function ManagedRouting({ user }: { user: SessionUser }) {
-  return <ManagedRoutingContent key={`${user.id}:${user.sessionGeneration}`} user={user} />;
+export function ManagedRouting({
+  user,
+  asField = false,
+}: {
+  user: SessionUser;
+  asField?: boolean;
+}) {
+  return (
+    <ManagedRoutingContent
+      key={`${user.id}:${user.sessionGeneration}`}
+      user={user}
+      asField={asField}
+    />
+  );
 }
-function ManagedRoutingContent({ user }: { user: SessionUser }) {
+function ManagedRoutingContent({ user, asField }: { user: SessionUser; asField: boolean }) {
   const { services } = useApi();
+  const isStaff = user.role === 'STAFF';
   const load = useCallback(
     (signal: AbortSignal) =>
       user.role === 'STAFF'
@@ -25,44 +38,51 @@ function ManagedRoutingContent({ user }: { user: SessionUser }) {
     load,
   );
   const memberships =
-    state.status === 'success' && 'scopes' in state.data ? state.data.memberships : [];
+    state.status === 'success' && 'scopes' in state.data
+      ? state.data.memberships.filter(
+          (membership) => membership.is_active && membership.faculty_active,
+        )
+      : [];
+  const feedback =
+    state.status !== 'success' ? (
+      <ApiFeedback
+        loading={state.status === 'loading'}
+        message={state.status === 'error' ? state.message : undefined}
+        retry={state.status === 'error' ? retry : undefined}
+      />
+    ) : null;
+  if (isStaff && asField) {
+    return (
+      <div>
+        <dt>Khoa</dt>
+        <dd>
+          {feedback ??
+            (memberships.map((membership) => membership.faculty_name).join(', ') ||
+              'Chưa có khoa được phân công.')}
+        </dd>
+      </div>
+    );
+  }
   return (
-    <section className={styles.card} aria-label="Phân công khoa và chuyên môn">
-      <h2>Khoa và chuyên môn</h2>
-      <p>Liên hệ quản trị viên để chỉnh sửa.</p>
+    <section
+      className={styles.card}
+      aria-label={isStaff ? 'Khoa được phân công' : 'Phân công khoa và chuyên môn'}
+    >
+      <h2>{isStaff ? 'Khoa' : 'Khoa và chuyên môn'}</h2>
+      {!isStaff && <p>Liên hệ quản trị viên để chỉnh sửa.</p>}
       {state.status !== 'success' ? (
-        <ApiFeedback
-          loading={state.status === 'loading'}
-          message={state.status === 'error' ? state.message : undefined}
-          retry={state.status === 'error' ? retry : undefined}
-        />
+        feedback
       ) : 'scopes' in state.data ? (
         <>
-          {!state.data.memberships.length && <p>Chưa có khoa được phân công.</p>}
-          <ul>
-            {state.data.memberships.map((m) => (
-              <li key={m.faculty_id}>
-                {m.faculty_name} ·{' '}
-                {m.is_active && m.faculty_active ? 'Đang phân công' : 'Ngừng phân công'}
-              </li>
-            ))}
-          </ul>
-          {!state.data.scopes.length && (
-            <p>Chưa có phạm vi chuyên môn. Thuộc khoa chưa đủ để nhận tư vấn.</p>
+          {memberships.length ? (
+            <ul>
+              {memberships.map((membership) => (
+                <li key={membership.faculty_id}>{membership.faculty_name}</li>
+              ))}
+            </ul>
+          ) : (
+            <p>Chưa có khoa được phân công.</p>
           )}
-          <ul>
-            {state.data.scopes.map((s) => (
-              <li key={s.id}>
-                {s.faculty_name} · {s.major_name} · {s.purpose_name} ·{' '}
-                {s.is_active &&
-                s.catalog_active &&
-                memberships.some((m) => m.faculty_id === s.faculty_id && m.is_active)
-                  ? 'Được phân công'
-                  : 'Ngừng phân công'}{' '}
-                · {s.is_accepting ? 'Đang tiếp nhận' : 'Chưa tiếp nhận'}
-              </li>
-            ))}
-          </ul>
         </>
       ) : (
         <>
