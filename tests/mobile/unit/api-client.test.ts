@@ -43,6 +43,28 @@ function mockFetcher(implementation: MobileFetcher) {
 }
 
 describe('mobile authenticated API client', () => {
+  it('ignores a stale 401 when the session changes during error parsing', async () => {
+    const stale = jsonResponse({ error: { code: 'INVALID_SESSION' } }, 401);
+    const fetcher = mockFetcher(async () => jsonResponse(wireUser));
+    fetcher.mockResolvedValueOnce(stale);
+    const client = clientWith(fetcher);
+    const invalidate = jest.fn(() => client.clearSession());
+    client.setInvalidSessionHandler(invalidate);
+    const parse = stale.json.bind(stale);
+    let fresh: Promise<AuthenticatedUser> | undefined;
+    jest.spyOn(stale, 'json').mockImplementation(() => {
+      const body = parse();
+      client.clearSession();
+      fresh = client.me();
+      return body;
+    });
+
+    const error = await client.me().catch((reason: unknown) => reason);
+    await expect(fresh).resolves.toEqual(user);
+    expect(error).toMatchObject({ code: 'REQUEST_CANCELLED' });
+    expect(invalidate).not.toHaveBeenCalled();
+  });
+
   it('sends login credentials with the configured origin and native cookie mode', async () => {
     const fetcher = mockFetcher(async () => jsonResponse(wireUser));
     const client = clientWith(fetcher);
