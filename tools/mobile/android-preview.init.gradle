@@ -26,7 +26,9 @@ gradle.beforeProject { project ->
                 android.defaultConfig.externalNativeBuild.cmake.arguments.addAll([
                     '-DCMAKE_JOB_POOLS=prl_compile=2;prl_link=1',
                     '-DCMAKE_JOB_POOL_COMPILE=prl_compile',
-                    '-DCMAKE_JOB_POOL_LINK=prl_link'
+                    '-DCMAKE_JOB_POOL_LINK=prl_link',
+                    // React Native configures 1024, beyond Ninja's Windows filename limit.
+                    '-DCMAKE_OBJECT_PATH_MAX=240'
                 ])
                 if (project.name == 'expo-modules-core') {
                     def cmakeArguments = android.defaultConfig.externalNativeBuild.cmake.arguments
