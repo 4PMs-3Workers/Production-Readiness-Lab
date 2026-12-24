@@ -21,6 +21,13 @@ gradle.beforeProject { project ->
         project.plugins.withId(pluginId) {
             project.extensions.getByName('androidComponents').finalizeDsl { android ->
                 android.externalNativeBuild.cmake.buildStagingDirectory = new File(output, 'cxx')
+                // Ninja otherwise sizes its work queue from all host CPUs. Keep a local preview
+                // build within modest Windows memory and process limits.
+                android.defaultConfig.externalNativeBuild.cmake.arguments.addAll([
+                    '-DCMAKE_JOB_POOLS=prl_compile=2;prl_link=1',
+                    '-DCMAKE_JOB_POOL_COMPILE=prl_compile',
+                    '-DCMAKE_JOB_POOL_LINK=prl_link'
+                ])
                 if (pluginId == 'com.android.application') {
                     def signing = android.signingConfigs.maybeCreate('prlLocalPreview')
                     signing.storeFile = new File(requiredEnv('PRL_ANDROID_KEYSTORE'))
