@@ -20,7 +20,11 @@ vi.mock('@/features/api/api-provider', () => ({
       status: 'authenticated',
       user: { id: mock.user, role: 'STAFF', sessionGeneration: 'session-a' },
     },
-    services: { proposalHistory: mock.history, updateStaffLocation: mock.save },
+    services: {
+      listStaffRooms: async () => [{ name: 'Phòng B204' }],
+      proposalHistory: mock.history,
+      updateStaffLocation: mock.save,
+    },
     staffChanges,
     proposalIntents,
   }),
@@ -49,6 +53,8 @@ it.each(['Old room', 'Phòng tư vấn mô phỏng', 'Phòng mô phỏng 1'])(
     );
     const user = userEvent.setup();
     await user.click(screen.getByRole('button', { name: 'Cập nhật phòng' }));
+    const field = screen.getByLabelText<HTMLInputElement>('Phòng tư vấn');
+    expect(Array.from(field.list?.options ?? [], (option) => option.value)).toContain('Phòng B204');
     expect(screen.getByLabelText('Phòng tư vấn')).toHaveValue(
       previous === 'Old room' ? previous : '',
     );

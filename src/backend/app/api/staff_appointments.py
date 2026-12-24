@@ -28,7 +28,13 @@ from app.schemas.staff_appointments import (
     StaffAppointmentOutcomeRequest,
     StaffAppointmentOutcomeResponse,
 )
-from app.services import appointment_location, cancellation, notifications, staff_appointments
+from app.services import (
+    appointment_location,
+    cancellation,
+    notifications,
+    rooms,
+    staff_appointments,
+)
 
 router = APIRouter(tags=["staff appointments"])
 
@@ -101,6 +107,7 @@ async def update_staff_appointment_location(
     Preserve start/end/duration/status and notify only the owning student atomically.
     No proposal or student confirmation is created. A same-room retry is a no-op;
     otherwise both expected fields must match, or return APPOINTMENT_LOCATION_CONFLICT.
+    Overlapping active appointments in the same room return ROOM_OCCUPIED (409).
     Terminal appointments return APPOINTMENT_STATE_CONFLICT; at or after the start
     return APPOINTMENT_ALREADY_STARTED. Uncertain commits return 503; read back
     current detail and proposal context before making another change.
@@ -204,3 +211,12 @@ async def record_staff_appointment_outcome(
         deadline=deadline,
         on_no_show=queue_notice,
     )
+
+
+@router.get("/staff/me/rooms")
+async def staff_rooms(
+    request: Request,
+    context: Annotated[AuthContext, Depends(require_staff)],
+    db: Annotated[AsyncSession, Depends(get_db_session)],
+) -> list[rooms.RoomItem]:
+    return await rooms.list_rooms(db, request.app.state.settings)

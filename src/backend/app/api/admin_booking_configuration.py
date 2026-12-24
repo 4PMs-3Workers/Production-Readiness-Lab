@@ -30,6 +30,7 @@ from app.schemas.admin_purposes import (
 from app.schemas.common import PageResponse
 from app.services import admin_booking_configuration as configuration
 from app.services import admin_purposes as purposes
+from app.services import rooms
 
 router = APIRouter(prefix="/admin", tags=["admin booking configuration"])
 Admin = Annotated[AuthContext, Depends(require_roles("ADMIN"))]
@@ -161,4 +162,22 @@ async def replace_configuration(
         context=context,
         settings=request.app.state.settings,
         request_id=get_request_id(request),
+    )
+
+
+@router.get("/rooms", responses=_responses(200))
+async def list_rooms(request: Request, context: Admin, db: Database) -> list[rooms.RoomItem]:
+    _reject_query(request)
+    return await rooms.list_rooms(db, request.app.state.settings)
+
+
+@router.post(
+    "/rooms", responses=_responses(200, 409, 413, 415), openapi_extra=ACCOUNT_WRITE_OPENAPI
+)
+async def change_room(
+    request: Request, payload: rooms.RoomChange, context: AdminWrite, db: Database
+) -> rooms.RoomItem:
+    """Create with name, rename with id and expected_name, or delete with name null."""
+    return await rooms.change_room(
+        db, payload, context, request.app.state.settings, get_request_id(request)
     )

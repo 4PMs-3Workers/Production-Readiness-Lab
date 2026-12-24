@@ -231,6 +231,7 @@ async def insert_locked_booking(
         creation_request_key=idempotency_key,
         creation_request_hash=request_hash,
     )
+    appointment.location = await appointments.first_available_room(db, appointment)
     audit = AuditEvent(
         actor_id=context.user_id,
         action="APPOINTMENT_CREATED",
