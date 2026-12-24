@@ -22,7 +22,7 @@ export default (): ExpoConfig => ({
   android: {
     package: requiredIdentifier('EXPO_ANDROID_PACKAGE'),
   },
-  plugins: ['expo-router'],
+  plugins: ['expo-router', 'expo-secure-store'],
   experiments: {
     typedRoutes: true,
   },

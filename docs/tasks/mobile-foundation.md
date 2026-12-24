@@ -32,6 +32,38 @@ phone-reachable HTTPS environment before device testing. Do not assume a develop
 the staging loopback listener is reachable from a phone. Native application identifiers must be
 approved and configured before signed device builds.
 
+The mobile client currently wires an injectable fetch cookie transport with `credentials: include`,
+an explicit configured `Origin` for writes, `no-store` caching and redirect rejection. It never
+reads or exposes `prl_session` or writes credentials to app storage. This is a candidate transport,
+not verified native cookie behavior. Keep the adapter replaceable and require the Android and iOS
+round-trip evidence below before treating it as accepted or enabling role features that depend on
+it. Login, logout and protected writes are sent once; an uncertain response is reported as unknown
+and is never retried automatically. Cookie-sensitive flows and protected write sequences are
+serialized, and queued requests are cancelled when their local session generation is replaced.
+
+The app checks `/auth/me` in memory on launch and resume, hides role content while checking, and
+routes validated `STUDENT`, `STAFF` and `ADMIN` sessions to separate workspaces. A role route is a
+navigation boundary only; backend permissions remain authoritative.
+
+`MobileSessionProvider` exposes a `MobileIntentStore` for feature mutations. A feature keeps the
+original key and immutable JSON payload in memory, marks the point where its POST is dispatched,
+and resolves the entry only after an authoritative response. Before the feature can dispatch, the
+store writes an owner-scoped recovery barrier to native SecureStore. The barrier contains only the
+operation name, owner, role and idempotency key; it does not persist request payload, consultation
+text, credentials or session material.
+
+Session loss suspends an intent that may have reached the server. An undispatched entry is removed
+when its barrier can be deleted. If secure storage is unavailable, dispatch is blocked; if deletion
+fails, the barrier stays and the operation remains blocked. After `/auth/me` succeeds, the same
+user and role can recover the in-memory payload even when `session_generation` changed. Other
+users and roles have separate intent scopes. Reauthentication never replays an intent
+automatically; an explicit feature action must revalidate the owner and authorize a same-key retry.
+
+After process death, SecureStore restores only the barrier. The feature must reconcile with the
+authoritative API before clearing that barrier or allowing a replacement operation; the payload is
+not silently reconstructed. iOS Keychain and Android SecureStore uninstall/backup behavior has not
+yet been verified on physical devices and must be recorded in the transport/storage evidence.
+
 Authentication evidence needs development builds on an Android device and an iPhone. Record the
 source SHA, SDK/tool versions, build profile/ID, model/OS, environment name, scenario, sanitized
 request ID, and persisted state read-back. Simulator or mock results do not establish native cookie

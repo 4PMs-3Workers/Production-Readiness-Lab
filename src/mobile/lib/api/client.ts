@@ -1,0 +1,493 @@
+import type { MobileEnvironment } from '../environment';
+import type {
+  AuthenticatedUser,
+  CsrfBootstrap,
+  LoginCredentials,
+  MobileNotificationPage,
+  MobileRequestOptions,
+  NotificationReadReceipt,
+  SessionIdentity,
+  SessionRole,
+} from './contracts';
+import { SESSION_ROLES } from './contracts';
+import { MobileApiError, type OperationOutcome } from './errors';
+
+export type MobileFetcher = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+
+export interface MobileTransport {
+  request(input: RequestInfo | URL, init: RequestInit): Promise<Response>;
+}
+
+/**
+ * Candidate native cookie transport. Its Android/iOS cookie round trip still needs physical-device
+ * evidence before release. The adapter keeps a replacement implementation injectable and never
+ * reads or exposes the HttpOnly session cookie to JavaScript.
+ */
+export class FetchCookieTransport implements MobileTransport {
+  constructor(private readonly fetcher: MobileFetcher = (input, init) => fetch(input, init)) {}
+
+  request(input: RequestInfo | URL, init: RequestInit): Promise<Response> {
+    return this.fetcher(input, {
+      ...init,
+      credentials: 'include',
+      cache: 'no-store',
+      redirect: 'error',
+    });
+  }
+}
+
+interface InternalRequestOptions extends MobileRequestOptions {
+  expectedStatus?: number;
+  scopeGeneration?: number;
+  suppressInvalidSessionHandler?: boolean;
+}
+
+interface SessionFlowOptions extends InternalRequestOptions {
+  scopeGeneration: number;
+}
+
+const REQUEST_ID_MAX_LENGTH = 128;
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function safeHeaderValue(value: string | null): string | undefined {
+  const normalized = value?.trim();
+  if (!normalized || normalized.length > REQUEST_ID_MAX_LENGTH) return undefined;
+  for (const character of normalized) {
+    const codePoint = character.codePointAt(0);
+    if (codePoint !== undefined && (codePoint <= 0x1f || codePoint === 0x7f)) return undefined;
+  }
+  return normalized;
+}
+
+function readRetryAfter(value: string | null): number | undefined {
+  if (!value || !/^\d+$/.test(value.trim())) return undefined;
+  const seconds = Number(value);
+  return Number.isSafeInteger(seconds) && seconds > 0 ? seconds : undefined;
+}
+
+function validRole(value: unknown): value is SessionRole {
+  return typeof value === 'string' && SESSION_ROLES.includes(value as SessionRole);
+}
+
+function parseAuthenticatedUser(value: unknown): AuthenticatedUser {
+  const body = asRecord(value);
+  if (
+    !body ||
+    typeof body.id !== 'string' ||
+    typeof body.email !== 'string' ||
+    typeof body.name !== 'string' ||
+    !validRole(body.role) ||
+    typeof body.session_generation !== 'string' ||
+    body.session_generation.length === 0
+  ) {
+    throw new MobileApiError('INVALID_RESPONSE', undefined, undefined, undefined, 'unknown');
+  }
+
+  return {
+    id: body.id,
+    email: body.email,
+    name: body.name,
+    role: body.role,
+    sessionGeneration: body.session_generation,
+  };
+}
+
+function parseCsrfBootstrap(value: unknown): CsrfBootstrap {
+  const body = asRecord(value);
+  if (
+    !body ||
+    typeof body.csrf_token !== 'string' ||
+    body.csrf_token.length === 0 ||
+    typeof body.user_id !== 'string' ||
+    typeof body.session_generation !== 'string' ||
+    body.session_generation.length === 0
+  ) {
+    throw new MobileApiError('INVALID_RESPONSE', undefined, undefined, undefined, 'unknown');
+  }
+
+  return {
+    csrfToken: body.csrf_token,
+    userId: body.user_id,
+    sessionGeneration: body.session_generation,
+  };
+}
+
+function parseNotificationRead(value: unknown): NotificationReadReceipt {
+  const body = asRecord(value);
+  if (!body || typeof body.id !== 'string' || typeof body.read_at !== 'string') {
+    throw new MobileApiError('INVALID_RESPONSE', undefined, undefined, undefined, 'unknown');
+  }
+
+  return { id: body.id, readAt: body.read_at };
+}
+
+function parseNotificationPage(value: unknown): MobileNotificationPage {
+  const body = asRecord(value);
+  if (
+    !body ||
+    !Array.isArray(body.items) ||
+    typeof body.page !== 'number' ||
+    typeof body.page_size !== 'number' ||
+    typeof body.total !== 'number'
+  ) {
+    throw new MobileApiError('INVALID_RESPONSE', undefined, undefined, undefined, 'unknown');
+  }
+
+  const items = body.items.map((item): MobileNotificationPage['items'][number] => {
+    const notification = asRecord(item);
+    if (
+      !notification ||
+      typeof notification.id !== 'string' ||
+      typeof notification.event_type !== 'string' ||
+      typeof notification.summary !== 'string' ||
+      typeof notification.created_at !== 'string' ||
+      (notification.read_at !== null && typeof notification.read_at !== 'string')
+    ) {
+      throw new MobileApiError('INVALID_RESPONSE', undefined, undefined, undefined, 'unknown');
+    }
+    return {
+      id: notification.id,
+      eventType: notification.event_type,
+      summary: notification.summary,
+      createdAt: notification.created_at,
+      readAt: notification.read_at,
+    };
+  });
+
+  return { items, page: body.page, pageSize: body.page_size, total: body.total };
+}
+
+function operationOutcome(method: string, dispatched: boolean, status?: number): OperationOutcome {
+  if (!dispatched) return 'not-dispatched';
+  if (method === 'GET' || method === 'HEAD') return status ? 'rejected' : 'unknown';
+  if (status === undefined || status >= 500) return 'unknown';
+  return status >= 200 && status < 300 ? 'applied' : 'rejected';
+}
+
+function combineSignals(signals: Array<AbortSignal | undefined>): {
+  signal: AbortSignal;
+  dispose: () => void;
+} {
+  const controller = new AbortController();
+  const cleanups: Array<() => void> = [];
+
+  for (const signal of signals) {
+    if (!signal) continue;
+    if (signal.aborted) {
+      controller.abort(signal.reason);
+      break;
+    }
+    const abort = () => controller.abort(signal.reason);
+    signal.addEventListener('abort', abort, { once: true });
+    cleanups.push(() => signal.removeEventListener('abort', abort));
+  }
+
+  return {
+    signal: controller.signal,
+    dispose: () => cleanups.forEach((cleanup) => cleanup()),
+  };
+}
+
+export class MobileApiClient {
+  private scope = new AbortController();
+  private scopeGeneration = 0;
+  private sessionFlow: Promise<void> = Promise.resolve();
+  private invalidSessionHandler?: () => void;
+
+  constructor(
+    private readonly environment: MobileEnvironment,
+    private readonly transport: MobileTransport = new FetchCookieTransport(),
+    private readonly timeoutMs = 15_000,
+  ) {}
+
+  setInvalidSessionHandler(handler?: () => void): void {
+    this.invalidSessionHandler = handler;
+  }
+
+  clearSession(): void {
+    this.scopeGeneration += 1;
+    this.scope.abort();
+    this.scope = new AbortController();
+  }
+
+  private withSessionFlow<T>(
+    options: MobileRequestOptions | undefined,
+    run: (flowOptions: SessionFlowOptions) => Promise<T>,
+  ): Promise<T> {
+    const scopeGeneration = this.scopeGeneration;
+    const task = this.sessionFlow.then(async () => {
+      if (scopeGeneration !== this.scopeGeneration || options?.signal?.aborted) {
+        throw new MobileApiError(
+          'REQUEST_CANCELLED',
+          undefined,
+          undefined,
+          undefined,
+          'not-dispatched',
+        );
+      }
+      return run({ ...options, scopeGeneration });
+    });
+    this.sessionFlow = task.then(
+      () => undefined,
+      () => undefined,
+    );
+    return task;
+  }
+
+  private async request<T>(
+    path: string,
+    options: InternalRequestOptions = {},
+    init: RequestInit = {},
+  ): Promise<T> {
+    if (options.scopeGeneration !== undefined && options.scopeGeneration !== this.scopeGeneration) {
+      throw new MobileApiError(
+        'REQUEST_CANCELLED',
+        undefined,
+        undefined,
+        undefined,
+        'not-dispatched',
+      );
+    }
+    const method = (init.method ?? 'GET').toUpperCase();
+    const mutating = method !== 'GET' && method !== 'HEAD';
+    const timeout = new AbortController();
+    const combined = combineSignals([this.scope.signal, options.signal, timeout.signal]);
+    const timer = setTimeout(() => timeout.abort(), this.timeoutMs);
+    const headers = new Headers(init.headers);
+    headers.set('Accept', 'application/json');
+    if (init.body !== undefined) headers.set('Content-Type', 'application/json');
+    if (mutating) headers.set('Origin', this.environment.applicationOrigin);
+    let dispatched = false;
+
+    try {
+      if (combined.signal.aborted) throw new Error('aborted');
+      dispatched = true;
+      const url = new URL(`/api/v1${path}`, `${this.environment.apiBaseUrl}/`).toString();
+      const response = await this.transport.request(url, {
+        ...init,
+        method,
+        headers,
+        signal: combined.signal,
+        credentials: 'include',
+        cache: 'no-store',
+        redirect: 'error',
+      });
+      if (combined.signal.aborted) throw new Error('aborted');
+
+      const requestId = safeHeaderValue(response.headers.get('X-Request-ID'));
+      const retryAfter = readRetryAfter(response.headers.get('Retry-After'));
+      if (!response.ok) {
+        const body = asRecord(await response.json().catch(() => null));
+        const apiError = asRecord(body?.error);
+        const code =
+          typeof apiError?.code === 'string' && /^[A-Z0-9_]{1,80}$/.test(apiError.code)
+            ? apiError.code
+            : 'SERVICE_UNAVAILABLE';
+        if (
+          !options.suppressInvalidSessionHandler &&
+          (code === 'INVALID_SESSION' || code === 'ACCOUNT_CHANGED')
+        )
+          this.invalidSessionHandler?.();
+        throw new MobileApiError(
+          code,
+          response.status,
+          requestId,
+          retryAfter,
+          operationOutcome(method, dispatched, response.status),
+        );
+      }
+
+      if (options.expectedStatus !== undefined && response.status !== options.expectedStatus) {
+        throw new MobileApiError(
+          'UNEXPECTED_RESPONSE',
+          response.status,
+          requestId,
+          retryAfter,
+          operationOutcome(method, dispatched, response.status),
+        );
+      }
+      if (response.status === 204) return undefined as T;
+
+      const body: unknown = await response.json();
+      if (combined.signal.aborted) throw new Error('aborted');
+      return body as T;
+    } catch (error) {
+      if (error instanceof MobileApiError) throw error;
+      const cancelled =
+        this.scope.signal.aborted || options.signal?.aborted || combined.signal.aborted;
+      const code = timeout.signal.aborted
+        ? 'TIMEOUT'
+        : cancelled
+          ? 'REQUEST_CANCELLED'
+          : 'NETWORK_ERROR';
+      throw new MobileApiError(
+        code,
+        undefined,
+        undefined,
+        undefined,
+        mutating && dispatched ? 'unknown' : 'not-dispatched',
+      );
+    } finally {
+      clearTimeout(timer);
+      combined.dispose();
+    }
+  }
+
+  async login(
+    credentials: LoginCredentials,
+    options?: MobileRequestOptions,
+  ): Promise<AuthenticatedUser> {
+    return this.withSessionFlow(options, async (flowOptions) => {
+      const response = await this.request<unknown>('/auth/login', flowOptions, {
+        method: 'POST',
+        body: JSON.stringify(credentials),
+      });
+      return parseAuthenticatedUser(response);
+    });
+  }
+
+  async me(options?: MobileRequestOptions): Promise<AuthenticatedUser> {
+    return this.withSessionFlow(options, (flowOptions) => this.readMe(flowOptions));
+  }
+
+  private async readMe(options: SessionFlowOptions): Promise<AuthenticatedUser> {
+    return parseAuthenticatedUser(await this.request<unknown>('/auth/me', options));
+  }
+
+  private async csrf(options: SessionFlowOptions): Promise<CsrfBootstrap> {
+    return parseCsrfBootstrap(await this.request<unknown>('/auth/csrf', options));
+  }
+
+  private async verifyIdentity(
+    expected: SessionIdentity,
+    options: SessionFlowOptions,
+  ): Promise<CsrfBootstrap> {
+    const csrf = await this.csrf(options);
+    if (csrf.userId !== expected.userId || csrf.sessionGeneration !== expected.sessionGeneration) {
+      this.invalidSessionHandler?.();
+      throw new MobileApiError('ACCOUNT_CHANGED', 409, undefined, undefined, 'not-dispatched');
+    }
+
+    const user = await this.readMe(options);
+    if (
+      user.id !== expected.userId ||
+      user.role !== expected.role ||
+      user.sessionGeneration !== expected.sessionGeneration
+    ) {
+      this.invalidSessionHandler?.();
+      throw new MobileApiError('ACCOUNT_CHANGED', 409, undefined, undefined, 'not-dispatched');
+    }
+    return csrf;
+  }
+
+  private async assertIdentity(
+    expected: SessionIdentity,
+    options: SessionFlowOptions,
+  ): Promise<void> {
+    const user = await this.readMe(options);
+    if (
+      user.id !== expected.userId ||
+      user.role !== expected.role ||
+      user.sessionGeneration !== expected.sessionGeneration
+    ) {
+      this.invalidSessionHandler?.();
+      throw new MobileApiError('ACCOUNT_CHANGED', 409, undefined, undefined, 'not-dispatched');
+    }
+  }
+
+  async listNotifications(
+    expected: SessionIdentity,
+    options?: MobileRequestOptions & { page?: number; pageSize?: number; unreadOnly?: boolean },
+  ): Promise<MobileNotificationPage> {
+    const page = options?.page ?? 1;
+    const pageSize = options?.pageSize ?? 20;
+    if (
+      !Number.isInteger(page) ||
+      page < 1 ||
+      !Number.isInteger(pageSize) ||
+      pageSize < 1 ||
+      pageSize > 100
+    ) {
+      throw new MobileApiError('VALIDATION_ERROR', 422, undefined, undefined, 'not-dispatched');
+    }
+    return this.withSessionFlow(options, async (flowOptions) => {
+      await this.assertIdentity(expected, flowOptions);
+      const query = new URLSearchParams({
+        page: String(page),
+        page_size: String(pageSize),
+        unread_only: String(options?.unreadOnly ?? false),
+      });
+      const response = await this.request<unknown>(
+        `/notifications?${query.toString()}`,
+        flowOptions,
+        {
+          headers: {
+            'X-Expected-User-ID': expected.userId,
+            'X-Expected-Role': expected.role,
+          },
+        },
+      );
+      return parseNotificationPage(response);
+    });
+  }
+
+  async markNotificationRead(
+    notificationId: string,
+    expected: SessionIdentity,
+    options?: MobileRequestOptions,
+  ): Promise<NotificationReadReceipt> {
+    if (expected.role === 'ADMIN') {
+      throw new MobileApiError('FORBIDDEN_ROLE', 403, undefined, undefined, 'not-dispatched');
+    }
+    return this.withSessionFlow(options, async (flowOptions) => {
+      const csrf = await this.verifyIdentity(expected, flowOptions);
+      const response = await this.request<unknown>(
+        `/notifications/${encodeURIComponent(notificationId)}/read`,
+        flowOptions,
+        {
+          method: 'POST',
+          body: '{}',
+          headers: {
+            'X-CSRF-Token': csrf.csrfToken,
+            'X-Expected-User-ID': expected.userId,
+            'X-Expected-Role': expected.role,
+          },
+        },
+      );
+      return parseNotificationRead(response);
+    });
+  }
+
+  async logout(expected?: SessionIdentity, options?: MobileRequestOptions): Promise<void> {
+    return this.withSessionFlow(options, async (flowOptions) => {
+      let csrfToken: string | undefined;
+      if (expected) {
+        try {
+          csrfToken = (
+            await this.verifyIdentity(expected, {
+              ...flowOptions,
+              suppressInvalidSessionHandler: true,
+            })
+          ).csrfToken;
+        } catch (error) {
+          if (!(error instanceof MobileApiError) || error.code !== 'INVALID_SESSION') throw error;
+        }
+      }
+
+      await this.request<void>(
+        '/auth/logout',
+        { ...flowOptions, expectedStatus: 204 },
+        {
+          method: 'POST',
+          body: '{}',
+          headers: csrfToken ? { 'X-CSRF-Token': csrfToken } : {},
+        },
+      );
+    });
+  }
+}
