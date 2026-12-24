@@ -93,6 +93,22 @@ beforeEach(() => {
 });
 
 describe('staff assigned appointments', () => {
+  it.each(['list', 'detail'])('shows the pending outcome for an elapsed staff %s', async (view) => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-24T02:00:00Z'));
+    render(
+      view === 'list' ? (
+        <StaffAppointmentList />
+      ) : (
+        <StaffAppointmentDetailView appointmentId={detail.id} />
+      ),
+    );
+    expect(await screen.findByText('Đã qua giờ · Chờ ghi nhận kết quả')).toBeVisible();
+    if (view === 'detail') {
+      expect(screen.getByRole('button', { name: 'Đánh dấu hoàn thành' })).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Đánh dấu vắng mặt' })).toBeEnabled();
+    }
+  });
+
   it('filters and paginates assigned appointments without rendering private text in summaries', async () => {
     const user = userEvent.setup();
     render(<StaffAppointmentList />);
