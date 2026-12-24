@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { router } from 'expo-router';
+import { inboxTarget } from '../features/support/links';
 import { ScrollView, Text, View } from 'react-native';
 import type {
   AuthenticatedUser,
@@ -155,6 +157,17 @@ export function NotificationInbox() {
                 {notification.summary}
               </Text>
               <Text>{notification.readAt ? 'Đã đọc' : 'Chưa đọc'}</Text>
+              {inboxTarget(notification, user.role) && (
+                <PrimaryButton
+                  label="Mở đề nghị"
+                  onPress={() =>
+                    router.push({
+                      pathname: '/support',
+                      params: { id: notification.supportRequestId },
+                    })
+                  }
+                />
+              )}
               {notification.readAt === null && user.role !== 'ADMIN' ? (
                 <PrimaryButton
                   label="Đánh dấu đã đọc"

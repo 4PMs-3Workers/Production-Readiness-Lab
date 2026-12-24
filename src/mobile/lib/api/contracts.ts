@@ -35,6 +35,7 @@ export interface NotificationReadReceipt {
 export interface MobileNotification {
   id: string;
   eventType: string;
+  supportRequestId?: string;
   summary: string;
   createdAt: string;
   readAt: string | null;

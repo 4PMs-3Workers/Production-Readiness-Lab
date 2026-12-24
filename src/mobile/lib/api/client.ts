@@ -37,7 +37,7 @@ export class FetchCookieTransport implements MobileTransport {
 }
 
 interface InternalRequestOptions extends MobileRequestOptions {
-  expectedStatus?: number;
+  expectedStatus?: number | readonly number[];
   scopeGeneration?: number;
   suppressInvalidSessionHandler?: boolean;
 }
@@ -153,6 +153,9 @@ function parseNotificationPage(value: unknown): MobileNotificationPage {
     return {
       id: notification.id,
       eventType: notification.event_type,
+      ...(typeof notification.support_request_id === 'string'
+        ? { supportRequestId: notification.support_request_id }
+        : {}),
       summary: notification.summary,
       createdAt: notification.created_at,
       readAt: notification.read_at,
@@ -302,7 +305,13 @@ export class MobileApiClient {
         );
       }
 
-      if (options.expectedStatus !== undefined && response.status !== options.expectedStatus) {
+      const expected = options.expectedStatus;
+      if (
+        expected !== undefined &&
+        (typeof expected === 'number'
+          ? response.status !== expected
+          : !expected.includes(response.status))
+      ) {
         throw new MobileApiError(
           'UNEXPECTED_RESPONSE',
           response.status,
@@ -398,6 +407,38 @@ export class MobileApiClient {
       this.invalidSessionHandler?.();
       throw new MobileApiError('ACCOUNT_CHANGED', 409, undefined, undefined, 'not-dispatched');
     }
+  }
+
+  get supportEnvironment() {
+    return JSON.stringify([this.environment.apiBaseUrl, this.environment.applicationOrigin]);
+  }
+
+  supportRequest(
+    expected: SessionIdentity,
+    path: string,
+    signal: AbortSignal,
+    write?: { key: string; body: Record<string, unknown> },
+  ): Promise<unknown> {
+    return this.withSessionFlow({ signal }, async (options) => {
+      const headers: Record<string, string> = {
+        'X-Expected-User-ID': expected.userId,
+        'X-Expected-Role': expected.role,
+      };
+      if (write) {
+        const csrf = await this.verifyIdentity(expected, options);
+        headers['X-CSRF-Token'] = csrf.csrfToken;
+        headers['Idempotency-Key'] = write.key;
+      } else await this.assertIdentity(expected, options);
+      return this.request<unknown>(
+        path,
+        {
+          ...options,
+          expectedStatus:
+            write && (path === '/support-requests' || path.endsWith('/book')) ? [200, 201] : 200,
+        },
+        write ? { method: 'POST', headers, body: JSON.stringify(write.body) } : { headers },
+      );
+    });
   }
 
   async listNotifications(
