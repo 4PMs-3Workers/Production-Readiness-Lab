@@ -75,11 +75,14 @@ class Host(Strict):
     checkout: str
     repository: Repository
     overlay: Literal["https"] = "https"
-    observability: bool = True
+    observability: Literal[False] = False
+    project: Literal["prl-staging"] = "prl-staging"
 
 
 def operate(request: Request, host: RolloutController, repository: str) -> Result:
     """No bootstrap, checkout, seed, second rollback, or retries at this boundary."""
+    if host.runtime.project == "prl-demo":
+        raise ValueError("CD staging cannot operate the existing application project")
     for reference in (request.expected_stable, request.reference):
         if reference is not None and reference.split("@", 1)[0] != repository:
             raise ValueError("Release repository differs from the provisioned host")
@@ -149,7 +152,10 @@ def serve(config: Path, raw: bytes) -> tuple[Result, int]:
 
     # The canonical checkout and private lifecycle history stay in place.
     args = argparse.Namespace(
-        overlay=settings.overlay, observability=settings.observability, plain_http=False
+        overlay=settings.overlay,
+        observability=settings.observability,
+        plain_http=False,
+        project=settings.project,
     )
     host = controller(args, StateStore(lifecycle_directory(ROOT)))
     report = operate(request, host, settings.repository)

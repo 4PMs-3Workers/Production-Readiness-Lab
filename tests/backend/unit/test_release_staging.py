@@ -53,6 +53,7 @@ runpy.run_module("tools.deploy.release_staging", run_name="__main__")
 
 def prepared(tmp_path):
     host = controller(tmp_path)
+    host.runtime.project = "prl-staging"
     first = host.deploy(reference())
     assert first.operation is not None and first.operation.phase == "succeeded"
     host.runtime.previous_stable = first.stable
@@ -118,6 +119,7 @@ def test_stale_queued_operation_preserves_exact_prior_state(tmp_path, command, p
 
 def test_cd_cannot_bootstrap_an_unmanaged_host(tmp_path):
     host = controller(tmp_path)
+    host.runtime.project = "prl-staging"
     request = staging.Request(
         command="deploy", expected_stable=reference(99), reference=reference(), source_sha="a" * 40
     )
