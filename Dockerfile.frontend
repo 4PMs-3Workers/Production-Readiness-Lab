@@ -3,7 +3,8 @@ FROM node:24.17.0-bookworm-slim@sha256:862263c612aa437e3037674b85419622a9d93bff8
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY src/frontend/package.json ./src/frontend/package.json
-RUN npm ci --no-audit --no-fund
+COPY src/mobile/package.json ./src/mobile/package.json
+RUN npm ci --workspace @prl/frontend --include-workspace-root --no-audit --no-fund
 
 FROM dependencies AS build
 ENV NEXT_TELEMETRY_DISABLED=1 \

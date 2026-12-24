@@ -14,6 +14,13 @@ export default defineConfig([
   },
   {
     basePath: fileURLToPath(new URL('.', import.meta.url)),
+    files: ['src/mobile/**/*.{ts,tsx}', 'tests/mobile/**/*.{ts,tsx}'],
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    plugins: { 'react-hooks': reactHooks },
+    rules: { ...reactHooks.configs.recommended.rules },
+  },
+  {
+    basePath: fileURLToPath(new URL('.', import.meta.url)),
     files: ['src/frontend/**/*.{ts,tsx}', 'tests/frontend/**/*.{ts,tsx}'],
     plugins: {
       '@next/next': nextPlugin,
