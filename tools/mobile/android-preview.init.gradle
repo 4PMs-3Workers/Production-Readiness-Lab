@@ -1,0 +1,37 @@
+// External local-test signing and output placement. No signing secrets are stored in the project.
+def requiredEnv = { name ->
+    def value = System.getenv(name)
+    if (!value) throw new GradleException("Missing local Android build input: " + name)
+    value
+}
+def outputRoot = new File(requiredEnv('PRL_ANDROID_BUILD_ROOT'))
+
+gradle.beforeProject { project ->
+    def buildIdentity = Integer.toHexString(project.rootProject.projectDir.absolutePath.hashCode())
+    def projectIdentity = project.path.replace(':', '_').replaceAll('[^A-Za-z0-9_.-]', '_')
+    // Expo's inline-module generator requires an actual lowercase android path segment.
+    def output = new File(outputRoot, 'android/' + buildIdentity + '/' + projectIdentity)
+    // React Native settings writes autolinking metadata before projects are evaluated.
+    // Keep that small root output at its original path; move large subproject outputs.
+    if (project != project.rootProject) {
+        project.layout.buildDirectory.set(output)
+    }
+
+    ['com.android.application', 'com.android.library'].each { pluginId ->
+        project.plugins.withId(pluginId) {
+            project.extensions.getByName('androidComponents').finalizeDsl { android ->
+                android.externalNativeBuild.cmake.buildStagingDirectory = new File(output, 'cxx')
+                if (pluginId == 'com.android.application') {
+                    def signing = android.signingConfigs.maybeCreate('prlLocalPreview')
+                    signing.storeFile = new File(requiredEnv('PRL_ANDROID_KEYSTORE'))
+                    signing.storePassword = requiredEnv('PRL_ANDROID_STORE_PASSWORD')
+                    signing.keyAlias = requiredEnv('PRL_ANDROID_KEY_ALIAS')
+                    signing.keyPassword = requiredEnv('PRL_ANDROID_KEY_PASSWORD')
+                    def release = android.buildTypes.getByName('release')
+                    release.signingConfig = signing
+                    release.debuggable = false
+                }
+            }
+        }
+    }
+}
