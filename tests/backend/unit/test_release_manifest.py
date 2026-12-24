@@ -208,7 +208,10 @@ def test_reviewed_transition_is_the_exact_pr_base_configuration():
     actual_base_hashes = {item.path: item.sha256 for item in previous.files}
     assert all(actual_base_hashes[path] == digest for path, digest in expected_base_hashes.items())
     for path, digest in expected_base_hashes.items():
-        fixture = ROOT / "tests/backend/unit/fixtures/pr66-base" / path.rsplit("/", 1)[-1]
+        if path in MOBILE_WORKSPACE_TRANSITION:
+            fixture = ROOT / "tests/backend/fixtures/routing-predecessor" / path
+        else:
+            fixture = ROOT / "tests/backend/unit/fixtures/pr66-base" / path.rsplit("/", 1)[-1]
         assert hashlib.sha256(fixture.read_bytes()).hexdigest() == digest
         assert (
             hashlib.sha256((ROOT / path).read_bytes()).hexdigest()

@@ -37,6 +37,11 @@ def test_room_upgrade_only_accepts_exact_pre_room_route_map(tmp_path, overlay, o
         shutil.copyfile(ROOT / item.path, target)
 
     # Reconstruct develop e531180 without relying on Git history in shallow checkouts.
+    baseline = Path(__file__).parents[1] / "fixtures/routing-predecessor"
+    for relative, (before, _) in MOBILE_WORKSPACE_TRANSITION.items():
+        captured = (baseline / relative).read_bytes()
+        assert hashlib.sha256(captured).hexdigest() == before
+        (tmp_path / relative).write_bytes(captured)
     name = "tools/deploy/nginx/route-map.conf"
     route_map = tmp_path / name
     routes = business_routes(yaml.safe_load(OPENAPI.read_bytes()))
@@ -63,7 +68,7 @@ def test_room_upgrade_only_accepts_exact_pre_room_route_map(tmp_path, overlay, o
     "overlay,observability", [("local", False), ("https", False), ("https", True)]
 )
 def test_routing_transition_matches_exact_develop_tree(tmp_path, overlay, observability):
-    # Captured Git blob bytes from 1e7b5cf; works in shallow CI checkouts too.
+    # Captured predecessor Git blob bytes; works in shallow CI checkouts too.
     baseline = Path(__file__).parents[1] / "fixtures/routing-predecessor"
     current = configuration(overlay, observability)
     for item in current.files:
