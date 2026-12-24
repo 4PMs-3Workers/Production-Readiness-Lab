@@ -34,7 +34,9 @@ pass.
 
 ## Current result
 
-No approved phone-reachable HTTPS API, application identifiers or physical-device results were
-available for this implementation. The `.invalid` sample configuration is intentionally
-non-routable. Native cookie persistence, delayed-response behavior, signing and cold-restart
-authentication remain unverified.
+An isolated fictional HTTPS API environment subsequently passed the
+[desktop API preflight](../evidence/issue-190/https-api-preflight.json) for all three roles. The
+temporary endpoint is supplied through ignored local configuration; the `.invalid` sample remains
+non-routable. Application identifiers and physical-device results are still outstanding. Native
+cookie persistence, delayed-response behavior, signing and cold-restart authentication remain
+unverified, so the transport decision remains candidate only.
