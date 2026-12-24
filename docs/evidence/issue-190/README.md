@@ -2,11 +2,16 @@
 
 ## Current status
 
+The approved #190 scope is now a locally built signed Android APK plus iPhone Expo Go. Standalone
+iOS IPA/TestFlight delivery is deferred by the user. The Android test target is the user-reported
+Samsung S25 Ultra running Android 17, with application ID `com.prl.consultation.dev`.
+
 The Expo workspace, role routes, API/session adapter, protected intent barrier, mobile test suite
 and SHA-bound mobile CI integration are implemented. The native fetch cookie transport remains a
 candidate. A separate fictional HTTPS test environment has now passed the desktop API preflight
-below. No real-device result is claimed: approved Android/iOS application identifiers, signed native
-builds and physical-device verification remain outstanding. Checked-in `.invalid` values remain
+below. The user reported a successful iPhone Expo Go run; device model, Expo Go version, roles and
+individual scenario results have not yet been recorded. Android APK and full per-runtime verification
+remain outstanding. Checked-in `.invalid` values remain
 placeholders; the active test URL is supplied only through ignored local configuration.
 
 The implementation keeps session cookies out of JavaScript and stores only an owner-scoped
@@ -51,19 +56,20 @@ Do not mark a row passed until the device, API and persisted server state have b
 The user subsequently reported that a physical iOS phone returned `{"status":"ready"}` from the
 HTTPS readiness endpoint over both Wi-Fi and 4G. This confirms user-reported phone connectivity;
 it does not establish native app authentication. Device model and OS version were not supplied.
-Both platform targets remain in scope. Expo Go was selected as the current preview workflow;
-record its results separately from the native development-build matrix below.
+Both platform targets remain in scope. The user subsequently selected iPhone Expo Go and a signed
+Android APK as the acceptance runtimes for this issue; standalone iOS delivery is deferred.
 The [Expo Go preview record](expo-go-preview.json) includes the local checks and desktop HTTPS
-manifest/bundle probes for both platforms. Physical Expo Go execution is still pending a user run.
+manifest/bundle probes for both platforms. The user later reported that Expo Go opens and can be
+tested; specific role/scenario coverage is still unconfirmed.
 
-| Platform | Role    | Login, `/auth/me`, CSRF, protected write, logout | Cold restart and revocation | Evidence                         |
-| -------- | ------- | ------------------------------------------------ | --------------------------- | -------------------------------- |
-| Android  | STUDENT | Not run                                          | Not run                     | Native build/device not verified |
-| Android  | STAFF   | Not run                                          | Not run                     | Native build/device not verified |
-| Android  | ADMIN   | Not run                                          | Not run                     | Native build/device not verified |
-| iOS      | STUDENT | Not run                                          | Not run                     | Native build/device not verified |
-| iOS      | STAFF   | Not run                                          | Not run                     | Native build/device not verified |
-| iOS      | ADMIN   | Not run                                          | Not run                     | Native build/device not verified |
+| Runtime            | Role    | Login, `/auth/me`, CSRF, protected write, logout | Restart and revocation | Evidence                                        |
+| ------------------ | ------- | ------------------------------------------------ | ---------------------- | ----------------------------------------------- |
+| Android signed APK | STUDENT | Not yet recorded                                 | Not yet recorded       | Device installation pending                     |
+| Android signed APK | STAFF   | Not yet recorded                                 | Not yet recorded       | Device installation pending                     |
+| Android signed APK | ADMIN   | Not yet recorded                                 | Not yet recorded       | Device installation pending                     |
+| iPhone Expo Go     | STUDENT | Not yet recorded                                 | Not yet recorded       | User reported preview run; case details pending |
+| iPhone Expo Go     | STAFF   | Not yet recorded                                 | Not yet recorded       | User reported preview run; case details pending |
+| iPhone Expo Go     | ADMIN   | Not yet recorded                                 | Not yet recorded       | User reported preview run; case details pending |
 
 For each run, add a supplemental record with source SHA, Expo/Node/npm versions, build profile and
 ID, device model/OS, API environment name, scenario, sanitized request ID and persisted read-back.
@@ -99,7 +105,8 @@ Python probe then validated the chain and hostname and independently rejected th
 The temporary URL, local Compose inputs, CA/key, process ownership record and test account handoff
 are under ignored `build/mobile-api/`. Mobile origins are set in ignored `src/mobile/.env.local`.
 Credentials and session material are excluded from the sanitized evidence. Native notification
-writes with persisted read-back, signed builds and all six device rows remain to be verified.
+writes with persisted read-back and all six runtime/role rows remain to be verified. Record Android
+build/signature checks separately from physical installation and functional acceptance.
 
 ## Handoff
 
