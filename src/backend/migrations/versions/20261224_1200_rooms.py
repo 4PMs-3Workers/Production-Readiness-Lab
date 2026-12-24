@@ -29,6 +29,8 @@ def downgrade():
     # MySQL commits DDL implicitly. Check every protected step on this
     # downgrade path before dropping even an empty catalog.
     script = context.get_context().script
+    if script is None:
+        raise RuntimeError("Cannot verify downgrade path without the migration scripts")
     for step in script.iterate_revisions(revision, context.get_revision_argument()):
         if step.revision in {down_revision, "20261211_1200_faculty_routing"}:
             step.module.check_downgrade()
