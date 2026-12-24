@@ -9,9 +9,11 @@ Samsung S25 Ultra running Android 17, with application ID `com.prl.consultation.
 The Expo workspace, role routes, API/session adapter, protected intent barrier, mobile test suite
 and SHA-bound mobile CI integration are implemented. The native fetch cookie transport remains a
 candidate. A separate fictional HTTPS test environment has now passed the desktop API preflight
-below. The user reported a successful iPhone Expo Go run; device model, Expo Go version, roles and
-individual scenario results have not yet been recorded. Android APK and full per-runtime verification
-remain outstanding. Checked-in `.invalid` values remain
+below. The user reports successful login, a protected action, logout and app reopen for STUDENT,
+STAFF and ADMIN on both the signed Android APK and iPhone Expo Go. This is user-reported evidence;
+the exact iPhone model, iOS version and Expo Go version are not yet recorded. `/auth/me` and CSRF
+details, persisted state read-back, revocation, background/resume, delayed-response and
+account-switch/recovery scenarios remain unconfirmed. Checked-in `.invalid` values remain
 placeholders; the active test URL is supplied only through ignored local configuration.
 
 The implementation keeps session cookies out of JavaScript and stores only an owner-scoped
@@ -51,7 +53,8 @@ bundles only, not a native build or cookie persistence.
 
 ## Physical-device matrix
 
-Do not mark a row passed until the device, API and persisted server state have been observed.
+Track user-reported results separately from contract-complete acceptance. A reported protected
+action does not by itself confirm CSRF behavior or persisted server state.
 
 The user subsequently reported that a physical iOS phone returned `{"status":"ready"}` from the
 HTTPS readiness endpoint over both Wi-Fi and 4G. This confirms user-reported phone connectivity;
@@ -59,17 +62,17 @@ it does not establish native app authentication. Device model and OS version wer
 Both platform targets remain in scope. The user subsequently selected iPhone Expo Go and a signed
 Android APK as the acceptance runtimes for this issue; standalone iOS delivery is deferred.
 The [Expo Go preview record](expo-go-preview.json) includes the local checks and desktop HTTPS
-manifest/bundle probes for both platforms. The user later reported that Expo Go opens and can be
-tested; specific role/scenario coverage is still unconfirmed.
+manifest/bundle probes for both platforms. The user reports the basic role flows described above on
+both physical-device runtimes; the remaining contract checks are listed below.
 
-| Runtime            | Role    | Login, `/auth/me`, CSRF, protected write, logout | Restart and revocation | Evidence                                        |
-| ------------------ | ------- | ------------------------------------------------ | ---------------------- | ----------------------------------------------- |
-| Android signed APK | STUDENT | Not yet recorded                                 | Not yet recorded       | Device installation pending                     |
-| Android signed APK | STAFF   | Not yet recorded                                 | Not yet recorded       | Device installation pending                     |
-| Android signed APK | ADMIN   | Not yet recorded                                 | Not yet recorded       | Device installation pending                     |
-| iPhone Expo Go     | STUDENT | Not yet recorded                                 | Not yet recorded       | User reported preview run; case details pending |
-| iPhone Expo Go     | STAFF   | Not yet recorded                                 | Not yet recorded       | User reported preview run; case details pending |
-| iPhone Expo Go     | ADMIN   | Not yet recorded                                 | Not yet recorded       | User reported preview run; case details pending |
+| Runtime            | Role    | Login, protected action, logout | Reopen and revocation                         | Evidence                                                   |
+| ------------------ | ------- | ------------------------------ | --------------------------------------------- | ---------------------------------------------------------- |
+| Android signed APK | STUDENT | User reports passed            | Reopen reported; revocation unconfirmed       | Samsung S25 Ultra / Android 17, user-reported              |
+| Android signed APK | STAFF   | User reports passed            | Reopen reported; revocation unconfirmed       | Samsung S25 Ultra / Android 17, user-reported              |
+| Android signed APK | ADMIN   | User reports passed            | Reopen reported; revocation unconfirmed       | Samsung S25 Ultra / Android 17, user-reported              |
+| iPhone Expo Go     | STUDENT | User reports passed            | Reopen reported; revocation unconfirmed       | iPhone model, iOS and Expo Go version not supplied         |
+| iPhone Expo Go     | STAFF   | User reports passed            | Reopen reported; revocation unconfirmed       | iPhone model, iOS and Expo Go version not supplied         |
+| iPhone Expo Go     | ADMIN   | User reports passed            | Reopen reported; revocation unconfirmed       | iPhone model, iOS and Expo Go version not supplied         |
 
 For each run, add a supplemental record with source SHA, Expo/Node/npm versions, build profile and
 ID, device model/OS, API environment name, scenario, sanitized request ID and persisted read-back.
@@ -104,9 +107,9 @@ Python probe then validated the chain and hostname and independently rejected th
 
 The temporary URL, local Compose inputs, CA/key, process ownership record and test account handoff
 are under ignored `build/mobile-api/`. Mobile origins are set in ignored `src/mobile/.env.local`.
-Credentials and session material are excluded from the sanitized evidence. Native notification
-writes with persisted read-back and all six runtime/role rows remain to be verified. Record Android
-build/signature checks separately from physical installation and functional acceptance.
+Credentials and session material are excluded from the sanitized evidence. Native protected-write
+read-back, revocation and delayed/session-switch recovery behavior remain to be verified. Record
+Android build/signature checks separately from physical installation and functional acceptance.
 
 ## Handoff
 
@@ -114,4 +117,6 @@ build/signature checks separately from physical installation and functional acce
   uncertain create/replay against authoritative appointment and side-effect state.
 - A full inbox, pagination and unread totals remain separate work. The notification read mutation
   here is only the protected-write transport slice.
-- Native cookie behavior and all six physical-device role rows remain open acceptance items.
+- Native cookie behavior, persisted protected-write read-back and session-race/recovery checks
+  remain open acceptance items; the six basic device/role smoke flows are user-reported as passed.
+
