@@ -1,7 +1,7 @@
 """Add the administrator-managed consultation room catalog."""
 
 import sqlalchemy as sa
-from alembic import op
+from alembic import context, op
 from sqlalchemy.dialects.mysql import BINARY
 
 revision = "20261224_1200_rooms"
@@ -26,4 +26,10 @@ def upgrade():
 def downgrade():
     if op.get_bind().scalar(sa.text("SELECT EXISTS (SELECT 1 FROM rooms)")):
         raise RuntimeError("Refusing to discard the room catalog")
+    # MySQL commits DDL implicitly. Check every protected step on this
+    # downgrade path before dropping even an empty catalog.
+    script = context.get_context().script
+    for step in script.iterate_revisions(revision, context.get_revision_argument()):
+        if step.revision in {down_revision, "20261211_1200_faculty_routing"}:
+            step.module.check_downgrade()
     op.drop_table("rooms")

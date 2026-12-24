@@ -22,14 +22,14 @@ Cơ sở dữ liệu phục vụ ứng dụng đặt lịch tư vấn tại trư
 
 MySQL 8.4 LTS với InnoDB là nguồn dữ liệu bền vững. Backend FastAPI truy cập database qua SQLAlchemy và quản lý thay đổi schema bằng migration Alembic.
 
-Mô hình gồm **21 bảng**, gồm cả tiếp nhận hỗ trợ:
+Mô hình gồm **22 bảng**, gồm cả tiếp nhận hỗ trợ:
 
 | Nhóm                 | Bảng                                                                                                      | Vai trò                                                                   |
 | -------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Tài khoản            | `users`, `sessions`                                                                                       | Danh tính, vai trò và phiên đăng nhập.                                    |
 | Nhu cầu tư vấn       | `purposes`, `staff_purposes`                                                                              | Thời lượng buổi gặp và khả năng tiếp nhận của nhân viên.                  |
 | Khả dụng             | `service_settings`, `service_hours`, `staff_unavailability`                                               | Cấu hình đặt lịch, giờ phục vụ và khoảng không nhận.                      |
-| Lịch hẹn             | `appointments`, `change_proposals`                                                                        | Lịch đã đặt và lịch sử đề nghị đổi.                                       |
+| Lịch hẹn             | `appointments`, `change_proposals`, `rooms`                                                               | Lịch đã đặt và lịch sử đề nghị đổi.                                       |
 | Thông báo và lịch sử | `notifications`, `audit_events`                                                                           | Thông báo cá nhân và đối chiếu thay đổi nghiệp vụ.                        |
 | Routing đã xác minh  | `faculties`, `majors`, `student_academic_profiles`, `staff_faculties`, `staff_scopes`, `routing_settings` | Khoa/ngành và phân công do ADMIN quản lý, dùng cho quyết định tư vấn mới. |
 
@@ -511,7 +511,7 @@ erDiagram
     staff_purposes ||--o{ staff_scopes : purpose
 ```
 
-Schema hiện hành `20261212_1200_support` kế tiếp `20261211_1200_faculty_routing`. Routing kế tiếp merge head
+Schema hiện hành `20261224_1200_rooms` kế tiếp `20261212_1200_support`. Support kế tiếp `20261211_1200_faculty_routing`. Routing kế tiếp merge head
 `20261127_1200_quota_acct_merge`; migration không sửa quota, lifecycle hay dữ liệu
 lịch cũ. Backfill chỉ nhận mapping tường minh đã review. Xem
 [policy và vận hành backfill](../tasks/faculty-specialty-routing.md).
@@ -576,6 +576,14 @@ lịch cũ. Backfill chỉ nhận mapping tường minh đã review. Xem
 | `actor_id` | `binary(16)`  | PK        | Tài khoản thao tác                              |
 | `bucket`   | `varchar(10)` | PK        | Nhóm giới hạn                                   |
 | `hits`     | `json`        | NN        | Mốc thời gian trong cửa sổ trượt theo tài khoản |
+
+### 3.22. `rooms`
+
+| Cột        | Kiểu           | Ràng buộc  | Ý nghĩa                                            |
+| ---------- | -------------- | ---------- | -------------------------------------------------- |
+| `id`       | `binary(16)`   | PK         | Mã phòng                                           |
+| `name`     | `varchar(150)` | NN         | Tên hiển thị                                       |
+| `name_key` | `varchar(300)` | NN, UNIQUE | Tên viết thường, bỏ khoảng trắng để kiểm tra trùng |
 
 ## 4. Nguyên tắc thiết kế
 

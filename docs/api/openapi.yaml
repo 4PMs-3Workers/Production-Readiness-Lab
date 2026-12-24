@@ -5193,7 +5193,9 @@ paths:
       - admin booking configuration
     post:
       description: Create with name, rename with id and expected_name, or delete with
-        name null.
+        name null. This mutation requires the signed CSRF token in `X-CSRF-Token`.
+        Origin or Referer must match the configured application origin. Origin takes
+        precedence when both are supplied.
       operationId: change_room_api_v1_admin_rooms_post
       parameters:
       - description: Signed token matching the prl_csrf cookie.

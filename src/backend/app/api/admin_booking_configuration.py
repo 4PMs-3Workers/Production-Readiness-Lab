@@ -172,12 +172,17 @@ async def list_rooms(request: Request, context: Admin, db: Database) -> list[roo
 
 
 @router.post(
-    "/rooms", responses=_responses(200, 409, 413, 415), openapi_extra=ACCOUNT_WRITE_OPENAPI
+    "/rooms",
+    responses=_responses(200, 409, 413, 415),
+    description=(
+        "Create with name, rename with id and expected_name, or delete with name null. "
+        + ACCOUNT_WRITE_DESCRIPTION
+    ),
+    openapi_extra=ACCOUNT_WRITE_OPENAPI,
 )
 async def change_room(
     request: Request, payload: rooms.RoomChange, context: AdminWrite, db: Database
 ) -> rooms.RoomItem:
-    """Create with name, rename with id and expected_name, or delete with name null."""
     return await rooms.change_room(
         db, payload, context, request.app.state.settings, get_request_id(request)
     )
