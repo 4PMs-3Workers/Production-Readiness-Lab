@@ -15,6 +15,10 @@ from app.core.csrf import issue_csrf_token
 from app.core.session_tokens import hash_session_token, new_session_token
 from app.models import Appointment, AuditEvent, Notification, Session, StudentAcademicProfile, User
 
+# Keep the slot inside D+1..D+7 even if local midnight falls between setup,
+# the availability preview and the competing writes.
+pytestmark = pytest.mark.parametrize("booking_env", [2], indirect=True)
+
 ORIGIN = "http://localhost:3000"
 
 
