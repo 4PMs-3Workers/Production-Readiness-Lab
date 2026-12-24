@@ -68,6 +68,25 @@ function renderDetail(fetcher: typeof fetch) {
 
 describe('appointment status filter', () => {
   it.each([renderHistory, renderDetail])(
+    'shows an elapsed appointment as awaiting its recorded outcome',
+    async (renderView) => {
+      vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-24T02:00:00Z'));
+      const elapsed = { ...appointment, status: 'UPCOMING' };
+      renderView(
+        vi.fn<typeof fetch>(async (path) => {
+          const url = String(path);
+          if (url.endsWith('/auth/me')) return json(user);
+          if (url.endsWith('/booking-context')) return json(context);
+          if (url.endsWith('/appointments/appointment-a')) return json(elapsed);
+          if (url.includes('/appointments?')) return json(page([elapsed]));
+          throw new Error(`Unexpected request: ${url}`);
+        }),
+      );
+      expect(await screen.findByText('Đã qua giờ · Chờ ghi nhận kết quả')).toBeVisible();
+    },
+  );
+
+  it.each([renderHistory, renderDetail])(
     'preserves nonzero seconds in saved student views',
     async (renderView) => {
       const precise = {
@@ -92,6 +111,7 @@ describe('appointment status filter', () => {
   );
 
   it('filters saved appointments, resets page two and recovers from an empty result', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-12-24T02:00:00Z'));
     const items = Array.from({ length: 24 }, (_, index) => ({
       ...appointment,
       id: `appointment-${index}`,
@@ -135,7 +155,9 @@ describe('appointment status filter', () => {
     await controls.selectOptions(filter, 'UPCOMING');
     expect(await screen.findByText('Trang 1 · 2 kết quả')).toBeVisible();
     expect(reads.at(-1)).toEqual({ page: 1, status: 'UPCOMING' });
-    expect(screen.getAllByText('Sắp diễn ra', { selector: 'article span' })).toHaveLength(2);
+    expect(
+      screen.getAllByText('Đã qua giờ · Chờ ghi nhận kết quả', { selector: 'article span' }),
+    ).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Trang trước' })).toBeDisabled();
 
     await controls.selectOptions(filter, 'NO_SHOW');

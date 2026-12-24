@@ -1,6 +1,7 @@
 'use client';
 
 import { formatAppointmentLocation } from '@/lib/appointment-location';
+import { AppointmentStatusLabel } from '@/components/appointment-status-label';
 
 import Link from 'next/link';
 import {
@@ -165,7 +166,13 @@ export function StaffAppointmentList() {
                   <article className={styles.historyCard}>
                     <header className={styles.historyHeader}>
                       <span className={styles.historyReference}>{appointment.id}</span>
-                      <span>{STATUS_LABELS[appointment.status]}</span>
+                      <span>
+                        <AppointmentStatusLabel
+                          status={appointment.status}
+                          endsAt={appointment.endsAt}
+                          label={STATUS_LABELS[appointment.status]}
+                        />
+                      </span>
                     </header>
                     <h2>{appointment.purposeName}</h2>
                     <dl className={styles.historyDetails}>
@@ -273,7 +280,13 @@ function StaffAppointmentDetailContent({ appointmentId }: { appointmentId: strin
           </div>
           <div>
             <dt>Trạng thái</dt>
-            <dd>{STATUS_LABELS[appointment.status]}</dd>
+            <dd>
+              <AppointmentStatusLabel
+                status={appointment.status}
+                endsAt={appointment.endsAt}
+                label={STATUS_LABELS[appointment.status]}
+              />
+            </dd>
           </div>
           <div>
             <dt>Địa điểm</dt>
