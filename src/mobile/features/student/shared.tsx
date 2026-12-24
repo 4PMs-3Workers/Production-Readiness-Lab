@@ -19,6 +19,7 @@ export type Route =
   | { name: 'home' | 'profile' | 'booking' | 'appointments' }
   | { name: 'detail'; id: string; proposalId?: string };
 export interface Host {
+  account?: { user: { name: string; email: string }; logout(): Promise<void> };
   api: StudentApi;
   recovery: BookingRecovery;
   navigate(route: Route): void;

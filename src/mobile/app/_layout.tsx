@@ -1,4 +1,7 @@
 import { Stack } from 'expo-router';
+import { Text } from 'react-native';
+import { previewTransport } from '../lib/student-preview';
+const preview = __DEV__ && process.env.EXPO_PUBLIC_STUDENT_PREVIEW === '1';
 import { useState, type PropsWithChildren } from 'react';
 import { MobileApiClient } from '../lib/api/client';
 import { readMobileEnvironment } from '../lib/environment';
@@ -11,6 +14,14 @@ import { StatusCard } from '../components/status-card';
 function SessionApplication({ children }: PropsWithChildren) {
   const [setup] = useState<{ status: 'ready'; api: MobileApiClient } | { status: 'error' }>(() => {
     try {
+      if (preview)
+        return {
+          status: 'ready',
+          api: new MobileApiClient(
+            { apiBaseUrl: 'https://preview.invalid', applicationOrigin: 'https://preview.invalid' },
+            previewTransport(),
+          ),
+        };
       return {
         status: 'ready',
         api: new MobileApiClient(
@@ -40,6 +51,13 @@ function SessionApplication({ children }: PropsWithChildren) {
   return (
     <MobileSessionProvider api={setup.api} intents={intents}>
       {children}
+      {preview && (
+        <Text
+          style={{ backgroundColor: '#fff1ca', color: '#704300', textAlign: 'center', padding: 10 }}
+        >
+          Bản xem thử · Dữ liệu mẫu trên thiết bị
+        </Text>
+      )}
     </MobileSessionProvider>
   );
 }
@@ -47,7 +65,12 @@ function SessionApplication({ children }: PropsWithChildren) {
 export default function RootLayout() {
   return (
     <SessionApplication>
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Screen
+          name="notifications"
+          options={{ headerShown: true, title: 'Hộp thư', headerBackTitle: 'Quay lại' }}
+        />
+      </Stack>
     </SessionApplication>
   );
 }

@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
-import { Text } from 'react-native';
+import { Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { StudentApi, type Session } from './api';
 import { BookingRecovery, type ProtectedBookings } from './recovery';
 import { Booking } from './booking';
@@ -26,12 +27,19 @@ export function StudentWorkspace({
   const { session } = host.api;
   if (!session.current() || session.scope.role !== 'STUDENT') return null;
   return (
-    <Screen
-      key={JSON.stringify([session.scope, route])}
-      host={host}
-      route={route}
-      refreshEpoch={refreshEpoch}
-    />
+    <View style={{ flex: 1 }}>
+      {route.name !== 'home' && (
+        <SafeAreaView edges={['top']} style={{ paddingHorizontal: 24 }}>
+          <Button label="Về trang sinh viên" onPress={() => host.navigate({ name: 'home' })} />
+        </SafeAreaView>
+      )}
+      <Screen
+        key={JSON.stringify([session.scope, route])}
+        host={host}
+        route={route}
+        refreshEpoch={refreshEpoch}
+      />
+    </View>
   );
 }
 function Screen({ host, route, refreshEpoch }: { host: Host; route: Route; refreshEpoch: number }) {
@@ -47,6 +55,11 @@ function Screen({ host, route, refreshEpoch }: { host: Host; route: Route; refre
     default:
       return (
         <Frame title="Tư vấn sinh viên">
+          {host.account && (
+            <Text>
+              {host.account.user.name} · {host.account.user.email}
+            </Text>
+          )}
           <Button label="Đặt lịch" onPress={() => host.navigate({ name: 'booking' })} />
           <Button label="Lịch hẹn" onPress={() => host.navigate({ name: 'appointments' })} />
           <Button label="Hồ sơ" onPress={() => host.navigate({ name: 'profile' })} />
@@ -58,6 +71,12 @@ function Screen({ host, route, refreshEpoch }: { host: Host; route: Route; refre
           <Button label="Hộp thư" disabled={!host.inbox} onPress={() => host.inbox?.()} />
           {!host.support && <Text>Hỗ trợ chưa được kết nối.</Text>}
           {!host.inbox && <Text>Hộp thư chưa được kết nối.</Text>}
+          {host.account && (
+            <Button
+              label="Đăng xuất"
+              onPress={() => void host.account?.logout().catch(() => undefined)}
+            />
+          )}
         </Frame>
       );
   }

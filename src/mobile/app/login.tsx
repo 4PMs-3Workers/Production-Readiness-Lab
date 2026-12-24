@@ -15,6 +15,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
+  const preview = __DEV__ && process.env.EXPO_PUBLIC_STUDENT_PREVIEW === '1';
 
   if (session.status === 'authenticated') return <Redirect href={homeForRole(session.user.role)} />;
   if (session.status === 'loading' || session.status === 'checking') {
@@ -25,6 +26,17 @@ export default function LoginScreen() {
     );
   }
 
+  if (preview)
+    return (
+      <ScreenFrame>
+        <PrimaryButton
+          label="Mở lại bản xem thử"
+          onPress={() =>
+            void login({ email: 'demo@example.invalid', password: 'preview' }).catch(setError)
+          }
+        />
+      </ScreenFrame>
+    );
   const submit = async () => {
     setBusy(true);
     setError(undefined);

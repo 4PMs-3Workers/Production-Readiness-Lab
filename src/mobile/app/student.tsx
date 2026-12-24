@@ -1,10 +1,51 @@
+import { useRouter, useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
 import { SessionGuard } from '../components/session-guard';
-import { WorkspaceScreen } from '../components/workspace-screen';
+import { useMobileSession } from '../lib/session/session-provider';
+import { createStudentHost, StudentWorkspace } from '../features/student/workspace';
+import { protectedBookings, studentSession } from '../features/student/native';
+import type { Route } from '../features/student/shared';
+import type { AuthenticatedUser } from '../lib/api/contracts';
 
-export default function StudentWorkspace() {
+export default function StudentRoute() {
+  const { session } = useMobileSession();
   return (
     <SessionGuard requiredRole="STUDENT">
-      <WorkspaceScreen role="STUDENT" />
+      {session.status === 'authenticated' && session.user.role === 'STUDENT' && (
+        <StudentHome key={session.user.sessionGeneration} user={session.user} />
+      )}
     </SessionGuard>
   );
+}
+
+function StudentHome({ user }: { user: AuthenticatedUser }) {
+  const { api, logout } = useMobileSession();
+  const router = useRouter();
+  const [route, navigate] = useState<Route>({ name: 'home' });
+  const [epoch, refresh] = useState(0);
+  const changed = useCallback(() => refresh((n) => n + 1), []);
+  useFocusEffect(changed);
+  const host = useMemo(
+    () =>
+      createStudentHost(studentSession(api, user), protectedBookings, {
+        navigate,
+        changed,
+        inbox: () => router.push('/notifications'),
+        support: (target) =>
+          router.push({
+            pathname: '/support',
+            params: {
+              id:
+                target.name === 'support-detail'
+                  ? target.id
+                  : target.name === 'support-new'
+                    ? 'new'
+                    : '',
+            },
+          }),
+      }),
+    [api, user, router, changed],
+  );
+  const connected = useMemo(() => ({ ...host, account: { user, logout } }), [host, user, logout]);
+  return <StudentWorkspace host={connected} route={route} refreshEpoch={epoch} />;
 }
