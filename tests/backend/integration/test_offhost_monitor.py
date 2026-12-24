@@ -228,18 +228,15 @@ async def test_webhook_timeout_aborts_tls_peer_without_waiting_for_shutdown(tmp_
     notifier = WebhookNotifier(f"https://127.0.0.1:{port}/alerts", timeout_seconds=1)
     event = NotificationEvent("a" * 64, "gateway", True, "2026-11-05T00:00:00+00:00")
     try:
-        delivery = asyncio.create_task(notifier.deliver(event))
-        await asyncio.wait_for(request_received.wait(), timeout=0.5)
-        done, _ = await asyncio.wait({delivery}, timeout=1.3)
-        release_peer.set()
-        result = await asyncio.wait_for(delivery, timeout=1)
+        # Keep the peer blocked for the whole delivery. TLS setup shares the
+        # notifier's deadline, so it needs no separate half-second cutoff.
+        result = await asyncio.wait_for(notifier.deliver(event), timeout=1.3)
+        assert request_received.is_set()
+        assert result == DeliveryResult(False, "timeout")
     finally:
         release_peer.set()
         server.close()
         await server.wait_closed()
-
-    assert result == DeliveryResult(False, "timeout")
-    assert delivery in done
 
 
 @pytest.mark.asyncio
