@@ -13,6 +13,8 @@ from tools.deploy import demo, rollout
 from tools.deploy.release_manifest import (
     ACCOUNT_LIFECYCLE_TRANSITION,
     ADMIN_POLICY_TRANSITION,
+    INTAKE_TRANSITION,
+    MOBILE_WORKSPACE_TRANSITION,
     ROOM_TRANSITION,
     ROOT,
     ROUTING_TRANSITION,
@@ -106,7 +108,14 @@ def test_routing_transition_matches_exact_develop_tree(tmp_path, overlay, observ
 def test_transition_is_selected_from_the_persisted_host_identity():
     selections: dict[str, object] = {"http_port": 8080}
     identities = []
-    for transition in (ROUTING_TRANSITION, ADMIN_POLICY_TRANSITION, ACCOUNT_LIFECYCLE_TRANSITION):
+    for transition in (
+        ROUTING_TRANSITION,
+        ADMIN_POLICY_TRANSITION,
+        ACCOUNT_LIFECYCLE_TRANSITION,
+        INTAKE_TRANSITION,
+        ROOM_TRANSITION,
+        MOBILE_WORKSPACE_TRANSITION,
+    ):
         expected = demo._configuration_identity(
             "local",
             False,
@@ -122,7 +131,7 @@ def test_transition_is_selected_from_the_persisted_host_identity():
             previous_host_sha256=expected,
         )
         assert selected is not None and selected.previous_host_sha256 == expected
-    assert len(set(identities)) == 3
+    assert len(set(identities)) == 6
     assert (
         rollout.reviewed_transition(
             "local",

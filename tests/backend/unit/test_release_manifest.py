@@ -11,6 +11,7 @@ from tools.deploy.release import render
 from tools.deploy.release_manifest import (
     ACCOUNT_LIFECYCLE_TRANSITION,
     CHECKS,
+    MOBILE_WORKSPACE_TRANSITION,
     PREDECESSOR_SCHEMA,
     ROOT,
     SCHEMA,
@@ -120,6 +121,19 @@ def test_reviewed_predecessor_requires_opt_in_and_exact_configuration(tmp_path):
     assert previous_hashes["Dockerfile.frontend"] == (
         "b0569fa1f5faf1732cb14c7eb91aa231372c0922cd4f11a3173825d72fb8599a"
     )
+    mobile_previous = previous_configuration(current, transition=MOBILE_WORKSPACE_TRANSITION)
+    assert mobile_previous is not None
+    mobile_previous_hashes = {item.path: item.sha256 for item in mobile_previous.files}
+    assert mobile_previous_hashes["Dockerfile.frontend"] == (
+        "b0569fa1f5faf1732cb14c7eb91aa231372c0922cd4f11a3173825d72fb8599a"
+    )
+    current_hashes = {item.path: item.sha256 for item in current.files}
+    assert current_hashes["Dockerfile.frontend"] == (
+        "4325543dfce5775e40beaa0bcd8a793cd0062294ca5780568633127203d15c78"
+    )
+    with pytest.raises(ReleaseError, match="incompatible-configuration"):
+        require_configuration(mobile_previous)
+    require_configuration(mobile_previous, allow_previous=True)
     assert previous_hashes["tools/deploy/compose.local.yaml"] == (
         "5766741d8e44c72fc5487cd689ca658a6780e9f8cf804481df4f3a9a89bbb758"
     )
