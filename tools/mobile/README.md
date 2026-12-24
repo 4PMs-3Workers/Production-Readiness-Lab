@@ -18,7 +18,8 @@ Expo Go also needs Metro. Standalone iOS IPA/TestFlight distribution is deferred
   The Gradle init script caps each CMake/Ninja compile pool at two jobs and limits generated object
   paths to 240 characters for Windows Ninja. The app's CMake staging directory uses a short,
   build-identity-scoped path because React Native codegen includes dependency source paths in object
-  names; the regular Gradle subproject outputs keep their required `android` segment for Expo.
+  names. Library Gradle output stays beside each module so app CMake can find generated codegen
+  headers; the app output keeps its required `android` segment for Expo.
   It also forwards the stable Worklets C++ API target declared by the pinned native dependency to
   Expo Modules Core's Worklets bridge, whose CMake target otherwise omits that required definition.
   Its `OWNER.json` must identify this task:

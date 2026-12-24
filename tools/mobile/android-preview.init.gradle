@@ -11,9 +11,10 @@ gradle.beforeProject { project ->
     def projectIdentity = project.path.replace(':', '_').replaceAll('[^A-Za-z0-9_.-]', '_')
     // Expo's inline-module generator requires an actual lowercase android path segment.
     def output = new File(outputRoot, 'android/' + buildIdentity + '/' + projectIdentity)
-    // React Native settings writes autolinking metadata before projects are evaluated.
-    // Keep that small root output at its original path; move large subproject outputs.
-    if (project != project.rootProject) {
+    // React Native resolves native codegen headers under each dependency's Android build dir.
+    // Keep library build dirs there; moving them breaks app CMake include paths. Only the app's
+    // Gradle output is relocated, while every project's native CMake staging is explicit below.
+    if (project.path == ':app') {
         project.layout.buildDirectory.set(output)
     }
 
