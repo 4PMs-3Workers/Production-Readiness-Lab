@@ -143,18 +143,34 @@ export function Portal({ host, route, children }: PropsWithChildren<{ host: Host
     </SafeAreaView>
   );
 }
+async function scheduledAppointments(
+  api: Host['api'],
+  status: 'UPCOMING' | 'CHANGE_PENDING',
+  signal: AbortSignal,
+) {
+  const rows = [];
+  // The API returns the farthest appointments first.
+  for (let page = 1; ; page++) {
+    const result = await api.list(page, status, signal);
+    rows.push(...result.items);
+    if (page * result.page_size >= result.total) return rows;
+  }
+}
+
 export function Dashboard({ host, epoch }: { host: Host; epoch: number }) {
   const { api } = host;
   const state = useRead(
     String(epoch),
     useCallback(
       async (signal) => {
-        const [context, rows] = await Promise.all([
+        const [context, upcoming, pending] = await Promise.all([
           api.context(signal),
-          api.list(1, 'UPCOMING', signal),
+          scheduledAppointments(api, 'UPCOMING', signal),
+          scheduledAppointments(api, 'CHANGE_PENDING', signal),
         ]);
-        const item = rows.items
-          .filter((r) => Date.parse(r.ends_at) >= Date.now())
+        const now = Date.now();
+        const item = [...upcoming, ...pending]
+          .filter((r) => Date.parse(r.ends_at) > now)
           .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at))[0];
         return { item, zone: context.timezone };
       },
@@ -259,6 +275,9 @@ export function Dashboard({ host, epoch }: { host: Host; epoch: number }) {
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={[styles.heading, { fontSize: 17 }]}>{item.purpose_name}</Text>
               <Text style={styles.sub}>{item.staff_name}</Text>
+              {item.status === 'CHANGE_PENDING' && (
+                <Text style={styles.sub}>Chờ phản hồi đổi lịch</Text>
+              )}
             </View>
             <Feather name="chevron-right" size={19} color={muted} />
           </View>

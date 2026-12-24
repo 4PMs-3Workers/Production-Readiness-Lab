@@ -1,3 +1,5 @@
+import { format } from '../features/student/calendar';
+import { context } from '../features/student/wire';
 import { Toolbar } from './portal-controls';
 import { homeForRole } from '../lib/session/routes';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -17,7 +19,7 @@ import { StatusCard } from './status-card';
 
 type InboxState =
   | { status: 'loading'; owner: string }
-  | { status: 'ready'; owner: string; page: MobileNotificationPage }
+  | { status: 'ready'; owner: string; page: MobileNotificationPage; zone: string }
   | { status: 'error'; owner: string; error: unknown };
 
 function identityFor(user: AuthenticatedUser): SessionIdentity {
@@ -66,7 +68,17 @@ export function NotificationInbox() {
         setPageNumber(last);
         return;
       }
-      setState({ status: 'ready', owner, page });
+      let zone = 'UTC';
+      if (user.role === 'STUDENT' && page.items.length) {
+        const reply = await api.studentRequest(
+          identityFor(user),
+          '/booking-context',
+          controller.signal,
+        );
+        if (currentEpoch !== loadEpoch.current) return;
+        zone = context(reply.data).timezone;
+      }
+      setState({ status: 'ready', owner, page, zone });
     } catch (error) {
       if (currentEpoch === loadEpoch.current) setState({ status: 'error', owner, error });
     } finally {
@@ -213,7 +225,7 @@ export function NotificationInbox() {
                 {notification.readAt ? 'Đã đọc' : 'Chưa đọc'}
               </Text>
               <Text style={{ color: '#526578', fontSize: 13 }}>
-                {new Date(notification.createdAt).toLocaleString('vi-VN', { timeZone: 'UTC' })} UTC
+                {format(notification.createdAt, visibleState.zone)} {visibleState.zone}
               </Text>
               {inboxTarget(notification, user.role) && (
                 <PrimaryButton

@@ -28,6 +28,7 @@ function setup() {
   const read = jest.fn(async (path: string) => {
     switch (path.split('?')[0]) {
       case '/appointments':
+        if (path.includes('status=CHANGE_PENDING')) return ok(page());
         return ok(
           page({
             ...appointment,
@@ -80,6 +81,29 @@ function setup() {
 async function press(name: string | RegExp) {
   await fireEvent.press(await screen.findByRole('button', { name }));
 }
+it('shows the nearest pending appointment from page two ahead of upcoming appointments', async () => {
+  const { host, read } = setup();
+  const original = read.getMockImplementation()!;
+  read.mockImplementation(async (path) => {
+    if (!path.includes('status=CHANGE_PENDING')) return original(path);
+    const row = {
+      ...appointment,
+      starts_at: '2099-01-01T01:00:00Z',
+      ends_at: '2099-01-01T01:30:00Z',
+    };
+    if (path.includes('page=2&')) return ok({ ...page(row), page: 2, total: 21 });
+    const later = {
+      ...row,
+      location: 'A101',
+      starts_at: '2099-01-03T01:00:00Z',
+      ends_at: '2099-01-03T01:30:00Z',
+    };
+    return ok({ ...page(...Array(20).fill(later)), total: 21 });
+  });
+  await render(<StudentWorkspace host={host} route={{ name: 'home' }} refreshEpoch={0} />);
+  expect(await screen.findByText('Chờ phản hồi đổi lịch')).toBeTruthy();
+  expect(screen.getByText('B204')).toBeTruthy();
+});
 it('opens the upcoming appointment and booking actions from the dashboard', async () => {
   const { host, navigate } = setup();
   await render(<StudentWorkspace host={host} route={{ name: 'home' }} refreshEpoch={0} />);
