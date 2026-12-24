@@ -183,6 +183,22 @@ describe('MobileIntentStore', () => {
     expect(store.get('booking', studentOwner)).toBeNull();
   });
 
+  it('blocks dispatch for all unsent intents before storage cleanup, even on rebind', async () => {
+    const barriers = new MemoryIntentBarrierStore();
+    const store = new MobileIntentStore(barriers);
+    await store.prepare('booking', studentOwner, 'first', {});
+    await store.prepare('proposal', studentOwner, 'second', {});
+
+    const cleanup = store.suspendForSessionLoss();
+    store.bindSession(replacementSession);
+    expect(store.markDispatched('booking', studentOwner, 'first')).toBe(false);
+    expect(store.markDispatched('proposal', studentOwner, 'second')).toBe(false);
+    await cleanup;
+    expect(store.get('booking', studentOwner)).toBeNull();
+    expect(store.get('proposal', studentOwner)).toBeNull();
+    expect(barriers.barriers.size).toBe(0);
+  });
+
   it('does not forget an unresolved barrier if local deletion fails during logout', async () => {
     const barriers = new MemoryIntentBarrierStore();
     const store = new MobileIntentStore(barriers);
