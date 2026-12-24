@@ -20,7 +20,13 @@ gradle.beforeProject { project ->
     ['com.android.application', 'com.android.library'].each { pluginId ->
         project.plugins.withId(pluginId) {
             project.extensions.getByName('androidComponents').finalizeDsl { android ->
-                android.externalNativeBuild.cmake.buildStagingDirectory = new File(output, 'cxx')
+                // Keep the application CMake directory short enough for the generated React
+                // Native codegen object paths on Windows. Library projects retain their normal
+                // isolated output directories; the build identity prevents checkout collisions.
+                def cxxStaging = project.path == ':app'
+                    ? new File(outputRoot.parentFile, 'n/' + buildIdentity + '/a')
+                    : new File(output, 'cxx')
+                android.externalNativeBuild.cmake.buildStagingDirectory = cxxStaging
                 // Ninja otherwise sizes its work queue from all host CPUs. Keep a local preview
                 // build within modest Windows memory and process limits.
                 android.defaultConfig.externalNativeBuild.cmake.arguments.addAll([
