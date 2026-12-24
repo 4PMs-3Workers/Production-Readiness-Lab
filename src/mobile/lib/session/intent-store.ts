@@ -83,6 +83,8 @@ export class MobileIntentStore {
   private preparations = new Map<string, Promise<MobileMutationIntent>>();
   private listeners = new Set<() => void>();
   private revision = 0;
+  private sessionLossEpoch = 0;
+  private sessionEnded = false;
 
   constructor(private readonly barriers: IntentBarrierStore) {}
 
@@ -154,6 +156,11 @@ export class MobileIntentStore {
     payload: TPayload,
   ): Promise<MobileMutationIntent<TPayload>> {
     validateOperation(operation, key, owner);
+    if (this.sessionEnded) {
+      return Promise.reject(
+        new MobileApiError('ACCOUNT_CHANGED', undefined, undefined, undefined, 'not-dispatched'),
+      );
+    }
     const id = ownerKey(operation, owner);
     const current = this.get<TPayload>(operation, owner);
     if (current) {
@@ -174,7 +181,8 @@ export class MobileIntentStore {
     const pending = this.preparations.get(id);
     if (pending) return pending as Promise<MobileMutationIntent<TPayload>>;
 
-    const preparation = this.prepareOnce(operation, owner, key, payload)
+    const preparationEpoch = this.sessionLossEpoch;
+    const preparation = this.prepareOnce(operation, owner, key, payload, preparationEpoch)
       .then((intent) => intent as MobileMutationIntent<TPayload>)
       .finally(() => this.preparations.delete(id));
     this.preparations.set(id, preparation);
@@ -186,12 +194,22 @@ export class MobileIntentStore {
     owner: IntentOwner,
     key: string,
     payload: TPayload,
+    preparationEpoch: number,
   ): Promise<MobileMutationIntent<TPayload>> {
     const existing = await this.restore(operation, owner);
     if (existing) {
       throw new MobileApiError(
         'INTENT_RECOVERY_REQUIRED',
         409,
+        undefined,
+        undefined,
+        'not-dispatched',
+      );
+    }
+    if (preparationEpoch !== this.sessionLossEpoch || this.sessionEnded) {
+      throw new MobileApiError(
+        'ACCOUNT_CHANGED',
+        undefined,
         undefined,
         undefined,
         'not-dispatched',
@@ -212,6 +230,32 @@ export class MobileIntentStore {
     } catch {
       throw new MobileApiError(
         'INTENT_STORAGE_UNAVAILABLE',
+        undefined,
+        undefined,
+        undefined,
+        'not-dispatched',
+      );
+    }
+
+    if (preparationEpoch !== this.sessionLossEpoch || this.sessionEnded) {
+      const intent: MobileMutationIntent<TPayload> = Object.freeze({
+        operation,
+        userId: owner.userId,
+        role: owner.role,
+        key,
+        payload: immutablePayload,
+        phase: 'ready',
+        suspended: true,
+        postDispatched: false,
+      });
+      try {
+        await this.barriers.remove(operation, owner, key);
+      } catch {
+        // Retain the durable barrier and payload, but never leave a stale preparation dispatchable.
+        this.set(ownerKey(operation, owner), intent);
+      }
+      throw new MobileApiError(
+        'ACCOUNT_CHANGED',
         undefined,
         undefined,
         undefined,
@@ -298,6 +342,13 @@ export class MobileIntentStore {
 
   /** Preserve any request that may have reached the server; discard only unsent local material. */
   async suspendForSessionLoss(): Promise<void> {
+    this.sessionLossEpoch += 1;
+    this.sessionEnded = true;
+
+    // A preparation may still be writing its durable barrier. Let it observe the epoch change,
+    // clean up (or retain a suspended barrier), and settle before processing current intents.
+    await Promise.allSettled([...this.preparations.values()]);
+
     const updates: Array<[string, MobileMutationIntent | null]> = [];
     for (const [id, intent] of this.intents) {
       if (intent.postDispatched || intent.phase === 'unknown') {
@@ -324,6 +375,7 @@ export class MobileIntentStore {
 
   /** Revalidate recovery ownership without binding to the old session generation. */
   bindSession(user: Pick<AuthenticatedUser, 'id' | 'role'>): void {
+    this.sessionEnded = false;
     let changed = false;
     for (const [id, intent] of this.intents) {
       if (

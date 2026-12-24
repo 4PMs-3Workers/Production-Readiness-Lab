@@ -56,6 +56,27 @@ class MemoryIntentBarrierStore implements IntentBarrierStore {
   }
 }
 
+class DelayedWriteIntentBarrierStore extends MemoryIntentBarrierStore {
+  private writeRelease!: () => void;
+  private writeStartedResolve!: () => void;
+  readonly writeStarted = new Promise<void>((resolve) => {
+    this.writeStartedResolve = resolve;
+  });
+  private readonly writeGate = new Promise<void>((resolve) => {
+    this.writeRelease = resolve;
+  });
+
+  releaseWrite() {
+    this.writeRelease();
+  }
+
+  override async write(barrier: IntentBarrier): Promise<void> {
+    this.writeStartedResolve();
+    await this.writeGate;
+    await super.write(barrier);
+  }
+}
+
 describe('MobileIntentStore', () => {
   it('keeps the original key and immutable payload for same-student reauthentication', async () => {
     const barriers = new MemoryIntentBarrierStore();
@@ -104,6 +125,66 @@ describe('MobileIntentStore', () => {
 
     expect(store.get('booking', studentOwner)).toBeNull();
     expect(await barriers.read('booking', studentOwner)).toBeNull();
+  });
+
+  it('waits for pending preparation and removes its barrier when the session ends', async () => {
+    const barriers = new DelayedWriteIntentBarrierStore();
+    const store = new MobileIntentStore(barriers);
+    const preparation = store.prepare('booking', studentOwner, 'booking-key-pending', {
+      starts_at: '2026-12-24T10:00:00Z',
+    });
+    await barriers.writeStarted;
+
+    const suspension = store.suspendForSessionLoss();
+    barriers.releaseWrite();
+
+    await expect(preparation).rejects.toMatchObject({
+      code: 'ACCOUNT_CHANGED',
+      outcome: 'not-dispatched',
+    });
+    await suspension;
+
+    expect(store.get('booking', studentOwner)).toBeNull();
+    expect(store.markDispatched('booking', studentOwner, 'booking-key-pending')).toBe(false);
+    expect(await barriers.read('booking', studentOwner)).toBeNull();
+    await expect(
+      store.prepare('booking', studentOwner, 'booking-key-after-logout', {
+        starts_at: '2026-12-24T11:00:00Z',
+      }),
+    ).rejects.toMatchObject({ code: 'ACCOUNT_CHANGED' });
+
+    store.bindSession(student);
+    await expect(
+      store.prepare('booking', studentOwner, 'booking-key-after-login', {
+        starts_at: '2026-12-24T11:00:00Z',
+      }),
+    ).resolves.toMatchObject({ key: 'booking-key-after-login' });
+  });
+
+  it('keeps a pending barrier suspended when session-loss cleanup cannot remove it', async () => {
+    const barriers = new DelayedWriteIntentBarrierStore();
+    const store = new MobileIntentStore(barriers);
+    const preparation = store.prepare('booking', studentOwner, 'booking-key-pending', {
+      starts_at: '2026-12-24T10:00:00Z',
+    });
+    await barriers.writeStarted;
+    barriers.failRemoves = true;
+
+    const suspension = store.suspendForSessionLoss();
+    barriers.releaseWrite();
+
+    await expect(preparation).rejects.toMatchObject({ code: 'ACCOUNT_CHANGED' });
+    await suspension;
+
+    expect(store.get('booking', studentOwner)).toMatchObject({
+      key: 'booking-key-pending',
+      suspended: true,
+      postDispatched: false,
+    });
+    expect(store.markDispatched('booking', studentOwner, 'booking-key-pending')).toBe(false);
+    expect(await barriers.read('booking', studentOwner)).toMatchObject({
+      key: 'booking-key-pending',
+    });
   });
 
   it('keeps owner scopes separate across account and role changes', async () => {
