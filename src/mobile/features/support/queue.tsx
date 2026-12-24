@@ -13,13 +13,12 @@ export function Queue({ h }: { h: Host }) {
   const change = (patch: Partial<typeof filter>) => set({ ...filter, cursor: '', ...patch });
   return (
     <>
-      {!admin && (
-        <Button
-          label="Chưa tìm thấy nhu cầu phù hợp? Gửi đề nghị hỗ trợ"
-          onPress={() => h.open('new')}
-        />
-      )}
-      <Button label={filters ? 'Ẩn bộ lọc' : 'Lọc đề nghị'} onPress={() => show(!filters)} />
+      {!admin && <Button label="Gửi đề nghị hỗ trợ" onPress={() => h.open('new')} />}
+      <Button
+        variant="outline"
+        label={filters ? 'Ẩn bộ lọc' : 'Lọc đề nghị'}
+        onPress={() => show(!filters)}
+      />
       {filters && (
         <Block title="Trạng thái">
           <Picker
@@ -73,11 +72,15 @@ export function Queue({ h }: { h: Host }) {
                   {r.faculty_name} / {r.major_name}
                 </Text>
                 {r.needs_review && <Text>Cần quản trị viên xem lại phân công</Text>}
-                <Button label="Xem đề nghị" onPress={() => h.open(r.id)} />
+                <Button variant="outline" label="Xem đề nghị" onPress={() => h.open(r.id)} />
               </Block>
             ))}
             {p.next_cursor && (
-              <Button label="Trang sau" onPress={() => change({ cursor: p.next_cursor ?? '' })} />
+              <Button
+                variant="outline"
+                label="Trang sau"
+                onPress={() => change({ cursor: p.next_cursor ?? '' })}
+              />
             )}
           </>
         )}

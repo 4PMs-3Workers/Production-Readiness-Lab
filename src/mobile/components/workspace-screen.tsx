@@ -1,26 +1,18 @@
+import { LogoutButton } from './portal-controls';
+import logo from '../assets/hus-logo.png';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Text, View, Image, ScrollView } from 'react-native';
 import type { SessionRole } from '../lib/api/contracts';
 import { userMessageFor } from '../lib/api/errors';
 import { useMobileSession } from '../lib/session/session-provider';
 import { PrimaryButton } from './primary-button';
 import { ScreenFrame } from './screen-frame';
-import { StatusCard } from './status-card';
 
-const WORKSPACES: Record<SessionRole, { title: string; description: string }> = {
-  STUDENT: {
-    title: 'Không gian sinh viên',
-    description: 'Thông tin lịch hẹn và thông báo chỉ được tải từ phiên của bạn.',
-  },
-  STAFF: {
-    title: 'Không gian nhân viên',
-    description: 'Lịch và tùy chọn tiếp nhận sẽ tuân theo phân công của tài khoản.',
-  },
-  ADMIN: {
-    title: 'Không gian quản trị',
-    description: 'Quản lý tài khoản và cấu hình; nội dung tư vấn vẫn được bảo vệ.',
-  },
+const WORKSPACES = {
+  STUDENT: 'Cổng thông tin sinh viên',
+  STAFF: 'Cổng nhân viên',
+  ADMIN: 'Cổng quản trị',
 };
 
 export function WorkspaceScreen({ role }: { role: SessionRole }) {
@@ -45,9 +37,28 @@ export function WorkspaceScreen({ role }: { role: SessionRole }) {
 
   return (
     <ScreenFrame>
-      <View style={{ gap: 20 }}>
-        <StatusCard title={workspace.title} description={workspace.description} />
-        <View style={{ gap: 4 }}>
+      <ScrollView contentContainerStyle={{ gap: 18, paddingBottom: 28 }}>
+        <Image
+          source={logo}
+          resizeMode="contain"
+          style={{ width: '100%', maxWidth: 320, aspectRatio: 661 / 99, marginVertical: 12 }}
+        />
+        <Text
+          accessibilityRole="header"
+          style={{ fontWeight: '700', fontSize: 25, color: '#152d43' }}
+        >
+          {workspace}
+        </Text>
+        <View
+          style={{
+            gap: 6,
+            backgroundColor: 'white',
+            borderRadius: 12,
+            padding: 18,
+            borderColor: '#dbe4ec',
+            borderWidth: 1,
+          }}
+        >
           <Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '600' }}>
             {session.user.name}
           </Text>
@@ -59,10 +70,14 @@ export function WorkspaceScreen({ role }: { role: SessionRole }) {
             onPress={() => router.push('/support')}
           />
         )}
-        <PrimaryButton label="Thông báo của tôi" onPress={() => router.push('/notifications')} />
+        <PrimaryButton
+          variant="option"
+          label="Thông báo"
+          onPress={() => router.push('/notifications')}
+        />
         {error ? <Text accessibilityRole="alert">{userMessageFor(error)}</Text> : null}
-        <PrimaryButton label="Đăng xuất" busy={busy} onPress={() => void leave()} />
-      </View>
+        <LogoutButton busy={busy} leave={() => void leave()} />
+      </ScrollView>
     </ScreenFrame>
   );
 }

@@ -1,3 +1,4 @@
+import { Toolbar } from '../components/portal-controls';
 import { useCallback, useState } from 'react';
 import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { KeyboardAvoidingView, Platform, ScrollView, Text } from 'react-native';
@@ -5,7 +6,7 @@ import { SessionGuard } from '../components/session-guard';
 import { ScreenFrame } from '../components/screen-frame';
 import { useMobileSession } from '../lib/session/session-provider';
 import { homeForRole } from '../lib/session/routes';
-import { Button, type Host } from '../features/support/ui';
+import { type Host } from '../features/support/ui';
 import { validId } from '../features/support/model';
 import { Queue, Submit } from '../features/support/queue';
 import { Staff } from '../features/support/staff';
@@ -57,14 +58,11 @@ function Support() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ gap: 14, paddingBottom: 36 }}
         >
-          <Button
-            label="Quay lại"
-            onPress={() => (router.canGoBack() ? router.back() : router.replace(homeForRole(role)))}
+          <Toolbar
+            title={title}
+            back={() => (router.canGoBack() ? router.back() : router.replace(homeForRole(role)))}
+            refresh={() => reload((n) => n + 1)}
           />
-          <Text accessibilityRole="header" style={{ fontWeight: '700', fontSize: 24 }}>
-            {title}
-          </Text>
-          <Button label="Tải lại" onPress={() => reload((n) => n + 1)} />
           {validId(id) ? (
             role === 'STAFF' ? (
               <Staff h={h} id={id} />

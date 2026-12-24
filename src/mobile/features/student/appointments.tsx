@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { AppState, Text } from 'react-native';
+import { AppState, Text, ScrollView, Pressable } from 'react-native';
 import { pending, type Operation } from './api';
 import { canCancel, format, interval, room } from './calendar';
 import { Failure } from './errors';
@@ -19,8 +19,8 @@ import {
 import type { Appointment, Status } from './wire';
 
 const statuses = {
-  UPCOMING: 'Sắp tới',
-  CHANGE_PENDING: 'Chờ thay đổi',
+  UPCOMING: 'Sắp diễn ra',
+  CHANGE_PENDING: 'Chờ phản hồi đổi lịch',
   CANCELLED: 'Đã hủy',
   COMPLETED: 'Đã hoàn thành',
   NO_SHOW: 'Vắng mặt',
@@ -69,7 +69,7 @@ export function AppointmentLabel({ status, endsAt }: { status: Status; endsAt: s
 function Summary({ item, zone }: { item: Appointment; zone: string }) {
   return (
     <>
-      <Text style={{ fontWeight: '700' }}>
+      <Text style={{ fontWeight: '700', color: '#185b8c', fontSize: 17 }}>
         {item.purpose_name} • <AppointmentLabel status={item.status} endsAt={item.ends_at} />
       </Text>
       <Text>
@@ -96,29 +96,53 @@ export function Appointments({ host, epoch }: { host: Host; epoch: number }) {
   );
   const [rows, c] = state?.data ?? [];
   return (
-    <Frame title="Lịch hẹn" refresh={refresh} busy={!state}>
-      {([null, ...Object.keys(statuses)] as (Status | null)[]).map((value) => (
-        <Button
-          key={value ?? 'all'}
-          label={(status === value ? '✓ ' : '') + (value ? statuses[value] : 'Tất cả')}
-          onPress={() => {
-            filter(value);
-            turn(1);
-          }}
-        />
-      ))}
+    <Frame title="Lịch đã đặt" refresh={refresh} busy={!state}>
+      <Text style={{ fontSize: 14, fontWeight: '600', color: '#526578' }}>Trạng thái lịch hẹn</Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={{ gap: 8 }}
+      >
+        {([null, ...Object.keys(statuses)] as (Status | null)[]).map((value) => (
+          <Pressable
+            accessibilityRole="button"
+            key={value ?? 'all'}
+            accessibilityState={{ selected: status === value }}
+            style={{
+              borderRadius: 22,
+              paddingHorizontal: 16,
+              justifyContent: 'center',
+              minHeight: 44,
+              backgroundColor: status === value ? '#185b8c' : 'white',
+              borderColor: '#dbe4ec',
+              borderWidth: 1,
+            }}
+            onPress={() => {
+              filter(value);
+              turn(1);
+            }}
+          >
+            <Text style={{ color: status === value ? 'white' : '#185b8c', fontWeight: '600' }}>
+              {value ? statuses[value] : 'Tất cả'}
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
       {!state ? (
         <Loading />
       ) : !rows || !c ? (
         <ErrorBox error={state.error} retry={refresh} />
       ) : (
         <>
-          <Text>{c.timezone}</Text>
-          {!rows.total && <Text>Không có lịch hẹn phù hợp.</Text>}
+          <Text style={{ color: '#526578' }}>
+            {rows.total} lịch hẹn · {c.timezone}
+          </Text>
+          {!rows.total && <Text>Chưa có lịch hẹn phù hợp.</Text>}
           {rows.items.map((item) => (
             <Panel key={item.id}>
               <Summary item={item} zone={c.timezone} />
               <Button
+                variant="outline"
                 label="Xem chi tiết"
                 onPress={() => host.navigate({ name: 'detail', id: item.id })}
               />
@@ -267,6 +291,7 @@ export function Detail({ host, route, epoch }: { host: Host; route: Target; epoc
                 (['accept', 'decline'] as const).map((action) => (
                   <Button
                     key={action}
+                    variant={action === 'accept' ? 'solid' : 'danger'}
                     label={labels[action]}
                     onPress={() =>
                       choose({
@@ -297,6 +322,7 @@ export function Detail({ host, route, epoch }: { host: Host; route: Target; epoc
               <Text>Có thể hủy trước 00:00 ngày hẹn theo {data.c.timezone}.</Text>
               <Note label="Lý do hủy (không bắt buộc)" value={reason} onChange={edit} />
               <Button
+                variant="danger"
                 label="Hủy lịch"
                 disabled={!validText(reason, false)}
                 onPress={() => choose({ key, op: { action: 'cancel', reason } })}
@@ -312,13 +338,21 @@ export function Detail({ host, route, epoch }: { host: Host; route: Target; epoc
                     ? 'Bạn chắc chắn muốn hủy lịch và kết thúc đề nghị đang chờ (nếu có)?'
                     : 'Bạn đồng ý chuyển sang giờ được đề nghị?'}
               </Text>
-              <Button label={'Xác nhận • ' + labels[op.action]} onPress={() => void send(op)} />
-              <Button label="Quay lại" onPress={() => choose(undefined)} />
+              <Button
+                variant={op.action === 'accept' ? 'solid' : 'danger'}
+                label={'Xác nhận • ' + labels[op.action]}
+                onPress={() => void send(op)}
+              />
+              <Button variant="outline" label="Quay lại" onPress={() => choose(undefined)} />
             </Panel>
           )}
         </>
       )}
-      <Button label="Danh sách lịch hẹn" onPress={() => host.navigate({ name: 'appointments' })} />
+      <Button
+        variant="outline"
+        label="Xem lịch đã đặt"
+        onPress={() => host.navigate({ name: 'appointments' })}
+      />
     </Frame>
   );
 }

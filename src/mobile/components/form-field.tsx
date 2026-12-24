@@ -35,7 +35,10 @@ export function FormField({
         textContentType={textContentType}
         autoCorrect={!secureTextEntry}
         style={{
-          borderColor: '#667085',
+          backgroundColor: 'white',
+          borderColor: '#b5cad9',
+          fontSize: 16,
+          color: '#152d43',
           borderRadius: 8,
           borderWidth: 1,
           minHeight: 48,
