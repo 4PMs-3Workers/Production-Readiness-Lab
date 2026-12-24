@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import type {
   AuthenticatedUser,
   MobileNotificationPage,
@@ -130,7 +130,7 @@ export function NotificationInbox() {
 
   return (
     <ScreenFrame>
-      <View style={{ gap: 16 }}>
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ gap: 16 }}>
         <StatusCard
           title="Thông báo của tôi"
           description="Nội dung chỉ gồm tóm tắt an toàn từ máy chủ."
@@ -166,7 +166,7 @@ export function NotificationInbox() {
             </View>
           ))
         )}
-      </View>
+      </ScrollView>
     </ScreenFrame>
   );
 }
