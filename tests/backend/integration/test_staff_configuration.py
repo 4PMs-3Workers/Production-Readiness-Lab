@@ -213,6 +213,8 @@ async def test_out_of_range_pages_return_empty_even_with_oversized_offsets(
     assert response.headers["X-Request-ID"]
 
 
+# Exercise visibility and audit semantics independently of short production SQL deadlines.
+@pytest.mark.booking_stress
 async def test_preference_noop_toggle_creation_audit_and_history_preservation(booking_env):
     env, date, start = booking_env
     appointment_id = await appointment(env, start)
@@ -280,6 +282,7 @@ async def test_preference_noop_toggle_creation_audit_and_history_preservation(bo
     assert (await counts(env))["notifications"] == 0
 
 
+@pytest.mark.booking_stress
 @pytest.mark.parametrize(
     "existing,accepting", [(True, False), (True, True), (False, False), (False, True)]
 )

@@ -368,6 +368,18 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     environment: staging
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    env:
+      STAGING_SSH_INGRESS_MODE: ${{ vars.STAGING_SSH_INGRESS_MODE }}
+      STAGING_AWS_ROLE_ARN: ${{ vars.STAGING_AWS_ROLE_ARN }}
+      STAGING_AWS_REGION: ${{ vars.STAGING_AWS_REGION }}
+      STAGING_AWS_SECURITY_GROUP_ID: ${{ vars.STAGING_AWS_SECURITY_GROUP_ID }}
+      STAGING_AWS_PROTECTED_SECURITY_GROUP_ID: ${{ vars.STAGING_AWS_PROTECTED_SECURITY_GROUP_ID }}
+      STAGING_AWS_INSTANCE_ID: ${{ vars.STAGING_AWS_INSTANCE_ID }}
+      STAGING_AWS_OIDC_SUBJECT: ${{ vars.STAGING_AWS_OIDC_SUBJECT }}
     concurrency:
       group: staging-deployment
       cancel-in-progress: false
@@ -381,7 +393,7 @@ jobs:
           python-version: '3.12'
       - name: Install the client before exposing the staging key
         run: |
-          python -m pip install -r requirements.txt
+          python -m pip install -r requirements-offhost.txt
           python -m pip install -e .
       - name: Require the same-run published artifact identity
         env:

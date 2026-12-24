@@ -60,6 +60,12 @@ Before activation, an operator must provision:
    entry. The wrapper/config/private env must not be writable by the CI key.
    The key grants Docker deployment authority; restrict access accordingly.
 
+   The runner also needs network reachability to SSH; a rule allowing only the
+   operator's IP cannot serve a standard GitHub-hosted runner. The optional
+   [OIDC ingress profile](staging-oidc-ingress.md) uses a new dedicated group and
+   temporary owned runner `/32` rules while preserving existing group rules.
+   It is provisioned separately and disabled by default.
+
 The host controller stays on its operator-reviewed clean checkout. CD does not
 fetch/reset source, replace the checkout, delete state or bypass its lifecycle
 lock. Ordinary application releases can deploy when their public configuration
