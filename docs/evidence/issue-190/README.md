@@ -48,6 +48,14 @@ bundles only, not a native build or cookie persistence.
 
 Do not mark a row passed until the device, API and persisted server state have been observed.
 
+The user subsequently reported that a physical iOS phone returned `{"status":"ready"}` from the
+HTTPS readiness endpoint over both Wi-Fi and 4G. This confirms user-reported phone connectivity;
+it does not establish native app authentication. Device model and OS version were not supplied.
+Both platform targets remain in scope. Expo Go was selected as the current preview workflow;
+record its results separately from the native development-build matrix below.
+The [Expo Go preview record](expo-go-preview.json) includes the local checks and desktop HTTPS
+manifest/bundle probes for both platforms. Physical Expo Go execution is still pending a user run.
+
 | Platform | Role    | Login, `/auth/me`, CSRF, protected write, logout | Cold restart and revocation | Evidence                         |
 | -------- | ------- | ------------------------------------------------ | --------------------------- | -------------------------------- |
 | Android  | STUDENT | Not run                                          | Not run                     | Native build/device not verified |

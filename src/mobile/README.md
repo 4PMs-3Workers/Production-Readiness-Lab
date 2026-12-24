@@ -7,8 +7,8 @@ and cannot connect to a backend.
 ## Local setup
 
 Use the repository pins: Node 24.19.0 and npm 12.2.0. From the repository root, install the root
-workspace lock, copy `.env.example` to `.env.local`, then replace both origins and both application
-identifiers with values approved for your environment:
+workspace lock, copy `.env.example` to `.env.local`, then replace both origins with values approved
+for your environment. Native application identifiers are optional for Expo Go:
 
 ```sh
 npm ci
@@ -16,11 +16,21 @@ cp src/mobile/.env.example src/mobile/.env.local
 npm --workspace src/mobile run start
 ```
 
-`start` expects an installed Expo development client. The `development` and `preview` profiles in
-[`eas.json`](eas.json) use internal distribution; preview builds produce an Android APK. Apple
-signing, the approved bundle identifier, an EAS project and a phone-reachable API are required for
-an iPhone development build. Do not put passwords, signing material or session data in environment
-files.
+`start` opens Expo Go mode. Install the compatible Expo Go version on the Android phone or iPhone,
+then scan the development server QR code. On iPhone, sign in to Expo Go and the CLI with the same
+free Expo account (`npx expo login`). The phone needs access to both Metro and the configured HTTPS
+API. Use the same Wi-Fi for LAN mode, or a development-server tunnel for remote access. See the
+[Expo instructions](https://docs.expo.dev/get-started/start-developing/).
+
+`start:dev-client` retains the standalone development-client path. The `development` and `preview`
+profiles in [`eas.json`](eas.json) use internal distribution; preview builds produce an Android APK.
+Set the selected platform's approved native identifier before an EAS build. An iPhone development
+build additionally needs signing and an EAS project. Do not put passwords, signing material or
+session data in environment files.
+
+The current delivery still targets Android and iOS. Expo Go is the selected preview workflow;
+record its results separately from signed native development-build acceptance. It does not close
+the native cookie-transport or storage acceptance items by itself.
 
 To validate locally without a native build:
 
