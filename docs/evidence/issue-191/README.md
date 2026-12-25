@@ -1,0 +1,60 @@
+# Issue #191 integration evidence
+
+Base: develop a8e9943 (includes #190/#203). Source reused: STUDENT from
+PR #206 at 46fadf1. The shared session store remains the current develop version.
+No support feature, application preview or unrelated workflow/backend changes are
+imported. The synthetic transport exists only under tests/mobile/student.
+
+## Current candidate checks
+
+- Locked installation: Node 24.19.0, npm 12.2.0, npm ci.
+- Mobile format, lint and strict typecheck: PASS.
+- Mobile unit/component regression: PASS, 13 suites / 101 tests, 9.323 seconds.
+- Expo dependency compatibility: PASS.
+- Android and iOS Hermes bundle exports: PASS (1191 / 1197 modules).
+- MySQL regression selection: PASS, 58/58, 420.10 seconds; journey, concurrency,
+  failures, booking service, timeouts and quota configuration.
+- Live TypeScript StudentApi/BookingRecovery to current FastAPI and isolated MySQL
+  8.4.11: PASS, 3/3, 28.23 seconds. The fixture verifies original receipts, replay
+  after lost committed responses and 1 appointment / 1 creation audit / 2 creation
+  notifications. Generated JS exists only in disposable build/container storage.
+
+The live harness uses synthetic verified-session transport, not native networking.
+Native tests mock SecureStore. Neither proves physical process termination.
+
+## Reproduced failures and corrections
+
+- Native recovery returned empty after a pending payload disappeared. A separate
+  durable guard now blocks replacement when the payload or guard is missing or
+  inconsistent. The new test failed before the change and passed afterward (4/4
+  native tests). Simultaneous loss of the entire platform vault is not detected.
+- The copied dashboard pagination fixture supplied UPCOMING rows while asserting
+  the CHANGE_PENDING label. Corrected the fixture status; preserved the assertion.
+  The card now has an explicit accessible detail action used by its navigation test.
+- Host lint rejected synchronous route state updates in an effect. Route identity
+  now remounts on target/session changes and initializes state from route params.
+- Initial backend test setup selected nonexistent schema unused. Corrected the
+  isolated test URL to omit a database; fixtures still own unique temporary schemas.
+- Old Windows working-tree CRLF was normalized under the base LF attributes.
+
+No assertion, test, timeout, SQL deadline or CI gate was weakened.
+
+## Remaining acceptance
+
+Physical A1–A4 are BLOCKED: no candidate #191 journey has been run on either
+approved phone. #194 support-route integration is pending; its UI callbacks remain
+explicitly unavailable until that feature lands. #207 does not waive S7/A3.
+This PR must not close #191 solely on automated checks. See the
+[current runtime checklist](devices.md) and [matrix](../../tasks/mobile-student-workspace.md).
+
+Historical scaffold results remain in [README-historical.md](README-historical.md)
+and [devices-historical.md](devices-historical.md). They are not candidate evidence.
+
+## Reproduce live probes
+
+Compile api.ts and recovery.ts using the root TypeScript installation with strict,
+skipLibCheck, target es2022 and module commonjs. Copy the generated sibling JS files
+and [live.cjs](live.cjs), [test_live.py](test_live.py) into a disposable clean checkout's
+backend integration-test directory. Run pytest --require-mysql with the isolated
+MYSQL_TEST_URL and Node 24 on PATH. Do not commit generated JS or capture the
+private subprocess pipe. Use synthetic accounts only.

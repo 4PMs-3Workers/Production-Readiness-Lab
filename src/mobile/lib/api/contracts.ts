@@ -33,6 +33,7 @@ export interface NotificationReadReceipt {
 }
 
 export interface MobileNotification {
+  appointmentId?: string;
   id: string;
   eventType: string;
   summary: string;

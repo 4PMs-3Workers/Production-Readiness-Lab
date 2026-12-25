@@ -37,7 +37,9 @@ export class FetchCookieTransport implements MobileTransport {
 }
 
 interface InternalRequestOptions extends MobileRequestOptions {
-  expectedStatus?: number;
+  onDispatch?: () => void;
+  onStatus?: (status: number) => void;
+  expectedStatus?: number | readonly number[];
   scopeGeneration?: number;
   suppressInvalidSessionHandler?: boolean;
 }
@@ -153,6 +155,9 @@ function parseNotificationPage(value: unknown): MobileNotificationPage {
     return {
       id: notification.id,
       eventType: notification.event_type,
+      ...(typeof notification.appointment_id === 'string'
+        ? { appointmentId: notification.appointment_id }
+        : {}),
       summary: notification.summary,
       createdAt: notification.created_at,
       readAt: notification.read_at,
@@ -266,8 +271,9 @@ export class MobileApiClient {
 
     try {
       if (combined.signal.aborted) throw new Error('aborted');
-      dispatched = true;
       const url = new URL(`/api/v1${path}`, `${this.environment.apiBaseUrl}/`).toString();
+      options.onDispatch?.();
+      dispatched = true;
       const response = await this.transport.request(url, {
         ...init,
         method,
@@ -303,7 +309,13 @@ export class MobileApiClient {
         );
       }
 
-      if (options.expectedStatus !== undefined && response.status !== options.expectedStatus) {
+      const expected = options.expectedStatus;
+      if (
+        expected !== undefined &&
+        (typeof expected === 'number'
+          ? response.status !== expected
+          : !expected.includes(response.status))
+      ) {
         throw new MobileApiError(
           'UNEXPECTED_RESPONSE',
           response.status,
@@ -316,6 +328,7 @@ export class MobileApiClient {
 
       const body: unknown = await response.json();
       if (combined.signal.aborted) throw new Error('aborted');
+      options.onStatus?.(response.status);
       return body as T;
     } catch (error) {
       if (error instanceof MobileApiError) throw error;
@@ -399,6 +412,52 @@ export class MobileApiClient {
       this.invalidSessionHandler?.();
       throw new MobileApiError('ACCOUNT_CHANGED', 409, undefined, undefined, 'not-dispatched');
     }
+  }
+
+  get sessionEpoch() {
+    return this.scopeGeneration;
+  }
+
+  studentRequest(
+    expected: SessionIdentity,
+    path: string,
+    signal?: AbortSignal,
+    write?: { body: Readonly<object>; onDispatch: () => void; key?: string },
+  ) {
+    return this.withSessionFlow({ signal }, async (options) => {
+      if (expected.role !== 'STUDENT')
+        throw new MobileApiError('FORBIDDEN_ROLE', 403, undefined, undefined, 'not-dispatched');
+      const headers: Record<string, string> = {
+        'X-Expected-User-ID': expected.userId,
+        'X-Expected-Role': expected.role,
+      };
+      const create = !!write && path === '/appointments';
+      if (write) {
+        if (create && !write.key)
+          throw new MobileApiError('VALIDATION_ERROR', 422, undefined, undefined, 'not-dispatched');
+        const csrf = await this.verifyIdentity(expected, options);
+        headers['X-CSRF-Token'] = csrf.csrfToken;
+        if (write.key) headers['Idempotency-Key'] = write.key;
+      } else await this.assertIdentity(expected, options);
+      let status = 0;
+      const data = await this.request<unknown>(
+        path,
+        {
+          ...options,
+          expectedStatus: create ? [200, 201] : 200,
+          onDispatch: write?.onDispatch,
+          onStatus: (code) => {
+            status = code;
+          },
+        },
+        write ? { method: 'POST', body: JSON.stringify(write.body), headers } : { headers },
+      );
+      return { status, data };
+    });
+  }
+
+  get supportEnvironment() {
+    return JSON.stringify([this.environment.apiBaseUrl, this.environment.applicationOrigin]);
   }
 
   async listNotifications(
