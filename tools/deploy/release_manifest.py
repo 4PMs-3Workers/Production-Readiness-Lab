@@ -14,10 +14,12 @@ from typing import Annotated, Literal, Self, TypeAlias, TypeVar
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 ROOT = Path(__file__).resolve().parents[2]
-SCHEMA = "20261212_1200_support"
+SCHEMA = "20261224_1200_rooms"
+SUPPORT_SCHEMA = "20261212_1200_support"
 ROUTING_PREDECESSOR_SCHEMA = "20261127_1200_quota_acct_merge"
 PREDECESSOR_SCHEMA = "20261019_1200_proposal_replay"
 REVIEWED_PREDECESSOR_SCHEMAS = {
+    SUPPORT_SCHEMA,
     "20261211_1200_faculty_routing",
     PREDECESSOR_SCHEMA,
     "20261127_1200_quota_acct_merge",
@@ -277,6 +279,26 @@ def configuration(overlay: str, observability: bool, root: Path = ROOT) -> Confi
 
 GRANTS_PATH = "tools/deploy/mysql/grants.sql"
 
+# develop a8e9943 already has the mobile workspace Dockerfile.
+ROOM_CATALOG_TRANSITION = {
+    "tools/deploy/compose.yaml": (
+        "72bff564801fc0ece4be18204bfb19e14d84f030c27c8d00dcd623aa72477196",
+        "efda98097759efd1b3b48c3892f95755cda483815bd70ee7430162fc09764005",
+    ),
+    "tools/deploy/compose.env.yaml": (
+        "351bd07464dc48296f5101e9671c63da4e443738a85f32bb8c64530fc36c3523",
+        "6a594dc66f36a3d30c745443fb9600a97ff3ff4e60d3204575edf0cacf35dd8e",
+    ),
+    "tools/deploy/mysql/grants.sql": (
+        "6b6dca8be138238ce63e7fa557f11aa6ad8ca3e99d50989373b2945bfa14514b",
+        "baf89f583a12ef0f3c09e35d542409b20685067d7c2d345ca82f2c40d0fa90f4",
+    ),
+    "tools/deploy/nginx/route-map.conf": (
+        "8cba5fcb57c21beb1617815d1a0824b6e0667622122b1b872e28b0fec8efbb95",
+        "0014c99ed5a6936abca0f90e0cf26e8724acb8914f25f17d7dc5eda7705e6277",
+    ),
+}
+
 # Exact release-configuration transition for the shared mobile workspace foundation.
 MOBILE_WORKSPACE_TRANSITION = {
     "Dockerfile.frontend": (
@@ -285,10 +307,14 @@ MOBILE_WORKSPACE_TRANSITION = {
     ),
 }
 
-# develop e531180 -> direct appointment room updates (#185).
-ROOM_ROUTE_SHA256 = "8cba5fcb57c21beb1617815d1a0824b6e0667622122b1b872e28b0fec8efbb95"
+# develop 2cb40ee predates both changes. A Dockerfile-only reversal would
+# incorrectly keep the new room routes, grants and schema pin.
+PRE_MOBILE_TRANSITION = {**MOBILE_WORKSPACE_TRANSITION, **ROOM_CATALOG_TRANSITION}
+
+# develop e531180 also predates direct appointment room updates (#185).
+ROOM_ROUTE_SHA256 = "0014c99ed5a6936abca0f90e0cf26e8724acb8914f25f17d7dc5eda7705e6277"
 ROOM_TRANSITION = {
-    **MOBILE_WORKSPACE_TRANSITION,
+    **PRE_MOBILE_TRANSITION,
     "tools/deploy/nginx/route-map.conf": (
         "ccf3dae0f68ebcce194aa4ea64831118259eeb7ea70a109fcdeec07489ee5c96",
         ROOM_ROUTE_SHA256,
@@ -302,11 +328,11 @@ ACCOUNT_LIFECYCLE_TRANSITION = {
     **MOBILE_WORKSPACE_TRANSITION,
     GRANTS_PATH: (
         "8a7277032db2552dc45e9031dd0947d1b0aa363b0d1ebd445366225af3af038a",
-        "6b6dca8be138238ce63e7fa557f11aa6ad8ca3e99d50989373b2945bfa14514b",
+        "baf89f583a12ef0f3c09e35d542409b20685067d7c2d345ca82f2c40d0fa90f4",
     ),
     "tools/deploy/compose.yaml": (
         "1f9c939fb1496429e6870000e1e2c4ccb2a5773a402984d70b1bfd27ca15833e",
-        "72bff564801fc0ece4be18204bfb19e14d84f030c27c8d00dcd623aa72477196",
+        "efda98097759efd1b3b48c3892f95755cda483815bd70ee7430162fc09764005",
     ),
     "tools/deploy/nginx/route-map.conf": (
         "47b24ed0346691dbc949d958fe351f29af893727bbecdde172793358a83fd90c",
@@ -317,11 +343,11 @@ ADMIN_POLICY_TRANSITION = {
     **ROOM_TRANSITION,
     GRANTS_PATH: (
         "8a7277032db2552dc45e9031dd0947d1b0aa363b0d1ebd445366225af3af038a",
-        "6b6dca8be138238ce63e7fa557f11aa6ad8ca3e99d50989373b2945bfa14514b",
+        "baf89f583a12ef0f3c09e35d542409b20685067d7c2d345ca82f2c40d0fa90f4",
     ),
     "tools/deploy/compose.yaml": (
         "b47009b194b4be07186032126f4da0b78246b9f91905852602a61061d85869b9",
-        "72bff564801fc0ece4be18204bfb19e14d84f030c27c8d00dcd623aa72477196",
+        "efda98097759efd1b3b48c3892f95755cda483815bd70ee7430162fc09764005",
     ),
 }
 
@@ -331,11 +357,11 @@ ROUTING_TRANSITION = {
     **MOBILE_WORKSPACE_TRANSITION,
     "tools/deploy/mysql/grants.sql": (
         "bdede7d278ee16b114ed2da85ac9e350cfdacec1aa0b4f125237b2765229f3a3",
-        "6b6dca8be138238ce63e7fa557f11aa6ad8ca3e99d50989373b2945bfa14514b",
+        "baf89f583a12ef0f3c09e35d542409b20685067d7c2d345ca82f2c40d0fa90f4",
     ),
     "tools/deploy/compose.yaml": (
         "c80f638203edc844cac581a3b6ace78aa80eaa9cba35b19dcfc50ae2fac0a3e8",
-        "72bff564801fc0ece4be18204bfb19e14d84f030c27c8d00dcd623aa72477196",
+        "efda98097759efd1b3b48c3892f95755cda483815bd70ee7430162fc09764005",
     ),
     "tools/deploy/nginx/route-map.conf": (
         "6cf73275201e4f740b85a9d4fc66e6654250808770cc9a60cd58b3a5af5fe950",
@@ -348,15 +374,15 @@ INTAKE_TRANSITION = {
     **MOBILE_WORKSPACE_TRANSITION,
     "tools/deploy/compose.yaml": (
         "6d9d65166efbf06edf15360a2facdfeab5147b6884ee234d924261a729e65caf",
-        "72bff564801fc0ece4be18204bfb19e14d84f030c27c8d00dcd623aa72477196",
+        "efda98097759efd1b3b48c3892f95755cda483815bd70ee7430162fc09764005",
     ),
     "tools/deploy/compose.env.yaml": (
         "def88bfbb47e1d4197badca3d1190b88f20ad7fb5ff691c0539c2259eb3e386f",
-        "351bd07464dc48296f5101e9671c63da4e443738a85f32bb8c64530fc36c3523",
+        "6a594dc66f36a3d30c745443fb9600a97ff3ff4e60d3204575edf0cacf35dd8e",
     ),
     "tools/deploy/mysql/grants.sql": (
         "f724f5b5ce2c38c9075c38da65d33a0bc70acbb65c36011ae6c8ff13be9125dc",
-        "6b6dca8be138238ce63e7fa557f11aa6ad8ca3e99d50989373b2945bfa14514b",
+        "baf89f583a12ef0f3c09e35d542409b20685067d7c2d345ca82f2c40d0fa90f4",
     ),
     "tools/deploy/nginx/route-map.conf": (
         "8c8ec24f1621c7d68c801fbe134a7824f3423b0164f9f7cc9df40413209981d1",
@@ -366,12 +392,13 @@ INTAKE_TRANSITION = {
 
 
 REVIEWED_TRANSITIONS = (
+    ROOM_CATALOG_TRANSITION,
     ROUTING_TRANSITION,
     ADMIN_POLICY_TRANSITION,
     ACCOUNT_LIFECYCLE_TRANSITION,
     INTAKE_TRANSITION,
     ROOM_TRANSITION,
-    MOBILE_WORKSPACE_TRANSITION,
+    PRE_MOBILE_TRANSITION,
 )
 
 

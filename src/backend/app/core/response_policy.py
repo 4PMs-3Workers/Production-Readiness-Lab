@@ -12,6 +12,7 @@ STUDENT_PROFILE_PATH = "/api/v1/students/me"
 STAFF_APPOINTMENT_PREFIX = "/api/v1/staff/me/appointments"
 STAFF_CONTEXT_PATH = "/api/v1/staff/me/context"
 STAFF_CONFIGURATION_PREFIXES = (
+    "/api/v1/staff/me/rooms",
     "/api/v1/staff/me/purposes",
     "/api/v1/staff/me/unavailability",
     "/api/v1/staff/me/routing",
@@ -84,6 +85,8 @@ def is_admin_booking_path(scope: Scope) -> bool:
     if scope["type"] != "http":
         return False
     path = get_route_path(scope).rstrip("/")
+    if path == "/api/v1/admin/rooms":
+        return True
     if path == "/api/v1/admin/routing" or path.startswith("/api/v1/admin/routing/"):
         return True
     return path in {ADMIN_PURPOSE_PREFIX, ADMIN_BOOKING_CONFIGURATION_PATH} or path.startswith(
