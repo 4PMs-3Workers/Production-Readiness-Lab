@@ -14,7 +14,6 @@ on:
         type: string
   pull_request:
     branches-ignore: [develop, main]
-  push:
 
 permissions:
   contents: read

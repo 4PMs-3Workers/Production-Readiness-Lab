@@ -1,0 +1,87 @@
+name: Push CI
+
+on: [push]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: push-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  route:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: read
+    outputs:
+      scope: ${{ steps.select.outputs.scope }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/scripts/push_ci.py
+          sparse-checkout-cone-mode: false
+      - id: select
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I tools/scripts/push_ci.py
+
+  backend:
+    needs: route
+    if: needs.route.outputs.scope == 'full'
+    uses: ./.github/workflows/backend-models.yml
+    with:
+      source_sha: ${{ github.sha }}
+
+  frontend:
+    needs: route
+    if: needs.route.outputs.scope == 'full' || needs.route.outputs.scope == 'protected'
+    uses: ./.github/workflows/frontend.yml
+    with:
+      source_sha: ${{ github.sha }}
+
+  mobile:
+    needs: route
+    if: needs.route.outputs.scope == 'full' || needs.route.outputs.scope == 'protected'
+    uses: ./.github/workflows/mobile.yml
+    with:
+      source_sha: ${{ github.sha }}
+
+  security:
+    needs: route
+    if: needs.route.outputs.scope != 'covered'
+    uses: ./.github/workflows/dependency-security.yml
+    with:
+      source_sha: ${{ github.sha }}
+
+  containers:
+    needs: route
+    if: needs.route.outputs.scope == 'full'
+    uses: ./.github/workflows/containerized-demo.yml
+    with:
+      source_sha: ${{ github.sha }}
+
+  recovery:
+    needs: route
+    if: needs.route.outputs.scope == 'full'
+    uses: ./.github/workflows/mysql-recovery.yml
+    with:
+      source_sha: ${{ github.sha }}
+
+  offhost:
+    needs: route
+    if: needs.route.outputs.scope == 'full'
+    uses: ./.github/workflows/offhost-backup.yml
+    with:
+      source_sha: ${{ github.sha }}
+
+  rollback:
+    needs: route
+    if: needs.route.outputs.scope == 'full'
+    uses: ./.github/workflows/release-rollback.yml
+    with:
+      source_sha: ${{ github.sha }}
