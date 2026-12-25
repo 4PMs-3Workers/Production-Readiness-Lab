@@ -71,14 +71,15 @@ After build:
 ## iOS TestFlight
 
 The iOS beta profile is `beta-ios`. Pin EAS CLI to version 28.5.0 for these steps. Once the EAS
-project and App Store Connect setup are verified, run from `src/mobile`:
+project and App Store Connect setup are verified, run from `src/mobile` in PowerShell:
 
-```sh
-npx --yes eas-cli@28.5.0 whoami
-npx --yes eas-cli@28.5.0 project:info
-npx --yes eas-cli@28.5.0 build --platform ios --profile beta-ios
-npx --yes eas-cli@28.5.0 build:list --limit 10
-npx --yes eas-cli@28.5.0 submit --platform ios --id <BUILD_ID>
+```powershell
+npx.cmd --yes eas-cli@28.5.0 whoami
+npx.cmd --yes eas-cli@28.5.0 project:info
+npx.cmd --yes eas-cli@28.5.0 build --platform ios --profile beta-ios
+npx.cmd --yes eas-cli@28.5.0 build:list --limit 10
+$buildId = '<exact build ID printed by EAS Build>'
+npx.cmd --yes eas-cli@28.5.0 submit --platform ios --id $buildId
 ```
 
 Capture the exact build ID returned by the build command. Confirm that ID and its source SHA in the
