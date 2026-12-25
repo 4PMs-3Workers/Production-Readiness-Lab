@@ -82,6 +82,7 @@ def test_openapi_export_is_deterministic_without_database(tmp_path):
         "/api/v1/auth/me",
         "/api/v1/auth/csrf",
         "/api/v1/auth/logout",
+        "/api/v1/auth/password",
         "/api/v1/admin/accounts",
         "/api/v1/admin/accounts/{account_id}",
         "/api/v1/admin/accounts/{account_id}/restore",

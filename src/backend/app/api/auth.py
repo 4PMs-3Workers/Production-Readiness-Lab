@@ -10,13 +10,60 @@ from app.api.auth_errors import auth_responses
 from app.core.auth_cookies import clear_auth_cookies, set_auth_cookies, set_csrf_cookie
 from app.core.csrf import issue_csrf_token, session_generation
 from app.core.origin import require_same_origin
+from app.core.request_context import get_request_id
 from app.dependencies.auth import check_csrf, optional_auth, require_auth
 from app.dependencies.database import get_db_session
 from app.domain.auth import AuthContext
-from app.schemas.auth import AuthenticatedUser, CsrfResponse, LoginRequest
+from app.schemas.auth import AuthenticatedUser, CsrfResponse, LoginRequest, PasswordChangeRequest
 from app.services import auth
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
+
+
+@router.post(
+    "/password",
+    status_code=204,
+    response_class=Response,
+    responses=auth_responses(204, 400, 401, 403, 413, 415, 422, 429, 500, 503),
+    openapi_extra={
+        "parameters": [
+            {
+                "name": "X-CSRF-Token",
+                "in": "header",
+                "required": True,
+                "description": "Signed token matching the prl_csrf cookie.",
+                "schema": {"type": "string"},
+            }
+        ]
+    },
+)
+async def change_password(
+    payload: PasswordChangeRequest,
+    request: Request,
+    context: Annotated[AuthContext, Depends(require_auth)],
+    db: Annotated[AsyncSession, Depends(get_db_session)],
+) -> Response:
+    """Verify the current password, change it and revoke all sessions atomically.
+
+    All three roles may change only their own password. Origin or Referer must match
+    the configured application origin. Origin takes precedence. Requires a
+    matching signed CSRF cookie/header. Success clears cookies; sign in again.
+    Passwords are never returned or included in audit metadata.
+    """
+    check_csrf(request, context)
+    settings = request.app.state.settings
+    await auth.change_password(
+        db,
+        payload,
+        context=context,
+        settings=settings,
+        passwords=request.app.state.passwords,
+        throttle=request.app.state.login_throttle,
+        request_id=get_request_id(request),
+    )
+    response = Response(status_code=204)
+    clear_auth_cookies(response, settings)
+    return response
 
 
 def public_user(context: AuthContext, secret: str) -> AuthenticatedUser:

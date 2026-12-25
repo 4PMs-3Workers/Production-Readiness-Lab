@@ -110,6 +110,11 @@ export function ApiLogin() {
   return (
     <>
       <h2>Đăng nhập</h2>
+      {session.status === 'anonymous' && session.reason === 'password-changed' && (
+        <p role="status">
+          Đã đổi mật khẩu. Vui lòng đăng nhập lại bằng mật khẩu mới trên web và app.
+        </p>
+      )}
       <form className={styles.form} onSubmit={submit} aria-label="Đăng nhập" aria-busy={busy}>
         {error && (
           <div role="alert" tabIndex={-1} ref={alert} className={styles.error}>

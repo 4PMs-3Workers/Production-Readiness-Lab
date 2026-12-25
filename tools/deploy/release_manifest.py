@@ -279,6 +279,15 @@ def configuration(overlay: str, observability: bool, root: Path = ROOT) -> Confi
 
 GRANTS_PATH = "tools/deploy/mysql/grants.sql"
 
+# develop d84d527 -> self-service password change (#222).
+PASSWORD_ROUTE_SHA256 = "63c159982230cdafa940c65195061d49ad7957a3f4b1e07052d04fbeb5164f2b"
+PASSWORD_CHANGE_TRANSITION = {
+    "tools/deploy/nginx/route-map.conf": (
+        "0014c99ed5a6936abca0f90e0cf26e8724acb8914f25f17d7dc5eda7705e6277",
+        PASSWORD_ROUTE_SHA256,
+    ),
+}
+
 # develop a8e9943 already has the mobile workspace Dockerfile.
 ROOM_CATALOG_TRANSITION = {
     "tools/deploy/compose.yaml": (
@@ -295,7 +304,7 @@ ROOM_CATALOG_TRANSITION = {
     ),
     "tools/deploy/nginx/route-map.conf": (
         "8cba5fcb57c21beb1617815d1a0824b6e0667622122b1b872e28b0fec8efbb95",
-        "0014c99ed5a6936abca0f90e0cf26e8724acb8914f25f17d7dc5eda7705e6277",
+        PASSWORD_ROUTE_SHA256,
     ),
 }
 
@@ -312,7 +321,7 @@ MOBILE_WORKSPACE_TRANSITION = {
 PRE_MOBILE_TRANSITION = {**MOBILE_WORKSPACE_TRANSITION, **ROOM_CATALOG_TRANSITION}
 
 # develop e531180 also predates direct appointment room updates (#185).
-ROOM_ROUTE_SHA256 = "0014c99ed5a6936abca0f90e0cf26e8724acb8914f25f17d7dc5eda7705e6277"
+ROOM_ROUTE_SHA256 = PASSWORD_ROUTE_SHA256
 ROOM_TRANSITION = {
     **PRE_MOBILE_TRANSITION,
     "tools/deploy/nginx/route-map.conf": (
@@ -392,6 +401,7 @@ INTAKE_TRANSITION = {
 
 
 REVIEWED_TRANSITIONS = (
+    PASSWORD_CHANGE_TRANSITION,
     ROOM_CATALOG_TRANSITION,
     ROUTING_TRANSITION,
     ADMIN_POLICY_TRANSITION,

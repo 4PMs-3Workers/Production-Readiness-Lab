@@ -42,14 +42,19 @@ class AuthHttpMiddleware:
             async with asyncio.timeout(self.settings.request_timeout_seconds):
                 path = route_path.rstrip("/")
                 downstream_receive = receive
-                if path == "/api/v1/auth/login" and scope["method"] == "POST":
+                if (
+                    path in {"/api/v1/auth/login", "/api/v1/auth/password"}
+                    and scope["method"] == "POST"
+                ):
                     self.throttle.check_ip(get_client_ip(request))
                     require_same_origin(request, self.settings)
                     media = request.headers.get("content-type", "").split(";")[0].strip().lower()
                     if media != "application/json":
                         raise auth_error("UNSUPPORTED_MEDIA_TYPE")
                     body = await read_limited_body(
-                        receive, max_bytes=self.settings.login_max_body_bytes
+                        receive,
+                        max_bytes=self.settings.login_max_body_bytes
+                        * (2 if path.endswith("/password") else 1),
                     )
                     if body is None:
                         return
