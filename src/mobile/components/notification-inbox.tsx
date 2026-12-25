@@ -28,7 +28,9 @@ function ownerKey(user: AuthenticatedUser): string {
   return `${user.id}:${user.role}:${user.sessionGeneration}`;
 }
 
-export function NotificationInbox() {
+export function NotificationInbox({
+  onOpenAppointment,
+}: { onOpenAppointment?: (id: string) => void } = {}) {
   const { api, session } = useMobileSession();
   const user = session.status === 'authenticated' ? session.user : null;
   const owner = user ? ownerKey(user) : '';
@@ -155,6 +157,12 @@ export function NotificationInbox() {
                 {notification.summary}
               </Text>
               <Text>{notification.readAt ? 'Đã đọc' : 'Chưa đọc'}</Text>
+              {user?.role === 'STUDENT' && notification.appointmentId && onOpenAppointment && (
+                <PrimaryButton
+                  label="Mở lịch hẹn"
+                  onPress={() => onOpenAppointment(notification.appointmentId!)}
+                />
+              )}
               {notification.readAt === null ? (
                 <PrimaryButton
                   label="Đánh dấu đã đọc"

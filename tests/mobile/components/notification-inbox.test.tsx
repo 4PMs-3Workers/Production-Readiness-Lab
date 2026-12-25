@@ -82,11 +82,11 @@ function mockFetcher(implementation: MobileFetcher) {
   return jest.fn<Promise<Response>, Parameters<MobileFetcher>>(implementation);
 }
 
-function renderInbox(fetcher: MobileFetcher) {
+function renderInbox(fetcher: MobileFetcher, onOpenAppointment?: (id: string) => void) {
   const api = new MobileApiClient(environment, new FetchCookieTransport(fetcher));
   return render(
     <MobileSessionProvider api={api} intents={emptyIntentStore}>
-      <NotificationInbox />
+      <NotificationInbox onOpenAppointment={onOpenAppointment} />
     </MobileSessionProvider>,
   );
 }
@@ -220,4 +220,20 @@ describe('NotificationInbox', () => {
 
     expect(requestSignal?.aborted).toBe(true);
   });
+});
+
+it('opens the server appointment ID through the STUDENT integration callback', async () => {
+  const target = '50000000-0000-4000-8000-000000000001';
+  const open = jest.fn();
+  const fetcher = mockFetcher(async (input) => {
+    if (String(input).endsWith('/auth/me')) return jsonResponse(wireUser(student));
+    const page = wirePage();
+    return jsonResponse({
+      ...page,
+      items: page.items.map((item) => ({ ...item, appointment_id: target })),
+    });
+  });
+  await renderInbox(fetcher, open);
+  await fireEvent.press(await screen.findByRole('button', { name: 'Mở lịch hẹn' }));
+  expect(open).toHaveBeenCalledWith(target);
 });
