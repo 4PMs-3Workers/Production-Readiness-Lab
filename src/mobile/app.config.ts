@@ -14,6 +14,23 @@ function nativeIdentifier(name: string, platform: 'android' | 'ios'): string | u
   return value;
 }
 
+function androidVersionCode(): number {
+  const value = process.env.EXPO_ANDROID_VERSION_CODE?.trim() ?? '2';
+  const versionCode = Number(value);
+  if (!Number.isSafeInteger(versionCode) || versionCode < 1) {
+    throw new Error('EXPO_ANDROID_VERSION_CODE must be a positive safe integer.');
+  }
+  return versionCode;
+}
+
+function iosBuildNumber(): string {
+  const value = process.env.EXPO_IOS_BUILD_NUMBER?.trim() ?? '1';
+  if (!/^\d+(?:\.\d+)*$/.test(value)) {
+    throw new Error('EXPO_IOS_BUILD_NUMBER must contain dot-separated decimal integers.');
+  }
+  return value;
+}
+
 export default (): ExpoConfig => ({
   name: 'PRL Consultation',
   slug: 'prl-consultation',
@@ -23,10 +40,12 @@ export default (): ExpoConfig => ({
   userInterfaceStyle: 'automatic',
   ios: {
     bundleIdentifier: nativeIdentifier('EXPO_IOS_BUNDLE_IDENTIFIER', 'ios'),
+    buildNumber: iosBuildNumber(),
     supportsTablet: false,
   },
   android: {
     package: nativeIdentifier('EXPO_ANDROID_PACKAGE', 'android'),
+    versionCode: androidVersionCode(),
   },
   plugins: ['expo-router', 'expo-secure-store'],
   experiments: {
