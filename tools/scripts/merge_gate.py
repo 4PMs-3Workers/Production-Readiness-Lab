@@ -152,9 +152,9 @@ def selected_suites(scope: str) -> set[str]:
     if scope == "full":
         return set(SUITES)
     if scope in {"mobile", "frontend"}:
-        return {scope}
+        return {scope, "security"}
     if scope == "docs":
-        return set()
+        return {"security"}
     raise ValueError("unclassified CI scope")
 
 
