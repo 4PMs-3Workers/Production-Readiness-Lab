@@ -1,5 +1,23 @@
 # Student workspace — issue #191 completion
 
+## User-approved merge scope — 2026-12-25
+
+The user explicitly deferred the remaining acceptance items so they no longer
+block merging PR #211 or completing #191 under this revised scope. This decision
+supersedes earlier statements below requiring all physical A1–A4 evidence and
+the #194 support route before merge/closure.
+
+- Physical Android/iPhone journeys, candidate APK signing/device validation and
+  physical process-termination recovery are deferred to the #196 delivery handoff,
+  with advanced native lifecycle/recovery validation tracked by #207.
+- The unavailable support entry point remains follow-up integration with #194.
+- These checks are NOT RUN/deferred, not PASS. Mocked storage, bundle exports and
+  API harnesses do not prove physical behavior. Whole-vault-loss detection remains
+  a disclosed limitation for native recovery follow-up.
+- Current-head CI, preserved tests/security contracts and independent review still
+  apply. No self-approval or self-merge is authorized. #191 may be closed after the
+  reviewed implementation merges under this revised scope.
+
 ## Integration baseline
 
 Develop base is now a8e9943, after #203 merged. The current branch preserves its
@@ -43,4 +61,4 @@ Foundation login smoke reports do not prove these STUDENT journeys.
 Keep historical evidence intact. Record source and backend SHAs, APK hash or Expo
 Go version, test time, result and sanitized artifacts for each final-candidate
 check. Advanced lifecycle work in #207 does not waive S7/A3 or account isolation.
-Do not request closure until S1–S7/A1–A4 and final-candidate CI are established.
+Apply the revised merge scope above; retain unexecuted device checks as deferred.

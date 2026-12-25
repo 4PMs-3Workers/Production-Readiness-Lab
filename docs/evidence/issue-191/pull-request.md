@@ -1,5 +1,23 @@
 # Issue #191 PR handoff
 
+## User-approved merge scope — 2026-12-25
+
+The user explicitly deferred the remaining acceptance items so they no longer
+block merging PR #211 or completing #191 under this revised scope. This decision
+supersedes earlier statements below requiring all physical A1–A4 evidence and
+the #194 support route before merge/closure.
+
+- Physical Android/iPhone journeys, candidate APK signing/device validation and
+  physical process-termination recovery are deferred to the #196 delivery handoff,
+  with advanced native lifecycle/recovery validation tracked by #207.
+- The unavailable support entry point remains follow-up integration with #194.
+- These checks are NOT RUN/deferred, not PASS. Mocked storage, bundle exports and
+  API harnesses do not prove physical behavior. Whole-vault-loss detection remains
+  a disclosed limitation for native recovery follow-up.
+- Current-head CI, preserved tests/security contracts and independent review still
+  apply. No self-approval or self-merge is authorized. #191 may be closed after the
+  reviewed implementation merges under this revised scope.
+
 [Draft PR #211](https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/211)
 targets develop. It references #191 without closing it. Independent review was
 requested from Duyhai2005; no approval or merge is claimed.
@@ -48,5 +66,4 @@ does not establish APK signing, physical networking or OS termination recovery.
 
 The #194 support route has not landed on develop; its integration callback remains
 unavailable. #207 does not waive #191 S7/A3 or account isolation. Simultaneous loss
-of the entire native vault remains a documented limitation. Keep #191 open until
-its acceptance matrix and physical evidence are complete, even if CI is green.
+of the entire native vault remains a documented limitation. Apply the revised merge scope above; physical acceptance remains deferred.
