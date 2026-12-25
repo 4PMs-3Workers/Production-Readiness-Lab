@@ -158,10 +158,6 @@ def selected_suites(scope: str) -> set[str]:
     raise ValueError("unclassified CI scope")
 
 
-def candidate_required(scope: str) -> bool:
-    return scope in {"full", "frontend"}
-
-
 def require_success(needs: dict, job: str) -> dict:
     entry = needs[job]
     if entry["result"] != "success":
@@ -224,9 +220,6 @@ def main(mode: str) -> None:
     if mode == "identity":
         return
     scope = classify_scope(base, merge)
-    if mode == "release-scope":
-        write_output(candidate=str(candidate_required(scope)).lower())
-        return
     policy = classify(base, merge)
     if mode == "preflight":
         write_output(sha=merge, nfr=policy, scope=scope)
