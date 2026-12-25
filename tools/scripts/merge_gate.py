@@ -99,6 +99,8 @@ def merge_group_context(event: dict, env: dict[str, str]) -> tuple[str, str, str
         raise ValueError("expected a GitHub merge-queue ref")
     target = ref[len(prefix) :].split("/", 1)[0]
     reported_target = group.get("base_ref", target)
+    if not isinstance(reported_target, str):
+        raise ValueError("invalid merge-group target")
     if reported_target.startswith("refs/heads/"):
         reported_target = reported_target.removeprefix("refs/heads/")
     if target not in {"develop", "main"} or reported_target != target:
@@ -120,7 +122,11 @@ def verify_merge_group(base: str, head: str, merge: str) -> str:
 def changed_paths(base: str, merge: str) -> list[str]:
     # Treat moves as delete + add. No API pagination, quoting or newline splitting.
     raw = git("diff", "--no-renames", "--name-only", "-z", base, merge, "--")
-    return [path.decode("utf-8", "surrogateescape") for path in raw.rstrip(b"\0").split(b"\0") if path]
+    return [
+        path.decode("utf-8", "surrogateescape")
+        for path in raw.rstrip(b"\0").split(b"\0")
+        if path
+    ]
 
 
 def classify(base: str, merge: str) -> str:
@@ -200,7 +206,9 @@ def event_identity(event: dict, env: dict[str, str]) -> tuple[str, str, str]:
         ):
             raise ValueError("expected a protected-target PR merge event")
         base = target_tip(target, pr["base"]["sha"])
-        return target, base, verify_merge(base, pr["head"]["sha"], env["GITHUB_SHA"])
+        return target, base, verify_merge(
+            base, pr["head"]["sha"], env["GITHUB_SHA"]
+        )
     if env["GITHUB_EVENT_NAME"] == "merge_group":
         target, base, head = merge_group_context(event, env)
         return target, base, verify_merge_group(base, head, env["GITHUB_SHA"])
