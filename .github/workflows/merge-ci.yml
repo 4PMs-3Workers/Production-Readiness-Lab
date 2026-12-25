@@ -16,13 +16,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
-      sha: \${{ steps.verify.outputs.sha }}
-      nfr: \${{ steps.verify.outputs.nfr }}
-      scope: \${{ steps.verify.outputs.scope }}
+      sha: ${{ steps.verify.outputs.sha }}
+      nfr: ${{ steps.verify.outputs.nfr }}
+      scope: ${{ steps.verify.outputs.scope }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - id: verify
@@ -33,70 +33,70 @@ jobs:
     if: needs.preflight.outputs.scope == 'full'
     uses: ./.github/workflows/backend-models.yml
     with:
-      source_sha: \${{ needs.preflight.outputs.sha }}
-      pr_head_sha: \${{ github.event.pull_request.head.sha || '' }}
+      source_sha: ${{ needs.preflight.outputs.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha || '' }}
 
   frontend:
     needs: preflight
     if: needs.preflight.outputs.scope == 'full' || needs.preflight.outputs.scope == 'frontend'
     uses: ./.github/workflows/frontend.yml
     with:
-      source_sha: \${{ needs.preflight.outputs.sha }}
-      pr_head_sha: \${{ github.event.pull_request.head.sha || '' }}
+      source_sha: ${{ needs.preflight.outputs.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha || '' }}
 
   mobile:
     needs: preflight
     if: needs.preflight.outputs.scope == 'full' || needs.preflight.outputs.scope == 'mobile'
     uses: ./.github/workflows/mobile.yml
     with:
-      source_sha: \${{ needs.preflight.outputs.sha }}
-      pr_head_sha: \${{ github.event.pull_request.head.sha || '' }}
+      source_sha: ${{ needs.preflight.outputs.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha || '' }}
 
   security:
     needs: preflight
     uses: ./.github/workflows/dependency-security.yml
     with:
-      source_sha: \${{ needs.preflight.outputs.sha }}
-      pr_head_sha: \${{ github.event.pull_request.head.sha || '' }}
+      source_sha: ${{ needs.preflight.outputs.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha || '' }}
 
   containers:
     needs: preflight
     if: needs.preflight.outputs.scope == 'full'
     uses: ./.github/workflows/containerized-demo.yml
     with:
-      source_sha: \${{ needs.preflight.outputs.sha }}
-      pr_head_sha: \${{ github.event.pull_request.head.sha || '' }}
+      source_sha: ${{ needs.preflight.outputs.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha || '' }}
 
   recovery:
     needs: preflight
     if: needs.preflight.outputs.scope == 'full'
     uses: ./.github/workflows/mysql-recovery.yml
     with:
-      source_sha: \${{ needs.preflight.outputs.sha }}
-      pr_head_sha: \${{ github.event.pull_request.head.sha || '' }}
+      source_sha: ${{ needs.preflight.outputs.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha || '' }}
 
   offhost:
     needs: preflight
     if: needs.preflight.outputs.scope == 'full'
     uses: ./.github/workflows/offhost-backup.yml
     with:
-      source_sha: \${{ needs.preflight.outputs.sha }}
-      pr_head_sha: \${{ github.event.pull_request.head.sha || '' }}
+      source_sha: ${{ needs.preflight.outputs.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha || '' }}
 
   rollback:
     needs: preflight
     if: needs.preflight.outputs.scope == 'full'
     uses: ./.github/workflows/release-rollback.yml
     with:
-      source_sha: \${{ needs.preflight.outputs.sha }}
-      pr_head_sha: \${{ github.event.pull_request.head.sha || '' }}
+      source_sha: ${{ needs.preflight.outputs.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha || '' }}
 
   nfr:
     needs: preflight
     if: needs.preflight.outputs.nfr == 'required'
     uses: ./.github/workflows/nfr03-export-lab.yml
     with:
-      source_sha: \${{ needs.preflight.outputs.sha }}
+      source_sha: ${{ needs.preflight.outputs.sha }}
 
   required:
     name: Required merge CI
@@ -108,10 +108,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Recheck identity, scope, applicability and suite results
         env:
-          DEPENDENCIES: \${{ toJSON(needs) }}
+          DEPENDENCIES: ${{ toJSON(needs) }}
         run: python3 tools/scripts/merge_gate.py evaluate
