@@ -47,7 +47,7 @@ describe('integrated workspace navigation and unread badges', () => {
     expect(alert).not.toHaveBeenCalled();
   });
   it.each(['STUDENT', 'STAFF', 'ADMIN'] as const)(
-    'provides confirmed header logout and password access for %s',
+    'groups password and confirmed logout inside shared settings for %s',
     async (role) => {
       const logout = jest.fn().mockResolvedValue(undefined);
       jest.mocked(useMobileSession).mockReturnValue({
@@ -60,8 +60,13 @@ describe('integrated workspace navigation and unread badges', () => {
           <Text>Body</Text>
         </RolePortal>,
       );
+      expect(screen.queryByRole('button', { name: 'Đổi mật khẩu' })).toBeNull();
+      expect(screen.queryByRole('button', { name: 'Đăng xuất' })).toBeNull();
+      await fireEvent.press(screen.getByRole('button', { name: 'Cài đặt' }));
       await fireEvent.press(screen.getByRole('button', { name: 'Đổi mật khẩu' }));
       expect(mockPush).toHaveBeenCalledWith('/change-password');
+      expect(screen.queryByTestId('account-settings-menu')).toBeNull();
+      await fireEvent.press(screen.getByRole('button', { name: 'Cài đặt' }));
       await fireEvent.press(screen.getByRole('button', { name: 'Đăng xuất' }));
       expect(logout).not.toHaveBeenCalled();
       const buttons = alert.mock.calls.at(-1)?.[2];
@@ -70,6 +75,23 @@ describe('integrated workspace navigation and unread badges', () => {
       expect(logout).toHaveBeenCalledTimes(1);
     },
   );
+  it('dismisses account settings without navigating or logging out', async () => {
+    const logout = jest.fn();
+    jest.mocked(useMobileSession).mockReturnValue({
+      logout,
+      notificationBadge: { status: 'ready', owner: 'staff', count: 0 },
+    } as unknown as ReturnType<typeof useMobileSession>);
+    await render(
+      <RolePortal role="STAFF">
+        <Text>Body</Text>
+      </RolePortal>,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Cài đặt' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Đóng cài đặt' }));
+    expect(screen.queryByTestId('account-settings-menu')).toBeNull();
+    expect(logout).not.toHaveBeenCalled();
+    expect(mockPush).not.toHaveBeenCalled();
+  });
   it('routes admin support entry to /support and renders the unread badge and states', async () => {
     jest.mocked(useMobileSession).mockReturnValue({
       session: { status: 'authenticated', user: adminUser },
@@ -139,6 +161,7 @@ describe('integrated workspace navigation and unread badges', () => {
     );
     expect(screen.getByRole('button', { name: 'Cấu hình' })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Thông báo' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Cài đặt' })).toBeDisabled();
     await fireEvent.press(screen.getByRole('button', { name: 'Cấu hình' }));
     await fireEvent.press(screen.getByRole('button', { name: 'Thông báo' }));
     expect(navigate).not.toHaveBeenCalled();

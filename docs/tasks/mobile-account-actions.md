@@ -2,13 +2,15 @@
 
 User-approved follow-up to #196: use the Student portal layout for all roles,
 disable route transition animations, switch Admin tabs without discard dialogs,
-and place password change and confirmed logout beside the notification bell.
+and place one Settings button beside the notification bell. Settings opens two
+choices: password change and confirmed logout. The menu can also be dismissed
+without performing either action.
 Navigation remains disabled during writes. Unsaved section edits are discarded
 when the user leaves that section.
 
 ## Self-service password change
 
-All authenticated roles can open the key icon and change their own password.
+All authenticated roles can open Settings, choose password change and change their own password.
 This is separate from the existing Admin password-reset action and does not
 implement forgotten-password email delivery.
 

@@ -1,6 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
-import { type ComponentProps, type PropsWithChildren, type ReactNode } from 'react';
-import { Alert, Image, Pressable, Text, View } from 'react-native';
+import { useState, type ComponentProps, type PropsWithChildren, type ReactNode } from 'react';
+import { Alert, Image, Keyboard, Modal, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import husLogo from '../assets/hus-logo.png';
 import type { NotificationBadge } from '../lib/session/session-provider';
@@ -94,9 +94,6 @@ export function PortalShell({
             style={{ width: '100%', maxWidth: 262, aspectRatio: 661 / 99 }}
           />
         </Pressable>
-        {onPassword ? (
-          <HeaderAction label="Đổi mật khẩu" icon="key" disabled={disabled} onPress={onPassword} />
-        ) : null}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Thông báo"
@@ -120,26 +117,7 @@ export function PortalShell({
             </View>
           ) : null}
         </Pressable>
-        {onLogout ? (
-          <HeaderAction
-            label="Đăng xuất"
-            icon="log-out"
-            disabled={disabled}
-            onPress={() =>
-              Alert.alert('Bạn có chắc muốn đăng xuất?', 'Các thay đổi chưa lưu sẽ bị bỏ.', [
-                { text: 'Ở lại', style: 'cancel' },
-                {
-                  text: 'Đăng xuất',
-                  style: 'destructive',
-                  onPress: () =>
-                    void onLogout().catch(() =>
-                      Alert.alert('Chưa thể đăng xuất', 'Hãy kiểm tra kết nối rồi thử lại.'),
-                    ),
-                },
-              ])
-            }
-          />
-        ) : null}
+        <AccountSettings disabled={disabled} onPassword={onPassword} onLogout={onLogout} />
       </View>
       {badge?.status === 'loading' || badge?.status === 'error' ? (
         <View
@@ -210,6 +188,144 @@ export function PortalShell({
         })}
       </View>
     </SafeAreaView>
+  );
+}
+
+function AccountSettings({
+  disabled,
+  onPassword,
+  onLogout,
+}: Pick<Props, 'disabled' | 'onPassword' | 'onLogout'>) {
+  const [open, setOpen] = useState(false);
+  if (!onPassword && !onLogout) return null;
+  const close = () => setOpen(false);
+  return (
+    <>
+      <HeaderAction
+        label="Cài đặt"
+        icon="settings"
+        disabled={Boolean(disabled)}
+        onPress={() => {
+          Keyboard.dismiss();
+          setOpen(true);
+        }}
+      />
+      {open && !disabled ? (
+        <Modal visible transparent animationType="none" onRequestClose={close}>
+          <View
+            style={{
+              flex: 1,
+              justifyContent: 'center',
+              padding: 24,
+              backgroundColor: 'rgba(21,45,67,0.35)',
+            }}
+          >
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Đóng bảng cài đặt"
+              onPress={close}
+              style={{ position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 }}
+            />
+            <View
+              testID="account-settings-menu"
+              accessibilityViewIsModal
+              onAccessibilityEscape={close}
+              style={{
+                width: '100%',
+                maxWidth: 360,
+                alignSelf: 'center',
+                padding: 16,
+                gap: 8,
+                borderRadius: 16,
+                backgroundColor: 'white',
+              }}
+            >
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                }}
+              >
+                <Text
+                  accessibilityRole="header"
+                  style={{ fontSize: 21, fontWeight: '700', color: portalColors.ink }}
+                >
+                  Cài đặt
+                </Text>
+                <HeaderAction label="Đóng cài đặt" icon="x" disabled={false} onPress={close} />
+              </View>
+              {onPassword ? (
+                <AccountChoice
+                  label="Đổi mật khẩu"
+                  icon="key"
+                  onPress={() => {
+                    close();
+                    onPassword();
+                  }}
+                />
+              ) : null}
+              {onLogout ? (
+                <AccountChoice
+                  label="Đăng xuất"
+                  icon="log-out"
+                  onPress={() => {
+                    close();
+                    Alert.alert('Bạn có chắc muốn đăng xuất?', 'Các thay đổi chưa lưu sẽ bị bỏ.', [
+                      { text: 'Ở lại', style: 'cancel' },
+                      {
+                        text: 'Đăng xuất',
+                        style: 'destructive',
+                        onPress: () =>
+                          void onLogout().catch(() =>
+                            Alert.alert('Chưa thể đăng xuất', 'Hãy kiểm tra kết nối rồi thử lại.'),
+                          ),
+                      },
+                    ]);
+                  }}
+                />
+              ) : null}
+            </View>
+          </View>
+        </Modal>
+      ) : null}
+    </>
+  );
+}
+
+function AccountChoice({
+  label,
+  icon,
+  onPress,
+}: {
+  label: string;
+  icon: PortalIcon;
+  onPress(): void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        minHeight: 56,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 14,
+        paddingHorizontal: 14,
+        paddingVertical: 12,
+        borderRadius: 10,
+        backgroundColor: pressed ? portalColors.pale : 'white',
+        borderWidth: 1,
+        borderColor: portalColors.line,
+      })}
+    >
+      <Feather name={icon} size={21} color={portalColors.blue} />
+      <Text style={{ color: portalColors.ink, fontSize: 16, fontWeight: '600', flex: 1 }}>
+        {label}
+      </Text>
+      <Feather name="chevron-right" size={18} color={portalColors.muted} />
+    </Pressable>
   );
 }
 
