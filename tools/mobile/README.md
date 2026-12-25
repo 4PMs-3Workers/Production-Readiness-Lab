@@ -1,8 +1,9 @@
-# Local signed Android test APK
+# Local signed Android beta APK
 
-Issue #190's user-approved delivery is a signed Android APK built locally and Expo Go on iPhone.
-The Android APK contains its JavaScript bundle. It needs the configured HTTPS API, while iPhone
-Expo Go also needs Metro. Standalone iOS IPA/TestFlight distribution is deferred.
+Issue #190 established a locally signed Android APK workflow. Issue #196 reuses it for the beta
+APK and requires the same signing identity for update installs. The APK includes its JavaScript
+bundle and reaches the configured HTTPS API without Metro. iOS TestFlight build and device checks
+are documented in [the beta release checklist](../../docs/tasks/mobile-beta-release.md).
 
 ## Prerequisites
 
@@ -22,12 +23,12 @@ Expo Go also needs Metro. Standalone iOS IPA/TestFlight distribution is deferred
   headers; the app output keeps its required `android` segment for Expo.
   It also forwards the stable Worklets C++ API target declared by the pinned native dependency to
   Expo Modules Core's Worklets bridge, whose CMake target otherwise omits that required definition.
-  Its `OWNER.json` must identify this task:
+  Set the owner issue number to the task that owns this build directory. For #196 use:
 
 ```json
 {
   "repository": "4PMs-3Workers/Production-Readiness-Lab",
-  "issue": 190,
+  "issue": 196,
   "purpose": "local Android APK build"
 }
 ```
@@ -55,6 +56,7 @@ $env:JAVA_HOME = 'C:/Program Files/Java/jdk-21'
   -ApiBaseUrl $httpsApiOrigin `
   -ApplicationOrigin $serverApplicationOrigin `
   -NodePath $pinnedNodeExecutable `
+  -Issue 196 `
   -Architectures arm64-v8a
 ```
 
@@ -80,6 +82,9 @@ Before giving the APK to a tester:
    install and open it. Record actual role/session/protected-write tests; build and signature
    verification alone do not establish device acceptance.
 
-If a temporary API hostname changes, rebuild the APK with the new explicit origin. Do not disable
-TLS, exact-origin or CSRF checks to keep an old APK working. App store publication and production
-signing-key management are separate delivery work.
+If reusing a build directory owned by #190, keep its OWNER.json unchanged and pass `-Issue 190`.
+For a separate #196 directory, set the owner issue to 196 and pass `-Issue 196`. In both cases,
+use the same private keystore as the #190 APK and verify the certificate fingerprint before
+installing an update. If a temporary API hostname changes, rebuild with the approved HTTPS origin.
+Do not disable TLS, exact-origin or CSRF checks to keep an old APK working. Public-store
+publication and production signing-key management are separate delivery work.
