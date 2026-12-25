@@ -321,6 +321,7 @@ async def test_booking_service_stages_one_appointment_audit_and_two_notification
 
     monkeypatch.setattr(booking, "_read_committed_key", no_preexisting_key)
     monkeypatch.setattr(booking.appointments, "find_creation_request", no_recheck_row)
+    monkeypatch.setattr(booking.appointments, "first_available_room", no_recheck_row)
     monkeypatch.setattr(booking.appointments, "lock_service_settings", lock_settings)
     monkeypatch.setattr(booking.appointments, "count_blocking_for_student", count_quota)
     monkeypatch.setattr(booking.appointments, "add_creation_bundle", stage_bundle)
@@ -515,6 +516,7 @@ async def test_uncertain_commit_invalidates_connection_and_is_never_retried(
         booking.appointments, "lock_service_settings", lambda _db: _async_value(setting)
     )
     monkeypatch.setattr(booking.appointments, "find_creation_request", no_row)
+    monkeypatch.setattr(booking.appointments, "first_available_room", no_row)
     monkeypatch.setattr(
         booking.appointments, "count_blocking_for_student", lambda *_a, **_k: _async_value(0)
     )

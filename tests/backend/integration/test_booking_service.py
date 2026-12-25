@@ -15,6 +15,7 @@ from app.models import (
     AuditEvent,
     Notification,
     Purpose,
+    Room,
     StaffPurpose,
     User,
 )
@@ -584,3 +585,64 @@ async def test_notification_failure_rolls_back_the_entire_write_bundle(
     finally:
         async with env.factory.kw["bind"].begin() as connection:
             await connection.exec_driver_sql(f"DROP TRIGGER IF EXISTS {trigger}")
+
+
+@pytest.mark.parametrize("capacity", [0, 1, 2])
+async def test_auto_room_allocation(booking_env, booking_service_settings, capacity):
+    env, _, start = booking_env
+    async with env.factory.begin() as db:
+        for index in range(capacity):
+            db.add(Room(name=f"B20{index}", name_key=f"b20{index}"))
+
+    first = _payload(env, start)
+    other = first.model_copy(update={"staff_id": env.other_staff_id})
+    key = "booking-" + uuid4().hex
+    (one, _), (two, _) = await asyncio.gather(
+        _create(env, first, booking_service_settings, key=key),
+        _create(env, other, booking_service_settings, student_id=env.other_student_id),
+    )
+    async with env.factory() as db:
+        rows = [await db.get(Appointment, receipt.id) for receipt in (one, two)]
+        assert sorted(row.location for row in rows if row and row.location) == [
+            f"B20{i}" for i in range(capacity)
+        ]
+        assert all(row and row.status == "UPCOMING" for row in rows)
+    replay, repeated = await _create(env, first, booking_service_settings, key=key)
+    assert repeated and replay.id == one.id
+    adjacent, _ = await _create(
+        env, _payload(env, start + timedelta(minutes=30)), booking_service_settings
+    )
+    async with env.factory() as db:
+        row = await db.get(Appointment, adjacent.id)
+        assert row and row.location == ("B200" if capacity else None)
+
+
+async def test_staff_can_replace_auto_room_and_replay_preserves_change(
+    booking_env, booking_service_settings
+):
+    from tests.backend.integration.test_appointment_location import save as save_room
+
+    env, _, start = booking_env
+    async with env.factory.begin() as db:
+        db.add_all([Room(name="B202", name_key="b202"), Room(name="B201", name_key="b201")])
+    key = "booking-" + uuid4().hex
+    payload = _payload(env, start)
+    receipt, _ = await _create(env, payload, booking_service_settings, key=key)
+    result = await save_room(env, receipt.id, location="B202", previous="B201")
+    assert result.location == "B202"
+    _, replay = await _create(env, payload, booking_service_settings, key=key)
+    assert replay
+    async with env.factory() as db:
+        row = await db.get(Appointment, receipt.id)
+        assert row and row.location == "B202"
+        assert (
+            await db.scalar(
+                select(func.count())
+                .select_from(Notification)
+                .where(
+                    Notification.event_type == "APPOINTMENT_LOCATION_UPDATED",
+                    Notification.recipient_id == env.student_id,
+                )
+            )
+            == 1
+        )

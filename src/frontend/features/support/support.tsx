@@ -735,6 +735,9 @@ function ChooseTime({
                 />
               </label>
             )}
+            <p>
+              Hệ thống sẽ tự phân phòng nếu còn phòng trống. Nếu hết phòng, cán bộ sẽ thông báo sau.
+            </p>
             <button>Xác nhận đặt lịch</button>
           </form>
         ) : (

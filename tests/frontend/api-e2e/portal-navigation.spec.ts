@@ -194,6 +194,7 @@ const portals = [
       ['/admin/support-requests', 'Tiếp nhận đề nghị'],
       ['/admin/notifications', 'Thông báo'],
       ['/admin/accounts', 'Quản lý tài khoản'],
+      ['/admin/rooms', 'Phòng tư vấn'],
       ['/admin/purposes', 'Danh mục tư vấn'],
       ['/admin/service-hours', 'Giờ phục vụ'],
       ['/admin/booking-settings', 'Quy định đặt lịch'],

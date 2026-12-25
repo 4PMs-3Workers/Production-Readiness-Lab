@@ -143,7 +143,7 @@ async def notification_env(auth_env):
     return client, factory, context, appointment_id, other_student_id, staff_id, app
 
 
-async def test_only_an_authorized_reminder_includes_the_current_room(notification_env):
+async def test_authorized_booking_and_reminder_include_the_current_room(notification_env):
     client, factory, owner, identifier, other, _, app = notification_env
     async with factory.begin() as db:
         row = await db.get(Appointment, identifier)
@@ -169,8 +169,13 @@ async def test_only_an_authorized_reminder_includes_the_current_room(notificatio
         assert [n["appointment_location"] for n in items if n["event_type"] == REMINDER_EVENT] == [
             room
         ]
+        assert [
+            n["appointment_location"] for n in items if n["event_type"] == "APPOINTMENT_CREATED"
+        ] == [room]
         assert all(
-            n["appointment_location"] is None for n in items if n["event_type"] != REMINDER_EVENT
+            n["appointment_location"] is None
+            for n in items
+            if n["event_type"] not in {REMINDER_EVENT, "APPOINTMENT_CREATED"}
         )
 
     async def unrelated():
