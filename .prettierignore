@@ -1,6 +1,7 @@
 node_modules/
 .next/
 .expo/
+src/mobile/android/
 expo-env.d.ts
 build/
 playwright-report/

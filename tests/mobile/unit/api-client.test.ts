@@ -191,30 +191,42 @@ describe('mobile authenticated API client', () => {
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
 
-  it('does not dispatch a protected write when auth/me reports another role', async () => {
+  it.each(['STUDENT', 'ADMIN'] as const)(
+    'does not dispatch a %s write when auth/me reports another role',
+    async (role) => {
+      const fetcher = mockFetcher(async (input) => {
+        if (String(input).endsWith('/auth/csrf'))
+          return jsonResponse({
+            csrf_token: 'signed-csrf-token',
+            user_id: user.id,
+            session_generation: user.sessionGeneration,
+          });
+        return jsonResponse({ ...wireUser, role: 'STAFF' });
+      });
+      const client = clientWith(fetcher);
+
+      await expect(
+        client.markNotificationRead('notification-id', {
+          userId: user.id,
+          role,
+          sessionGeneration: user.sessionGeneration,
+        }),
+      ).rejects.toMatchObject({ code: 'ACCOUNT_CHANGED', outcome: 'not-dispatched' });
+      expect(fetcher).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it('sends admin-owned notification writes through the identity and CSRF checks', async () => {
     const fetcher = mockFetcher(async (input) => {
       if (String(input).endsWith('/auth/csrf'))
         return jsonResponse({
-          csrf_token: 'signed-csrf-token',
+          csrf_token: 'admin-csrf-token',
           user_id: user.id,
           session_generation: user.sessionGeneration,
         });
-      return jsonResponse({ ...wireUser, role: 'STAFF' });
+      if (String(input).endsWith('/auth/me')) return jsonResponse({ ...wireUser, role: 'ADMIN' });
+      return jsonResponse({ id: 'notification-id', read_at: '2026-12-24T10:30:00Z' });
     });
-    const client = clientWith(fetcher);
-
-    await expect(
-      client.markNotificationRead('notification-id', {
-        userId: user.id,
-        role: user.role,
-        sessionGeneration: user.sessionGeneration,
-      }),
-    ).rejects.toMatchObject({ code: 'ACCOUNT_CHANGED', outcome: 'not-dispatched' });
-    expect(fetcher).toHaveBeenCalledTimes(2);
-  });
-
-  it('refuses admin notification writes before contacting the API', async () => {
-    const fetcher = mockFetcher(async () => jsonResponse({}));
     const client = clientWith(fetcher);
 
     await expect(
@@ -223,8 +235,16 @@ describe('mobile authenticated API client', () => {
         role: 'ADMIN',
         sessionGeneration: user.sessionGeneration,
       }),
-    ).rejects.toMatchObject({ code: 'FORBIDDEN_ROLE', outcome: 'not-dispatched' });
-    expect(fetcher).not.toHaveBeenCalled();
+    ).resolves.toEqual({ id: 'notification-id', readAt: '2026-12-24T10:30:00Z' });
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    const [url, init] = fetcher.mock.calls[2]!;
+    expect(String(url)).toContain('/notifications/notification-id/read');
+    expect(init?.method).toBe('POST');
+    const headers = new Headers(init?.headers);
+    expect(headers.get('X-CSRF-Token')).toBe('admin-csrf-token');
+    expect(headers.get('X-Expected-User-ID')).toBe(user.id);
+    expect(headers.get('X-Expected-Role')).toBe('ADMIN');
+    expect(headers.get('Origin')).toBe(environment.applicationOrigin);
   });
 
   it('keeps error codes and request IDs while dropping server message text', async () => {
