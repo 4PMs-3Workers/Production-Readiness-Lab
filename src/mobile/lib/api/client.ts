@@ -1,3 +1,4 @@
+import { notificationTarget, type NoticeReference } from './notification-target';
 import type { MobileEnvironment } from '../environment';
 import type {
   AuthenticatedUser,
@@ -6,6 +7,7 @@ import type {
   MobileNotificationPage,
   MobileRequestOptions,
   NotificationReadReceipt,
+  NotificationTimezoneContext,
   SessionIdentity,
   SessionRole,
   StaffRequestOptions,
@@ -50,6 +52,13 @@ interface SessionFlowOptions extends InternalRequestOptions {
 }
 
 const REQUEST_ID_MAX_LENGTH = 128;
+const INSTANT_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+
+function validInstant(value: unknown): value is string {
+  return (
+    typeof value === 'string' && INSTANT_PATTERN.test(value) && Number.isFinite(Date.parse(value))
+  );
+}
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -122,7 +131,7 @@ function parseCsrfBootstrap(value: unknown): CsrfBootstrap {
 
 function parseNotificationRead(value: unknown): NotificationReadReceipt {
   const body = asRecord(value);
-  if (!body || typeof body.id !== 'string' || typeof body.read_at !== 'string') {
+  if (!body || typeof body.id !== 'string' || !validInstant(body.read_at)) {
     throw new MobileApiError('INVALID_RESPONSE', undefined, undefined, undefined, 'unknown');
   }
 
@@ -136,7 +145,15 @@ function parseNotificationPage(value: unknown): MobileNotificationPage {
     !Array.isArray(body.items) ||
     typeof body.page !== 'number' ||
     typeof body.page_size !== 'number' ||
-    typeof body.total !== 'number'
+    typeof body.total !== 'number' ||
+    !Number.isSafeInteger(body.page) ||
+    body.page < 1 ||
+    !Number.isSafeInteger(body.page_size) ||
+    body.page_size < 1 ||
+    body.page_size > 100 ||
+    !Number.isSafeInteger(body.total) ||
+    body.total < 0 ||
+    body.items.length > body.page_size
   ) {
     throw new MobileApiError('INVALID_RESPONSE', undefined, undefined, undefined, 'unknown');
   }
@@ -149,19 +166,28 @@ function parseNotificationPage(value: unknown): MobileNotificationPage {
       typeof notification.event_type !== 'string' ||
       typeof notification.summary !== 'string' ||
       typeof notification.created_at !== 'string' ||
-      (notification.read_at !== null && typeof notification.read_at !== 'string')
+      !validInstant(notification.created_at) ||
+      (notification.read_at !== null && !validInstant(notification.read_at)) ||
+      (notification.support_request_id != null &&
+        typeof notification.support_request_id !== 'string') ||
+      (notification.appointment_id !== null && typeof notification.appointment_id !== 'string') ||
+      (notification.appointment_starts_at !== null &&
+        !validInstant(notification.appointment_starts_at)) ||
+      (notification.appointment_status !== null &&
+        typeof notification.appointment_status !== 'string') ||
+      (notification.appointment_location != null &&
+        typeof notification.appointment_location !== 'string')
     ) {
       throw new MobileApiError('INVALID_RESPONSE', undefined, undefined, undefined, 'unknown');
     }
     return {
       id: notification.id,
       eventType: notification.event_type,
-      ...(typeof notification.appointment_id === 'string'
-        ? { appointmentId: notification.appointment_id }
-        : {}),
-      ...(typeof notification.support_request_id === 'string'
-        ? { supportRequestId: notification.support_request_id }
-        : {}),
+      supportRequestId: notification.support_request_id ?? null,
+      appointmentId: notification.appointment_id,
+      appointmentStartsAt: notification.appointment_starts_at,
+      appointmentStatus: notification.appointment_status,
+      appointmentLocation: notification.appointment_location ?? null,
       summary: notification.summary,
       createdAt: notification.created_at,
       readAt: notification.read_at,
@@ -593,7 +619,92 @@ export class MobileApiClient {
           },
         },
       );
-      return parseNotificationPage(response);
+      await this.assertIdentity(expected, flowOptions);
+      const result = parseNotificationPage(response);
+      if (result.page !== page || result.pageSize !== pageSize) {
+        throw new MobileApiError('INVALID_RESPONSE', undefined, undefined, undefined, 'unknown');
+      }
+      return result;
+    });
+  }
+
+  async notificationDetail(
+    expected: SessionIdentity,
+    notice: NoticeReference,
+    options?: MobileRequestOptions,
+    page = 1,
+  ) {
+    const target = notificationTarget(expected.role, notice);
+    if (!target || !Number.isSafeInteger(page) || page < 1)
+      throw new MobileApiError('VALIDATION_ERROR', 422, undefined, undefined, 'not-dispatched');
+    return this.withSessionFlow(options, async (flow) => {
+      const get = async (path: string) => {
+        await this.assertIdentity(expected, flow);
+        const data = await this.request<unknown>(path, flow, {
+          headers: { 'X-Expected-User-ID': expected.userId, 'X-Expected-Role': expected.role },
+        });
+        await this.assertIdentity(expected, flow);
+        return asRecord(data);
+      };
+      const invalid = () =>
+        new MobileApiError('INVALID_RESPONSE', undefined, undefined, undefined, 'unknown');
+      const detail = await get(target.path);
+      if (!detail || detail.id !== target.id) throw invalid();
+      if (target.kind === 'support') {
+        if (
+          typeof detail.title !== 'string' ||
+          typeof detail.description !== 'string' ||
+          typeof detail.state !== 'string'
+        )
+          throw invalid();
+        return {
+          kind: 'support' as const,
+          title: detail.title,
+          status: detail.state,
+          description: detail.description,
+          question: typeof detail.question === 'string' ? detail.question : null,
+          guidance: typeof detail.guidance === 'string' ? detail.guidance : null,
+          reason: typeof detail.close_reason === 'string' ? detail.close_reason : null,
+        };
+      }
+      if (
+        typeof detail.purpose_name !== 'string' ||
+        !validInstant(detail.starts_at) ||
+        typeof detail.status !== 'string'
+      )
+        throw invalid();
+      const appointment = {
+        title: detail.purpose_name,
+        status: detail.status,
+        startsAt: detail.starts_at,
+        location: typeof detail.location === 'string' ? detail.location : null,
+      };
+      if (target.kind === 'appointment') return { kind: 'appointment' as const, ...appointment };
+      const history = await get(target.path + '/change-proposals?page=' + page + '&page_size=20');
+      if (
+        !history ||
+        history.page !== page ||
+        history.page_size !== 20 ||
+        typeof history.total !== 'number' ||
+        !Number.isSafeInteger(history.total) ||
+        history.total < 0 ||
+        !Array.isArray(history.items) ||
+        history.items.length > 20
+      )
+        throw invalid();
+      const items = history.items.map((raw: unknown) => {
+        const item = asRecord(raw);
+        if (
+          !item ||
+          item.appointment_id !== target.id ||
+          typeof item.id !== 'string' ||
+          typeof item.status !== 'string' ||
+          !validInstant(item.proposed_starts_at)
+        )
+          throw invalid();
+        return { id: item.id, status: item.status, startsAt: item.proposed_starts_at };
+      });
+      return { kind: 'history' as const, ...appointment, items, total: history.total };
     });
   }
 
@@ -617,7 +728,38 @@ export class MobileApiClient {
           },
         },
       );
-      return parseNotificationRead(response);
+      const receipt = parseNotificationRead(response);
+      if (receipt.id !== notificationId) {
+        throw new MobileApiError('INVALID_RESPONSE', undefined, undefined, undefined, 'unknown');
+      }
+      return receipt;
+    });
+  }
+
+  async notificationTimezone(
+    expected: SessionIdentity,
+    options?: MobileRequestOptions,
+  ): Promise<NotificationTimezoneContext> {
+    const path =
+      expected.role === 'STUDENT'
+        ? '/booking-context'
+        : expected.role === 'STAFF'
+          ? '/staff/me/context'
+          : '/admin/booking-configuration';
+    return this.withSessionFlow(options, async (flowOptions) => {
+      await this.assertIdentity(expected, flowOptions);
+      const response = asRecord(await this.request<unknown>(path, flowOptions));
+      const timezone = response?.timezone;
+      if (typeof timezone !== 'string' || timezone.length === 0) {
+        throw new MobileApiError('INVALID_RESPONSE', undefined, undefined, undefined, 'unknown');
+      }
+      try {
+        new Intl.DateTimeFormat('en', { timeZone: timezone }).format(0);
+      } catch {
+        throw new MobileApiError('INVALID_RESPONSE', undefined, undefined, undefined, 'unknown');
+      }
+      await this.assertIdentity(expected, flowOptions);
+      return { timezone };
     });
   }
 

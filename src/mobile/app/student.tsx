@@ -1,8 +1,9 @@
 import { BackHandler } from 'react-native';
-import { useRouter, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useRouter, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { SessionGuard } from '../components/session-guard';
 import { useMobileSession } from '../lib/session/session-provider';
+import { studentTarget } from '../features/support/links';
 import { createStudentHost, StudentWorkspace } from '../features/student/workspace';
 import { protectedBookings, studentSession } from '../features/student/native';
 import type { Route } from '../features/student/shared';
@@ -61,6 +62,10 @@ function StudentHome({ user }: { user: AuthenticatedUser }) {
         navigate,
         changed,
         inbox: () => router.push('/notifications'),
+        support: (targetRoute) => {
+          const href = studentTarget(targetRoute);
+          if (href) router.push(href as Href);
+        },
       }),
     [api, user, router, changed],
   );

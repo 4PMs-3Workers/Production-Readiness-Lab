@@ -1,6 +1,9 @@
 import type { MobileNotification, SessionRole } from '../../lib/api/contracts';
 import { validId } from './model';
-export function inboxTarget(n: MobileNotification, role: SessionRole) {
+export function inboxTarget(
+  n: Pick<MobileNotification, 'eventType'> & { supportRequestId?: string | null },
+  role: SessionRole,
+) {
   const allowed = {
     ADMIN: ['SUPPORT_SUBMITTED', 'SUPPORT_RESUBMITTED'],
     STUDENT: ['SUPPORT_INFORMATION_REQUESTED', 'SUPPORT_CLASSIFIED', 'SUPPORT_CLOSED'],
