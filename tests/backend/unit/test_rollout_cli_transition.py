@@ -65,8 +65,8 @@ def cli(tmp_path, monkeypatch, capsys):
         def migrate(self):
             self.calls.append("migrate")
             shared.snapshot = SchemaSnapshot(
-                tables=CATALOGS["20261212_1200_support"],
-                revisions=["20261212_1200_support"],
+                tables=CATALOGS["20261224_1200_rooms"],
+                revisions=["20261224_1200_rooms"],
                 unsupported_objects=0,
                 nontransactional_tables=0,
             )

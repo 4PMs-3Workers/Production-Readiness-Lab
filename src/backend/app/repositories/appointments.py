@@ -13,12 +13,54 @@ from app.models import (
     ChangeProposal,
     Notification,
     Purpose,
+    Room,
     ServiceSetting,
     User,
 )
 from app.schemas.appointments import AppointmentListQuery, AppointmentStatus
 
 BLOCKING_STATUSES = ("UPCOMING", "CHANGE_PENDING")
+
+
+async def first_available_room(db: AsyncSession, row: Appointment) -> str | None:
+    """Serialize competing allocations, then read committed occupancy after the wait.
+
+    The shared settings lock excludes manual changes, proposal acceptance and
+    catalog edits. New bookings take room locks in the same primary-key order.
+    """
+    room_ids = await db.scalars(select(Room.id).order_by(Room.id).with_for_update())
+    if not room_ids.first():
+        return None
+    occupied = select(
+        func.lower(func.regexp_replace(Appointment.location, "[[:space:]]+", ""))
+    ).where(
+        Appointment.status.in_(BLOCKING_STATUSES),
+        Appointment.location.is_not(None),
+        Appointment.starts_at < row.ends_at,
+        Appointment.ends_at > row.starts_at,
+    )
+    return await db.scalar(
+        select(Room.name).where(Room.name_key.not_in(occupied)).order_by(Room.name_key).limit(1)
+    )
+
+
+async def room_occupied(db: AsyncSession, row: Appointment, location: str | None) -> bool:
+    """Room writers hold the exclusive settings lock before reading any bookings."""
+    if not location or not location.strip():
+        return False
+    statement = (
+        select(Appointment.id)
+        .where(
+            Appointment.id != row.id,
+            Appointment.status.in_(BLOCKING_STATUSES),
+            Appointment.starts_at < row.ends_at,
+            Appointment.ends_at > row.starts_at,
+            func.lower(func.regexp_replace(Appointment.location, "[[:space:]]+", ""))
+            == "".join(location.lower().split()),
+        )
+        .limit(1)
+    )
+    return await db.scalar(statement) is not None
 
 
 async def find_creation_request(

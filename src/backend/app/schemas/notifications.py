@@ -32,7 +32,7 @@ class NotificationListItem(BaseModel):
     appointment_location: str | None = Field(
         default=None,
         max_length=500,
-        description="Current effective location for an authorized reminder or room-update notice.",
+        description="Current room for an authorized booking, reminder or room update.",
     )
 
 

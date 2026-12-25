@@ -12,6 +12,7 @@ from tools.deploy.release_manifest import (
     ACCOUNT_LIFECYCLE_TRANSITION,
     CHECKS,
     MOBILE_WORKSPACE_TRANSITION,
+    PRE_MOBILE_TRANSITION,
     PREDECESSOR_SCHEMA,
     ROOT,
     SCHEMA,
@@ -121,7 +122,7 @@ def test_reviewed_predecessor_requires_opt_in_and_exact_configuration(tmp_path):
     assert previous_hashes["Dockerfile.frontend"] == (
         "b0569fa1f5faf1732cb14c7eb91aa231372c0922cd4f11a3173825d72fb8599a"
     )
-    mobile_previous = previous_configuration(current, transition=MOBILE_WORKSPACE_TRANSITION)
+    mobile_previous = previous_configuration(current, transition=PRE_MOBILE_TRANSITION)
     assert mobile_previous is not None
     mobile_previous_hashes = {item.path: item.sha256 for item in mobile_previous.files}
     assert mobile_previous_hashes["Dockerfile.frontend"] == (
@@ -134,6 +135,10 @@ def test_reviewed_predecessor_requires_opt_in_and_exact_configuration(tmp_path):
     with pytest.raises(ReleaseError, match="incompatible-configuration"):
         require_configuration(mobile_previous)
     require_configuration(mobile_previous, allow_previous=True)
+    mixed = previous_configuration(current, transition=MOBILE_WORKSPACE_TRANSITION)
+    assert mixed is not None
+    with pytest.raises(ReleaseError, match="incompatible-configuration"):
+        require_configuration(mixed, allow_previous=True)
     assert previous_hashes["tools/deploy/compose.local.yaml"] == (
         "5766741d8e44c72fc5487cd689ca658a6780e9f8cf804481df4f3a9a89bbb758"
     )
@@ -402,3 +407,21 @@ def test_cli_sanitizes_errors_and_missing_artifacts(tmp_path):
         assert result.returncode == 1
         assert "synthetic-secret" not in result.stdout + result.stderr
         assert "Traceback" not in result.stdout + result.stderr
+
+
+def test_support_manifest_requires_explicit_predecessor_compatibility():
+    from tools.deploy.release_manifest import ROOM_CATALOG_TRANSITION, SUPPORT_SCHEMA
+
+    data = spec_data()
+    data["accepted_schema_revisions"] = [SUPPORT_SCHEMA]
+    with pytest.raises(ReleaseError, match="incompatible-schema"):
+        require_compatible(parse(canonical(data), Spec))
+    previous = previous_configuration(
+        configuration("local", False), transition=ROOM_CATALOG_TRANSITION
+    )
+    assert previous is not None
+    data["configuration"] = previous.model_dump()
+    manifest = parse(canonical(data), Spec)
+    require_compatible(manifest, allow_previous=True)
+    with pytest.raises(ReleaseError, match="incompatible-configuration"):
+        require_compatible(manifest)

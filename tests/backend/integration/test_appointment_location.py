@@ -1,6 +1,7 @@
 """Direct room writes preserve booking state and notify the student atomically."""
 
 import asyncio
+from dataclasses import replace
 from datetime import timedelta
 
 import pytest
@@ -225,3 +226,64 @@ async def test_http_auth_validation_and_student_inbox_room(booking_env):
     notice = next(n for n in inbox if n["event_type"] == "APPOINTMENT_LOCATION_UPDATED")
     assert notice["appointment_location"] == "Phòng B204"
     assert notice["appointment_status"] == "UPCOMING"
+
+
+async def test_room_race_and_adjacent_slot(booking_env):
+    env, _, start = booking_env
+    first = await seed(env, start)
+    other = replace(env, staff_id=env.other_staff_id, student_id=env.other_student_id)
+    second = await seed(other, start + timedelta(minutes=10))
+    results = await asyncio.gather(
+        save(env, first), save(other, second, location="phòng b 204"), return_exceptions=True
+    )
+    assert [e.code for e in results if isinstance(e, AppError)] == ["ROOM_OCCUPIED"]
+    assert await effects(env) == (1, 1)
+    offset = 40 if isinstance(results[0], AppError) else 30
+    adjacent = await seed(env, start + timedelta(minutes=offset))
+    await save(env, adjacent)
+    assert await effects(env) == (2, 2)
+
+
+async def test_accept_checks_effective_room_at_new_time(booking_env, policy_settings):
+    env, _, start = booking_env
+    other = replace(env, staff_id=env.other_staff_id, student_id=env.other_student_id)
+    identifier = await seed(env, start)
+    target = start + timedelta(minutes=30)
+    proposal, _ = await create(env, identifier, payload(target), policy_settings)
+    await save(env, identifier, version=1)
+    await save(other, await seed(other, target))
+    with pytest.raises(AppError) as error:
+        await decide(env, identifier, proposal.id, policy_settings)
+    assert error.value.code == "ROOM_OCCUPIED"
+    async with env.factory() as db:
+        row = await db.get(Appointment, identifier)
+        assert row and row.starts_at == start and row.status == "CHANGE_PENDING"
+
+
+async def test_room_catalog_access_and_in_use_protection(booking_env):
+    env, _, start = booking_env
+    admin_path = "/api/v1/admin/rooms"
+    staff_path = "/api/v1/staff/me/rooms"
+    await login(env, "student@example.invalid")
+    assert (await env.client.get(staff_path)).status_code == 403
+    await login(env, "staff@example.invalid")
+    assert (await env.client.get(admin_path)).status_code == 403
+    async with env.factory.begin() as db:
+        admin = await db.get(User, env.other_staff_id)
+        assert admin
+        admin.role = "ADMIN"
+    headers = await login(env, "other-staff@example.invalid")
+    created = await env.client.post(admin_path, json={"name": "Phòng B204"}, headers=headers)
+    assert created.status_code == 200
+    await save(env, await seed(env, start))
+    for name in (None, "B205"):
+        response = await env.client.post(
+            admin_path,
+            json={"id": created.json()["id"], "expected_name": "Phòng B204", "name": name},
+            headers=headers,
+        )
+        assert response.status_code == 409 and "ROOM_IN_USE" in response.text
+    await login(env, "staff@example.invalid")
+    response = await env.client.get(staff_path)
+    assert response.json() == [created.json()]
+    assert response.headers["cache-control"] == "private, no-store"
