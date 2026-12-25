@@ -144,18 +144,59 @@ describe('NotificationInbox', () => {
     expect(pageRequests).toBe(2);
   });
 
-  it('keeps the admin inbox read-only', async () => {
+  it('marks the admin own notification as read with CSRF and owner headers', async () => {
     const fetcher = mockFetcher(async (input) => {
       const path = String(input);
       if (path.endsWith('/auth/me')) return jsonResponse(wireUser(admin));
+      if (path.endsWith('/auth/csrf'))
+        return jsonResponse({
+          csrf_token: 'admin-csrf-token',
+          user_id: admin.id,
+          session_generation: admin.sessionGeneration,
+        });
       if (path.includes('/notifications?')) return jsonResponse(wirePage());
-      return jsonResponse({});
+      return jsonResponse({ id: notificationId, read_at: '2026-12-24T10:30:00Z' });
     });
     await renderInbox(fetcher);
 
     expect(await screen.findByText('Một lịch tư vấn đã được tạo.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Đánh dấu đã đọc' }));
+    expect(await screen.findByText('Đã đọc')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Đánh dấu đã đọc' })).toBeNull();
-    expect(fetcher.mock.calls.some(([input]) => String(input).endsWith('/read'))).toBe(false);
+    const writes = fetcher.mock.calls.filter(([input]) => String(input).endsWith('/read'));
+    expect(writes).toHaveLength(1);
+    const headers = new Headers(writes[0]![1]?.headers);
+    expect(headers.get('X-CSRF-Token')).toBe('admin-csrf-token');
+    expect(headers.get('X-Expected-User-ID')).toBe(admin.id);
+    expect(headers.get('X-Expected-Role')).toBe('ADMIN');
+  });
+
+  it('keeps an admin notification unread when the API refuses its ownership', async () => {
+    const fetcher = mockFetcher(async (input) => {
+      const path = String(input);
+      if (path.endsWith('/auth/me')) return jsonResponse(wireUser(admin));
+      if (path.endsWith('/auth/csrf'))
+        return jsonResponse({
+          csrf_token: 'admin-csrf-token',
+          user_id: admin.id,
+          session_generation: admin.sessionGeneration,
+        });
+      if (path.includes('/notifications?')) return jsonResponse(wirePage());
+      return jsonResponse(
+        { error: { code: 'NOT_FOUND', message: 'private server notification text' } },
+        404,
+      );
+    });
+    await renderInbox(fetcher);
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Đánh dấu đã đọc' }));
+    expect(
+      await screen.findByText('Trạng thái thao tác chưa được cập nhật trong ứng dụng.'),
+    ).toBeTruthy();
+    expect(screen.getByText('Chưa đọc')).toBeTruthy();
+    expect(screen.queryByText('Đã đọc')).toBeNull();
+    expect(screen.queryByText('private server notification text')).toBeNull();
+    expect(fetcher.mock.calls.filter(([input]) => String(input).endsWith('/read'))).toHaveLength(1);
   });
 
   it('cancels an in-flight private inbox read when the route unmounts', async () => {

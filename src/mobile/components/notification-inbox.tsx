@@ -72,7 +72,7 @@ export function NotificationInbox() {
   }, [load]);
 
   const markRead = async (notificationId: string) => {
-    if (!user || user.role === 'ADMIN') return;
+    if (!user) return;
     const controller = new AbortController();
     readController.current?.abort();
     readController.current = controller;
@@ -155,7 +155,7 @@ export function NotificationInbox() {
                 {notification.summary}
               </Text>
               <Text>{notification.readAt ? 'Đã đọc' : 'Chưa đọc'}</Text>
-              {notification.readAt === null && user.role !== 'ADMIN' ? (
+              {notification.readAt === null ? (
                 <PrimaryButton
                   label="Đánh dấu đã đọc"
                   busy={visiblePendingRead === notification.id}
