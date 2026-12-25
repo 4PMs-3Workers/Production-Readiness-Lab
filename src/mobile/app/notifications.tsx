@@ -1,10 +1,15 @@
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { NotificationInbox } from '../components/notification-inbox';
 import { SessionGuard } from '../components/session-guard';
 
 export default function NotificationsRoute() {
-  return (
-    <SessionGuard>
-      <NotificationInbox />
-    </SessionGuard>
+  const [focus, set] = useState(false);
+  useFocusEffect(
+    useCallback(() => {
+      set(true);
+      return () => set(false);
+    }, []),
   );
+  return <SessionGuard>{focus && <NotificationInbox />}</SessionGuard>;
 }
