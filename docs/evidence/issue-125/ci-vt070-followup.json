@@ -1,0 +1,97 @@
+{
+  "refs": "#125",
+  "recorded_date": "2026-12-12",
+  "source_before_correction": "4d596cfc7b729f70de17e731eccfc0913e9c7810",
+  "pr_merge_source_before_correction": "9365c621a04607034e65bb4c8e525e76af589186",
+  "base_sha": "261c133e351e78345f075017ac69cc26c88d21c6",
+  "ci": {
+    "pull_request_runs": [48967415583, 48967635085],
+    "each_pr_backend_result": {
+      "passed": 3308,
+      "failed": 1,
+      "deselected": 7
+    },
+    "push_run": 48967411788,
+    "push_backend_result": {
+      "passed": 3197,
+      "failed": 1,
+      "deselected": 7
+    }
+  },
+  "request_budget_seconds": 0.75,
+  "notice_budget_seconds": 0.25,
+  "controlled_cold_route_seconds": 0.8,
+  "send_delays_seconds": [0, 0.15],
+  "reports": {
+    "delayed_send_red": {
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 0,
+      "sha256": "0ddf91b343e51f414667b4ccfbeb0b4b8ee705e56b1b36612f84b36dd37f4b46"
+    },
+    "initial_green": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 2,
+      "sha256": "7606345df23f51ce201f6236e1baea118f5b99ce6a102f4503f0a648563bd96a"
+    },
+    "cold_setup_red": {
+      "tests": 3,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 0,
+      "sha256": "853293ba479e724da3b65685acd1539dc7247a63979be40f44a1ff699993d8b6"
+    },
+    "intermediate_coarse_clock_probe": {
+      "tests": 3,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 2,
+      "sha256": "c0c81c37a3bfcd67bcdf1311b6eb809d584f929dad74b7956e954b0ec4b24094"
+    },
+    "final_cold_setup_green": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 3,
+      "sha256": "7d5007c4dd714a262c285e654cf0d9af0097a20864774d06a182cf305302f6d7"
+    },
+    "deadline_disarm_mutation": {
+      "tests": 2,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 0,
+      "sha256": "9931caf2387910d50ef844d460eb74b326701191b57f36876265b266b7410b8c"
+    },
+    "final_related_family": {
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 39,
+      "sha256": "d63d3c179f937adef88c15bf4c70d37c02041c682578e88a1014d006af0f70e6"
+    }
+  },
+  "intermediate_probe_note": "An early Windows timer callback observed a timestamp equal to the deadline. The final release callback checks the monotonic predicate and reschedules until strictly after it.",
+  "production_code_changed": false,
+  "global_timeouts_changed": false,
+  "mutation_note": "Ignoring Timeout.reschedule(None) makes both final post-response variants fail.",
+  "probe_plugins": [
+    {
+      "name": "ci_vt070_cold.py",
+      "sha256": "05717dec355982cebd48bfb96abe8b76a4870f7dbb119c78ab464199f53f3163"
+    },
+    {
+      "name": "ci_vt070_mutation.py",
+      "sha256": "ed8facb8d8150eb1e7d95b24f65ba5afd09b1d95c355d59d25b3228855ce8bec"
+    }
+  ]
+}

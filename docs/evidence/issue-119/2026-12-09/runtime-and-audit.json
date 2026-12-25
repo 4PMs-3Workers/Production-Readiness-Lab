@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "mysql_version": "8.4.11",
+  "mysql_image_digest": "mysql@sha256:0f51e63e537a1f176423fa03ef559aabe6fa4372a53160a44bc7e75da7d15364",
+  "schema_revision": "20261127_1200_quota_acct_merge",
+  "git_blobs": {
+    "requirements.txt": {
+      "git_blob": "4c5f58c223ff0d7d3afdb19c35fa240d3f293ab7",
+      "sha256": "ac34461c82e24a227c4a85efdf331bb5a69a442a78b4faf530faaf88708988bf"
+    },
+    "requirements-offhost.txt": {
+      "git_blob": "bf002e7b0dc51bfbf804e096c08d6ad0d65206cf",
+      "sha256": "9f044f2b160f0711c4f0b5166d025707ceb4f650756c3c1c13d696b976610eb0"
+    },
+    "requirements-dev.txt": {
+      "git_blob": "a51192fb1040ca2412047a5037e0160ab7edc4e0",
+      "sha256": "f972314e2ed9dbee1d77b5f97fecb6ab41546fabbe589b1d458f3582630e6524"
+    },
+    "src/frontend/playwright.api.config.ts": {
+      "git_blob": "859979d1240bd4bf8b39fe66d6a784b00169b7f5",
+      "sha256": "2e5db701406369553560ce286b443f0bddb632cc5e681b28ff3b201f150fcdae"
+    },
+    "src/frontend/playwright.config.ts": {
+      "git_blob": "4cb8f0abf549fafa100bb5d11ac9421015bbf682",
+      "sha256": "b1b65d9edfc27f04a70916b2b87a6ced34f7ab11892ee6490f3e97f0bc10c31a"
+    }
+  },
+  "audit_decision": {
+    "errors": [],
+    "exceptions": [],
+    "exit_code": 0,
+    "findings": [],
+    "generated_at": "2026-12-09T14:59:36.462090+00:00",
+    "schema_version": 1,
+    "status": "approved"
+  },
+  "raw_logs": "Retained outside repository; no credentials/cookies/private payloads published"
+}

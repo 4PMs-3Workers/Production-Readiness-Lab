@@ -1,0 +1,542 @@
+{
+  "observed_utc": "2026-12-12T07:29:21Z",
+  "repository": "4PMs-3Workers/Production-Readiness-Lab",
+  "pr": 155,
+  "head": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+  "base": "05b7c6fe8ae343d282dd82c19922980df1f193f2",
+  "merge": "34fc8b3ca776188d03a4647e9450d09fb6110349",
+  "ordered_parents": [
+    "05b7c6fe8ae343d282dd82c19922980df1f193f2",
+    "d3069452d0ceb52b913c636e804429c9bedaaecf"
+  ],
+  "tree": "960058edb30f024840b4019df79a3c7489e31db8",
+  "checks": [
+    {
+      "id": 150542683927,
+      "name": "Required merge CI",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272332/job/150542683927",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150530769773,
+      "name": "publish",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272321/job/150530769773",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150530768482,
+      "name": "Immutable candidate verified",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272321/job/150530768482",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529912693,
+      "name": "recovery",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272321/job/150529912693",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529912431,
+      "name": "backend",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272321/job/150529912431",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529912334,
+      "name": "frontend",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272321/job/150529912334",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529912049,
+      "name": "containers",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272321/job/150529912049",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529911734,
+      "name": "rollback",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272321/job/150529911734",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529911624,
+      "name": "security",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "skipped",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272321/job/150529911624",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529910855,
+      "name": "candidate",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272321/job/150529910855",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529861621,
+      "name": "containers / Container, business, telemetry, and lifecycle acceptance",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272332/job/150529861621",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529861609,
+      "name": "containers / Compose fixture encoding (windows-latest)",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272332/job/150529861609",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529861595,
+      "name": "offhost / Required encrypted transport and remote-only application recovery",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272332/job/150529861595",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529861594,
+      "name": "containers / Compose fixture encoding (ubuntu-24.04)",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272332/job/150529861594",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529861542,
+      "name": "rollback / Serialized deployment and verified rollback",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272332/job/150529861542",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529861528,
+      "name": "nfr / http-lab",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272332/job/150529861528",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529861471,
+      "name": "recovery / Verified isolated application recovery",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272332/job/150529861471",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529861446,
+      "name": "frontend / Frontend checks",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272332/job/150529861446",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529861407,
+      "name": "frontend / Frontend real API checks",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272332/job/150529861407",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529861295,
+      "name": "security / dependency-advisories",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272332/job/150529861295",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529861273,
+      "name": "backend / models",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272332/job/150529861273",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529821318,
+      "name": "preflight",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272332/job/150529821318",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529821276,
+      "name": "source",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272321/job/150529821276",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529812272,
+      "name": "Compose fixture encoding (windows-latest)",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942269331/job/150529812272",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529812238,
+      "name": "Container, business, telemetry, and lifecycle acceptance",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942269331/job/150529812238",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529812169,
+      "name": "Frontend checks",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942269353/job/150529812169",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529811990,
+      "name": "Compose fixture encoding (ubuntu-24.04)",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942269331/job/150529811990",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529811918,
+      "name": "Frontend real API checks",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942269353/job/150529811918",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529811647,
+      "name": "models",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942269287/job/150529811647",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529811522,
+      "name": "Serialized deployment and verified rollback",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942269274/job/150529811522",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529811464,
+      "name": "Required encrypted transport and remote-only application recovery",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942269227/job/150529811464",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529811319,
+      "name": "Verified isolated application recovery",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942269211/job/150529811319",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    },
+    {
+      "id": 150529811226,
+      "name": "dependency-advisories",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942269217/job/150529811226",
+      "app_id": 15368,
+      "app_slug": "github-actions"
+    }
+  ],
+  "runs": [
+    {
+      "id": 48942272332,
+      "event": "pull_request",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272332",
+      "artifacts": [
+        {
+          "id": 16604870661,
+          "name": "observability-review-48942272332-1",
+          "size_in_bytes": 457652,
+          "expired": false,
+          "digest": "sha256:8393e6e00dfb99e879eb3be94b5f88daa1c8b8f04b7a72c26156e6318d030201"
+        },
+        {
+          "id": 16603849294,
+          "name": "account-lifecycle-openapi-export",
+          "size_in_bytes": 16031,
+          "expired": false,
+          "digest": "sha256:f99384854dce0ef8048c053a0653664f3a351663b14bcfea318e1cbd37d11f8a"
+        },
+        {
+          "id": 16603526992,
+          "name": "release-rollback-48942272332-1",
+          "size_in_bytes": 2267,
+          "expired": false,
+          "digest": "sha256:cee0ca9d099dc9bdfbe7740c2f19b3f0745a185a457e275b3fc7282986862d07"
+        },
+        {
+          "id": 16603422217,
+          "name": "frontend-api-e2e-48942272332-1",
+          "size_in_bytes": 23344,
+          "expired": false,
+          "digest": "sha256:9941a779cc6b8eea5103e1e1a2a126efc5fe1945392b93d405700a90364ad692"
+        },
+        {
+          "id": 16603083413,
+          "name": "nfr03-http-lab-48942272332-1",
+          "size_in_bytes": 111729,
+          "expired": false,
+          "digest": "sha256:f307ab6b615e4f499de4a18ba6c43459e361b73a64a2ec73d2f630dc54d45492"
+        },
+        {
+          "id": 16603038135,
+          "name": "dependency-security-reports",
+          "size_in_bytes": 2661,
+          "expired": false,
+          "digest": "sha256:87dfc52cfa2ebbfeee36cd15e611629601ccaa7bf20c4377873d59643dfe6e97"
+        },
+        {
+          "id": 16602859586,
+          "name": "offhost-recovery-48942272332-1",
+          "size_in_bytes": 2774,
+          "expired": false,
+          "digest": "sha256:6ef80a37714e4c33c7842e98de1c4199b823c515e0e7dab67e00674173aee515"
+        },
+        {
+          "id": 16602734913,
+          "name": "mysql-recovery-48942272332-1",
+          "size_in_bytes": 1630,
+          "expired": false,
+          "digest": "sha256:e6dff18bc998164bb202edd57fca445ee1f062e624c20ab12acb7939a1ab7c1e"
+        },
+        {
+          "id": 16602209913,
+          "name": "frontend-e2e-48942272332-1",
+          "size_in_bytes": 5902,
+          "expired": false,
+          "digest": "sha256:ced4fb3ba6d1fdfb5bb0056a7ff82cc349215aa29380c8928014f101f37df36e"
+        }
+      ]
+    },
+    {
+      "id": 48942272321,
+      "event": "pull_request",
+      "head_sha": "d3069452d0ceb52b913c636e804429c9bedaaecf",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48942272321",
+      "artifacts": [
+        {
+          "id": 16603735007,
+          "name": "release-candidate-48942272321-1",
+          "size_in_bytes": 168371173,
+          "expired": false,
+          "digest": "sha256:150f6c18bfbfb830e83d3700138cd50417822f44daae28eef4c7cfddc8e16e00"
+        },
+        {
+          "id": 16603286764,
+          "name": "release-source-48942272321-1",
+          "size_in_bytes": 370,
+          "expired": false,
+          "digest": "sha256:90339515f72661b7e98208c43e5b37da5f2264b09c11a37fa95ff6a4b802e650"
+        }
+      ]
+    }
+  ],
+  "checkout_log_excerpts": [
+    {
+      "job_id": 150542683927,
+      "utc": "2026-12-12T07:29:57Z",
+      "http": 200,
+      "lines": [
+        "2026-12-12T07:18:58.3836905Z target=develop reported_base=05b7c6fe8ae343d282dd82c19922980df1f193f2 fetched_base=05b7c6fe8ae343d282dd82c19922980df1f193f2",
+        "2026-12-12T07:18:58.3837916Z event_merge=34fc8b3ca776188d03a4647e9450d09fb6110349 checkout=34fc8b3ca776188d03a4647e9450d09fb6110349 parents=['05b7c6fe8ae343d282dd82c19922980df1f193f2', 'd3069452d0ceb52b913c636e804429c9bedaaecf']",
+        "2026-12-12T07:18:58.3838964Z base=05b7c6fe8ae343d282dd82c19922980df1f193f2 head=d3069452d0ceb52b913c636e804429c9bedaaecf merge=34fc8b3ca776188d03a4647e9450d09fb6110349 checkout=34fc8b3ca776188d03a4647e9450d09fb6110349",
+        "2026-12-12T07:18:58.3839683Z base=05b7c6fe8ae343d282dd82c19922980df1f193f2 merge=34fc8b3ca776188d03a4647e9450d09fb6110349 changed=22 matched=4 nfr=required"
+      ]
+    },
+    {
+      "job_id": 150530768482,
+      "utc": "2026-12-12T07:29:59Z",
+      "http": 200,
+      "lines": []
+    },
+    {
+      "job_id": 150529821318,
+      "utc": "2026-12-12T07:30:00Z",
+      "http": 200,
+      "lines": [
+        "2026-12-12T06:34:34.5333812Z target=develop reported_base=05b7c6fe8ae343d282dd82c19922980df1f193f2 fetched_base=05b7c6fe8ae343d282dd82c19922980df1f193f2",
+        "2026-12-12T06:34:34.5336059Z event_merge=34fc8b3ca776188d03a4647e9450d09fb6110349 checkout=34fc8b3ca776188d03a4647e9450d09fb6110349 parents=['05b7c6fe8ae343d282dd82c19922980df1f193f2', 'd3069452d0ceb52b913c636e804429c9bedaaecf']",
+        "2026-12-12T06:34:34.5338631Z base=05b7c6fe8ae343d282dd82c19922980df1f193f2 head=d3069452d0ceb52b913c636e804429c9bedaaecf merge=34fc8b3ca776188d03a4647e9450d09fb6110349 checkout=34fc8b3ca776188d03a4647e9450d09fb6110349",
+        "2026-12-12T06:34:34.5340863Z base=05b7c6fe8ae343d282dd82c19922980df1f193f2 merge=34fc8b3ca776188d03a4647e9450d09fb6110349 changed=22 matched=4 nfr=required"
+      ]
+    },
+    {
+      "job_id": 150529821276,
+      "utc": "2026-12-12T07:30:02Z",
+      "http": 200,
+      "lines": [
+        "2026-12-12T06:34:35.1183332Z target=develop reported_base=05b7c6fe8ae343d282dd82c19922980df1f193f2 fetched_base=05b7c6fe8ae343d282dd82c19922980df1f193f2",
+        "2026-12-12T06:34:35.1186811Z event_merge=34fc8b3ca776188d03a4647e9450d09fb6110349 checkout=34fc8b3ca776188d03a4647e9450d09fb6110349 parents=['05b7c6fe8ae343d282dd82c19922980df1f193f2', 'd3069452d0ceb52b913c636e804429c9bedaaecf']",
+        "2026-12-12T06:34:35.1190419Z base=05b7c6fe8ae343d282dd82c19922980df1f193f2 head=d3069452d0ceb52b913c636e804429c9bedaaecf merge=34fc8b3ca776188d03a4647e9450d09fb6110349 checkout=34fc8b3ca776188d03a4647e9450d09fb6110349",
+        "2026-12-12T06:34:44.0543177Z Artifact release-source-48942272321-1 successfully finalized. Artifact ID 16603286764",
+        "2026-12-12T06:34:44.0544125Z Artifact release-source-48942272321-1 has been successfully uploaded! Final size is 370 bytes. Artifact ID is 16603286764"
+      ]
+    },
+    {
+      "job_id": 150529861528,
+      "utc": "2026-12-12T07:30:04Z",
+      "http": 200,
+      "lines": [
+        "2026-12-12T06:37:06.1211511Z 165 passed, 6 warnings in 88.26s (0:01:28)",
+        "2026-12-12T06:37:06.4958303Z \u001b[36;1massert report['source_sha'] == os.environ['GITHUB_SHA']\u001b[0m",
+        "2026-12-12T06:37:14.8022529Z 1 passed in 7.18s",
+        "2026-12-12T06:37:15.0986312Z \u001b[36;1massert all(r['source_sha'] == os.environ['GITHUB_SHA'] for r in candidates)\u001b[0m",
+        "2026-12-12T06:37:23.4734061Z 1 passed in 7.19s",
+        "2026-12-12T06:37:32.3269539Z 1 passed in 7.19s",
+        "2026-12-12T06:37:40.3595437Z 1 passed in 6.61s",
+        "2026-12-12T06:37:41.6144390Z Artifact nfr03-http-lab-48942272332-1 successfully finalized. Artifact ID 16603083413",
+        "2026-12-12T06:37:41.6145083Z Artifact nfr03-http-lab-48942272332-1 has been successfully uploaded! Final size is 111729 bytes. Artifact ID is 16603083413",
+        "2026-12-12T06:37:41.6401710Z checkout=34fc8b3ca776188d03a4647e9450d09fb6110349"
+      ]
+    }
+  ],
+  "nfr_reports": [
+    {
+      "protocol": "nfr03-export-v4",
+      "source_sha": "34fc8b3ca776188d03a4647e9450d09fb6110349",
+      "source_dirty": false,
+      "profile": "candidate40",
+      "completed": true,
+      "passed": true
+    },
+    {
+      "protocol": "nfr03-export-v4",
+      "source_sha": "34fc8b3ca776188d03a4647e9450d09fb6110349",
+      "source_dirty": false,
+      "profile": "candidate40",
+      "completed": true,
+      "passed": true
+    },
+    {
+      "protocol": "nfr03-export-v4",
+      "source_sha": "34fc8b3ca776188d03a4647e9450d09fb6110349",
+      "source_dirty": false,
+      "profile": "default",
+      "completed": true,
+      "passed": true
+    },
+    {
+      "protocol": "nfr03-export-v4",
+      "source_sha": "34fc8b3ca776188d03a4647e9450d09fb6110349",
+      "source_dirty": false,
+      "profile": "candidate40",
+      "completed": true,
+      "passed": true
+    }
+  ],
+  "workflow_emission": "verified on develop PR only",
+  "merge_enforcement": "unverified; no approved isolated target",
+  "publication": "not performed by these PR runs; publish skipped"
+}

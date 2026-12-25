@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-08",
+  "kind": "local-check-log-excerpts",
+  "checks": [
+    {
+      "log_outside_repository": "frontend-final.log",
+      "observed_result": "Tests  562 passed"
+    },
+    {
+      "log_outside_repository": "rollout-required.log",
+      "observed_result": "197 passed"
+    },
+    {
+      "log_outside_repository": "mysql-tests.log",
+      "observed_result": "68 passed"
+    },
+    {
+      "log_outside_repository": "api-scoped-isolated.log",
+      "observed_result": "40 passed"
+    },
+    {
+      "log_outside_repository": "format-final.log",
+      "observed_result": "All matched files use Prettier"
+    },
+    {
+      "log_outside_repository": "pyright.log",
+      "observed_result": "0 errors, 0 warnings"
+    },
+    {
+      "log_outside_repository": "api-origins-green.log",
+      "observed_result": "28 passed; attempts=28; globalErrors=0"
+    },
+    {
+      "log_outside_repository": "mock-e2e.log",
+      "observed_result": "68 passed"
+    },
+    {
+      "log_outside_repository": "after-capture-final.log",
+      "observed_result": "all assertions passed; contrast >= 4.5; font >= 13px; geometry and fonts verified"
+    }
+  ]
+}

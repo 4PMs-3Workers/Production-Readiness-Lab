@@ -1,0 +1,77 @@
+{
+  "phase": "before",
+  "targetUrl": "http://127.0.0.1:3101",
+  "results": [
+    {
+      "width": 155,
+      "height": 20,
+      "x": 134.5625,
+      "y": 379.640625,
+      "fontSize": "14px",
+      "padding": "0px",
+      "border": "1px solid rgb(118, 118, 118)",
+      "labelFor": "appointment-status",
+      "id": "appointment-status",
+      "overflow": 0,
+      "viewportWidth": 320,
+      "focus": {
+        "visible": true,
+        "outline": "rgb(55, 132, 190) solid 3px",
+        "offset": "3px"
+      },
+      "targetPass": false,
+      "viewport": {
+        "height": 760,
+        "width": 320
+      }
+    },
+    {
+      "width": 155,
+      "height": 20,
+      "x": 134.5625,
+      "y": 367.4375,
+      "fontSize": "14px",
+      "padding": "0px",
+      "border": "1px solid rgb(118, 118, 118)",
+      "labelFor": "appointment-status",
+      "id": "appointment-status",
+      "overflow": 0,
+      "viewportWidth": 390,
+      "focus": {
+        "visible": true,
+        "outline": "rgb(55, 132, 190) solid 3px",
+        "offset": "3px"
+      },
+      "targetPass": false,
+      "viewport": {
+        "height": 844,
+        "width": 390
+      }
+    },
+    {
+      "width": 155,
+      "height": 20,
+      "x": 386.5625,
+      "y": 282.578125,
+      "fontSize": "14px",
+      "padding": "0px",
+      "border": "1px solid rgb(118, 118, 118)",
+      "labelFor": "appointment-status",
+      "id": "appointment-status",
+      "overflow": 0,
+      "viewportWidth": 1440,
+      "focus": {
+        "visible": true,
+        "outline": "rgb(55, 132, 190) solid 3px",
+        "offset": "3px"
+      },
+      "targetPass": false,
+      "viewport": {
+        "height": 900,
+        "width": 1440
+      }
+    }
+  ],
+  "errors": [],
+  "apiFailures": []
+}

@@ -1,0 +1,1023 @@
+{
+  "observed_date": "2026-12-11",
+  "timezone": "Asia/Bangkok",
+  "evidence_kind": "local-precommit-checkpoints-with-exact-runnable-overrides",
+  "source": {
+    "integration_base": "1e7b5cf787aa592f435261b2ddfe3918104a28c4",
+    "identity_format": "Git base tree plus runnable/config overrides; Git filters applied, not Windows CRLF file hashes",
+    "overrides": [
+      {
+        "path": ".env.example",
+        "git_blob": "c0c43cf7ba7c32f920794ab13e4c18423d8c8cfd"
+      },
+      {
+        "path": ".github/workflows/backend-models.yml",
+        "git_blob": "a453a770854bf8bbff052e3709d696cdd11ade75"
+      },
+      {
+        "path": "README.md",
+        "git_blob": "9fb59a59972dfa2cf44103c2f06334fa88da34cf"
+      },
+      {
+        "path": "docs/api/openapi.yaml",
+        "git_blob": "9681c33620458f35491ed526c920ee8b9c3c511e"
+      },
+      {
+        "path": "pyproject.toml",
+        "git_blob": "8f59edd5496179dcdefa6fac62bc04212cf47cc4"
+      },
+      {
+        "path": "src/backend/app/api/__init__.py",
+        "git_blob": "1e466fa654a57923078eae52896f763a97c0dce1"
+      },
+      {
+        "path": "src/backend/app/api/availability.py",
+        "git_blob": "868df5da1b0c85bf4810fdc136e213f6a0a3804b"
+      },
+      {
+        "path": "src/backend/app/api/catalog.py",
+        "git_blob": "142f25aa1e38e90eda58230e352c448dcb32b2b4"
+      },
+      {
+        "path": "src/backend/app/api/routing.py",
+        "git_blob": "dc4fcb6c61a6baf5e631da5c7e77cc77109359af"
+      },
+      {
+        "path": "src/backend/app/core/response_policy.py",
+        "git_blob": "5892ad2bbad4c821241ab447d3dc1038d7d54262"
+      },
+      {
+        "path": "src/backend/app/demo/loader.py",
+        "git_blob": "71dc05347e6f0d6e27908bcbc49602525c40b94f"
+      },
+      {
+        "path": "src/backend/app/demo/reset_apply.py",
+        "git_blob": "06066e06b05e699c9b97582d7b379f6c8d239db8"
+      },
+      {
+        "path": "src/backend/app/demo/reset_inventory.py",
+        "git_blob": "a67415bb8047db412171f8c60d7a20cbc3ca6651"
+      },
+      {
+        "path": "src/backend/app/demo/reset_manifest.py",
+        "git_blob": "0739eb1803fc050b6b1844879178e7ebfe750e49"
+      },
+      {
+        "path": "src/backend/app/demo/reset_preview.py",
+        "git_blob": "c238a6f662a5cf0a26e8505f27bd9a610846bd4d"
+      },
+      {
+        "path": "src/backend/app/demo/reset_provision.py",
+        "git_blob": "fc487d6032ac51647e3d534bd4fb4b4baeb4b26a"
+      },
+      {
+        "path": "src/backend/app/demo/routing.json",
+        "git_blob": "f2d56aaade27ea5dabbda5578e79f8c95fae01dd"
+      },
+      {
+        "path": "src/backend/app/demo/routing_demo.py",
+        "git_blob": "49ac44b31700868c19741b3db8d690a1f8ed64a1"
+      },
+      {
+        "path": "src/backend/app/deploy.py",
+        "git_blob": "ce39127e7f9b4d5b8705438d7b842dd2405de1b4"
+      },
+      {
+        "path": "src/backend/app/models/__init__.py",
+        "git_blob": "4b3cacab02f259d534c79b1940f72c7034c1d8c2"
+      },
+      {
+        "path": "src/backend/app/models/appointment.py",
+        "git_blob": "d4c28de086f058e615c4f3c5e332f41f4fc20fda"
+      },
+      {
+        "path": "src/backend/app/models/routing.py",
+        "git_blob": "ef50065733181cec0692c86cb8181d1e1c67cd1c"
+      },
+      {
+        "path": "src/backend/app/repositories/catalog.py",
+        "git_blob": "d91b91861236710dfb91a0010f648014bd124a99"
+      },
+      {
+        "path": "src/backend/app/repositories/users.py",
+        "git_blob": "4c010fec49dba74463bb687b46a4c9db8c5b9363"
+      },
+      {
+        "path": "src/backend/app/schemas/catalog.py",
+        "git_blob": "21e58eaf7a4b2d990271bdfee82a3e57817f6eb5"
+      },
+      {
+        "path": "src/backend/app/schemas/routing.py",
+        "git_blob": "d3c6398b8b2014e85124d0d9776cf319753b2af2"
+      },
+      {
+        "path": "src/backend/app/services/admin_routing.py",
+        "git_blob": "2500c5cac8ff25037ff52e89ce5d61d2a33b58e2"
+      },
+      {
+        "path": "src/backend/app/services/availability.py",
+        "git_blob": "09b533d4cabbdb7209dc8ff14a4c712bc57214c4"
+      },
+      {
+        "path": "src/backend/app/services/booking.py",
+        "git_blob": "5b230e98cae3c65576551531619905a9eee50efb"
+      },
+      {
+        "path": "src/backend/app/services/catalog.py",
+        "git_blob": "0958fb10d90b8e9329ef0759380103b5aeaa64fa"
+      },
+      {
+        "path": "src/backend/app/services/change_proposals.py",
+        "git_blob": "86ee553fa945bb967445c4a9f51bfce677320543"
+      },
+      {
+        "path": "src/backend/app/services/routing_backfill.py",
+        "git_blob": "4dd1a9f923ac324aa96d3d51b1e3a1522169a656"
+      },
+      {
+        "path": "src/backend/app/services/routing_policy.py",
+        "git_blob": "13786ba21add304190a26a91609fe5318c122316"
+      },
+      {
+        "path": "src/backend/app/worker/resources.py",
+        "git_blob": "984ee6802d321685d007dad844c4990c4ae68684"
+      },
+      {
+        "path": "src/backend/migrations/versions/20261211_1200_faculty_routing.py",
+        "git_blob": "03a3db63b3a619104145c61f81a68f4aa6bb87e0"
+      },
+      {
+        "path": "src/frontend/app/admin/routing/page.tsx",
+        "git_blob": "83c698cd49909919babe228f25b0e647721c7607"
+      },
+      {
+        "path": "src/frontend/features/admin/accounts/account-form.tsx",
+        "git_blob": "e13af08d2ff081d2a05ccca89a597e197278c144"
+      },
+      {
+        "path": "src/frontend/features/admin/admin-routes.ts",
+        "git_blob": "0a63ec168bac754cc3d8383bd3b2a8244c3363d9"
+      },
+      {
+        "path": "src/frontend/features/admin/routing/routing-assignments.tsx",
+        "git_blob": "98894df2c11f83a49fda0bd12785099f3ce636ec"
+      },
+      {
+        "path": "src/frontend/features/admin/routing/routing-catalog.tsx",
+        "git_blob": "9f595e6b91ef47de3b1b51182ce83c498f74ae14"
+      },
+      {
+        "path": "src/frontend/features/admin/routing/routing-staff-form.tsx",
+        "git_blob": "b760fed7c926748d9ddcf4974d3fd670ac98ef60"
+      },
+      {
+        "path": "src/frontend/features/admin/routing/routing-workspace.tsx",
+        "git_blob": "b4c684953c4edaa7e1a07acbd5fe6cae1d54ed42"
+      },
+      {
+        "path": "src/frontend/features/api/api-booking-fields.tsx",
+        "git_blob": "2d81f39d433b72033901d11226679b52da5d380c"
+      },
+      {
+        "path": "src/frontend/features/api/api-student-profile.tsx",
+        "git_blob": "3918cd078cd9b3f539d01c0c65e068dd1b35cf0e"
+      },
+      {
+        "path": "src/frontend/features/profile/managed-routing.tsx",
+        "git_blob": "5d15050b4b46742fe836eb51afaada60c24cb437"
+      },
+      {
+        "path": "src/frontend/features/profile/profile.module.css",
+        "git_blob": "0d2bea1cec6eb2176bea60bd849d11a6619a2276"
+      },
+      {
+        "path": "src/frontend/features/staff/staff-profile.tsx",
+        "git_blob": "fcf24d0005e932e3508f504a2ba4c053a5bcb585"
+      },
+      {
+        "path": "src/frontend/services/api/client.ts",
+        "git_blob": "9b77aa37a56ef7e87a375ec48dcb996f644bebc1"
+      },
+      {
+        "path": "src/frontend/services/api/errors.ts",
+        "git_blob": "8256802c123b1b1526c4061a752db7a791d7594f"
+      },
+      {
+        "path": "src/frontend/services/api/routing-mapping.ts",
+        "git_blob": "6d5c5da93b451e40a8ff03b7a23304805ee7122e"
+      },
+      {
+        "path": "src/frontend/services/routing-contracts.ts",
+        "git_blob": "f4132240d8b9e4db08c17e2ad059b7365154f760"
+      },
+      {
+        "path": "src/frontend/types/booking.ts",
+        "git_blob": "e58febefd72c0694861f6ce4911fc541b2fadc13"
+      },
+      {
+        "path": "tests/backend/integration/conftest.py",
+        "git_blob": "e9059ffc9e0c23c8e06df3aab571e3e3eb6b1f68"
+      },
+      {
+        "path": "tests/backend/integration/demo_reset_fixtures.py",
+        "git_blob": "66a9267fdb8bad4bb9af210a4ea77d16ebce27eb"
+      },
+      {
+        "path": "tests/backend/integration/routing_fixtures.py",
+        "git_blob": "0b24f1c889e2882aab9220fe0db7d91e4cd2d68d"
+      },
+      {
+        "path": "tests/backend/integration/test_admin_routing.py",
+        "git_blob": "98fd0ae9c269c7a35e0dc20a12aca9d60ce10169"
+      },
+      {
+        "path": "tests/backend/integration/test_availability_service.py",
+        "git_blob": "19010662ffb02315b001dac6d98bb05a43a25d8e"
+      },
+      {
+        "path": "tests/backend/integration/test_booking_concurrency.py",
+        "git_blob": "994524955ec725ffa11338eba4f822646c76a002"
+      },
+      {
+        "path": "tests/backend/integration/test_booking_service.py",
+        "git_blob": "8f47ae9536229acdb3fc56a809905a4e596ce3c9"
+      },
+      {
+        "path": "tests/backend/integration/test_catalog_endpoints.py",
+        "git_blob": "2a6cc47897bb7db7fd5781cd21cc1d5fcfea4185"
+      },
+      {
+        "path": "tests/backend/integration/test_compose_routing_fixture.py",
+        "git_blob": "29d147fcccd53aa41d1c737e1279321055d4f468"
+      },
+      {
+        "path": "tests/backend/integration/test_demo_reset_smoke.py",
+        "git_blob": "6eb47322fa0796aeeded050f9c1329114f6df750"
+      },
+      {
+        "path": "tests/backend/integration/test_demo_scenario_api.py",
+        "git_blob": "14541fab46dd711d81ea351d38c7e939d620b187"
+      },
+      {
+        "path": "tests/backend/integration/test_proposal_replay_migration.py",
+        "git_blob": "47e2a561ff38402714dfb85c3e90a9089c3db3f2"
+      },
+      {
+        "path": "tests/backend/integration/test_routing_concurrency.py",
+        "git_blob": "c50fd75b725a2405995b9ee0c8b5121fe46f395c"
+      },
+      {
+        "path": "tests/backend/integration/test_routing_demo.py",
+        "git_blob": "63ad39f0670d13a9654b14a79621026feedbf87b"
+      },
+      {
+        "path": "tests/backend/integration/test_routing_migration.py",
+        "git_blob": "8e13ffbcb383f429bf9e7544e0851a417cb897ae"
+      },
+      {
+        "path": "tests/backend/integration/test_routing_policy.py",
+        "git_blob": "1d5840afe564062ced923e2839be59043f6212c6"
+      },
+      {
+        "path": "tests/backend/integration/test_staff_configuration.py",
+        "git_blob": "45900e34cc286496d466a843d63a968dd67b5f3f"
+      },
+      {
+        "path": "tests/backend/integration/test_worker_schema.py",
+        "git_blob": "6026769c333bbeb0f0fcd1ebf95da5d1dc2e9824"
+      },
+      {
+        "path": "tests/backend/integration/worker/conftest.py",
+        "git_blob": "1a7b23bb24f85a699a09723bb5e3b7d518016cd8"
+      },
+      {
+        "path": "tests/backend/integration/worker/test_entrypoint.py",
+        "git_blob": "3f5a9c29f5d5185a93e766c966e0a250e6cea154"
+      },
+      {
+        "path": "tests/backend/unit/rollout_fixtures.py",
+        "git_blob": "bf31118b466ea96b2734edbbfaef1d0c8e07226d"
+      },
+      {
+        "path": "tests/backend/unit/test_booking_service_retries.py",
+        "git_blob": "8c3ac59ad71a3885c0cde8008bfda56b45270af7"
+      },
+      {
+        "path": "tests/backend/unit/test_catalog_repository.py",
+        "git_blob": "b00158515ef8dfdbcf26624c1c3d6815fa878bb2"
+      },
+      {
+        "path": "tests/backend/unit/test_catalog_schemas.py",
+        "git_blob": "723c92a1af9d9c955712cb7f7d5aa41d6221614c"
+      },
+      {
+        "path": "tests/backend/unit/test_model_schema.py",
+        "git_blob": "d9ccd2dce10833aaec4c89ee0b3e1aaf63fc01b2"
+      },
+      {
+        "path": "tests/backend/unit/test_openapi_export.py",
+        "git_blob": "29a32f918ea456923d099ef13be0e259584c8f69"
+      },
+      {
+        "path": "tests/backend/unit/test_rollout_controller.py",
+        "git_blob": "def2b8387fc6cb25c451f1b730cbaae998d0ccf3"
+      },
+      {
+        "path": "tests/backend/unit/test_rollout_schema.py",
+        "git_blob": "ac07ec9cad2ae9ea4e5b66983fdf864f2cd49beb"
+      },
+      {
+        "path": "tests/backend/unit/test_task6_operator_contracts.py",
+        "git_blob": "7bb6172230b7892ed8e45ebb9f339b93e1c6e7c2"
+      },
+      {
+        "path": "tests/containers/routing_fixtures.py",
+        "git_blob": "883473405c970b631ca90bbd7988e7b085a6501d"
+      },
+      {
+        "path": "tests/containers/test_compose_acceptance.py",
+        "git_blob": "fe4631163a8d6e544cfa3c62ec68d0ac628f69dd"
+      },
+      {
+        "path": "tests/containers/test_compose_core.py",
+        "git_blob": "c807a69acda6bf563346337c4b178d829307afb2"
+      },
+      {
+        "path": "tests/containers/test_local_compose.py",
+        "git_blob": "5224f06f7b2f98419f6bc70b582111c703aafcee"
+      },
+      {
+        "path": "tests/containers/test_local_compose_mysql.py",
+        "git_blob": "7f50b7fe9c34af975226ce3c51a5842b2bf1b905"
+      },
+      {
+        "path": "tests/frontend/api-e2e/portal-navigation.spec.ts",
+        "git_blob": "6efb77b0207a819b23d504e48d7cc0600dcdad21"
+      },
+      {
+        "path": "tests/frontend/api-e2e/portal.spec.ts",
+        "git_blob": "6b94de8649fdb19024fe6c45112a1dbca901a2a3"
+      },
+      {
+        "path": "tests/frontend/api-e2e/routing.spec.ts",
+        "git_blob": "5376d004a3cd0f00e6a442f1fba05e9404648cd3"
+      },
+      {
+        "path": "tests/frontend/api-e2e/staff-portal.spec.ts",
+        "git_blob": "b414e238504982e736e29cef1e92641fe1b9e705"
+      },
+      {
+        "path": "tests/frontend/components/admin-routing.test.tsx",
+        "git_blob": "8a0939402c82189d0852fafff987f56b02eb2ec0"
+      },
+      {
+        "path": "tests/frontend/components/api-booking-recovery.test.tsx",
+        "git_blob": "b1585606cc3168bc48640c634740cc461798dae9"
+      },
+      {
+        "path": "tests/frontend/components/api-resources.test.tsx",
+        "git_blob": "112f727ccfe2b653b68da067145a14dc8a6f335a"
+      },
+      {
+        "path": "tests/frontend/components/staff-profile.test.tsx",
+        "git_blob": "ba3c7c9bb4cfb5a4614a3256177d38ca3f2f850c"
+      },
+      {
+        "path": "tests/frontend/unit/api-services.test.ts",
+        "git_blob": "e25dba6b95abac237b3835507993e613ab631d50"
+      },
+      {
+        "path": "tests/frontend/unit/routing-services.test.ts",
+        "git_blob": "3c3e398f98528fba7d5728b185a6756238b25356"
+      },
+      {
+        "path": "tests/load/test_report.py",
+        "git_blob": "57c77e7cbfc0df434c62ed6b9a959a3523b32ad6"
+      },
+      {
+        "path": "tests/rollout/fixtures.py",
+        "git_blob": "5ed7bc45d8b49759168ddc396456ce313012b9af"
+      },
+      {
+        "path": "tests/rollout/test_configuration_transition.py",
+        "git_blob": "47f79df2b9242527504a64f93536866984ac90a4"
+      },
+      {
+        "path": "tools/backup/offhost_rehearsal.py",
+        "git_blob": "d55d6db3ac1d6baaaaa7fcd6fe06e4c60e5904d3"
+      },
+      {
+        "path": "tools/deploy/compose.env.yaml",
+        "git_blob": "2259a1b576031ede5c361d67024b0a4176cea771"
+      },
+      {
+        "path": "tools/deploy/compose.yaml",
+        "git_blob": "e6e06df3190534603514994a15e9b208530022fc"
+      },
+      {
+        "path": "tools/deploy/evidence.py",
+        "git_blob": "543c838c694062acfb4579ea9f81bb46d288d962"
+      },
+      {
+        "path": "tools/deploy/mysql/grants.sql",
+        "git_blob": "cffb5468f625163c14ae755cd0f6eff9db3346e2"
+      },
+      {
+        "path": "tools/deploy/nginx/route-map.conf",
+        "git_blob": "3e1475a180f7bbe86a80aafb2d2fe526e43b0910"
+      },
+      {
+        "path": "tools/deploy/release_manifest.py",
+        "git_blob": "5551106f87f3bf2ad39d55dded977b22663b589d"
+      },
+      {
+        "path": "tools/deploy/rollout_runtime.py",
+        "git_blob": "7867acaf1f7f8586360b10495fcbff3c26c84e74"
+      },
+      {
+        "path": "tools/deploy/rollout_schema.py",
+        "git_blob": "6483d1c7d92c3a6b03dad135101510c0851bf3db"
+      },
+      {
+        "path": "tools/load/fixtures.py",
+        "git_blob": "dc1bec24c9a3ee7fdbc02632cb88df3ca4ac5e95"
+      },
+      {
+        "path": "tools/scripts/backfill_routing.py",
+        "git_blob": "6979a122a9254ba4c6956881cc0997ce6c644d32"
+      },
+      {
+        "path": "tools/scripts/frontend_e2e_backend.py",
+        "git_blob": "0b1ab0ff3d83015b231e388d0213da5ce9eef640"
+      },
+      {
+        "path": "tools/scripts/provision_demo_target.py",
+        "git_blob": "22031d38ebd55cbb59ab5cea21b43bdba02c8b0b"
+      }
+    ],
+    "qualification": "Targeted suites were run at implementation checkpoints; final unit and routing API E2E verify the integrated candidate. PR CI verifies the final committed head. Evidence documents/images are excluded to avoid circular identity."
+  },
+  "schema": {
+    "predecessor": "20261127_1200_quota_acct_merge",
+    "candidate": "20261211_1200_faculty_routing",
+    "mysql": "8.4.11"
+  },
+  "backend_acceptance_followup": {
+    "failed_run": 48773147595,
+    "cause": "New eligibility added SELECT round trips and old positive race/worker/migration fixtures lacked normalized setup.",
+    "fix": "One batched availability preview reuses the shared profile/scope predicates and retains the <=7 SELECT assertion. Race/worker accounts get explicit assignments; historical replay cases isolate their pre-BIZ configuration without changing migration guards."
+  },
+  "frontend_acceptance_followup": {
+    "failed_run": 48777134228,
+    "fix": "Verify the new Admin destination, distinguish legacy and normalized profile regions, and require the actionable no-match message plus zero adviser choices. Native browser validation now rejects malformed stable codes with the HTML Unicode-set pattern."
+  },
+  "historical_probe_followup": {
+    "head": "dc926bb9d049c7b456a278b123ac9655cf9bcb17",
+    "run": 48774763522,
+    "cause": "The predecessor selected the first broad career adviser, while the new fixture deliberately grants only the named career adviser.",
+    "fix": "Pin the same explicitly assigned adviser in SmokeCredentials before and after upgrade so the DST comparison probes identical authorized participants."
+  },
+  "offhost_override_followup": {
+    "head": "dc926bb9d049c7b456a278b123ac9655cf9bcb17",
+    "run": 48774763602,
+    "cause": "ImmutableRecoveryStack overrides start and did not inherit the explicit source fixture configuration.",
+    "fix": "Configure that fresh owned source as well. Recovered targets are populated only by restored backup rows, never reseeded."
+  },
+  "initial_ci_followup": {
+    "head": "6c31d5dbaac9242b3ee493fed79ab4965c718085",
+    "failed_runs": [48773146474, 48773147054, 48773146665],
+    "cause": "Owned Compose/recovery fixtures had no explicit normalized assignments; historical upgrade smoke also needed explicit post-migration setup and refusal of destructive rollback after routing data exists.",
+    "fix": "Insert-only test-owned routing configuration; no core seed, runtime policy, assertion or timeout bypass. Real MySQL fixture/core walkthrough passed separately; final-head CI remains authoritative."
+  },
+  "environment": {
+    "python": "3.12.14",
+    "node": "24.18.0",
+    "npm": "12.2.0",
+    "database_isolation": "owned random-name loopback Docker fixtures; --require-mysql"
+  },
+  "pytest_runs": [
+    {
+      "record": "unit-delivery.xml",
+      "modules": [
+        "tests.backend.unit.observability.test_db_failure_metric_initialization",
+        "tests.backend.unit.observability.test_http",
+        "tests.backend.unit.observability.test_runtime",
+        "tests.backend.unit.observability.test_transport",
+        "tests.backend.unit.test_admin_account_lifecycle",
+        "tests.backend.unit.test_admin_account_repository",
+        "tests.backend.unit.test_admin_account_schemas",
+        "tests.backend.unit.test_admin_account_service",
+        "tests.backend.unit.test_appointment_export",
+        "tests.backend.unit.test_appointment_schemas",
+        "tests.backend.unit.test_auth_contract",
+        "tests.backend.unit.test_auth_cookies",
+        "tests.backend.unit.test_availability_rules",
+        "tests.backend.unit.test_backup_cli",
+        "tests.backend.unit.test_backup_codec",
+        "tests.backend.unit.test_backup_compose",
+        "tests.backend.unit.test_backup_config",
+        "tests.backend.unit.test_backup_evidence",
+        "tests.backend.unit.test_backup_grants",
+        "tests.backend.unit.test_backup_job",
+        "tests.backend.unit.test_backup_manifest",
+        "tests.backend.unit.test_backup_metadata_visibility",
+        "tests.backend.unit.test_backup_metrics_exporter",
+        "tests.backend.unit.test_backup_monitoring",
+        "tests.backend.unit.test_backup_retention",
+        "tests.backend.unit.test_backup_storage",
+        "tests.backend.unit.test_booking_context_rules",
+        "tests.backend.unit.test_booking_context_service",
+        "tests.backend.unit.test_booking_contract",
+        "tests.backend.unit.test_booking_quota_contract",
+        "tests.backend.unit.test_booking_service_retries",
+        "tests.backend.unit.test_cancellation_contract",
+        "tests.backend.unit.test_catalog_repository",
+        "tests.backend.unit.test_catalog_schemas",
+        "tests.backend.unit.test_change_proposal_contract",
+        "tests.backend.unit.test_common_schemas",
+        "tests.backend.unit.test_compose_env_encoding",
+        "tests.backend.unit.test_config",
+        "tests.backend.unit.test_csrf",
+        "tests.backend.unit.test_demo_operator",
+        "tests.backend.unit.test_demo_reset_command",
+        "tests.backend.unit.test_demo_reset_contract",
+        "tests.backend.unit.test_demo_scenario_command",
+        "tests.backend.unit.test_demo_scenario_manifest",
+        "tests.backend.unit.test_demo_scenario_rows",
+        "tests.backend.unit.test_demo_scenario_schedule",
+        "tests.backend.unit.test_demo_seed_manifest",
+        "tests.backend.unit.test_dependency_advisories",
+        "tests.backend.unit.test_dependency_pins",
+        "tests.backend.unit.test_deploy_cli",
+        "tests.backend.unit.test_deploy_worker_status",
+        "tests.backend.unit.test_frontend_admin_probe",
+        "tests.backend.unit.test_frontend_e2e_transport",
+        "tests.backend.unit.test_gateway_context",
+        "tests.backend.unit.test_gateway_fixture_readiness",
+        "tests.backend.unit.test_gateway_spool_reader",
+        "tests.backend.unit.test_install_age",
+        "tests.backend.unit.test_login_throttle",
+        "tests.backend.unit.test_model_schema",
+        "tests.backend.unit.test_model_types",
+        "tests.backend.unit.test_mysql_bootstrap_fixture",
+        "tests.backend.unit.test_nfr03_admission",
+        "tests.backend.unit.test_nfr03_harness",
+        "tests.backend.unit.test_nfr03_profile",
+        "tests.backend.unit.test_nginx_gateway_route_contract",
+        "tests.backend.unit.test_notification_expected_owner",
+        "tests.backend.unit.test_notification_openapi",
+        "tests.backend.unit.test_notification_repository",
+        "tests.backend.unit.test_notification_schemas",
+        "tests.backend.unit.test_notification_service",
+        "tests.backend.unit.test_observability_review_evidence",
+        "tests.backend.unit.test_offhost_cli",
+        "tests.backend.unit.test_offhost_contract",
+        "tests.backend.unit.test_offhost_escrow",
+        "tests.backend.unit.test_offhost_evidence",
+        "tests.backend.unit.test_offhost_monitor",
+        "tests.backend.unit.test_offhost_monitoring",
+        "tests.backend.unit.test_offhost_package",
+        "tests.backend.unit.test_offhost_recovered_smoke",
+        "tests.backend.unit.test_offhost_rehearsal_cli",
+        "tests.backend.unit.test_offhost_retention",
+        "tests.backend.unit.test_offhost_retrieve",
+        "tests.backend.unit.test_offhost_s3",
+        "tests.backend.unit.test_offhost_upload",
+        "tests.backend.unit.test_openapi_export",
+        "tests.backend.unit.test_origin",
+        "tests.backend.unit.test_passwords",
+        "tests.backend.unit.test_private_http_middleware",
+        "tests.backend.unit.test_release_images",
+        "tests.backend.unit.test_release_manifest",
+        "tests.backend.unit.test_release_trust",
+        "tests.backend.unit.test_rollout_archive_recovery",
+        "tests.backend.unit.test_rollout_automatic",
+        "tests.backend.unit.test_rollout_cancellation_proof",
+        "tests.backend.unit.test_rollout_cli",
+        "tests.backend.unit.test_rollout_containerd",
+        "tests.backend.unit.test_rollout_controller",
+        "tests.backend.unit.test_rollout_evidence",
+        "tests.backend.unit.test_rollout_failure_matrix",
+        "tests.backend.unit.test_rollout_fixtures",
+        "tests.backend.unit.test_rollout_gateway_rotator",
+        "tests.backend.unit.test_rollout_http",
+        "tests.backend.unit.test_rollout_identity",
+        "tests.backend.unit.test_rollout_interruption",
+        "tests.backend.unit.test_rollout_lock",
+        "tests.backend.unit.test_rollout_policy",
+        "tests.backend.unit.test_rollout_preflight",
+        "tests.backend.unit.test_rollout_readiness",
+        "tests.backend.unit.test_rollout_recovery_intent",
+        "tests.backend.unit.test_rollout_recovery_retry",
+        "tests.backend.unit.test_rollout_rollback",
+        "tests.backend.unit.test_rollout_runtime",
+        "tests.backend.unit.test_rollout_schema",
+        "tests.backend.unit.test_rollout_schema_transition",
+        "tests.backend.unit.test_rollout_smoke",
+        "tests.backend.unit.test_rollout_smoke_cleanup",
+        "tests.backend.unit.test_rollout_smoke_journal",
+        "tests.backend.unit.test_rollout_smoke_recovery",
+        "tests.backend.unit.test_rollout_state",
+        "tests.backend.unit.test_rollout_store",
+        "tests.backend.unit.test_schema_revision_docs",
+        "tests.backend.unit.test_session_tokens",
+        "tests.backend.unit.test_staff_appointment_repository",
+        "tests.backend.unit.test_staff_appointment_schemas",
+        "tests.backend.unit.test_staff_availability_schemas",
+        "tests.backend.unit.test_student_appointment_repository",
+        "tests.backend.unit.test_task6_alert_receiver",
+        "tests.backend.unit.test_task6_compose_contracts",
+        "tests.backend.unit.test_task6_operator_contracts",
+        "tests.backend.unit.test_task6_validation_entrypoint",
+        "tests.backend.unit.test_task7_dashboard_contracts",
+        "tests.backend.unit.test_task8_operational_contracts",
+        "tests.backend.unit.test_transaction_imports",
+        "tests.backend.unit.test_transactions",
+        "tests.backend.unit.test_vt070_mysql_http_load",
+        "tests.backend.unit.test_vt071_coverage_provenance",
+        "tests.backend.unit.test_worker_alert_probe",
+        "tests.backend.unit.test_worker_cli",
+        "tests.backend.unit.test_worker_metric_semantics",
+        "tests.backend.unit.test_worker_observability",
+        "tests.backend.unit.test_worker_polling",
+        "tests.backend.unit.test_worker_publishing",
+        "tests.backend.unit.test_worker_reporting",
+        "tests.backend.unit.test_worker_resources",
+        "tests.backend.unit.test_worker_shutdown",
+        "tests.backend.unit.test_worker_telemetry_ownership",
+        "tests.load.test_account_lifecycle",
+        "tests.load.test_cli",
+        "tests.load.test_config",
+        "tests.load.test_export_probe",
+        "tests.load.test_fixtures",
+        "tests.load.test_gateway",
+        "tests.load.test_invariants",
+        "tests.load.test_metrics",
+        "tests.load.test_mysql_lifecycle",
+        "tests.load.test_report",
+        "tests.load.test_runner",
+        "tests.load.test_vt069_quota_load",
+        "tests.slo.test_cli",
+        "tests.slo.test_evidence",
+        "tests.slo.test_identity",
+        "tests.slo.test_loki",
+        "tests.slo.test_protocol",
+        "tests.slo.test_report",
+        "tests.slo.test_sli",
+        "tests.slo.test_store"
+      ],
+      "tests": 1988,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 5,
+      "skipped_cases": [
+        {
+          "test": "tests.backend.unit.test_demo_operator.test_operator_attestation_tree_is_traversable_under_restrictive_umask",
+          "reason": "POSIX umask permissions are not available on Windows"
+        },
+        {
+          "test": "tests.load.test_mysql_lifecycle.test_mysql_load_schema_prepare_verify_and_cleanup",
+          "reason": "Set MYSQL_TEST_URL to run the isolated load-schema acceptance"
+        },
+        {
+          "test": "tests.slo.test_cli.test_report_refuses_shared_state_parent_without_changing_permissions",
+          "reason": "POSIX directory mode bits are required"
+        },
+        {
+          "test": "tests.slo.test_store.test_store_creates_missing_parent_with_private_permissions",
+          "reason": "POSIX directory mode bits are required"
+        },
+        {
+          "test": "tests.slo.test_store.test_store_refuses_shared_parent_without_changing_permissions",
+          "reason": "POSIX directory mode bits are required"
+        }
+      ]
+    },
+    {
+      "record": "schema.xml",
+      "modules": [
+        "tests.backend.integration.test_account_soft_delete_migration",
+        "tests.backend.integration.test_mysql_models",
+        "tests.backend.integration.test_routing_migration"
+      ],
+      "tests": 56,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "skipped_cases": []
+    },
+    {
+      "record": "policy.xml",
+      "modules": [
+        "tests.backend.integration.test_booking_service",
+        "tests.backend.integration.test_catalog_endpoints",
+        "tests.backend.integration.test_change_proposals",
+        "tests.backend.integration.test_routing_policy"
+      ],
+      "tests": 56,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "skipped_cases": []
+    },
+    {
+      "record": "final-admin-migration.xml",
+      "modules": [
+        "tests.backend.integration.test_admin_routing",
+        "tests.backend.integration.test_routing_concurrency",
+        "tests.backend.integration.test_routing_migration"
+      ],
+      "tests": 19,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "skipped_cases": []
+    },
+    {
+      "record": "final-policy-backfill.xml",
+      "modules": [
+        "tests.backend.integration.test_routing_migration",
+        "tests.backend.integration.test_routing_policy"
+      ],
+      "tests": 26,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "skipped_cases": []
+    },
+    {
+      "record": "demo-receipts.xml",
+      "modules": ["tests.backend.integration.test_routing_demo"],
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "skipped_cases": []
+    },
+    {
+      "record": "core-reset.xml",
+      "modules": [
+        "tests.backend.integration.test_demo_reset_apply",
+        "tests.backend.integration.test_demo_reset_smoke"
+      ],
+      "tests": 12,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "skipped_cases": []
+    },
+    {
+      "record": "fixture-regression.xml",
+      "modules": [
+        "tests.backend.integration.test_frontend_catalog_harness",
+        "tests.backend.integration.test_staff_configuration",
+        "tests.load.test_fixtures"
+      ],
+      "tests": 32,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "skipped_cases": []
+    },
+    {
+      "record": "contracts.xml",
+      "modules": [
+        "tests.backend.unit.test_catalog_schemas",
+        "tests.backend.unit.test_model_schema",
+        "tests.backend.unit.test_openapi_export",
+        "tests.backend.unit.test_schema_revision_docs"
+      ],
+      "tests": 45,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "skipped_cases": []
+    },
+    {
+      "record": "load-schema.xml",
+      "modules": ["tests.backend.unit.test_catalog_schemas", "tests.load.test_mysql_lifecycle"],
+      "tests": 25,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "skipped_cases": []
+    },
+    {
+      "record": "recovery-routing-fixture.xml",
+      "modules": [
+        "tests.backend.integration.test_compose_routing_fixture",
+        "tests.backend.integration.test_demo_scenario_api"
+      ],
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "skipped_cases": []
+    },
+    {
+      "record": "fixture-contract-followup.xml",
+      "modules": [
+        "tests.backend.unit.test_backup_job",
+        "tests.backend.unit.test_compose_env_encoding",
+        "tests.backend.unit.test_rollout_runtime",
+        "tests.backend.unit.test_rollout_schema_transition",
+        "tests.backend.unit.test_task6_compose_contracts"
+      ],
+      "tests": 88,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "skipped_cases": []
+    },
+    {
+      "record": "offhost-followup.xml",
+      "modules": [
+        "tests.backend.unit.test_offhost_escrow",
+        "tests.backend.unit.test_offhost_recovered_smoke",
+        "tests.backend.unit.test_offhost_rehearsal_cli"
+      ],
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "skipped_cases": []
+    },
+    {
+      "record": "rollout-identity-followup.xml",
+      "modules": [
+        "tests.backend.unit.test_rollout_schema_transition",
+        "tests.backend.unit.test_rollout_smoke"
+      ],
+      "tests": 15,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "skipped_cases": []
+    },
+    {
+      "record": "backend-query-followup.xml",
+      "modules": [
+        "tests.backend.integration.test_availability_service",
+        "tests.backend.integration.test_catalog_endpoints",
+        "tests.backend.integration.test_routing_concurrency",
+        "tests.backend.integration.test_routing_policy"
+      ],
+      "tests": 57,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "skipped_cases": []
+    },
+    {
+      "record": "backend-fixture-followup.xml",
+      "modules": [
+        "tests.backend.integration.test_booking_concurrency",
+        "tests.backend.integration.test_proposal_replay_migration",
+        "tests.backend.integration.worker.test_api_races",
+        "tests.backend.integration.worker.test_processing"
+      ],
+      "tests": 39,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "skipped_cases": []
+    }
+  ],
+  "frontend": {
+    "passed": 663,
+    "failed": 0,
+    "skipped": 0,
+    "command": "npm --workspace src/frontend run test -- --maxWorkers=2"
+  },
+  "routing_real_api_e2e": {
+    "passed": 6,
+    "attempts": 6,
+    "global_errors": 0,
+    "projects": ["api-desktop", "api-mobile"],
+    "production_api_build": "passed",
+    "database_assertions": [
+      "booking snapshot",
+      "audit and notification counts",
+      "accepted interval",
+      "revoked proposal stays pending",
+      "no denied-write side effects"
+    ]
+  },
+  "final_routing_navigation_profile_preferences_e2e": {
+    "routing_run": {
+      "passed": 6,
+      "attempts": 6,
+      "global_errors": 0
+    },
+    "other_regression_rows": {
+      "passed": 10,
+      "attempts": 10,
+      "records": [
+        {
+          "index": 1,
+          "caseId": "portal-navigation.spec.ts:201:7:dd4e75e58a99390d12aeee75bb6f17d045ca7d33a0e7b6727e1a9d4db85ac721",
+          "project": "api-desktop",
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "index": 2,
+          "caseId": "portal-navigation.spec.ts:201:7:4498765ee91d768fafc8080712c48738871e6f3f2a09deb9851f65ed370ef3b7",
+          "project": "api-desktop",
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "index": 3,
+          "caseId": "portal-navigation.spec.ts:201:7:4ba30054cc06580e309e85617be2bd08fc8d36a25256409511ec96e2ec55a867",
+          "project": "api-desktop",
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "index": 4,
+          "caseId": "portal.spec.ts:502:5:fde2072daddccd30b543769358859b2f954959554116a5193c7e070cc384d00a",
+          "project": "api-desktop",
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "index": 8,
+          "caseId": "staff-portal.spec.ts:136:5:c563e7472663b872088aa1a61bb1ce92b3654c96b52a7dc716bf66b4815fe9d5",
+          "project": "api-desktop",
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "index": 9,
+          "caseId": "portal-navigation.spec.ts:201:7:de407019f86de62c5faa64bdd94b45dba668a04988fbd34665572cde3181fd80",
+          "project": "api-mobile",
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "index": 10,
+          "caseId": "portal-navigation.spec.ts:201:7:8a860b4cb48000b2ca9e2ba6125be79a2e5ed9688b7e3963965ccaf9713bb429",
+          "project": "api-mobile",
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "index": 11,
+          "caseId": "portal-navigation.spec.ts:201:7:97c9971bafe4f3432cfcf2907cde58601d10bc36b420408af450305ba16fa38e",
+          "project": "api-mobile",
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "index": 12,
+          "caseId": "portal.spec.ts:502:5:b63f5f0eb94bb45982e859cfe2046e33677e4bb0973f358f1fee568f2216cd56",
+          "project": "api-mobile",
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "index": 16,
+          "caseId": "staff-portal.spec.ts:136:5:05c4f84e517a416fc31f22676a22a1e432a4e0004805da8d57313bf1b1abdbb8",
+          "project": "api-mobile",
+          "status": "passed",
+          "retry": 0
+        }
+      ]
+    },
+    "projects": ["api-desktop", "api-mobile"],
+    "qualification": "Ten navigation/profile/preferences rows passed in a broader checkpoint which also had one routing screenshot deadline. The final complete routing family ran separately, with the original 45-second case limit and full API/MySQL assertions. Final PR CI must pass the whole suite at its head."
+  },
+  "pyright": {
+    "filesAnalyzed": 560,
+    "errorCount": 0,
+    "warningCount": 0,
+    "informationCount": 0,
+    "timeInSec": 27.793
+  },
+  "quality": {
+    "black": "passed",
+    "ruff": "passed",
+    "frontend_format": "passed",
+    "frontend_lint": "passed",
+    "frontend_typecheck": "passed",
+    "generated_openapi": "matched",
+    "gateway_route_map": "matched, 52 business operations"
+  },
+  "core_manifest_preserved": {
+    "src/backend/app/demo/dataset.json": true,
+    "src/backend/app/demo/scenarios.json": true
+  },
+  "screenshots_sha256": {
+    "admin-1280.png": "a99ee27f1011fd9e4ae576d3b48d072d6c993f2a062badfbfa40034eb24b3326",
+    "admin-320.png": "662340d5ab9e825370a40ff41f2a752e42023629b7163f63c0b84da8abc6fd0d",
+    "admin-390.png": "1ba7803b96b3810b16e66e2fe0dbf82d3a36be127df8fdd9411aa16b66e8c15f",
+    "career-desktop-choices.png": "d8a87daba146240e9ce8352c2b8260721b2812894495a3aa8f082332d1747702",
+    "career-mobile-choices.png": "e0ac8fe35c7bd0997e477fcbadc8ac8ba8c22c177ea8c94045f6d48271ba4a7c",
+    "career-mobile-revoked.png": "455fc21bdf81b538e6f0442769f84a75ddf82210e6f596172ad0b1316227ec33",
+    "staff-managed-profile.png": "2af97b7e498e86dad2d14058a05db07509fbfcb9ca05a520806076d04a40a189",
+    "thesis-desktop-choices.png": "09779b3c8854ae799f8e07438231bd51ce819d6bbd676a4fe10de8ca12570185",
+    "thesis-mobile-choices.png": "e79213f558e0c473e7036fe8443b1ed477c85b20de422210ba38d393ba731165",
+    "thesis-mobile-revoked.png": "3f83c56cd73d91b86db5f65bbc5dfad77e738013e7f6e27a0258cc8e174f47cc"
+  }
+}

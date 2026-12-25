@@ -1,0 +1,64 @@
+{
+  "status": "passed",
+  "globalErrors": 0,
+  "expected": [
+    {
+      "caseId": "staff-profile.spec.ts:25:5:b4d29b7403468026685f548dfd3c48f17b15594ae825f3f4d848ae0f9c130573",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "staff-profile.spec.ts:25:5:f363d2e0527a9a9345e40a18f91d796b3eee1a5608c8f5fb4cb9e8567a496ffd",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "staff-profile.spec.ts:25:5:37745966bf6ec40b6a028de419ad90f873045770502f89dd5660b279d63e0c3a",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "staff-profile.spec.ts:25:5:a671fe208ea394698ee0bebcf98baa7875f73670167c65b9b3654207714c3b95",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "staff-profile.spec.ts:25:5:8e337d0783d7685bf35ccdcdb33c01fea5eeb01ce8d660c15f5307d9ef9c9414",
+      "project": "api-mobile"
+    }
+  ],
+  "complete": true,
+  "attempts": [
+    {
+      "index": 1,
+      "caseId": "staff-profile.spec.ts:25:5:b4d29b7403468026685f548dfd3c48f17b15594ae825f3f4d848ae0f9c130573",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 2,
+      "caseId": "staff-profile.spec.ts:25:5:f363d2e0527a9a9345e40a18f91d796b3eee1a5608c8f5fb4cb9e8567a496ffd",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 3,
+      "caseId": "staff-profile.spec.ts:25:5:37745966bf6ec40b6a028de419ad90f873045770502f89dd5660b279d63e0c3a",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 4,
+      "caseId": "staff-profile.spec.ts:25:5:a671fe208ea394698ee0bebcf98baa7875f73670167c65b9b3654207714c3b95",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 5,
+      "caseId": "staff-profile.spec.ts:25:5:8e337d0783d7685bf35ccdcdb33c01fea5eeb01ce8d660c15f5307d9ef9c9414",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    }
+  ]
+}

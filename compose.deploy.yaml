@@ -1,0 +1,8 @@
+# Server HTTPS uses the same application/database configuration as local.
+name: prl-demo
+include:
+  - path:
+      - tools/deploy/compose.env.yaml
+      - tools/deploy/compose.https.yaml
+      - tools/deploy/compose.env.api.yaml
+      - tools/deploy/compose.env.https.yaml

@@ -1,0 +1,53 @@
+{
+  "status": "passed",
+  "globalErrors": 0,
+  "expected": [
+    {
+      "caseId": "readability.spec.ts:16:5:52b9b7c2943b4a160cf3d73c96a28a58a27a2ff4350ff3128d465b246b10fd7c",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "readability.spec.ts:61:5:a96fc50fa2f027d2520a83fc46965d4994b182800a31af72b85580b9fca6864e",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "readability.spec.ts:16:5:02365758cd79376b76bddebe1313f9694f7275a9a74eca4465f0d81bb89a2271",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "readability.spec.ts:61:5:6ff8be891aa62bb304d30f1996aa9571084bd3b567f8a49dc0378deb7ec98c37",
+      "project": "api-mobile"
+    }
+  ],
+  "complete": true,
+  "attempts": [
+    {
+      "index": 1,
+      "caseId": "readability.spec.ts:16:5:52b9b7c2943b4a160cf3d73c96a28a58a27a2ff4350ff3128d465b246b10fd7c",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 2,
+      "caseId": "readability.spec.ts:61:5:a96fc50fa2f027d2520a83fc46965d4994b182800a31af72b85580b9fca6864e",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 3,
+      "caseId": "readability.spec.ts:16:5:02365758cd79376b76bddebe1313f9694f7275a9a74eca4465f0d81bb89a2271",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 4,
+      "caseId": "readability.spec.ts:61:5:6ff8be891aa62bb304d30f1996aa9571084bd3b567f8a49dc0378deb7ec98c37",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    }
+  ]
+}

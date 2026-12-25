@@ -1,0 +1,10 @@
+{
+  "kind": "local-list-reporter-summary",
+  "command": "node node_modules/@playwright/test/cli.js test --config src/frontend/playwright.config.ts --workers=2",
+  "status": "passed",
+  "passed": 68,
+  "observed_pass_lines": 68,
+  "raw_log_sha256": "cb88fca7ad8d19862d87a17b4d64c90ad1012d88a8997e186d3881177f460701",
+  "raw_log_location": "outside repository",
+  "projects": ["desktop-chromium", "mobile-chromium"]
+}

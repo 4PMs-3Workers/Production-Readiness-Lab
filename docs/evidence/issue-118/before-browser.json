@@ -1,0 +1,4569 @@
+{
+  "platform": "win32",
+  "chromium": "156.0.8078.4",
+  "results": [
+    {
+      "name": "staff-detail",
+      "viewport": 1536,
+      "width": 1536,
+      "overflow": 0,
+      "geometry": {
+        "width": 720,
+        "parent": 1232,
+        "inset": 1,
+        "columns": 2
+      },
+      "rows": [
+        {
+          "text": "Đến nội dung chính",
+          "class": "skip-link",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "CỔNG NHÂN VIÊN",
+          "class": "",
+          "size": 15,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Dịch vụ tư vấn và hỗ trợ sinh viên",
+          "class": "",
+          "size": 12,
+          "color": "rgb(122, 135, 148)",
+          "background": [255, 255, 255],
+          "ratio": 3.6708615645797464,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đăng xuất",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 107, 128)",
+          "background": [255, 255, 255],
+          "ratio": 5.565054081682931,
+          "clipped": false
+        },
+        {
+          "text": "KHÔNG GIAN NHÂN VIÊN",
+          "class": "aPSAlG_sidebarHeading",
+          "size": 10,
+          "color": "rgb(137, 152, 167)",
+          "background": [255, 255, 255],
+          "ratio": 2.952352536948039,
+          "clipped": false
+        },
+        {
+          "text": "Hồ sơ cá nhân",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Lịch được giao",
+          "class": "aPSAlG_navLink aPSAlG_activeLink",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [234, 243, 251],
+          "ratio": 6.421404191853099,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Nhu cầu tiếp nhận",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Thời gian không nhận",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Hỗ trợ sinh viên hiệu quả",
+          "class": "",
+          "size": 12,
+          "color": "rgb(32, 54, 75)",
+          "background": [250, 252, 254],
+          "ratio": 12.078032871710203,
+          "clipped": false
+        },
+        {
+          "text": "Thông tin lịch và trạng thái tiếp nhận được cập nhật từ hệ thống.",
+          "class": "",
+          "size": 12,
+          "color": "rgb(123, 137, 151)",
+          "background": [250, 252, 254],
+          "ratio": 3.480308522602667,
+          "clipped": false
+        },
+        {
+          "text": "Không gian nhân viên",
+          "class": "",
+          "size": 12,
+          "color": "rgb(137, 150, 163)",
+          "background": [255, 255, 255],
+          "ratio": 3.0193756288032527,
+          "clipped": false
+        },
+        {
+          "text": "Lịch được giao",
+          "class": "",
+          "size": 12,
+          "color": "rgb(76, 98, 118)",
+          "background": [255, 255, 255],
+          "ratio": 6.332980753211137,
+          "clipped": false
+        },
+        {
+          "text": "CHI TIẾT LỊCH",
+          "class": "F6ZkDq_eyebrow",
+          "size": 10,
+          "color": "rgb(102, 131, 155)",
+          "background": [243, 246, 250],
+          "ratio": 3.665931613947937,
+          "clipped": false
+        },
+        {
+          "text": "Tư vấn học tập kiểm thử",
+          "class": "",
+          "size": 29,
+          "color": "rgb(32, 59, 84)",
+          "background": [243, 246, 250],
+          "ratio": 10.674082034395642,
+          "clipped": false
+        },
+        {
+          "text": "Mã lịch: 81141d36-7467-419a-8198-18ac0f82e06b",
+          "class": "",
+          "size": 13,
+          "color": "rgb(123, 138, 152)",
+          "background": [243, 246, 250],
+          "ratio": 3.266519720445087,
+          "clipped": false
+        },
+        {
+          "text": "Quay lại danh sách",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 12,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên kiểm thử A",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Ngày, giờ ( Giờ Việt Nam (UTC+7) )",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "09/12/2026 ·  10:00 – 10:30 · 30 phút",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Trạng thái",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Sắp diễn ra",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Địa điểm",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Địa điểm sẽ được thông báo sau",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Nội dung trao đổi",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên chưa cung cấp nội dung.",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Hủy lịch",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 12,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Đánh dấu hoàn thành",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 12,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Đánh dấu vắng mặt",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 12,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Đề xuất đổi lịch",
+          "class": "",
+          "size": 21,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Làm mới đề xuất",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 12,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Thời gian theo Giờ Việt Nam (UTC+7) . Dữ liệu được cập nhật định kỳ từ hệ thống.",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Hiện không có đề xuất đang chờ phản hồi.",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Đề xuất đổi lịch",
+          "class": "F6ZkDq_primaryButton",
+          "size": 12,
+          "color": "rgb(255, 255, 255)",
+          "background": [32, 94, 140],
+          "ratio": 6.905199391697688,
+          "clipped": false
+        },
+        {
+          "text": "Lịch sử đề xuất",
+          "class": "F6ZkDq_cancelSection",
+          "size": 16,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Chưa có đề xuất trên trang này.",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Trang 1 · 0 kết quả",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "HUS ·  Cổng nhân viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        },
+        {
+          "text": "Production Readiness Lab",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        }
+      ]
+    },
+    {
+      "name": "staff-detail",
+      "viewport": 1024,
+      "width": 1024,
+      "overflow": 0,
+      "geometry": {
+        "width": 720,
+        "parent": 776,
+        "inset": 1,
+        "columns": 2
+      },
+      "rows": [
+        {
+          "text": "Đến nội dung chính",
+          "class": "skip-link",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đăng xuất",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 107, 128)",
+          "background": [255, 255, 255],
+          "ratio": 5.565054081682931,
+          "clipped": false
+        },
+        {
+          "text": "KHÔNG GIAN NHÂN VIÊN",
+          "class": "aPSAlG_sidebarHeading",
+          "size": 10,
+          "color": "rgb(137, 152, 167)",
+          "background": [255, 255, 255],
+          "ratio": 2.952352536948039,
+          "clipped": false
+        },
+        {
+          "text": "Hồ sơ cá nhân",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Lịch được giao",
+          "class": "aPSAlG_navLink aPSAlG_activeLink",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [234, 243, 251],
+          "ratio": 6.421404191853099,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Nhu cầu tiếp nhận",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Thời gian không nhận",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Hỗ trợ sinh viên hiệu quả",
+          "class": "",
+          "size": 12,
+          "color": "rgb(32, 54, 75)",
+          "background": [250, 252, 254],
+          "ratio": 12.078032871710203,
+          "clipped": false
+        },
+        {
+          "text": "Thông tin lịch và trạng thái tiếp nhận được cập nhật từ hệ thống.",
+          "class": "",
+          "size": 12,
+          "color": "rgb(123, 137, 151)",
+          "background": [250, 252, 254],
+          "ratio": 3.480308522602667,
+          "clipped": false
+        },
+        {
+          "text": "Không gian nhân viên",
+          "class": "",
+          "size": 12,
+          "color": "rgb(137, 150, 163)",
+          "background": [255, 255, 255],
+          "ratio": 3.0193756288032527,
+          "clipped": false
+        },
+        {
+          "text": "Lịch được giao",
+          "class": "",
+          "size": 12,
+          "color": "rgb(76, 98, 118)",
+          "background": [255, 255, 255],
+          "ratio": 6.332980753211137,
+          "clipped": false
+        },
+        {
+          "text": "CHI TIẾT LỊCH",
+          "class": "F6ZkDq_eyebrow",
+          "size": 10,
+          "color": "rgb(102, 131, 155)",
+          "background": [243, 246, 250],
+          "ratio": 3.665931613947937,
+          "clipped": false
+        },
+        {
+          "text": "Tư vấn học tập kiểm thử",
+          "class": "",
+          "size": 29,
+          "color": "rgb(32, 59, 84)",
+          "background": [243, 246, 250],
+          "ratio": 10.674082034395642,
+          "clipped": false
+        },
+        {
+          "text": "Mã lịch: 81141d36-7467-419a-8198-18ac0f82e06b",
+          "class": "",
+          "size": 13,
+          "color": "rgb(123, 138, 152)",
+          "background": [243, 246, 250],
+          "ratio": 3.266519720445087,
+          "clipped": false
+        },
+        {
+          "text": "Quay lại danh sách",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 12,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên kiểm thử A",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Ngày, giờ ( Giờ Việt Nam (UTC+7) )",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "09/12/2026 ·  10:00 – 10:30 · 30 phút",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Trạng thái",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Sắp diễn ra",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Địa điểm",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Địa điểm sẽ được thông báo sau",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Nội dung trao đổi",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên chưa cung cấp nội dung.",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Hủy lịch",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 12,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Đánh dấu hoàn thành",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 12,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Đánh dấu vắng mặt",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 12,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Đề xuất đổi lịch",
+          "class": "",
+          "size": 21,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Làm mới đề xuất",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 12,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Thời gian theo Giờ Việt Nam (UTC+7) . Dữ liệu được cập nhật định kỳ từ hệ thống.",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Hiện không có đề xuất đang chờ phản hồi.",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Đề xuất đổi lịch",
+          "class": "F6ZkDq_primaryButton",
+          "size": 12,
+          "color": "rgb(255, 255, 255)",
+          "background": [32, 94, 140],
+          "ratio": 6.905199391697688,
+          "clipped": false
+        },
+        {
+          "text": "Lịch sử đề xuất",
+          "class": "F6ZkDq_cancelSection",
+          "size": 16,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Chưa có đề xuất trên trang này.",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Trang 1 · 0 kết quả",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "HUS ·  Cổng nhân viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        },
+        {
+          "text": "Production Readiness Lab",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        }
+      ]
+    },
+    {
+      "name": "staff-detail",
+      "viewport": 390,
+      "width": 390,
+      "overflow": 0,
+      "geometry": {
+        "width": 358,
+        "parent": 358,
+        "inset": 1,
+        "columns": 1
+      },
+      "rows": [
+        {
+          "text": "Đến nội dung chính",
+          "class": "skip-link",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 12,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đăng xuất",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 107, 128)",
+          "background": [255, 255, 255],
+          "ratio": 5.565054081682931,
+          "clipped": false
+        },
+        {
+          "text": "Lịch được giao",
+          "class": "",
+          "size": 14,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Menu",
+          "class": "",
+          "size": 14,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Không gian nhân viên",
+          "class": "",
+          "size": 12,
+          "color": "rgb(137, 150, 163)",
+          "background": [255, 255, 255],
+          "ratio": 3.0193756288032527,
+          "clipped": false
+        },
+        {
+          "text": "Lịch được giao",
+          "class": "",
+          "size": 12,
+          "color": "rgb(76, 98, 118)",
+          "background": [255, 255, 255],
+          "ratio": 6.332980753211137,
+          "clipped": false
+        },
+        {
+          "text": "CHI TIẾT LỊCH",
+          "class": "F6ZkDq_eyebrow",
+          "size": 10,
+          "color": "rgb(102, 131, 155)",
+          "background": [243, 246, 250],
+          "ratio": 3.665931613947937,
+          "clipped": false
+        },
+        {
+          "text": "Tư vấn học tập kiểm thử",
+          "class": "",
+          "size": 25,
+          "color": "rgb(32, 59, 84)",
+          "background": [243, 246, 250],
+          "ratio": 10.674082034395642,
+          "clipped": false
+        },
+        {
+          "text": "Mã lịch: 81141d36-7467-419a-8198-18ac0f82e06b",
+          "class": "",
+          "size": 12,
+          "color": "rgb(123, 138, 152)",
+          "background": [243, 246, 250],
+          "ratio": 3.266519720445087,
+          "clipped": false
+        },
+        {
+          "text": "Quay lại danh sách",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 11,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên kiểm thử A",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Ngày, giờ ( Giờ Việt Nam (UTC+7) )",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "09/12/2026 ·  10:00 – 10:30 · 30 phút",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Trạng thái",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Sắp diễn ra",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Địa điểm",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Địa điểm sẽ được thông báo sau",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Nội dung trao đổi",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên chưa cung cấp nội dung.",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Hủy lịch",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 11,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Đánh dấu hoàn thành",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 11,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Đánh dấu vắng mặt",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 11,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Đề xuất đổi lịch",
+          "class": "",
+          "size": 21,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Làm mới đề xuất",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 11,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Thời gian theo Giờ Việt Nam (UTC+7) . Dữ liệu được cập nhật định kỳ từ hệ thống.",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Hiện không có đề xuất đang chờ phản hồi.",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Đề xuất đổi lịch",
+          "class": "F6ZkDq_primaryButton",
+          "size": 11,
+          "color": "rgb(255, 255, 255)",
+          "background": [32, 94, 140],
+          "ratio": 6.905199391697688,
+          "clipped": false
+        },
+        {
+          "text": "Lịch sử đề xuất",
+          "class": "F6ZkDq_cancelSection",
+          "size": 16,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Chưa có đề xuất trên trang này.",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Trang 1 · 0 kết quả",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "HUS ·  Cổng nhân viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        },
+        {
+          "text": "Production Readiness Lab",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        }
+      ]
+    },
+    {
+      "name": "staff-detail",
+      "viewport": 320,
+      "width": 320,
+      "overflow": 0,
+      "geometry": {
+        "width": 288,
+        "parent": 288,
+        "inset": 1,
+        "columns": 1
+      },
+      "rows": [
+        {
+          "text": "Đến nội dung chính",
+          "class": "skip-link",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 12,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đăng xuất",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 107, 128)",
+          "background": [255, 255, 255],
+          "ratio": 5.565054081682931,
+          "clipped": false
+        },
+        {
+          "text": "Lịch được giao",
+          "class": "",
+          "size": 14,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Menu",
+          "class": "",
+          "size": 14,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Không gian nhân viên",
+          "class": "",
+          "size": 12,
+          "color": "rgb(137, 150, 163)",
+          "background": [255, 255, 255],
+          "ratio": 3.0193756288032527,
+          "clipped": false
+        },
+        {
+          "text": "Lịch được giao",
+          "class": "",
+          "size": 12,
+          "color": "rgb(76, 98, 118)",
+          "background": [255, 255, 255],
+          "ratio": 6.332980753211137,
+          "clipped": false
+        },
+        {
+          "text": "CHI TIẾT LỊCH",
+          "class": "F6ZkDq_eyebrow",
+          "size": 10,
+          "color": "rgb(102, 131, 155)",
+          "background": [243, 246, 250],
+          "ratio": 3.665931613947937,
+          "clipped": false
+        },
+        {
+          "text": "Tư vấn học tập kiểm thử",
+          "class": "",
+          "size": 25,
+          "color": "rgb(32, 59, 84)",
+          "background": [243, 246, 250],
+          "ratio": 10.674082034395642,
+          "clipped": false
+        },
+        {
+          "text": "Mã lịch: 81141d36-7467-419a-8198-18ac0f82e06b",
+          "class": "",
+          "size": 12,
+          "color": "rgb(123, 138, 152)",
+          "background": [243, 246, 250],
+          "ratio": 3.266519720445087,
+          "clipped": false
+        },
+        {
+          "text": "Quay lại danh sách",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 11,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên kiểm thử A",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Ngày, giờ ( Giờ Việt Nam (UTC+7) )",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "09/12/2026 ·  10:00 – 10:30 · 30 phút",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Trạng thái",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Sắp diễn ra",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Địa điểm",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Địa điểm sẽ được thông báo sau",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Nội dung trao đổi",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên chưa cung cấp nội dung.",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Hủy lịch",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 11,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Đánh dấu hoàn thành",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 11,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Đánh dấu vắng mặt",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 11,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Đề xuất đổi lịch",
+          "class": "",
+          "size": 21,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Làm mới đề xuất",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 11,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Thời gian theo Giờ Việt Nam (UTC+7) . Dữ liệu được cập nhật định kỳ từ hệ thống.",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Hiện không có đề xuất đang chờ phản hồi.",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Đề xuất đổi lịch",
+          "class": "F6ZkDq_primaryButton",
+          "size": 11,
+          "color": "rgb(255, 255, 255)",
+          "background": [32, 94, 140],
+          "ratio": 6.905199391697688,
+          "clipped": false
+        },
+        {
+          "text": "Lịch sử đề xuất",
+          "class": "F6ZkDq_cancelSection",
+          "size": 16,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Chưa có đề xuất trên trang này.",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Trang 1 · 0 kết quả",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "HUS ·  Cổng nhân viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        },
+        {
+          "text": "Production Readiness Lab",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        }
+      ]
+    },
+    {
+      "name": "staff-detail",
+      "zoom": 2,
+      "width": 768,
+      "overflow": 0,
+      "geometry": {
+        "width": 520,
+        "parent": 520,
+        "inset": 1,
+        "columns": 2
+      },
+      "rows": [
+        {
+          "text": "Đến nội dung chính",
+          "class": "skip-link",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đăng xuất",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 107, 128)",
+          "background": [255, 255, 255],
+          "ratio": 5.565054081682931,
+          "clipped": false
+        },
+        {
+          "text": "KHÔNG GIAN NHÂN VIÊN",
+          "class": "aPSAlG_sidebarHeading",
+          "size": 10,
+          "color": "rgb(137, 152, 167)",
+          "background": [255, 255, 255],
+          "ratio": 2.952352536948039,
+          "clipped": false
+        },
+        {
+          "text": "Hồ sơ cá nhân",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Lịch được giao",
+          "class": "aPSAlG_navLink aPSAlG_activeLink",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [234, 243, 251],
+          "ratio": 6.421404191853099,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Nhu cầu tiếp nhận",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Thời gian không nhận",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Hỗ trợ sinh viên hiệu quả",
+          "class": "",
+          "size": 12,
+          "color": "rgb(32, 54, 75)",
+          "background": [250, 252, 254],
+          "ratio": 12.078032871710203,
+          "clipped": false
+        },
+        {
+          "text": "Thông tin lịch và trạng thái tiếp nhận được cập nhật từ hệ thống.",
+          "class": "",
+          "size": 12,
+          "color": "rgb(123, 137, 151)",
+          "background": [250, 252, 254],
+          "ratio": 3.480308522602667,
+          "clipped": false
+        },
+        {
+          "text": "Không gian nhân viên",
+          "class": "",
+          "size": 12,
+          "color": "rgb(137, 150, 163)",
+          "background": [255, 255, 255],
+          "ratio": 3.0193756288032527,
+          "clipped": false
+        },
+        {
+          "text": "Lịch được giao",
+          "class": "",
+          "size": 12,
+          "color": "rgb(76, 98, 118)",
+          "background": [255, 255, 255],
+          "ratio": 6.332980753211137,
+          "clipped": false
+        },
+        {
+          "text": "CHI TIẾT LỊCH",
+          "class": "F6ZkDq_eyebrow",
+          "size": 10,
+          "color": "rgb(102, 131, 155)",
+          "background": [243, 246, 250],
+          "ratio": 3.665931613947937,
+          "clipped": false
+        },
+        {
+          "text": "Tư vấn học tập kiểm thử",
+          "class": "",
+          "size": 29,
+          "color": "rgb(32, 59, 84)",
+          "background": [243, 246, 250],
+          "ratio": 10.674082034395642,
+          "clipped": false
+        },
+        {
+          "text": "Mã lịch: 81141d36-7467-419a-8198-18ac0f82e06b",
+          "class": "",
+          "size": 13,
+          "color": "rgb(123, 138, 152)",
+          "background": [243, 246, 250],
+          "ratio": 3.266519720445087,
+          "clipped": false
+        },
+        {
+          "text": "Quay lại danh sách",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 12,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên kiểm thử A",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Ngày, giờ ( Giờ Việt Nam (UTC+7) )",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "09/12/2026 ·  10:00 – 10:30 · 30 phút",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Trạng thái",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Sắp diễn ra",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Địa điểm",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Địa điểm sẽ được thông báo sau",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Nội dung trao đổi",
+          "class": "",
+          "size": 11,
+          "color": "rgb(104, 127, 147)",
+          "background": [255, 255, 255],
+          "ratio": 4.1619788255283305,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên chưa cung cấp nội dung.",
+          "class": "",
+          "size": 13,
+          "color": "rgb(41, 73, 96)",
+          "background": [255, 255, 255],
+          "ratio": 9.475651603397388,
+          "clipped": false
+        },
+        {
+          "text": "Hủy lịch",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 12,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Đánh dấu hoàn thành",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 12,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Đánh dấu vắng mặt",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 12,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Đề xuất đổi lịch",
+          "class": "",
+          "size": 21,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Làm mới đề xuất",
+          "class": "F6ZkDq_secondaryButton",
+          "size": 12,
+          "color": "rgb(90, 118, 140)",
+          "background": [255, 255, 255],
+          "ratio": 4.767531586126201,
+          "clipped": false
+        },
+        {
+          "text": "Thời gian theo Giờ Việt Nam (UTC+7) . Dữ liệu được cập nhật định kỳ từ hệ thống.",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Hiện không có đề xuất đang chờ phản hồi.",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Đề xuất đổi lịch",
+          "class": "F6ZkDq_primaryButton",
+          "size": 12,
+          "color": "rgb(255, 255, 255)",
+          "background": [32, 94, 140],
+          "ratio": 6.905199391697688,
+          "clipped": false
+        },
+        {
+          "text": "Lịch sử đề xuất",
+          "class": "F6ZkDq_cancelSection",
+          "size": 16,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Chưa có đề xuất trên trang này.",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "Trang 1 · 0 kết quả",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 59, 84)",
+          "background": [255, 255, 255],
+          "ratio": 11.570122045480618,
+          "clipped": false
+        },
+        {
+          "text": "HUS ·  Cổng nhân viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        },
+        {
+          "text": "Production Readiness Lab",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        }
+      ]
+    },
+    {
+      "name": "staff-inbox",
+      "viewport": 1536,
+      "width": 1536,
+      "overflow": 0,
+      "geometry": null,
+      "rows": [
+        {
+          "text": "Đến nội dung chính",
+          "class": "skip-link",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "CỔNG NHÂN VIÊN",
+          "class": "",
+          "size": 15,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Dịch vụ tư vấn và hỗ trợ sinh viên",
+          "class": "",
+          "size": 12,
+          "color": "rgb(122, 135, 148)",
+          "background": [255, 255, 255],
+          "ratio": 3.6708615645797464,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đăng xuất",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 107, 128)",
+          "background": [255, 255, 255],
+          "ratio": 5.565054081682931,
+          "clipped": false
+        },
+        {
+          "text": "KHÔNG GIAN NHÂN VIÊN",
+          "class": "aPSAlG_sidebarHeading",
+          "size": 10,
+          "color": "rgb(137, 152, 167)",
+          "background": [255, 255, 255],
+          "ratio": 2.952352536948039,
+          "clipped": false
+        },
+        {
+          "text": "Hồ sơ cá nhân",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Lịch được giao",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "aPSAlG_navLink aPSAlG_activeLink",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [234, 243, 251],
+          "ratio": 6.421404191853099,
+          "clipped": false
+        },
+        {
+          "text": "Nhu cầu tiếp nhận",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Thời gian không nhận",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Hỗ trợ sinh viên hiệu quả",
+          "class": "",
+          "size": 12,
+          "color": "rgb(32, 54, 75)",
+          "background": [250, 252, 254],
+          "ratio": 12.078032871710203,
+          "clipped": false
+        },
+        {
+          "text": "Thông tin lịch và trạng thái tiếp nhận được cập nhật từ hệ thống.",
+          "class": "",
+          "size": 12,
+          "color": "rgb(123, 137, 151)",
+          "background": [250, 252, 254],
+          "ratio": 3.480308522602667,
+          "clipped": false
+        },
+        {
+          "text": "Không gian nhân viên",
+          "class": "",
+          "size": 12,
+          "color": "rgb(137, 150, 163)",
+          "background": [255, 255, 255],
+          "ratio": 3.0193756288032527,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "",
+          "size": 12,
+          "color": "rgb(76, 98, 118)",
+          "background": [255, 255, 255],
+          "ratio": 6.332980753211137,
+          "clipped": false
+        },
+        {
+          "text": "HỘP THƯ CÁ NHÂN",
+          "class": "s1sv6a_eyebrow",
+          "size": 11,
+          "color": "rgb(85, 117, 143)",
+          "background": [243, 246, 250],
+          "ratio": 4.47696766052546,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "",
+          "size": 34,
+          "color": "rgb(23, 77, 117)",
+          "background": [243, 246, 250],
+          "ratio": 8.227123386885099,
+          "clipped": false
+        },
+        {
+          "text": "Làm mới",
+          "class": "s1sv6a_secondaryButton",
+          "size": 13,
+          "color": "rgb(49, 88, 113)",
+          "background": [255, 255, 255],
+          "ratio": 7.5951183732962,
+          "clipped": false
+        },
+        {
+          "text": "Múi giờ dịch vụ đã xác nhận: Asia/Ho_Chi_Minh .",
+          "class": "s1sv6a_intro",
+          "size": 14,
+          "color": "rgb(94, 113, 129)",
+          "background": [243, 246, 250],
+          "ratio": 4.662754985949564,
+          "clipped": false
+        },
+        {
+          "text": "Chỉ xem thông báo chưa đọc",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 105, 123)",
+          "background": [255, 255, 255],
+          "ratio": 5.7292365031881936,
+          "clipped": false
+        },
+        {
+          "text": "0 thông báo",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 105, 123)",
+          "background": [255, 255, 255],
+          "ratio": 5.7292365031881936,
+          "clipped": false
+        },
+        {
+          "text": "Bạn chưa có thông báo nào.",
+          "class": "s1sv6a_empty",
+          "size": 14,
+          "color": "rgb(82, 105, 123)",
+          "background": [255, 255, 255],
+          "ratio": 5.7292365031881936,
+          "clipped": false
+        },
+        {
+          "text": "HUS ·  Cổng nhân viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        },
+        {
+          "text": "Production Readiness Lab",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        }
+      ],
+      "fonts": [
+        {
+          "familyName": "Arial Black",
+          "postScriptName": "Arial-Black",
+          "isCustomFont": false,
+          "glyphCount": 13
+        },
+        {
+          "familyName": "Times New Roman",
+          "postScriptName": "TimesNewRomanPS-BoldMT",
+          "isCustomFont": false,
+          "glyphCount": 2
+        }
+      ],
+      "eyebrow": {
+        "text": "HỘP THƯ CÁ NHÂN",
+        "weight": "800",
+        "lineHeight": "17.6px",
+        "height": 17.59375
+      }
+    },
+    {
+      "name": "staff-inbox",
+      "viewport": 1024,
+      "width": 1024,
+      "overflow": 0,
+      "geometry": null,
+      "rows": [
+        {
+          "text": "Đến nội dung chính",
+          "class": "skip-link",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đăng xuất",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 107, 128)",
+          "background": [255, 255, 255],
+          "ratio": 5.565054081682931,
+          "clipped": false
+        },
+        {
+          "text": "KHÔNG GIAN NHÂN VIÊN",
+          "class": "aPSAlG_sidebarHeading",
+          "size": 10,
+          "color": "rgb(137, 152, 167)",
+          "background": [255, 255, 255],
+          "ratio": 2.952352536948039,
+          "clipped": false
+        },
+        {
+          "text": "Hồ sơ cá nhân",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Lịch được giao",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "aPSAlG_navLink aPSAlG_activeLink",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [234, 243, 251],
+          "ratio": 6.421404191853099,
+          "clipped": false
+        },
+        {
+          "text": "Nhu cầu tiếp nhận",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Thời gian không nhận",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Hỗ trợ sinh viên hiệu quả",
+          "class": "",
+          "size": 12,
+          "color": "rgb(32, 54, 75)",
+          "background": [250, 252, 254],
+          "ratio": 12.078032871710203,
+          "clipped": false
+        },
+        {
+          "text": "Thông tin lịch và trạng thái tiếp nhận được cập nhật từ hệ thống.",
+          "class": "",
+          "size": 12,
+          "color": "rgb(123, 137, 151)",
+          "background": [250, 252, 254],
+          "ratio": 3.480308522602667,
+          "clipped": false
+        },
+        {
+          "text": "Không gian nhân viên",
+          "class": "",
+          "size": 12,
+          "color": "rgb(137, 150, 163)",
+          "background": [255, 255, 255],
+          "ratio": 3.0193756288032527,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "",
+          "size": 12,
+          "color": "rgb(76, 98, 118)",
+          "background": [255, 255, 255],
+          "ratio": 6.332980753211137,
+          "clipped": false
+        },
+        {
+          "text": "HỘP THƯ CÁ NHÂN",
+          "class": "s1sv6a_eyebrow",
+          "size": 11,
+          "color": "rgb(85, 117, 143)",
+          "background": [243, 246, 250],
+          "ratio": 4.47696766052546,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "",
+          "size": 34,
+          "color": "rgb(23, 77, 117)",
+          "background": [243, 246, 250],
+          "ratio": 8.227123386885099,
+          "clipped": false
+        },
+        {
+          "text": "Làm mới",
+          "class": "s1sv6a_secondaryButton",
+          "size": 13,
+          "color": "rgb(49, 88, 113)",
+          "background": [255, 255, 255],
+          "ratio": 7.5951183732962,
+          "clipped": false
+        },
+        {
+          "text": "Múi giờ dịch vụ đã xác nhận: Asia/Ho_Chi_Minh .",
+          "class": "s1sv6a_intro",
+          "size": 14,
+          "color": "rgb(94, 113, 129)",
+          "background": [243, 246, 250],
+          "ratio": 4.662754985949564,
+          "clipped": false
+        },
+        {
+          "text": "Chỉ xem thông báo chưa đọc",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 105, 123)",
+          "background": [255, 255, 255],
+          "ratio": 5.7292365031881936,
+          "clipped": false
+        },
+        {
+          "text": "0 thông báo",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 105, 123)",
+          "background": [255, 255, 255],
+          "ratio": 5.7292365031881936,
+          "clipped": false
+        },
+        {
+          "text": "Bạn chưa có thông báo nào.",
+          "class": "s1sv6a_empty",
+          "size": 14,
+          "color": "rgb(82, 105, 123)",
+          "background": [255, 255, 255],
+          "ratio": 5.7292365031881936,
+          "clipped": false
+        },
+        {
+          "text": "HUS ·  Cổng nhân viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        },
+        {
+          "text": "Production Readiness Lab",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        }
+      ],
+      "fonts": [
+        {
+          "familyName": "Arial Black",
+          "postScriptName": "Arial-Black",
+          "isCustomFont": false,
+          "glyphCount": 13
+        },
+        {
+          "familyName": "Times New Roman",
+          "postScriptName": "TimesNewRomanPS-BoldMT",
+          "isCustomFont": false,
+          "glyphCount": 2
+        }
+      ],
+      "eyebrow": {
+        "text": "HỘP THƯ CÁ NHÂN",
+        "weight": "800",
+        "lineHeight": "17.6px",
+        "height": 17.59375
+      }
+    },
+    {
+      "name": "staff-inbox",
+      "viewport": 390,
+      "width": 390,
+      "overflow": 0,
+      "geometry": null,
+      "rows": [
+        {
+          "text": "Đến nội dung chính",
+          "class": "skip-link",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 12,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đăng xuất",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 107, 128)",
+          "background": [255, 255, 255],
+          "ratio": 5.565054081682931,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "",
+          "size": 14,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Menu",
+          "class": "",
+          "size": 14,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Không gian nhân viên",
+          "class": "",
+          "size": 12,
+          "color": "rgb(137, 150, 163)",
+          "background": [255, 255, 255],
+          "ratio": 3.0193756288032527,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "",
+          "size": 12,
+          "color": "rgb(76, 98, 118)",
+          "background": [255, 255, 255],
+          "ratio": 6.332980753211137,
+          "clipped": false
+        },
+        {
+          "text": "HỘP THƯ CÁ NHÂN",
+          "class": "s1sv6a_eyebrow",
+          "size": 11,
+          "color": "rgb(85, 117, 143)",
+          "background": [243, 246, 250],
+          "ratio": 4.47696766052546,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "",
+          "size": 26,
+          "color": "rgb(23, 77, 117)",
+          "background": [243, 246, 250],
+          "ratio": 8.227123386885099,
+          "clipped": false
+        },
+        {
+          "text": "Làm mới",
+          "class": "s1sv6a_secondaryButton",
+          "size": 13,
+          "color": "rgb(49, 88, 113)",
+          "background": [255, 255, 255],
+          "ratio": 7.5951183732962,
+          "clipped": false
+        },
+        {
+          "text": "Múi giờ dịch vụ đã xác nhận: Asia/Ho_Chi_Minh .",
+          "class": "s1sv6a_intro",
+          "size": 14,
+          "color": "rgb(94, 113, 129)",
+          "background": [243, 246, 250],
+          "ratio": 4.662754985949564,
+          "clipped": false
+        },
+        {
+          "text": "Chỉ xem thông báo chưa đọc",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 105, 123)",
+          "background": [255, 255, 255],
+          "ratio": 5.7292365031881936,
+          "clipped": false
+        },
+        {
+          "text": "0 thông báo",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 105, 123)",
+          "background": [255, 255, 255],
+          "ratio": 5.7292365031881936,
+          "clipped": false
+        },
+        {
+          "text": "Bạn chưa có thông báo nào.",
+          "class": "s1sv6a_empty",
+          "size": 14,
+          "color": "rgb(82, 105, 123)",
+          "background": [255, 255, 255],
+          "ratio": 5.7292365031881936,
+          "clipped": false
+        },
+        {
+          "text": "HUS ·  Cổng nhân viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        },
+        {
+          "text": "Production Readiness Lab",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        }
+      ],
+      "fonts": [
+        {
+          "familyName": "Arial Black",
+          "postScriptName": "Arial-Black",
+          "isCustomFont": false,
+          "glyphCount": 13
+        },
+        {
+          "familyName": "Times New Roman",
+          "postScriptName": "TimesNewRomanPS-BoldMT",
+          "isCustomFont": false,
+          "glyphCount": 2
+        }
+      ],
+      "eyebrow": {
+        "text": "HỘP THƯ CÁ NHÂN",
+        "weight": "800",
+        "lineHeight": "17.6px",
+        "height": 17.59375
+      }
+    },
+    {
+      "name": "staff-inbox",
+      "viewport": 320,
+      "width": 320,
+      "overflow": 0,
+      "geometry": null,
+      "rows": [
+        {
+          "text": "Đến nội dung chính",
+          "class": "skip-link",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 12,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đăng xuất",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 107, 128)",
+          "background": [255, 255, 255],
+          "ratio": 5.565054081682931,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "",
+          "size": 14,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Menu",
+          "class": "",
+          "size": 14,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Không gian nhân viên",
+          "class": "",
+          "size": 12,
+          "color": "rgb(137, 150, 163)",
+          "background": [255, 255, 255],
+          "ratio": 3.0193756288032527,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "",
+          "size": 12,
+          "color": "rgb(76, 98, 118)",
+          "background": [255, 255, 255],
+          "ratio": 6.332980753211137,
+          "clipped": false
+        },
+        {
+          "text": "HỘP THƯ CÁ NHÂN",
+          "class": "s1sv6a_eyebrow",
+          "size": 11,
+          "color": "rgb(85, 117, 143)",
+          "background": [243, 246, 250],
+          "ratio": 4.47696766052546,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "",
+          "size": 26,
+          "color": "rgb(23, 77, 117)",
+          "background": [243, 246, 250],
+          "ratio": 8.227123386885099,
+          "clipped": false
+        },
+        {
+          "text": "Làm mới",
+          "class": "s1sv6a_secondaryButton",
+          "size": 13,
+          "color": "rgb(49, 88, 113)",
+          "background": [255, 255, 255],
+          "ratio": 7.5951183732962,
+          "clipped": false
+        },
+        {
+          "text": "Múi giờ dịch vụ đã xác nhận: Asia/Ho_Chi_Minh .",
+          "class": "s1sv6a_intro",
+          "size": 14,
+          "color": "rgb(94, 113, 129)",
+          "background": [243, 246, 250],
+          "ratio": 4.662754985949564,
+          "clipped": false
+        },
+        {
+          "text": "Chỉ xem thông báo chưa đọc",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 105, 123)",
+          "background": [255, 255, 255],
+          "ratio": 5.7292365031881936,
+          "clipped": false
+        },
+        {
+          "text": "0 thông báo",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 105, 123)",
+          "background": [255, 255, 255],
+          "ratio": 5.7292365031881936,
+          "clipped": false
+        },
+        {
+          "text": "Bạn chưa có thông báo nào.",
+          "class": "s1sv6a_empty",
+          "size": 14,
+          "color": "rgb(82, 105, 123)",
+          "background": [255, 255, 255],
+          "ratio": 5.7292365031881936,
+          "clipped": false
+        },
+        {
+          "text": "HUS ·  Cổng nhân viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        },
+        {
+          "text": "Production Readiness Lab",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        }
+      ],
+      "fonts": [
+        {
+          "familyName": "Arial Black",
+          "postScriptName": "Arial-Black",
+          "isCustomFont": false,
+          "glyphCount": 13
+        },
+        {
+          "familyName": "Times New Roman",
+          "postScriptName": "TimesNewRomanPS-BoldMT",
+          "isCustomFont": false,
+          "glyphCount": 2
+        }
+      ],
+      "eyebrow": {
+        "text": "HỘP THƯ CÁ NHÂN",
+        "weight": "800",
+        "lineHeight": "17.6px",
+        "height": 17.59375
+      }
+    },
+    {
+      "name": "staff-inbox",
+      "zoom": 2,
+      "width": 768,
+      "overflow": 0,
+      "geometry": null,
+      "rows": [
+        {
+          "text": "Đến nội dung chính",
+          "class": "skip-link",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đăng xuất",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 107, 128)",
+          "background": [255, 255, 255],
+          "ratio": 5.565054081682931,
+          "clipped": false
+        },
+        {
+          "text": "KHÔNG GIAN NHÂN VIÊN",
+          "class": "aPSAlG_sidebarHeading",
+          "size": 10,
+          "color": "rgb(137, 152, 167)",
+          "background": [255, 255, 255],
+          "ratio": 2.952352536948039,
+          "clipped": false
+        },
+        {
+          "text": "Hồ sơ cá nhân",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Lịch được giao",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "aPSAlG_navLink aPSAlG_activeLink",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [234, 243, 251],
+          "ratio": 6.421404191853099,
+          "clipped": false
+        },
+        {
+          "text": "Nhu cầu tiếp nhận",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Thời gian không nhận",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Hỗ trợ sinh viên hiệu quả",
+          "class": "",
+          "size": 12,
+          "color": "rgb(32, 54, 75)",
+          "background": [250, 252, 254],
+          "ratio": 12.078032871710203,
+          "clipped": false
+        },
+        {
+          "text": "Thông tin lịch và trạng thái tiếp nhận được cập nhật từ hệ thống.",
+          "class": "",
+          "size": 12,
+          "color": "rgb(123, 137, 151)",
+          "background": [250, 252, 254],
+          "ratio": 3.480308522602667,
+          "clipped": false
+        },
+        {
+          "text": "Không gian nhân viên",
+          "class": "",
+          "size": 12,
+          "color": "rgb(137, 150, 163)",
+          "background": [255, 255, 255],
+          "ratio": 3.0193756288032527,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "",
+          "size": 12,
+          "color": "rgb(76, 98, 118)",
+          "background": [255, 255, 255],
+          "ratio": 6.332980753211137,
+          "clipped": false
+        },
+        {
+          "text": "HỘP THƯ CÁ NHÂN",
+          "class": "s1sv6a_eyebrow",
+          "size": 11,
+          "color": "rgb(85, 117, 143)",
+          "background": [243, 246, 250],
+          "ratio": 4.47696766052546,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "",
+          "size": 30.72,
+          "color": "rgb(23, 77, 117)",
+          "background": [243, 246, 250],
+          "ratio": 8.227123386885099,
+          "clipped": false
+        },
+        {
+          "text": "Làm mới",
+          "class": "s1sv6a_secondaryButton",
+          "size": 13,
+          "color": "rgb(49, 88, 113)",
+          "background": [255, 255, 255],
+          "ratio": 7.5951183732962,
+          "clipped": false
+        },
+        {
+          "text": "Múi giờ dịch vụ đã xác nhận: Asia/Ho_Chi_Minh .",
+          "class": "s1sv6a_intro",
+          "size": 14,
+          "color": "rgb(94, 113, 129)",
+          "background": [243, 246, 250],
+          "ratio": 4.662754985949564,
+          "clipped": false
+        },
+        {
+          "text": "Chỉ xem thông báo chưa đọc",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 105, 123)",
+          "background": [255, 255, 255],
+          "ratio": 5.7292365031881936,
+          "clipped": false
+        },
+        {
+          "text": "0 thông báo",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 105, 123)",
+          "background": [255, 255, 255],
+          "ratio": 5.7292365031881936,
+          "clipped": false
+        },
+        {
+          "text": "Bạn chưa có thông báo nào.",
+          "class": "s1sv6a_empty",
+          "size": 14,
+          "color": "rgb(82, 105, 123)",
+          "background": [255, 255, 255],
+          "ratio": 5.7292365031881936,
+          "clipped": false
+        },
+        {
+          "text": "HUS ·  Cổng nhân viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        },
+        {
+          "text": "Production Readiness Lab",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        }
+      ],
+      "fonts": [
+        {
+          "familyName": "Arial Black",
+          "postScriptName": "Arial-Black",
+          "isCustomFont": false,
+          "glyphCount": 13
+        },
+        {
+          "familyName": "Times New Roman",
+          "postScriptName": "TimesNewRomanPS-BoldMT",
+          "isCustomFont": false,
+          "glyphCount": 2
+        }
+      ]
+    },
+    {
+      "name": "booking",
+      "viewport": 1536,
+      "width": 1536,
+      "overflow": 0,
+      "geometry": {
+        "width": 278,
+        "parent": 278,
+        "inset": 1,
+        "columns": 1
+      },
+      "rows": [
+        {
+          "text": "Đến nội dung chính",
+          "class": "skip-link",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "CỔNG THÔNG TIN SINH VIÊN",
+          "class": "",
+          "size": 15,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Dịch vụ tư vấn và hỗ trợ sinh viên",
+          "class": "",
+          "size": 12,
+          "color": "rgb(122, 135, 148)",
+          "background": [255, 255, 255],
+          "ratio": 3.6708615645797464,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đăng xuất",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 107, 128)",
+          "background": [255, 255, 255],
+          "ratio": 5.565054081682931,
+          "clipped": false
+        },
+        {
+          "text": "KHÔNG GIAN SINH VIÊN",
+          "class": "aPSAlG_sidebarHeading",
+          "size": 10,
+          "color": "rgb(137, 152, 167)",
+          "background": [255, 255, 255],
+          "ratio": 2.952352536948039,
+          "clipped": false
+        },
+        {
+          "text": "Thông tin sinh viên",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đặt lịch tư vấn",
+          "class": "aPSAlG_navLink aPSAlG_activeLink",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [234, 243, 251],
+          "ratio": 6.421404191853099,
+          "clipped": false
+        },
+        {
+          "text": "Lịch đã đặt",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Luôn có người đồng hành",
+          "class": "",
+          "size": 12,
+          "color": "rgb(32, 54, 75)",
+          "background": [250, 252, 254],
+          "ratio": 12.078032871710203,
+          "clipped": false
+        },
+        {
+          "text": "Chọn một cuộc hẹn để trao đổi về học tập, nghiên cứu và định hướng của bạn.",
+          "class": "",
+          "size": 12,
+          "color": "rgb(123, 137, 151)",
+          "background": [250, 252, 254],
+          "ratio": 3.480308522602667,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên kiểm thử A",
+          "class": "",
+          "size": 12,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Đã đăng nhập",
+          "class": "",
+          "size": 11,
+          "color": "rgb(134, 147, 160)",
+          "background": [255, 255, 255],
+          "ratio": 3.136778354149545,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 12,
+          "color": "rgb(137, 150, 163)",
+          "background": [255, 255, 255],
+          "ratio": 3.0193756288032527,
+          "clipped": false
+        },
+        {
+          "text": "Đặt lịch tư vấn",
+          "class": "",
+          "size": 12,
+          "color": "rgb(76, 98, 118)",
+          "background": [255, 255, 255],
+          "ratio": 6.332980753211137,
+          "clipped": false
+        },
+        {
+          "text": "TƯ VẤN & ĐỒNG HÀNH",
+          "class": "F6ZkDq_eyebrow",
+          "size": 10,
+          "color": "rgb(102, 131, 155)",
+          "background": [243, 246, 250],
+          "ratio": 3.665931613947937,
+          "clipped": false
+        },
+        {
+          "text": "Đặt lịch tư vấn",
+          "class": "",
+          "size": 29,
+          "color": "rgb(32, 59, 84)",
+          "background": [243, 246, 250],
+          "ratio": 10.674082034395642,
+          "clipped": false
+        },
+        {
+          "text": "Dịch vụ sinh viên",
+          "class": "F6ZkDq_serviceBadge",
+          "size": 11,
+          "color": "rgb(88, 115, 138)",
+          "background": [255, 255, 255],
+          "ratio": 4.959578807875945,
+          "clipped": false
+        },
+        {
+          "text": "BƯỚC 0 1",
+          "class": "F6ZkDq_sectionNumber",
+          "size": 9,
+          "color": "rgb(124, 152, 175)",
+          "background": [255, 255, 255],
+          "ratio": 3.014062399035473,
+          "clipped": false
+        },
+        {
+          "text": "Chọn nhu cầu tư vấn",
+          "class": "",
+          "size": 20,
+          "color": "rgb(35, 62, 85)",
+          "background": [255, 255, 255],
+          "ratio": 11.101183678539774,
+          "clipped": false
+        },
+        {
+          "text": "1 / 4",
+          "class": "F6ZkDq_stepCounter",
+          "size": 10,
+          "color": "rgb(137, 155, 170)",
+          "background": [255, 255, 255],
+          "ratio": 2.863896644189895,
+          "clipped": false
+        },
+        {
+          "text": "Tư vấn học tập kiểm thử",
+          "class": "",
+          "size": 12,
+          "color": "rgb(56, 83, 105)",
+          "background": [255, 255, 255],
+          "ratio": 8.047711759670813,
+          "clipped": false
+        },
+        {
+          "text": "Chia sẻ điều bạn đang cần hỗ trợ",
+          "class": "",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [255, 255, 255],
+          "ratio": 6.014687851809166,
+          "clipped": false
+        },
+        {
+          "text": "30 phút / buổi",
+          "class": "",
+          "size": 10,
+          "color": "rgb(91, 129, 157)",
+          "background": [255, 255, 255],
+          "ratio": 4.140544830782241,
+          "clipped": false
+        },
+        {
+          "text": "Trang 1 · 1 kết quả",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Chọn nhu cầu để bắt đầu",
+          "class": "F6ZkDq_requiredNote",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [253, 254, 254],
+          "ratio": 5.952938535961932,
+          "clipped": false
+        },
+        {
+          "text": "Cuộc hẹn của bạn",
+          "class": "",
+          "size": 13,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Nhu cầu tư vấn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn nhu cầu",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Người tư vấn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn người tư vấn",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Ngày hẹn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Thời lượng",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Giờ hẹn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn giờ",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Giờ Việt Nam (UTC+7)",
+          "class": "F6ZkDq_summaryFootnote",
+          "size": 9,
+          "color": "rgb(153, 167, 179)",
+          "background": [255, 255, 255],
+          "ratio": 2.461067612060075,
+          "clipped": false
+        },
+        {
+          "text": "Nếu kết nối bị gián đoạn rồi bạn tải lại trang, hãy  trước khi gửi yêu cầu mới.",
+          "class": "F6ZkDq_requiredNote",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [243, 246, 250],
+          "ratio": 5.54888455706234,
+          "clipped": false
+        },
+        {
+          "text": "kiểm tra lịch đã đặt",
+          "class": "",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [243, 246, 250],
+          "ratio": 5.54888455706234,
+          "clipped": false
+        },
+        {
+          "text": "HUS ·  Cổng tư vấn sinh viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        },
+        {
+          "text": "Production Readiness Lab",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        }
+      ]
+    },
+    {
+      "name": "booking",
+      "viewport": 1024,
+      "width": 1024,
+      "overflow": 0,
+      "geometry": {
+        "width": 238,
+        "parent": 238,
+        "inset": 1,
+        "columns": 1
+      },
+      "rows": [
+        {
+          "text": "Đến nội dung chính",
+          "class": "skip-link",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đăng xuất",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 107, 128)",
+          "background": [255, 255, 255],
+          "ratio": 5.565054081682931,
+          "clipped": false
+        },
+        {
+          "text": "KHÔNG GIAN SINH VIÊN",
+          "class": "aPSAlG_sidebarHeading",
+          "size": 10,
+          "color": "rgb(137, 152, 167)",
+          "background": [255, 255, 255],
+          "ratio": 2.952352536948039,
+          "clipped": false
+        },
+        {
+          "text": "Thông tin sinh viên",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đặt lịch tư vấn",
+          "class": "aPSAlG_navLink aPSAlG_activeLink",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [234, 243, 251],
+          "ratio": 6.421404191853099,
+          "clipped": false
+        },
+        {
+          "text": "Lịch đã đặt",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Luôn có người đồng hành",
+          "class": "",
+          "size": 12,
+          "color": "rgb(32, 54, 75)",
+          "background": [250, 252, 254],
+          "ratio": 12.078032871710203,
+          "clipped": false
+        },
+        {
+          "text": "Chọn một cuộc hẹn để trao đổi về học tập, nghiên cứu và định hướng của bạn.",
+          "class": "",
+          "size": 12,
+          "color": "rgb(123, 137, 151)",
+          "background": [250, 252, 254],
+          "ratio": 3.480308522602667,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên kiểm thử A",
+          "class": "",
+          "size": 12,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Đã đăng nhập",
+          "class": "",
+          "size": 11,
+          "color": "rgb(134, 147, 160)",
+          "background": [255, 255, 255],
+          "ratio": 3.136778354149545,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 12,
+          "color": "rgb(137, 150, 163)",
+          "background": [255, 255, 255],
+          "ratio": 3.0193756288032527,
+          "clipped": false
+        },
+        {
+          "text": "Đặt lịch tư vấn",
+          "class": "",
+          "size": 12,
+          "color": "rgb(76, 98, 118)",
+          "background": [255, 255, 255],
+          "ratio": 6.332980753211137,
+          "clipped": false
+        },
+        {
+          "text": "TƯ VẤN & ĐỒNG HÀNH",
+          "class": "F6ZkDq_eyebrow",
+          "size": 10,
+          "color": "rgb(102, 131, 155)",
+          "background": [243, 246, 250],
+          "ratio": 3.665931613947937,
+          "clipped": false
+        },
+        {
+          "text": "Đặt lịch tư vấn",
+          "class": "",
+          "size": 29,
+          "color": "rgb(32, 59, 84)",
+          "background": [243, 246, 250],
+          "ratio": 10.674082034395642,
+          "clipped": false
+        },
+        {
+          "text": "Dịch vụ sinh viên",
+          "class": "F6ZkDq_serviceBadge",
+          "size": 11,
+          "color": "rgb(88, 115, 138)",
+          "background": [255, 255, 255],
+          "ratio": 4.959578807875945,
+          "clipped": false
+        },
+        {
+          "text": "BƯỚC 0 1",
+          "class": "F6ZkDq_sectionNumber",
+          "size": 9,
+          "color": "rgb(124, 152, 175)",
+          "background": [255, 255, 255],
+          "ratio": 3.014062399035473,
+          "clipped": false
+        },
+        {
+          "text": "Chọn nhu cầu tư vấn",
+          "class": "",
+          "size": 20,
+          "color": "rgb(35, 62, 85)",
+          "background": [255, 255, 255],
+          "ratio": 11.101183678539774,
+          "clipped": false
+        },
+        {
+          "text": "1 / 4",
+          "class": "F6ZkDq_stepCounter",
+          "size": 10,
+          "color": "rgb(137, 155, 170)",
+          "background": [255, 255, 255],
+          "ratio": 2.863896644189895,
+          "clipped": false
+        },
+        {
+          "text": "Tư vấn học tập kiểm thử",
+          "class": "",
+          "size": 12,
+          "color": "rgb(56, 83, 105)",
+          "background": [255, 255, 255],
+          "ratio": 8.047711759670813,
+          "clipped": false
+        },
+        {
+          "text": "Chia sẻ điều bạn đang cần hỗ trợ",
+          "class": "",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [255, 255, 255],
+          "ratio": 6.014687851809166,
+          "clipped": false
+        },
+        {
+          "text": "30 phút / buổi",
+          "class": "",
+          "size": 10,
+          "color": "rgb(91, 129, 157)",
+          "background": [255, 255, 255],
+          "ratio": 4.140544830782241,
+          "clipped": false
+        },
+        {
+          "text": "Trang 1 · 1 kết quả",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Chọn nhu cầu để bắt đầu",
+          "class": "F6ZkDq_requiredNote",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [253, 254, 254],
+          "ratio": 5.952938535961932,
+          "clipped": false
+        },
+        {
+          "text": "Cuộc hẹn của bạn",
+          "class": "",
+          "size": 13,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Nhu cầu tư vấn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn nhu cầu",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Người tư vấn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn người tư vấn",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Ngày hẹn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Thời lượng",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Giờ hẹn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn giờ",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Giờ Việt Nam (UTC+7)",
+          "class": "F6ZkDq_summaryFootnote",
+          "size": 9,
+          "color": "rgb(153, 167, 179)",
+          "background": [255, 255, 255],
+          "ratio": 2.461067612060075,
+          "clipped": false
+        },
+        {
+          "text": "Nếu kết nối bị gián đoạn rồi bạn tải lại trang, hãy  trước khi gửi yêu cầu mới.",
+          "class": "F6ZkDq_requiredNote",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [243, 246, 250],
+          "ratio": 5.54888455706234,
+          "clipped": false
+        },
+        {
+          "text": "kiểm tra lịch đã đặt",
+          "class": "",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [243, 246, 250],
+          "ratio": 5.54888455706234,
+          "clipped": false
+        },
+        {
+          "text": "HUS ·  Cổng tư vấn sinh viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        },
+        {
+          "text": "Production Readiness Lab",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        }
+      ]
+    },
+    {
+      "name": "booking",
+      "viewport": 390,
+      "width": 390,
+      "overflow": 0,
+      "geometry": {
+        "width": 358,
+        "parent": 358,
+        "inset": 1,
+        "columns": 1
+      },
+      "rows": [
+        {
+          "text": "Đến nội dung chính",
+          "class": "skip-link",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 12,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đăng xuất",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 107, 128)",
+          "background": [255, 255, 255],
+          "ratio": 5.565054081682931,
+          "clipped": false
+        },
+        {
+          "text": "Đặt lịch tư vấn",
+          "class": "",
+          "size": 14,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Menu",
+          "class": "",
+          "size": 14,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 12,
+          "color": "rgb(137, 150, 163)",
+          "background": [255, 255, 255],
+          "ratio": 3.0193756288032527,
+          "clipped": false
+        },
+        {
+          "text": "Đặt lịch tư vấn",
+          "class": "",
+          "size": 12,
+          "color": "rgb(76, 98, 118)",
+          "background": [255, 255, 255],
+          "ratio": 6.332980753211137,
+          "clipped": false
+        },
+        {
+          "text": "TƯ VẤN & ĐỒNG HÀNH",
+          "class": "F6ZkDq_eyebrow",
+          "size": 10,
+          "color": "rgb(102, 131, 155)",
+          "background": [243, 246, 250],
+          "ratio": 3.665931613947937,
+          "clipped": false
+        },
+        {
+          "text": "Đặt lịch tư vấn",
+          "class": "",
+          "size": 25,
+          "color": "rgb(32, 59, 84)",
+          "background": [243, 246, 250],
+          "ratio": 10.674082034395642,
+          "clipped": false
+        },
+        {
+          "text": "BƯỚC 0 1",
+          "class": "F6ZkDq_sectionNumber",
+          "size": 9,
+          "color": "rgb(124, 152, 175)",
+          "background": [255, 255, 255],
+          "ratio": 3.014062399035473,
+          "clipped": false
+        },
+        {
+          "text": "Chọn nhu cầu tư vấn",
+          "class": "",
+          "size": 18,
+          "color": "rgb(35, 62, 85)",
+          "background": [255, 255, 255],
+          "ratio": 11.101183678539774,
+          "clipped": false
+        },
+        {
+          "text": "1 / 4",
+          "class": "F6ZkDq_stepCounter",
+          "size": 10,
+          "color": "rgb(137, 155, 170)",
+          "background": [255, 255, 255],
+          "ratio": 2.863896644189895,
+          "clipped": false
+        },
+        {
+          "text": "Tư vấn học tập kiểm thử",
+          "class": "",
+          "size": 13,
+          "color": "rgb(56, 83, 105)",
+          "background": [255, 255, 255],
+          "ratio": 8.047711759670813,
+          "clipped": false
+        },
+        {
+          "text": "Chia sẻ điều bạn đang cần hỗ trợ",
+          "class": "",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [255, 255, 255],
+          "ratio": 6.014687851809166,
+          "clipped": false
+        },
+        {
+          "text": "30 phút / buổi",
+          "class": "",
+          "size": 10,
+          "color": "rgb(91, 129, 157)",
+          "background": [255, 255, 255],
+          "ratio": 4.140544830782241,
+          "clipped": false
+        },
+        {
+          "text": "Trang 1 · 1 kết quả",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Chọn nhu cầu để bắt đầu",
+          "class": "F6ZkDq_requiredNote",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [253, 254, 254],
+          "ratio": 5.952938535961932,
+          "clipped": false
+        },
+        {
+          "text": "Cuộc hẹn của bạn",
+          "class": "",
+          "size": 13,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Nhu cầu tư vấn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn nhu cầu",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Người tư vấn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn người tư vấn",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Ngày hẹn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Thời lượng",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Giờ hẹn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn giờ",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Giờ Việt Nam (UTC+7)",
+          "class": "F6ZkDq_summaryFootnote",
+          "size": 9,
+          "color": "rgb(153, 167, 179)",
+          "background": [255, 255, 255],
+          "ratio": 2.461067612060075,
+          "clipped": false
+        },
+        {
+          "text": "Nếu kết nối bị gián đoạn rồi bạn tải lại trang, hãy  trước khi gửi yêu cầu mới.",
+          "class": "F6ZkDq_requiredNote",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [243, 246, 250],
+          "ratio": 5.54888455706234,
+          "clipped": false
+        },
+        {
+          "text": "kiểm tra lịch đã đặt",
+          "class": "",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [243, 246, 250],
+          "ratio": 5.54888455706234,
+          "clipped": false
+        },
+        {
+          "text": "HUS ·  Cổng tư vấn sinh viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        },
+        {
+          "text": "Production Readiness Lab",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        }
+      ]
+    },
+    {
+      "name": "booking",
+      "viewport": 320,
+      "width": 320,
+      "overflow": 0,
+      "geometry": {
+        "width": 288,
+        "parent": 288,
+        "inset": 1,
+        "columns": 1
+      },
+      "rows": [
+        {
+          "text": "Đến nội dung chính",
+          "class": "skip-link",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 12,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đăng xuất",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 107, 128)",
+          "background": [255, 255, 255],
+          "ratio": 5.565054081682931,
+          "clipped": false
+        },
+        {
+          "text": "Đặt lịch tư vấn",
+          "class": "",
+          "size": 14,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Menu",
+          "class": "",
+          "size": 14,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 12,
+          "color": "rgb(137, 150, 163)",
+          "background": [255, 255, 255],
+          "ratio": 3.0193756288032527,
+          "clipped": false
+        },
+        {
+          "text": "Đặt lịch tư vấn",
+          "class": "",
+          "size": 12,
+          "color": "rgb(76, 98, 118)",
+          "background": [255, 255, 255],
+          "ratio": 6.332980753211137,
+          "clipped": false
+        },
+        {
+          "text": "TƯ VẤN & ĐỒNG HÀNH",
+          "class": "F6ZkDq_eyebrow",
+          "size": 10,
+          "color": "rgb(102, 131, 155)",
+          "background": [243, 246, 250],
+          "ratio": 3.665931613947937,
+          "clipped": false
+        },
+        {
+          "text": "Đặt lịch tư vấn",
+          "class": "",
+          "size": 25,
+          "color": "rgb(32, 59, 84)",
+          "background": [243, 246, 250],
+          "ratio": 10.674082034395642,
+          "clipped": false
+        },
+        {
+          "text": "BƯỚC 0 1",
+          "class": "F6ZkDq_sectionNumber",
+          "size": 9,
+          "color": "rgb(124, 152, 175)",
+          "background": [255, 255, 255],
+          "ratio": 3.014062399035473,
+          "clipped": false
+        },
+        {
+          "text": "Chọn nhu cầu tư vấn",
+          "class": "",
+          "size": 18,
+          "color": "rgb(35, 62, 85)",
+          "background": [255, 255, 255],
+          "ratio": 11.101183678539774,
+          "clipped": false
+        },
+        {
+          "text": "1 / 4",
+          "class": "F6ZkDq_stepCounter",
+          "size": 10,
+          "color": "rgb(137, 155, 170)",
+          "background": [255, 255, 255],
+          "ratio": 2.863896644189895,
+          "clipped": false
+        },
+        {
+          "text": "Tư vấn học tập kiểm thử",
+          "class": "",
+          "size": 13,
+          "color": "rgb(56, 83, 105)",
+          "background": [255, 255, 255],
+          "ratio": 8.047711759670813,
+          "clipped": false
+        },
+        {
+          "text": "Chia sẻ điều bạn đang cần hỗ trợ",
+          "class": "",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [255, 255, 255],
+          "ratio": 6.014687851809166,
+          "clipped": false
+        },
+        {
+          "text": "30 phút / buổi",
+          "class": "",
+          "size": 10,
+          "color": "rgb(91, 129, 157)",
+          "background": [255, 255, 255],
+          "ratio": 4.140544830782241,
+          "clipped": false
+        },
+        {
+          "text": "Trang 1 · 1 kết quả",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Chọn nhu cầu để bắt đầu",
+          "class": "F6ZkDq_requiredNote",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [253, 254, 254],
+          "ratio": 5.952938535961932,
+          "clipped": false
+        },
+        {
+          "text": "Cuộc hẹn của bạn",
+          "class": "",
+          "size": 13,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Nhu cầu tư vấn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn nhu cầu",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Người tư vấn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn người tư vấn",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Ngày hẹn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Thời lượng",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Giờ hẹn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn giờ",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Giờ Việt Nam (UTC+7)",
+          "class": "F6ZkDq_summaryFootnote",
+          "size": 9,
+          "color": "rgb(153, 167, 179)",
+          "background": [255, 255, 255],
+          "ratio": 2.461067612060075,
+          "clipped": false
+        },
+        {
+          "text": "Nếu kết nối bị gián đoạn rồi bạn tải lại trang, hãy  trước khi gửi yêu cầu mới.",
+          "class": "F6ZkDq_requiredNote",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [243, 246, 250],
+          "ratio": 5.54888455706234,
+          "clipped": false
+        },
+        {
+          "text": "kiểm tra lịch đã đặt",
+          "class": "",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [243, 246, 250],
+          "ratio": 5.54888455706234,
+          "clipped": false
+        },
+        {
+          "text": "HUS ·  Cổng tư vấn sinh viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        },
+        {
+          "text": "Production Readiness Lab",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        }
+      ]
+    },
+    {
+      "name": "booking",
+      "zoom": 2,
+      "width": 768,
+      "overflow": 0,
+      "geometry": {
+        "width": 520,
+        "parent": 520,
+        "inset": 1,
+        "columns": 1
+      },
+      "rows": [
+        {
+          "text": "Đến nội dung chính",
+          "class": "skip-link",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đăng xuất",
+          "class": "",
+          "size": 13,
+          "color": "rgb(82, 107, 128)",
+          "background": [255, 255, 255],
+          "ratio": 5.565054081682931,
+          "clipped": false
+        },
+        {
+          "text": "KHÔNG GIAN SINH VIÊN",
+          "class": "aPSAlG_sidebarHeading",
+          "size": 10,
+          "color": "rgb(137, 152, 167)",
+          "background": [255, 255, 255],
+          "ratio": 2.952352536948039,
+          "clipped": false
+        },
+        {
+          "text": "Thông tin sinh viên",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Đặt lịch tư vấn",
+          "class": "aPSAlG_navLink aPSAlG_activeLink",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [234, 243, 251],
+          "ratio": 6.421404191853099,
+          "clipped": false
+        },
+        {
+          "text": "Lịch đã đặt",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Thông báo",
+          "class": "aPSAlG_navLink ",
+          "size": 13,
+          "color": "rgb(24, 91, 140)",
+          "background": [255, 255, 255],
+          "ratio": 7.206682475358587,
+          "clipped": false
+        },
+        {
+          "text": "Luôn có người đồng hành",
+          "class": "",
+          "size": 12,
+          "color": "rgb(32, 54, 75)",
+          "background": [250, 252, 254],
+          "ratio": 12.078032871710203,
+          "clipped": false
+        },
+        {
+          "text": "Chọn một cuộc hẹn để trao đổi về học tập, nghiên cứu và định hướng của bạn.",
+          "class": "",
+          "size": 12,
+          "color": "rgb(123, 137, 151)",
+          "background": [250, 252, 254],
+          "ratio": 3.480308522602667,
+          "clipped": false
+        },
+        {
+          "text": "Sinh viên kiểm thử A",
+          "class": "",
+          "size": 12,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Đã đăng nhập",
+          "class": "",
+          "size": 11,
+          "color": "rgb(134, 147, 160)",
+          "background": [255, 255, 255],
+          "ratio": 3.136778354149545,
+          "clipped": false
+        },
+        {
+          "text": "Trang chủ",
+          "class": "",
+          "size": 12,
+          "color": "rgb(137, 150, 163)",
+          "background": [255, 255, 255],
+          "ratio": 3.0193756288032527,
+          "clipped": false
+        },
+        {
+          "text": "Đặt lịch tư vấn",
+          "class": "",
+          "size": 12,
+          "color": "rgb(76, 98, 118)",
+          "background": [255, 255, 255],
+          "ratio": 6.332980753211137,
+          "clipped": false
+        },
+        {
+          "text": "TƯ VẤN & ĐỒNG HÀNH",
+          "class": "F6ZkDq_eyebrow",
+          "size": 10,
+          "color": "rgb(102, 131, 155)",
+          "background": [243, 246, 250],
+          "ratio": 3.665931613947937,
+          "clipped": false
+        },
+        {
+          "text": "Đặt lịch tư vấn",
+          "class": "",
+          "size": 29,
+          "color": "rgb(32, 59, 84)",
+          "background": [243, 246, 250],
+          "ratio": 10.674082034395642,
+          "clipped": false
+        },
+        {
+          "text": "Dịch vụ sinh viên",
+          "class": "F6ZkDq_serviceBadge",
+          "size": 11,
+          "color": "rgb(88, 115, 138)",
+          "background": [255, 255, 255],
+          "ratio": 4.959578807875945,
+          "clipped": false
+        },
+        {
+          "text": "BƯỚC 0 1",
+          "class": "F6ZkDq_sectionNumber",
+          "size": 9,
+          "color": "rgb(124, 152, 175)",
+          "background": [255, 255, 255],
+          "ratio": 3.014062399035473,
+          "clipped": false
+        },
+        {
+          "text": "Chọn nhu cầu tư vấn",
+          "class": "",
+          "size": 20,
+          "color": "rgb(35, 62, 85)",
+          "background": [255, 255, 255],
+          "ratio": 11.101183678539774,
+          "clipped": false
+        },
+        {
+          "text": "1 / 4",
+          "class": "F6ZkDq_stepCounter",
+          "size": 10,
+          "color": "rgb(137, 155, 170)",
+          "background": [255, 255, 255],
+          "ratio": 2.863896644189895,
+          "clipped": false
+        },
+        {
+          "text": "Tư vấn học tập kiểm thử",
+          "class": "",
+          "size": 12,
+          "color": "rgb(56, 83, 105)",
+          "background": [255, 255, 255],
+          "ratio": 8.047711759670813,
+          "clipped": false
+        },
+        {
+          "text": "Chia sẻ điều bạn đang cần hỗ trợ",
+          "class": "",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [255, 255, 255],
+          "ratio": 6.014687851809166,
+          "clipped": false
+        },
+        {
+          "text": "30 phút / buổi",
+          "class": "",
+          "size": 10,
+          "color": "rgb(91, 129, 157)",
+          "background": [255, 255, 255],
+          "ratio": 4.140544830782241,
+          "clipped": false
+        },
+        {
+          "text": "Trang 1 · 1 kết quả",
+          "class": "",
+          "size": 14,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Chọn nhu cầu để bắt đầu",
+          "class": "F6ZkDq_requiredNote",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [253, 254, 254],
+          "ratio": 5.952938535961932,
+          "clipped": false
+        },
+        {
+          "text": "Cuộc hẹn của bạn",
+          "class": "",
+          "size": 13,
+          "color": "rgb(32, 54, 75)",
+          "background": [255, 255, 255],
+          "ratio": 12.421023732378785,
+          "clipped": false
+        },
+        {
+          "text": "Nhu cầu tư vấn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn nhu cầu",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Người tư vấn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn người tư vấn",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Ngày hẹn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Thời lượng",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Giờ hẹn",
+          "class": "",
+          "size": 10,
+          "color": "rgb(150, 163, 175)",
+          "background": [255, 255, 255],
+          "ratio": 2.5751981578497793,
+          "clipped": false
+        },
+        {
+          "text": "Chưa chọn giờ",
+          "class": "",
+          "size": 12,
+          "color": "rgb(82, 108, 129)",
+          "background": [255, 255, 255],
+          "ratio": 5.496247961360112,
+          "clipped": false
+        },
+        {
+          "text": "Giờ Việt Nam (UTC+7)",
+          "class": "F6ZkDq_summaryFootnote",
+          "size": 9,
+          "color": "rgb(153, 167, 179)",
+          "background": [255, 255, 255],
+          "ratio": 2.461067612060075,
+          "clipped": false
+        },
+        {
+          "text": "Nếu kết nối bị gián đoạn rồi bạn tải lại trang, hãy  trước khi gửi yêu cầu mới.",
+          "class": "F6ZkDq_requiredNote",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [243, 246, 250],
+          "ratio": 5.54888455706234,
+          "clipped": false
+        },
+        {
+          "text": "kiểm tra lịch đã đặt",
+          "class": "",
+          "size": 14,
+          "color": "rgb(82, 101, 120)",
+          "background": [243, 246, 250],
+          "ratio": 5.54888455706234,
+          "clipped": false
+        },
+        {
+          "text": "HUS ·  Cổng tư vấn sinh viên",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        },
+        {
+          "text": "Production Readiness Lab",
+          "class": "",
+          "size": 11,
+          "color": "rgb(137, 150, 163)",
+          "background": [243, 246, 250],
+          "ratio": 2.785542194612353,
+          "clipped": false
+        }
+      ]
+    }
+  ]
+}

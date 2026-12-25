@@ -1,0 +1,66 @@
+{
+  "anchor": "2026-12-08T07:21:38.975491+00:00",
+  "appointments": {
+    "accepted-upcoming": "acbf337b-55bf-543e-9578-74907907cc52",
+    "advice-completed": "9fd14df8-9c4a-59e5-90b8-c38d2b912b98",
+    "career-completed": "f77ab116-f2b9-5f4e-8973-e1ccd4a7a323",
+    "career-no-show": "18f5a7ff-f2ff-51a5-95a1-fd47fb9c3442",
+    "foreign-upcoming": "7f0996f7-920a-5a6e-8c8d-436faac102a4",
+    "general-completed": "1dabc727-4584-5cab-a629-5db70a7dfc0e",
+    "history-cancelled": "5e5f248b-1ff6-5f29-aa5b-c2fc2656bfc6",
+    "history-career": "265d64b6-088d-57f0-b8df-a0d1061a98bc",
+    "history-no-show": "c61f2608-35d8-54e2-882e-ae597b92a91a",
+    "history-research": "dd1c6b40-f3b8-5dc5-8ddb-e0acf6571c1e",
+    "history-upcoming": "c8676c4a-dc98-5025-b4f7-570667e3665b",
+    "internship-completed": "0c9c752c-75bf-53af-9374-9470b267839c",
+    "occupied-1": "9d812c85-8039-587b-b0a3-217137568a44",
+    "occupied-2": "12e3851f-3c86-5bef-b839-e3344d176227",
+    "occupied-3": "3f057511-23bc-5f0d-acd8-aa69986e8ab3",
+    "occupied-4": "d1bffabd-8f45-5ca4-b626-1e7fed08e245",
+    "other-cancelled": "3476a42c-ca72-5753-86ff-90c73d08ffb5",
+    "other-completed": "1e7683f1-3a26-5444-9d79-69b624c3b0ff",
+    "other-no-show": "3c5bf5c9-10c4-5625-ab21-a93c1df11454",
+    "pending-career": "67d69b2e-fba2-5fb1-b4e0-17f438d32268",
+    "pending-replacement": "cffea14e-09f1-5459-8723-9ced2c7ea642",
+    "proposal-declined": "37c9e830-d14a-5299-80f5-b75abe68f7bc",
+    "proposal-expired": "04f905c9-aeb7-53a8-aa76-d292e682d7f1",
+    "quota-1": "6248f38f-fda7-57e0-900e-a2c2d7179bb3",
+    "quota-2": "a2837db8-b266-5ab8-9746-237cba1ddafb",
+    "quota-3": "eaf294cb-8f0a-5ddf-a58b-0c8294c97cf7",
+    "research-completed": "77db152c-7e75-5c7e-bc68-4789cf17f884",
+    "research-no-show": "7ce096cb-a6fc-50dc-b441-34db6fc3da87",
+    "student-cancelled": "bdef88d7-3489-562c-8df2-8f538c345e9e",
+    "study-completed": "1c6b1d6e-c34c-5778-a4e7-a41d93d289e9",
+    "study-no-show": "ef9cfbd9-36df-5afa-acee-f62699cd86d2",
+    "support-cancelled": "1d5456ad-f6d2-546b-826c-3cb80db649b1",
+    "support-declined": "5f864ecf-3b08-5ddd-8484-b8d95ddc01c0",
+    "support-no-show": "4bff3aab-de96-5b5e-8998-aca6e824040d",
+    "thesis-completed": "338ec20b-0fc9-52ef-b312-76ce99c3c0c5"
+  },
+  "configuration_sha256": "b7752567b9d55748760188df45c90bc940314487e19985a67aecd790a795bfa1",
+  "counts": {
+    "appointments": 35,
+    "audits": 72,
+    "notifications": 138,
+    "proposals": 9
+  },
+  "free_slot": {
+    "purpose": "CAREER_INTERNSHIP",
+    "staff": "ha.le@demo.example.invalid",
+    "starts_at": "2026-12-09T07:15:00+00:00"
+  },
+  "manifest_sha256": "c74559f886f07669c39ef386eddb408a1d809ac0e14edec1d69a352ad109aebc",
+  "occupied_window": {
+    "ends_at": "2026-12-09T04:30:00+00:00",
+    "starts_at": "2026-12-09T01:00:00+00:00"
+  },
+  "personas": {
+    "history": "linh.tran@demo.example.invalid",
+    "new": "nhien.nguyen@demo.example.invalid",
+    "other_owner": "vy.pham@demo.example.invalid",
+    "quota": "minh.le@demo.example.invalid"
+  },
+  "plan_sha256": "8a174e3e1b116c96717b4903a63921b30c65a53c8e2e8926731b7c84c7f7eac7",
+  "replayed": false,
+  "version": "core-v1"
+}

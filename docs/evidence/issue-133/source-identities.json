@@ -1,0 +1,16 @@
+{
+  "testedSourceCommit": "d59d2838cee4ec60c0c0856251d56ba4aa5ddc6d",
+  "algorithm": "SHA-256 of committed Git blob bytes",
+  "files": {
+    "src/frontend/features/admin/accounts/admin-accounts.tsx": "25465abce12f5fe7abd4fae64e5ae396a01be72ee6da98cbf8ab27078b445a4b",
+    "src/frontend/features/api/api-booking-flow.tsx": "79578ae07d9fe5feb5c9011f9f0c82417c3afb9660e8df1d62ab1784e9153d39",
+    "src/frontend/features/api/api-home.tsx": "1c332cc5dbee323f6fc182ff31b640ded6378d568fcc0d17561c6f4cf5530eb5",
+    "src/frontend/features/booking/booking-flow.tsx": "1cf34f6ace6d24addb96ca8333ec947cffe682345720fd8f4103f34175c7ff48",
+    "src/frontend/features/booking/booking.module.css": "96d1aa0c52a52b6fcb8c95550519f5e42e7e9967344605f846c012ecd4e0d375",
+    "src/frontend/features/home/home-view.tsx": "d2ad2e6fd860ca6637a8b753403ad58ebbfc55e0ef73626f7adb6e925c368111",
+    "src/frontend/features/home/home.module.css": "ce6f67bbca5130a70f020d64501b1c40bc1887a53d5cbe0b9a9b849864aa08a3",
+    "src/frontend/features/notifications/notification-inbox.tsx": "8c3372736ef8c493fa19255d3b714635b2e8403369d832809d8887b5263b32f7",
+    "src/frontend/features/profile/profile.module.css": "e56114ddb738a00ca45a954ce4f76cdebe54411aa1c9a615e89dd995a5049002",
+    "src/frontend/features/profile/student-profile-card.tsx": "cc46d937ae174ae20da2681fe8ddc11f9335891339b1de5cb1941e1981959d4a"
+  }
+}

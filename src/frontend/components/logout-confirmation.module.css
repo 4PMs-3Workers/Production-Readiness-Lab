@@ -1,0 +1,57 @@
+.dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  box-sizing: border-box;
+  margin: auto;
+  padding: 24px;
+  overflow: auto;
+  border: 1px solid #b6c8d7;
+  border-radius: 12px;
+  background: #fff;
+  color: #183c58;
+  box-shadow: 0 12px 40px #122c4a33;
+  font-size: 16px;
+  line-height: 1.6;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.dialog::backdrop {
+  background: #102c4acc;
+}
+.dialog h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.35;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+.dialog button {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid #829eb5;
+  border-radius: 6px;
+  background: #fff;
+  color: #183c58;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dialog .confirm {
+  border-color: #185b8c;
+  background: #185b8c;
+  color: #fff;
+}
+.dialog button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.dialog:focus-visible,
+.dialog button:focus-visible {
+  outline: 3px solid #2475b3;
+  outline-offset: 3px;
+}

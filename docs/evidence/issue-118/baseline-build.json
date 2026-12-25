@@ -1,0 +1,8 @@
+{
+  "source": "e788e318ed0f1b8bcbb1406c38592e014667bf27",
+  "frontend_and_package_inputs_match_base": true,
+  "input_bytes": "git show exact blobs",
+  "local_upstream": "http://127.0.0.1:8118",
+  "build": "passed",
+  "purpose": "recapture stable baseline and viewport zoom screenshots"
+}

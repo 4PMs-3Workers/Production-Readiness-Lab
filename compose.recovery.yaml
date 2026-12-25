@@ -1,0 +1,10 @@
+# Isolated recovery rehearsal; never restore over the active application project.
+name: prl-recovery
+include:
+  - path:
+      - tools/deploy/compose.env.yaml
+      - tools/deploy/compose.local.yaml
+      - tools/deploy/compose.env.api.yaml
+      - tools/deploy/compose.recovery.yaml
+      - tools/deploy/compose.env.backup.yaml
+      - tools/deploy/compose.env.recovery.yaml

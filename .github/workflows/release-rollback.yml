@@ -1,0 +1,92 @@
+name: Serialized release rollback
+
+on:
+  workflow_call:
+    outputs:
+      rehearsal:
+        value: ${{ jobs.rollback.outputs.rehearsal }}
+    inputs:
+      source_sha:
+        required: true
+        type: string
+      pr_head_sha:
+        default: ''
+        type: string
+  push:
+    branches: ['feature/**', 'fixbug/**', 'hotfix/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-rollback-${{ inputs.source_sha && github.run_id || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rollback:
+    outputs:
+      rehearsal: ${{ steps.proof.outputs.rehearsal }}
+    name: Serialized deployment and verified rollback
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      RUN_ROLLOUT_REHEARSAL: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+      PR_HEAD_SHA: ${{ inputs.pr_head_sha || github.event.pull_request.head.sha || github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.source_sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: ./.github/actions/release-tools
+      - name: Check rollout tooling
+        run: |
+          python -m black --check tools/deploy/rollout*.py tools/deploy/staging_layout.py tests/rollout tests/backend/unit/test_rollout*.py tests/backend/unit/rollout_fixtures.py tests/backend/unit/smoke_fixtures.py
+          python -m ruff check tools/deploy/rollout*.py tools/deploy/staging_layout.py tests/rollout tests/backend/unit/test_rollout*.py tests/backend/unit/rollout_fixtures.py tests/backend/unit/smoke_fixtures.py
+      - name: Install the loopback SSH transport dependency
+        # Loopback SSH test uses its own key, daemon, port and forced command.
+        # No staging/EC2 credentials are available in this reusable CI job.
+        # Installation runs only on the ephemeral GitHub runner.
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends openssh-server
+      - name: Verify fresh staging resources against the actual Docker engine
+        run: >-
+          python -m pytest
+          tests/rollout/test_staging_layout.py::test_fresh_compose_resources_match_selected_staging_plan
+          -q --tb=short
+      - name: Required isolated Linux rollback, staging transport and committed-data proof
+        run: |
+          python -m pytest tests/rollout -q --tb=short --junitxml=build/rollback-tests.xml
+          python - <<'PY'
+          from xml.etree import ElementTree
+          root = ElementTree.parse("build/rollback-tests.xml").getroot()
+          if sum(int(suite.get("skipped", "0")) for suite in root.iter("testsuite")):
+              raise SystemExit("Required rollback acceptance skipped")
+          PY
+      - name: Preserve successful allowlisted lab evidence
+        if: success()
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-rollback-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            build/rollback-review/rehearsal.json
+            build/rollback-review/routing-transition.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve sanitized failure decisions
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-rollback-failure-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/rollback-review/failure.json
+          if-no-files-found: warn
+          retention-days: 7
+      - id: proof
+        shell: bash
+        run: |
+          actual=$(git rev-parse HEAD)
+          echo "checkout=$actual"
+          test "$actual" = "$GITHUB_SHA"
+          echo "rehearsal=$actual" >> "$GITHUB_OUTPUT"

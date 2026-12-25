@@ -1,0 +1,8 @@
+# One-off backup commands for the server project; does not start application jobs.
+name: prl-demo
+include:
+  - path:
+      - tools/deploy/compose.env.yaml
+      - tools/deploy/compose.local.yaml
+      - tools/deploy/compose.env.api.yaml
+      - tools/deploy/compose.env.backup.yaml

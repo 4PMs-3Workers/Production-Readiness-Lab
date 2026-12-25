@@ -1,0 +1,60 @@
+{
+  "application_base": "9cb5c60724266c9c6cf1a8f43c13b5e146ab6bfe",
+  "application_tree": "4a340b9a5c8aa8d612a4807b45e0fb4d22869a6e",
+  "schema_revision": "20261211_1200_faculty_routing",
+  "local_date": "2026-12-12",
+  "scope": "author-run isolated MySQL 8.4.11 and real FastAPI/ASGI; no deployment/SLO/teammate acceptance",
+  "source": {
+    "dataset_blob": "47c4c8b9c5bdd8f3b6909cfbeb8843095fa50083",
+    "scenarios_blob": "5eb93cade93ff706157f832841d099dcddc51f68",
+    "walkthrough_test_blob": "19447383e87cc0fb0275e8c84bdb87975e2cf911",
+    "walkthrough_test_sha256": "afa19939720f1c57486975431813e7ee5bbf72913f3eb561615b08c7cef1f908"
+  },
+  "scenario_identity": {
+    "anchor": "2026-12-12T05:20:01.355336+00:00",
+    "configuration_sha256": "b7752567b9d55748760188df45c90bc940314487e19985a67aecd790a795bfa1",
+    "manifest_sha256": "c74559f886f07669c39ef386eddb408a1d809ac0e14edec1d69a352ad109aebc",
+    "plan_sha256": "8f1fcff3849cda77b4ed328154a5696491bfcbbfa59faa65cdb6089e76a96f5f",
+    "version": "core-v1"
+  },
+  "assertions": {
+    "all_roles_login_before_and_after_reset": true,
+    "booking_replay_quota_owner_proposal_accept_decline_cancel_inbox": true,
+    "concurrent_admin_conflict": true,
+    "manual_admin_routing_without_optional_component": true,
+    "owned_reset_revokes_sessions": true,
+    "personas": 8,
+    "routing_and_quota_preserved": true,
+    "verification_kind": "author-run isolated MySQL/ASGI lab; not teammate or deployment acceptance"
+  },
+  "runs": [
+    {
+      "suite": "guide and reset/admin/worker/HTTP contracts",
+      "tests": 63,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0
+    },
+    {
+      "suite": "persisted outcome boundaries",
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0
+    },
+    {
+      "suite": "fresh final eight-persona replay",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0
+    }
+  ],
+  "independent_member": {
+    "status": "PENDING",
+    "actual_commands_results_and_corrections": "Must be supplied by a different actual executor before merge; author/CI results do not satisfy this requirement."
+  }
+}

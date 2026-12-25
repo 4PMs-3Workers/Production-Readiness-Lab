@@ -1,0 +1,51 @@
+{
+  "baseline": "c61239e203ef38bb54ec36f87ee8b5c02fbc3dc0",
+  "affectedFamilies": {
+    "tests": 170,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "faultProbes": {
+    "workerBefore": {
+      "failed": 2,
+      "reason": "DEADLINE_EXCEEDED"
+    },
+    "workerAfter": {
+      "passed": 2
+    },
+    "loadBefore": {
+      "failed": 1,
+      "reason": "pool-acquisition 503; no successful proposals"
+    },
+    "loadAfter": {
+      "passed": 1
+    }
+  },
+  "applicationAndRuntimeFilesChanged": false,
+  "secondCiIteration": {
+    "baseline": "bc80a1c3be2f75a878dfbf76abd5c9531aec8941",
+    "pushBackend": "2719 passed plus query-plan acceptance",
+    "prBackend": "load invariant failure with 5 HTTP 503 responses, including 3 cancellations around 1.2 seconds",
+    "testOnlySqlBudgetsSeconds": {
+      "query": 10,
+      "lock": 5,
+      "request": 20
+    },
+    "cancellationProbeBefore": {
+      "failed": 1,
+      "cancellationMismatches": 3,
+      "ambiguousWriteFailures": 3,
+      "otherDatabaseChecksPassed": true
+    },
+    "cancellationProbeAfter": {
+      "passed": 1
+    },
+    "freshLoadAndWorkerFailureTests": {
+      "tests": 112,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# Local HTTP: docker compose --env-file .env up -d --wait
+name: prl-local
+include:
+  - path:
+      - tools/deploy/compose.env.yaml
+      - tools/deploy/compose.local.yaml
+      - tools/deploy/compose.env.api.yaml

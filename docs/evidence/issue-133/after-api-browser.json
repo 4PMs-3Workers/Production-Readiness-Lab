@@ -1,0 +1,374 @@
+{
+  "phase": "after",
+  "mode": "api",
+  "status": "PASS",
+  "results": [
+    {
+      "name": "api-home",
+      "route": "/home",
+      "width": 1440,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 268,
+        "right": 1068,
+        "height": 46.796875
+      }
+    },
+    {
+      "name": "api-home",
+      "route": "/home",
+      "width": 320,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 304,
+        "height": 67.59375
+      }
+    },
+    {
+      "name": "api-home",
+      "route": "/home",
+      "width": 390,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 374,
+        "height": 67.59375
+      }
+    },
+    {
+      "name": "api-home",
+      "zoomMethod": "Chromium chrome.tabs.setZoom(2); chrome.tabs.getZoom() === 2",
+      "zoomWidth": 720,
+      "keyboard": "PASS",
+      "focusRect": {
+        "left": 20,
+        "right": 295,
+        "top": 24,
+        "bottom": 65.1875,
+        "viewportHeight": 500
+      },
+      "width": 720,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 696.5,
+        "height": 33.796875
+      }
+    },
+    {
+      "name": "api-booking",
+      "route": "/booking",
+      "width": 1440,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 268,
+        "right": 460.4921875,
+        "height": 40.59375
+      }
+    },
+    {
+      "name": "api-booking",
+      "route": "/booking",
+      "width": 320,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 180.6953125,
+        "height": 35
+      }
+    },
+    {
+      "name": "api-booking",
+      "route": "/booking",
+      "width": 390,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 180.6953125,
+        "height": 35
+      }
+    },
+    {
+      "name": "api-booking",
+      "zoomMethod": "Chromium chrome.tabs.setZoom(2); chrome.tabs.getZoom() === 2",
+      "zoomWidth": 720,
+      "keyboard": "PASS",
+      "focusRect": {
+        "left": 320.3125,
+        "right": 437.80859375,
+        "top": 367.42578125,
+        "bottom": 383.17578125,
+        "viewportHeight": 500
+      },
+      "width": 720,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 208.48828125,
+        "height": 40.59765625
+      }
+    },
+    {
+      "name": "api-profile",
+      "route": "/profile",
+      "width": 1440,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 268,
+        "right": 788,
+        "height": 42.4765625
+      }
+    },
+    {
+      "name": "api-profile",
+      "route": "/profile",
+      "width": 320,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 289,
+        "height": 30.6796875
+      }
+    },
+    {
+      "name": "api-profile",
+      "route": "/profile",
+      "width": 390,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 359,
+        "height": 30.6796875
+      }
+    },
+    {
+      "name": "api-profile",
+      "zoomMethod": "Chromium chrome.tabs.setZoom(2); chrome.tabs.getZoom() === 2",
+      "zoomWidth": 720,
+      "keyboard": "PASS",
+      "focusRect": {
+        "left": 20,
+        "right": 295,
+        "top": 24,
+        "bottom": 65.1875,
+        "viewportHeight": 500
+      },
+      "width": 720,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 536,
+        "height": 30.6796875
+      }
+    },
+    {
+      "name": "student-inbox",
+      "route": "/notifications",
+      "width": 1440,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 370,
+        "right": 530.2421875,
+        "height": 40.1171875
+      }
+    },
+    {
+      "name": "student-inbox",
+      "route": "/notifications",
+      "width": 320,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 32,
+        "right": 165.6953125,
+        "height": 30.6796875
+      }
+    },
+    {
+      "name": "student-inbox",
+      "route": "/notifications",
+      "width": 390,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 32,
+        "right": 165.6953125,
+        "height": 30.6796875
+      }
+    },
+    {
+      "name": "student-inbox",
+      "zoomMethod": "Chromium chrome.tabs.setZoom(2); chrome.tabs.getZoom() === 2",
+      "zoomWidth": 720,
+      "keyboard": "PASS",
+      "focusRect": {
+        "left": 61,
+        "right": 78,
+        "top": 398.16796875,
+        "bottom": 415.16796875,
+        "viewportHeight": 500
+      },
+      "width": 720,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 40,
+        "right": 179.96484375,
+        "height": 33.984375
+      }
+    },
+    {
+      "name": "staff-inbox",
+      "route": "/staff/notifications",
+      "width": 1440,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 370,
+        "right": 530.2421875,
+        "height": 40.1171875
+      }
+    },
+    {
+      "name": "staff-inbox",
+      "route": "/staff/notifications",
+      "width": 320,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 32,
+        "right": 165.6953125,
+        "height": 30.6796875
+      }
+    },
+    {
+      "name": "staff-inbox",
+      "route": "/staff/notifications",
+      "width": 390,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 32,
+        "right": 165.6953125,
+        "height": 30.6796875
+      }
+    },
+    {
+      "name": "staff-inbox",
+      "zoomMethod": "Chromium chrome.tabs.setZoom(2); chrome.tabs.getZoom() === 2",
+      "zoomWidth": 720,
+      "keyboard": "PASS",
+      "focusRect": {
+        "left": 61,
+        "right": 78,
+        "top": 398.16796875,
+        "bottom": 415.16796875,
+        "viewportHeight": 500
+      },
+      "width": 720,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 40,
+        "right": 179.96484375,
+        "height": 33.984375
+      }
+    },
+    {
+      "name": "admin-accounts",
+      "route": "/admin/accounts",
+      "width": 1440,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 268,
+        "right": 475.8828125,
+        "height": 33.0390625
+      }
+    },
+    {
+      "name": "admin-accounts",
+      "route": "/admin/accounts",
+      "width": 320,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 235.78125,
+        "height": 33.0390625
+      }
+    },
+    {
+      "name": "admin-accounts",
+      "route": "/admin/accounts",
+      "width": 390,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 235.78125,
+        "height": 33.0390625
+      }
+    },
+    {
+      "name": "admin-accounts",
+      "zoomMethod": "Chromium chrome.tabs.setZoom(2); chrome.tabs.getZoom() === 2",
+      "zoomWidth": 720,
+      "keyboard": "PASS",
+      "focusRect": {
+        "left": 16,
+        "right": 348.25,
+        "top": 227.76953125,
+        "bottom": 272.16796875,
+        "viewportHeight": 500
+      },
+      "width": 720,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 235.78125,
+        "height": 33.0390625
+      }
+    }
+  ],
+  "pageErrors": []
+}

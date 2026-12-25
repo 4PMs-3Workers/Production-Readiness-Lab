@@ -1,0 +1,125 @@
+{
+  "phase": "before",
+  "mode": "mock",
+  "status": "PASS",
+  "results": [
+    {
+      "name": "mock-home",
+      "route": "/home",
+      "width": 1440,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 268,
+        "right": 1068,
+        "height": 46.796875
+      }
+    },
+    {
+      "name": "mock-home",
+      "route": "/home",
+      "width": 320,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 289,
+        "height": 67.59375
+      }
+    },
+    {
+      "name": "mock-home",
+      "route": "/home",
+      "width": 390,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 359,
+        "height": 67.59375
+      }
+    },
+    {
+      "name": "mock-booking",
+      "route": "/booking",
+      "width": 1440,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 268,
+        "right": 596.4140625,
+        "height": 40.59375
+      }
+    },
+    {
+      "name": "mock-booking",
+      "route": "/booking",
+      "width": 320,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 289,
+        "height": 35
+      }
+    },
+    {
+      "name": "mock-booking",
+      "route": "/booking",
+      "width": 390,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 319.1484375,
+        "height": 35
+      }
+    },
+    {
+      "name": "mock-profile",
+      "route": "/profile",
+      "width": 1440,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 268,
+        "right": 788,
+        "height": 42.4765625
+      }
+    },
+    {
+      "name": "mock-profile",
+      "route": "/profile",
+      "width": 320,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 289,
+        "height": 30.6796875
+      }
+    },
+    {
+      "name": "mock-profile",
+      "route": "/profile",
+      "width": 390,
+      "overflow": 0,
+      "dangling": [],
+      "emptyHeadings": 0,
+      "heading": {
+        "left": 16,
+        "right": 359,
+        "height": 30.6796875
+      }
+    }
+  ],
+  "pageErrors": []
+}

@@ -1,0 +1,80 @@
+{
+  "baseline": "4027eef0b91be3796908be7b81d71881f49d5272",
+  "files": {
+    ".github/workflows/backend-models.yml": {
+      "git_blob": "0682f05e51d2d0ac0cb79cace10ed50e891700fd",
+      "sha256": "039a89fa77a6a019a5cf8ef7ce17b0c749ec9e51133d0b96eff85e02e254389b"
+    },
+    "pyproject.toml": {
+      "git_blob": "df75d831d78f70bfb16009077093eaae080b8809",
+      "sha256": "a4b97bb7c60594442dc77d8add64a9045708035841cae04ade0ec3216f078b3f"
+    },
+    "src/backend/app/demo/dataset.json": {
+      "git_blob": "47c4c8b9c5bdd8f3b6909cfbeb8843095fa50083",
+      "sha256": "a7163b93516f46c1eab053065faa6ba27392ffaf11fbc2d531cd461dad3a9731"
+    },
+    "src/backend/app/demo/loader.py": {
+      "git_blob": "de158a88e4039faef8ec542d01495d31e6ffd55e",
+      "sha256": "aa7fee89ddc8a665cbddbc7307b15b92c7615b810367404e8be248ac9d9b272d"
+    },
+    "src/backend/app/demo/scenario_command.py": {
+      "git_blob": "6beb2c454bcbee8bf9fbed39021893da759e23ac",
+      "sha256": "d401b26e679a6a007476c72a0fdba5dc538dd99c44477d7ff1420e6f84c38b73"
+    },
+    "src/backend/app/demo/scenario_data.py": {
+      "git_blob": "5984c54580b9fd43e3e9aace8a0758c20ccee226",
+      "sha256": "4f4a1109d30e7c47fbf54bb164b535e35e7414d6e9cc8ba19f2b184a78103e3a"
+    },
+    "src/backend/app/demo/scenario_loader.py": {
+      "git_blob": "97580c5eef1da603138339cf6ee6b95d9a75fc2c",
+      "sha256": "c893d5bf29a902d06382687cfb3a3fd2e1f6f7d16a8c555df874e800432dadd5"
+    },
+    "src/backend/app/demo/scenario_rows.py": {
+      "git_blob": "7e86f865925356fee823fa4629c052388bc0595e",
+      "sha256": "2d8711e7070c669c2e960ff7fb608f2fd0e57716b1d9581b05437c3fbbaef195"
+    },
+    "src/backend/app/demo/scenario_schedule.py": {
+      "git_blob": "3614fe2165f12601802bb19c3d8c065ade3732f2",
+      "sha256": "1dc8b05022465e86e61cae09bb2c8b58962139a05750ffc2e324293f5f70113e"
+    },
+    "src/backend/app/demo/scenarios.json": {
+      "git_blob": "5eb93cade93ff706157f832841d099dcddc51f68",
+      "sha256": "8fd135690110de70f25fec1f9e10b5f8050f250906d5bf5254418663585c66e3"
+    },
+    "tests/backend/integration/conftest.py": {
+      "git_blob": "3248658781dabb2f3d65a0e9b37657320adec39d",
+      "sha256": "05b4170ffaabebdef9cffd04bd545410d25c81e2f1fdf485d4eb39cc6ebd7f8b"
+    },
+    "tests/backend/integration/test_demo_scenario_api.py": {
+      "git_blob": "737ec272740c0d1fa47fbd999e8dcee253818531",
+      "sha256": "88a1126f30424681c6e6f47284403d6faea961ead5c9213802c94976cb7c58d1"
+    },
+    "tests/backend/integration/test_demo_scenarios.py": {
+      "git_blob": "78cf77688897ec8b12d48ccdfab3e8f6703b1eca",
+      "sha256": "47c6d9087fe29308d71244e19299c3bf8ccce1da7db48d729d98928dc7747aaa"
+    },
+    "tests/backend/unit/test_demo_scenario_command.py": {
+      "git_blob": "01562cb17529e53ced0c2dc1d3b76e0385099808",
+      "sha256": "9909609132e113e8250638c13b3e40e4a213f619ba32bc5cd7ad2f883e326219"
+    },
+    "tests/backend/unit/test_demo_scenario_manifest.py": {
+      "git_blob": "64919b382c12a25f60c5bfb5d9aedcd11ca2474a",
+      "sha256": "09b61dc739dd72e3b68ff89e58419049df1647f2f965d762849c3063d7da413a"
+    },
+    "tests/backend/unit/test_demo_scenario_rows.py": {
+      "git_blob": "40e7f417bb9c948627214224f733201d61fc752e",
+      "sha256": "f14f280eba79630b696edced64236df219282ffbcf3f6f58879841a830cc3f1d"
+    },
+    "tests/backend/unit/test_demo_scenario_schedule.py": {
+      "git_blob": "b54a4b4e73e3f70eb39561cf3da086ea32243938",
+      "sha256": "e9db180d4b95caf95d4f0bc092f21eeff9b510f849dcb796be8df640e4d57c21"
+    },
+    "tools/scripts/seed_demo_scenarios.py": {
+      "git_blob": "29c1743f9fb401c1f2c1632c3578ef18bd618c4d",
+      "sha256": "32a8d854260d621e565c5fc714abea65726abf6a77c8e2fcfdb642cca1aed836"
+    }
+  },
+  "mysql": "8.4.11",
+  "schema": "20261127_1200_quota_acct_merge",
+  "source_commit": "cd2444eea8c4fb370ee5a7e754d0085a44366216"
+}

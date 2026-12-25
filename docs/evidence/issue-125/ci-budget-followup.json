@@ -1,0 +1,76 @@
+{
+  "refs": "#125",
+  "recorded_date": "2026-12-12",
+  "source_before_correction": "501c8107bb8b59ca03c6f5b945678fb5d0ee9cef",
+  "ci": {
+    "push": {
+      "run_id": 48961878327,
+      "passed": 3191,
+      "failed": 0,
+      "deselected": 7
+    },
+    "pull_request": {
+      "run_id": 48961883017,
+      "passed": 3189,
+      "failed": 2,
+      "deselected": 7
+    }
+  },
+  "controlled_delays_seconds": {
+    "catalog_read": 1.25,
+    "second_policy_lock": 0.75
+  },
+  "existing_defaults_seconds": {
+    "query": 1.0,
+    "lock": 0.5,
+    "request": 3.0
+  },
+  "correction_scope": [
+    "Use existing policy_settings for the HTTP catalog's SQL work in the routing denial matrix",
+    "Use existing policy_settings for retry-count assertions"
+  ],
+  "production_timeout_configuration_changed": false,
+  "global_test_timeout_configuration_changed": false,
+  "deadline_and_cancellation_assertions_changed": false,
+  "reports": {
+    "red": {
+      "tests": 2,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 0,
+      "sha256": "d143b9217bd86da7b05ae2a59cffa7dbd31cdbf9225411adb9c1a3179847f8e4"
+    },
+    "green": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 2,
+      "sha256": "cc93358e79278c4808dfc2b7da789198ba6a96c4cd4d9a36fa46ac77483560c3"
+    },
+    "related": {
+      "tests": 104,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 104,
+      "sha256": "bde2f40e7b2fde3e3b3f5884aeccf52b732f2e096ed2af5b50edf496b8b5e3ab"
+    },
+    "final": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 2,
+      "sha256": "3d228c832772825942ace967c2171c51edbd88e71ce18138debcf8670dd55721"
+    }
+  },
+  "quality_exit_codes": {
+    "black": 0,
+    "ruff": 0,
+    "pyright": 0
+  },
+  "new_cases": 7,
+  "next_ci_status": "Await the updated PR head"
+}

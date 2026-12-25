@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-09",
+  "codeCommit": "d51e740f6126761754e37aba57a3013a63c67c0f",
+  "reviewsAddressed": [7543528961, 7543610765],
+  "environment": {
+    "node": "24.19.0",
+    "npm": "12.2.0",
+    "python": "3.11.4 isolated venv",
+    "mysql": "8.4.11 owned disposable container",
+    "platform": "win32",
+    "chromium": "156.0.8078.4"
+  },
+  "red": {
+    "oldOpacityCallback": {
+      "cases": 42,
+      "failed": 20,
+      "passed": 22
+    },
+    "oldCaptureExistingDirectoryGuard": {
+      "failed": 1,
+      "reason": "Attempted browser launch instead of refusing the existing evidence output"
+    }
+  },
+  "green": {
+    "opacityBrowserCases": 46,
+    "opacityDurationSeconds": 7.5,
+    "captureOutputUnitCases": 7,
+    "frontendUnitFiles": 49,
+    "frontendUnitCases": 619,
+    "frontendUnitDurationSeconds": 30.53,
+    "mockE2ECases": 114,
+    "relatedRealApiE2ECases": 68,
+    "mobileResizeRepeatCases": 5,
+    "apiGlobalErrors": 0,
+    "apiRetries": 0,
+    "fixturePasswordNondefault": true,
+    "mysqlCases": 228,
+    "mysqlFailures": 0,
+    "mysqlSkipped": 0,
+    "mysqlDurationSeconds": 413.03,
+    "workerCasesIncluded": 71,
+    "shortCancellationBudgetCasesPassed": [
+      "test_cancellation_budgets_abort_without_writes[db_lock_timeout_seconds]",
+      "test_cancellation_budgets_abort_without_writes[db_query_timeout_seconds]",
+      "test_cancellation_budgets_abort_without_writes[request_timeout_seconds]"
+    ],
+    "rolloutUnitCases": 197,
+    "rolloutUnitDurationSeconds": 39.35,
+    "format": "passed",
+    "lint": "passed",
+    "typecheck": "passed",
+    "black": "467 configured files passed",
+    "ruff": "passed",
+    "pyright": {
+      "version": "1.1.407",
+      "errors": 0,
+      "warnings": 0
+    },
+    "apiAndMockProductionBuilds": "passed",
+    "freshNpmCi": "270 packages installed, zero vulnerabilities",
+    "allLockRootAudit": {
+      "status": "approved",
+      "findings": 0,
+      "exceptions": 0,
+      "pipAuditVersion": "2.10.1 isolated audit venv"
+    }
+  },
+  "capture": {
+    "defaultOutputParent": "build/readability-captures",
+    "outputWasFreshAndIgnored": true,
+    "explicitHistoricalDirectoryRefusedBeforeRuntime": true,
+    "historicalAssetsUnchanged": 56,
+    "historicalScreenshotManifestEntriesVerified": 36,
+    "earlierSupplementManifestEntriesVerified": 16,
+    "screenshots": 15,
+    "minimumContrast": 5.496247961360112,
+    "clippedRows": 0,
+    "smallTextRows": 0,
+    "lowContrastRows": 0,
+    "pageOverflow": 0,
+    "nondefaultFixturePasswordUsed": true
+  },
+  "limits": [
+    "Focused solid-color/group-opacity probe, not a full accessibility audit",
+    "Browser font/visual evidence is Windows Chromium with mobile emulation",
+    "Private raw logs, JUnit and credentials remain outside tracked files",
+    "Final-head CI is tracked separately on PR #138; no merge or deploy"
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "review_comment": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/156#issuecomment-7646791978",
+  "local_date": "2026-12-12",
+  "application_base": "05b7c6fe8ae343d282dd82c19922980df1f193f2",
+  "application_tree": "cc7a6234faf5d24ec377398332f987b207897277",
+  "verified_source_commit": "cecff645ef53ce4f30225985b0dc4ea106482a17",
+  "schema_revision": "20261211_1200_faculty_routing",
+  "source": {
+    "dataset_blob": "47c4c8b9c5bdd8f3b6909cfbeb8843095fa50083",
+    "scenarios_blob": "5eb93cade93ff706157f832841d099dcddc51f68",
+    "walkthrough_test_blob": "f060939eb8f705d3882052b73bf32f32104e0850"
+  },
+  "scope": "author-run isolated MySQL 8.4.11 and real FastAPI/ASGI, plus focused frontend components; not independent UI/operator/deployment acceptance",
+  "scenario_identity": {
+    "anchor": "2026-12-12T07:30:13.953168+00:00",
+    "configuration_sha256": "b7752567b9d55748760188df45c90bc940314487e19985a67aecd790a795bfa1",
+    "manifest_sha256": "c74559f886f07669c39ef386eddb408a1d809ac0e14edec1d69a352ad109aebc",
+    "plan_sha256": "5df36b369d64d0c7c585dfe721f3546f305e8917c2e8228be0065cedbd166c2e",
+    "version": "core-v1"
+  },
+  "assertions": {
+    "all_roles_login_before_and_after_reset": true,
+    "booking_replay_preserves_persisted_counts": true,
+    "booking_replay_quota_owner_proposal_accept_decline_cancel_inbox": true,
+    "concurrent_admin_conflict": true,
+    "manual_admin_routing_without_optional_component": true,
+    "owned_reset_revokes_sessions": true,
+    "personas": 8,
+    "post_reset_booking_replay_and_both_participant_inboxes": true,
+    "routing_and_quota_preserved": true,
+    "verification_kind": "author-run isolated MySQL/ASGI lab; not teammate or deployment acceptance"
+  },
+  "runs": [
+    {
+      "suite": "fresh integrated post-reset booking and replay",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0
+    },
+    {
+      "suite": "integrated walkthrough/reset/admin/worker/HTTP contracts",
+      "tests": 63,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "exit_code": 0
+    }
+  ],
+  "independent_member": {
+    "status": "PENDING",
+    "actual_commands_results_and_corrections": "The reviewer must execute the fresh-target guide and fill I1/I2 with real evidence before approval/merge; keep the PR in draft."
+  },
+  "frontend_components": {
+    "files": 4,
+    "tests": 50,
+    "failures": 0,
+    "skipped": 0,
+    "scope": "notification bell/inbox/identity/read-navigation",
+    "exit_code": 0
+  },
+  "pyright": {
+    "filesAnalyzed": 566,
+    "errorCount": 0,
+    "warningCount": 0
+  }
+}

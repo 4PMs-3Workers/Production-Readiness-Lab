@@ -1,0 +1,20 @@
+{
+  "before_source": "4c9cfa0ba3d7466b6fb8744cd612304e081a0d76",
+  "adopted_develop_source": "b73f6946301edb5bcc27e9ba7977ebb78f47c162",
+  "adopted_pull_request": 136,
+  "additional_frontend_diff": false,
+  "files": {
+    "src/frontend/components/portal-navigation.tsx": {
+      "git_blob": "189ed1ff5a9949082593eb197c8d9e69196013c4",
+      "sha256": "53ba612121c64294578385f0dc06854bd0acba93affafbe70481bb89f8f96db7"
+    },
+    "tests/frontend/components/portal-navigation.test.tsx": {
+      "git_blob": "539f5a0aba535a1e651ebf5e336a580e53145600",
+      "sha256": "9a0ed6165c1c9989fc555bca1e5978295abbf489ec900555b59e07cc97218d10"
+    }
+  },
+  "verification": {
+    "all_frontend_components_units": "564 passed",
+    "real_api_profile_repetitions": "8 passed"
+  }
+}

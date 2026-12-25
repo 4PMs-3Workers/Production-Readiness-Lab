@@ -1,0 +1,180 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Bangkok",
+  "pr": 137,
+  "previous_head": "1e30314c789f7085f1165f12b152d9e7dd975ad8",
+  "ci_observed": {
+    "url": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/48076973847/job/147514433235",
+    "command": "python -m pytest tests/backend tests/load -m \"not load\" -q --require-mysql --junitxml=build/backend-tests.xml",
+    "failed": 1,
+    "passed": 2837,
+    "deselected": 7,
+    "failed_test": "test_system_expiry_does_not_need_active_participants_or_an_interactive_session",
+    "reason_observed": false,
+    "note": "Log CI chỉ có FAILED thay vì EXPIRED; timeout là cơ chế tái hiện local, chưa phải reason quan sát được của CI gốc.",
+    "other_direct_runs_succeeded": {
+      "pull_request": 7,
+      "push": 7
+    }
+  },
+  "change": {
+    "kind": "Fixture correctness và regression worker",
+    "source_git_blobs": {
+      "tests/backend/integration/worker/conftest.py": "880477837957d4266bb7288f1e49a37091c38c74",
+      "tests/backend/integration/worker/test_processing.py": "bee0739a95ea5f4a2990099ae388130c2655a950"
+    },
+    "production_config_unchanged": true,
+    "workflow_unchanged": true,
+    "dedicated_deadline_assertions_unchanged": true
+  },
+  "runtime": {
+    "windows_python": "3.12.2",
+    "node": "24.17.0",
+    "npm": "12.2.0",
+    "mysql": "8.4.11",
+    "mysql_storage": "tmpfs",
+    "linux_python": "3.12.13",
+    "pytest": "9.0.3",
+    "linux_test_dependencies": "Thư viện test Python thuần đã pin được copy vào container riêng; dependencies production có sẵn trong image local. Source bind mount chỉ đọc; ca OTLP cuối copy nguyên byte sang storage container."
+  },
+  "red": {
+    "passed": 1,
+    "failed": 1,
+    "injected_mysql_sleep_seconds": 1.25,
+    "reason": "DEADLINE_EXCEEDED",
+    "duration_seconds_approx": 1.015
+  },
+  "green": {
+    "passed": 2,
+    "failed": 0,
+    "persisted_state_and_effects": "EXPIRED/CANCELLED, system actors, 1 audit/2 notices, retry NOOP không trùng effects"
+  },
+  "related_command": "python -m pytest tests/backend/unit tests/backend/integration/worker tests/load -m \"not load\" -q --require-mysql --junitxml=build/pr137-related-tests.xml",
+  "related_windows": {
+    "tests": 1925,
+    "passed": 1921,
+    "failures": 3,
+    "errors": 0,
+    "skipped": 1
+  },
+  "worker": {
+    "tests": 71,
+    "passed": 71,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "rollout": {
+    "tests": 197,
+    "passed": 197,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "windows_failures": [
+    {
+      "test": "tests/backend/unit/observability/test_runtime.py::test_process_exits_while_the_otlp_http_export_is_blocked",
+      "cause": "Import config/runtime mất khoảng 2.18 giây, vượt observation cutoff 2 giây trước khi runtime init/close; không sửa test/source."
+    },
+    {
+      "test": "tests/backend/unit/test_compose_env_encoding.py::test_compose_env_roundtrip_under_non_utf8_default[NFC/NFD]",
+      "cases": 2,
+      "cause": "cp65001 vẫn là UTF-8 khi -X utf8=0; probe từ chối precondition trước writer."
+    }
+  ],
+  "windows_skipped": [
+    {
+      "test": "test_operator_attestation_tree_is_traversable_under_restrictive_umask",
+      "reason": "POSIX umask permissions are not available on Windows",
+      "preexisting": true
+    }
+  ],
+  "linux_bind_mount_diagnostics": {
+    "tests": 3,
+    "passed": 2,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "linux_container_storage_otlp": {
+    "tests": 1,
+    "passed": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "linux_otlp_test_and_source_copy_bytes_equal": true,
+  "frontend": {
+    "tests_passed": 585,
+    "files_passed": 46,
+    "format_check": "passed",
+    "lint": "passed",
+    "typecheck": "passed"
+  },
+  "python_quality": {
+    "black": "passed (498 files)",
+    "ruff": "passed",
+    "pyright": "0 errors, 0 warnings"
+  },
+  "audit": {
+    "status": "approved",
+    "findings": 0,
+    "exceptions": 0,
+    "roots": [
+      "package-lock.json",
+      "requirements.txt",
+      "requirements-offhost.txt",
+      "requirements-dev.txt"
+    ]
+  },
+  "incomplete_attempts": [
+    {
+      "log": "tmp/pr137-ci/backend-full.log",
+      "reason": "Ngắt trước khi hoàn tất do I/O storage Docker chậm; không tính là test đạt."
+    },
+    {
+      "log": "tmp/pr137-ci/backend-full-memory.log",
+      "reason": "Ngắt trước khi hoàn tất để kiểm tra trọn phạm vi bị ảnh hưởng; không tính là test đạt."
+    },
+    {
+      "log": "tmp/pr137-ci/linux-diagnostics.log",
+      "reason": "Ngắt tải dependency chậm; không tính là test đạt."
+    }
+  ],
+  "review": {
+    "kind": "AI review độc lập",
+    "blocking_findings": 0,
+    "human_review": false
+  },
+  "raw_logs_tracked": false,
+  "log_sha256": {
+    "build/pr137-related-tests.xml": "93eb3f813c22e2d95c8efdebc78ec7f74ab76d8b4e25266686e8aa1fbc52f0e7",
+    "tmp/pr137-ci/backend-full-memory.log": "551e8139775106f41c327e7cb3471c3136b18201c6b5f3cda2c509223408b705",
+    "tmp/pr137-ci/backend-full.log": "49aca0d29ce0e513ef851979aba9e3f07ad27cf326bd2e9f174a0c40333a5d10",
+    "tmp/pr137-ci/backend-related.log": "5e37163c802c6001597529ec5bcb37a9dadd5d2c2d69447b9f74bc9cd20dccfc",
+    "tmp/pr137-ci/green.log": "6a24c7541f65c9dba0d2edcbc21ddc3bbc321bbe26626fcd8fc0f27032bbb49f",
+    "tmp/pr137-ci/linux-diagnostics-cached.log": "cc7f5e872b05a4c6c3705bbb9722ad918034aa11200f437d554ab10abfd6f7df",
+    "tmp/pr137-ci/linux-diagnostics.log": "1919980f2d58408c5f81a450d9bb53bf3de2d439234271b3a59c642b4c9c0fed",
+    "tmp/pr137-ci/linux-diagnostics/diagnostics.xml": "bd2f82f3450883dee7c840274e1b2ff87f95c908be47ec946883cb488e0761fe",
+    "tmp/pr137-ci/linux-diagnostics/otlp-container-storage.xml": "695fc078312e54ae61df0d8b0e93be320e89b13a29272cbd9ea3a7627a48ea13",
+    "tmp/pr137-ci/linux-otlp-container-storage.log": "64ecebdae81c71d9e3b26af36e6ddecbc6f5dc50bdfb7d6690ca58c4939f09c6",
+    "tmp/pr137-ci/quality-20261208/advisory-decision.json": "c19bcddcd4c8d7711236948b95dee015fc5aa092901a330288d192da75388027",
+    "tmp/pr137-ci/quality-20261208/advisory-gate.log": "50fdb7bc59db3a2d0ea12600c2be0cb8270e2a685dc64357b095091f274c2b72",
+    "tmp/pr137-ci/quality-20261208/frontend-format.log": "2838a7e9e0b4ecb5a9e78ba73ee9c728fc7a7a8efe2a8224e99829cb690751be",
+    "tmp/pr137-ci/quality-20261208/frontend-lint.log": "a6ea3601960e0419a85a9a32b27ab2cd7461d0e26c2e962684cb1f563795d27e",
+    "tmp/pr137-ci/quality-20261208/frontend-tests.log": "3e1507187fc4cb0dfcf5a608c61c8cace08b770b483cb4096738a25d4e4653a6",
+    "tmp/pr137-ci/quality-20261208/frontend-typecheck.log": "2688feedc5d1368bcb38b5d9050c22e3643e75129f45a9f247ee92eba5c74184",
+    "tmp/pr137-ci/quality-20261208/npm-audit.stderr.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tmp/pr137-ci/quality-20261208/npm-raw.json": "2c07763d576eb5772bfd463e5547d39a6a78de45e8f8b515d2dcb28104e5a417",
+    "tmp/pr137-ci/quality-20261208/python-audit.stderr.log": "e82148c0c30269ca5a2c35420ece6af011a4faf5a375325d750e243ffdb10625",
+    "tmp/pr137-ci/quality-20261208/python-raw.json": "52cf2d65897849d7945bfd454cc5eee0b6cf751e96eb0752758e1c1d9f3cf4a6",
+    "tmp/pr137-ci/red.log": "8e8729442a71b5562218b1fde44049dbcf01826d6b227810b68587d1c0b9380e",
+    "tmp/pr137-ci/unit-failure-diagnostics.log": "bb336ce28a9fddfc61fc73b769f086bb4bd535c9eb45e13969aa7485ec2c27e0"
+  },
+  "new_head_ci": "Chưa xác minh; theo yêu cầu dừng ngay sau push, không chờ CI.",
+  "limitations": [
+    "Kết quả Windows tổng thể có 3 failed và 1 skipped; không gọi toàn suite là xanh.",
+    "Hai ca encoding và một ca OTLP có bằng chứng Linux bổ sung riêng; không thay cho CI mới.",
+    "Không merge, deploy, force-push; các bằng chứng trước đó được giữ nguyên."
+  ]
+}

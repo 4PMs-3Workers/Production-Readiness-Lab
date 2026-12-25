@@ -1,0 +1,137 @@
+{
+  "baseline": "e788e318ed0f1b8bcbb1406c38592e014667bf27",
+  "tested_source": "4e258761d7bf8dcc640c40e91bdeef1c94960072",
+  "schema_revision": "20261127_1200_quota_acct_merge",
+  "base_sha256": "8f1428c96ce7b186078b14c0a461bb7116f96a2f8b8f0d5cb3dd852443a8d706",
+  "components": [
+    {
+      "manifest_sha256": "c74559f886f07669c39ef386eddb408a1d809ac0e14edec1d69a352ad109aebc",
+      "name": "core",
+      "version": "core-v1"
+    }
+  ],
+  "files": {
+    "src/backend/app/core/schema_lifecycle.py": {
+      "git_blob": "831b1753a681ad5583f0d98cfaa2b5a84f24a8c8",
+      "sha256": "b7c125f25f79772fdccdf21edf35d4be4892f234ae401994192c788b09f22ce8"
+    },
+    "src/backend/app/demo/__init__.py": {
+      "git_blob": "a040dce1f0e95a0472742664f1e78236d04ef13e",
+      "sha256": "d56871603f349a06ff4aeecfd0360af0b3559a1ca98bbd0373f06837b8029260"
+    },
+    "src/backend/app/demo/data.py": {
+      "git_blob": "4e8939987e7128b866f1ba5cbf3eb80bad9eb321",
+      "sha256": "a2e08ecea4bb989c37ba99bc00bed953cd8374a0a9a6c8fc68448614ab11fe4a"
+    },
+    "src/backend/app/demo/dataset.json": {
+      "git_blob": "47c4c8b9c5bdd8f3b6909cfbeb8843095fa50083",
+      "sha256": "a7163b93516f46c1eab053065faa6ba27392ffaf11fbc2d531cd461dad3a9731"
+    },
+    "src/backend/app/demo/loader.py": {
+      "git_blob": "de158a88e4039faef8ec542d01495d31e6ffd55e",
+      "sha256": "aa7fee89ddc8a665cbddbc7307b15b92c7615b810367404e8be248ac9d9b272d"
+    },
+    "src/backend/app/demo/reset_apply.py": {
+      "git_blob": "9b2d6963adb906273bc82b4bd479672cb83fb717",
+      "sha256": "cc555c5e6103d9376e9bc3c7e15c6d4d65867620cba7bd8e10a742e4c06c666a"
+    },
+    "src/backend/app/demo/reset_command.py": {
+      "git_blob": "18cb2baaf661ffecf0bf394917f6885fefe24fda",
+      "sha256": "aab8bc2f984f363aa58e8bf2f4b2a4f547ccb21aa01823d7891c73ee896e9f1f"
+    },
+    "src/backend/app/demo/reset_contract.py": {
+      "git_blob": "e609248b54625303b9a7935fc8468e3d1f640ef9",
+      "sha256": "80237435452ab2a0c8922651c28d943ea9fb9d033069994a5118b73fbf741325"
+    },
+    "src/backend/app/demo/reset_inventory.py": {
+      "git_blob": "5a0fcf66da4e8de0a9499e9008cff877befbb066",
+      "sha256": "2826c55e6d0dc0b998faa71069fa8a5ec8e2098cc152f893553ad299f05f15a5"
+    },
+    "src/backend/app/demo/reset_manifest.py": {
+      "git_blob": "0a3bd96c752e86195eed5c55b1ffd14a42e22215",
+      "sha256": "37bc03ec25a8f155a94476ea4f56919f3af852e649b5ddc7f111de5d399e0bd0"
+    },
+    "src/backend/app/demo/reset_preview.py": {
+      "git_blob": "2a3371b45e2a38d530b8684fa80c8f140aa174be",
+      "sha256": "081d3aa1a545333da06b8ec4e12279e0332428ce9e98e8d467882cd36126ad7b"
+    },
+    "src/backend/app/demo/reset_provision.py": {
+      "git_blob": "94884473a508dd51d1d9eeeb702b43e156f92814",
+      "sha256": "0f68085ca2132296e7dfab1bc99cfe9057c40e5fe769d179b7f081da97d44599"
+    },
+    "src/backend/app/demo/reset_schema.py": {
+      "git_blob": "dd8ea2564cd3e1df0e32762dd6e7fc676640ff48",
+      "sha256": "3ac5885628b02720392fab4a071230165f81beebb783e435492605743e814356"
+    },
+    "src/backend/app/demo/scenario_command.py": {
+      "git_blob": "6beb2c454bcbee8bf9fbed39021893da759e23ac",
+      "sha256": "d401b26e679a6a007476c72a0fdba5dc538dd99c44477d7ff1420e6f84c38b73"
+    },
+    "src/backend/app/demo/scenario_data.py": {
+      "git_blob": "5984c54580b9fd43e3e9aace8a0758c20ccee226",
+      "sha256": "4f4a1109d30e7c47fbf54bb164b535e35e7414d6e9cc8ba19f2b184a78103e3a"
+    },
+    "src/backend/app/demo/scenario_loader.py": {
+      "git_blob": "97580c5eef1da603138339cf6ee6b95d9a75fc2c",
+      "sha256": "c893d5bf29a902d06382687cfb3a3fd2e1f6f7d16a8c555df874e800432dadd5"
+    },
+    "src/backend/app/demo/scenario_rows.py": {
+      "git_blob": "dc84b789c7ae194768a38c9e3fe5e0499e36ceb2",
+      "sha256": "64e62e1070e7a92e6cf8a99fa150bf68d9b53d92d98257f21bf0bab49aaa7479"
+    },
+    "src/backend/app/demo/scenario_schedule.py": {
+      "git_blob": "3614fe2165f12601802bb19c3d8c065ade3732f2",
+      "sha256": "1dc8b05022465e86e61cae09bb2c8b58962139a05750ffc2e324293f5f70113e"
+    },
+    "src/backend/app/demo/scenarios.json": {
+      "git_blob": "5eb93cade93ff706157f832841d099dcddc51f68",
+      "sha256": "8fd135690110de70f25fec1f9e10b5f8050f250906d5bf5254418663585c66e3"
+    },
+    "tests/backend/integration/demo_reset_fixtures.py": {
+      "git_blob": "ca003b99c64de0cb59a029d96101eb29ac3aa341",
+      "sha256": "cb3eb20f73afe06c2b8be27d01c1f0c5756743c8fbe38432ee9396d872f92605"
+    },
+    "tests/backend/integration/test_demo_reset_apply.py": {
+      "git_blob": "0169a1d8baec9e0e93c1aecc3a2775b3f16fb185",
+      "sha256": "a28f6e53cfefd9d14e760a971c8a14d63b7d37aa15f730efcb055264f4068bee"
+    },
+    "tests/backend/integration/test_demo_reset_cli.py": {
+      "git_blob": "f69a10fe285ea520cb73e193b44d15bbf59824fb",
+      "sha256": "f01b3c14a1155f825ffed522cf1a1f40359f9ab8c2a650276f105a0b420d3084"
+    },
+    "tests/backend/integration/test_demo_reset_isolation.py": {
+      "git_blob": "65d970c7054fe2d0b1900fed86aa60af495c546b",
+      "sha256": "7842810219c941a324549f1e13e222b1f4289de0d76e3c36df86743915c8b1e5"
+    },
+    "tests/backend/integration/test_demo_reset_preview.py": {
+      "git_blob": "27633db91f43435eba0598893d1e25cfbffa1efb",
+      "sha256": "5b7e417bab419a2b9162e20e3edcc6e346d93648f5b8cfd34e50e2b5fd888e70"
+    },
+    "tests/backend/integration/test_demo_reset_provision.py": {
+      "git_blob": "5e3cd2c526a2eee1c4722e623515727e2d2258a4",
+      "sha256": "4c3bcebeab8b4bad79653a222479e4b1975dccec3ffce2a682bd93b567e50c8e"
+    },
+    "tests/backend/integration/test_demo_reset_smoke.py": {
+      "git_blob": "9badc29b90998ca439c5afc533e229c9e8da521b",
+      "sha256": "d31149ed984b7791fb7583488b31f1a41f0bb095e544605126f98bb826057d64"
+    },
+    "tests/backend/unit/test_demo_reset_command.py": {
+      "git_blob": "01bcb4f6f30164fba36009baf57fb4a14bea1a36",
+      "sha256": "5d3e7a5cc06057c71fb8d48c3009f822987438d9d6b1c826f72072b4855ee727"
+    },
+    "tests/backend/unit/test_demo_reset_contract.py": {
+      "git_blob": "c7acb2e63fd05e539e465e1b547b056b8d7a93a4",
+      "sha256": "7cf4809640e9e83dbe6741c915504ce3969903739cef8de235306667fb99b136"
+    },
+    "tools/scripts/provision_demo_target.py": {
+      "git_blob": "a996e92ae8510bb4e08ea26e14facdd294a09c5f",
+      "sha256": "a802f23d7fbe9554bec9069a0afb554ce6ee27f5a01283be36732f77d5f609b5"
+    },
+    "tools/scripts/reset_demo.py": {
+      "git_blob": "f54a40c3cca9136966d1219a0357aa91517a155a",
+      "sha256": "890ca57593de902c6da7d5e6dc91ef6790e2bfb542526e7b985a77d6338bea76"
+    }
+  },
+  "integration_base": "b73f6946301edb5bcc27e9ba7977ebb78f47c162",
+  "rebased_reset_source": "3d1dee56ff2a45a412add5be6106e35f544a1446"
+}

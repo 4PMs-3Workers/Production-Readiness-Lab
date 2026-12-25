@@ -1,0 +1,801 @@
+{
+  "status": "passed",
+  "globalErrors": 0,
+  "expected": [
+    {
+      "caseId": "admin-booking-configuration.spec.ts:429:5:735c001e77ed23a8c8abf896e16874b2505a3f598e0ded7cdf58986ba1fbc6ca",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-catalog.spec.ts:173:5:1659ccc2dda482a94a8c2addaa503dc800f23a526192b8b207794c19cd2b37eb",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:85:5:a4d1d4bd624a5772a684d0d48649820e260b661c422735b8df1595f1a9c8f308",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:131:5:e6038a1d1e0c2a455e4f1c21da7ea65226f34fcf23b0a5ed96b1541c701633d9",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:216:5:a16716fa868fa48e0d07fdd29fc23b7a60e79fbd58d845d340fa6f6d4162b27b",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:274:5:eebd0b564252496cf0a00a7bffff6fc9c3fa11d37663dbf8d2a6cedecc995783",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:512:5:389c93d66bbb60330b71a6a69fd7a8bf0930391bc8dbfca4507f039d27c7d1d0",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:b1fc41005aa1473debe7179244c2c9a992b5b3786fc9832d987087cdc7613201",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:38ca23c4d0d774b5c47c119a2b1e450ebb9ad6a64352da108dbdfb6e102bfdf5",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:60468c1e440dbdae12cf197db73b1ad16a11ab0bc746c1c60d42b7d340886842",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:105:7:69f4fa806e646262868772ff378ae47e0f467da8adf34bf29e0c2da9665e8347",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:ae231a4c51ecb3dccff97a4415e8b4b4144e615800385f64481468d6c997dc50",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:a33478973881852624bc49e8f6dc190afc6b0cc47b12dc63d4d6d40a250821be",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:5187a5f849a63d2e88dbdff0335b18521db185706cf548130595d3ae310b2469",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:105:7:e4f4a10d5ebb8eb812c46028175c0060a1c2c68a73b3287bb5bbe4693db20a10",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:5ef52844d2f2e3b33187871688d11a3aba9e65e7afc7aee76f043701d6a77fc3",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:bc944f0188653dcdb47b6f15dec9b79acd83100ea39597ce056d9d15a0a15319",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:270d596fe1ddde2c923b9ca14a4cd0bdd739d3ad18233aa67ac55403efe476bf",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:105:7:8dc7e3d55763378fff807515e3e1b20bfca23eaf23ea5a2886d3ed9ff6674eb0",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:123:5:aafa9cb9fb046933c1369ddcac17f21872d0327155c50dd2bee5af7233864017",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:149:5:85a2ce9fe76d4faf28c6e6b5175491cdf94a2a480bbe5bd9fd6c22f5caf3f2bd",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-identity.spec.ts:8:7:f164eaae2f17f6886e80b78673dabbd89490326df8ba774c4301ec8d28c3814f",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-identity.spec.ts:8:7:9482f0541f4b6227d161886a812e5465ffee1b2548e5076ac9194e3f48597813",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-identity.spec.ts:65:5:5eca42be265915c72fb5aad973b5e08632a8b44b41403c7f0296a3684c8b2451",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "logout-identity.spec.ts:83:5:c7e9695ed98a6073715e83f7296c11d94f75ddff4a88e76f4bdc1b1716b4839a",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:59:5:5a33b7d90a26c0377ca701985dc175870105dc1c1168611f6a39973e18b4174f",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:93:5:3f03ca7c8b5646a7e773aa537f36d9c107afef09e6557dc5bf4819029c3c7087",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:120:5:e80df0f471ed373ff875a961e4b3fb8b948a7748c29c4ba2b44257df8ee4056f",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:185:5:9fe5e4fce1a3b30b5239d36e6dd17ac69c94bfa62f853cb2c44538599498d5f7",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:206:5:cc8600ead4df4a3755d466d25812868f9a4fc574f728ccecb8606a0fd1d133b1",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:502:5:fde2072daddccd30b543769358859b2f954959554116a5193c7e070cc384d00a",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:638:5:ac4661b7c7a2c01348b6954f7a3fced638ad846c578d07c4efb01baf47f6e8dc",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "portal.spec.ts:737:7:25bd281ca569eda256b4b6d58541b0f9769a65d10963cb9c873b67ee0501bd9c",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "staff-portal.spec.ts:87:5:09a9ddc3fc5c8b62b3209b126bb713e1addf2a369a86a972ca50517f7e13d161",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "staff-portal.spec.ts:136:5:c563e7472663b872088aa1a61bb1ce92b3654c96b52a7dc716bf66b4815fe9d5",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "staff-portal.spec.ts:255:5:58cd9c312a3d95b52e6f97331b7838008a8e4a4841c682cc562eb90ca76831af",
+      "project": "api-desktop"
+    },
+    {
+      "caseId": "admin-booking-configuration.spec.ts:429:5:9e26e0218c0bea710203e9faa9131c592598aee2732474651483ab92a75aa38b",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "admin-catalog.spec.ts:173:5:6c5f7165a662c5e420a1b7ff022093b1c23911a261c171a05267871a846858ea",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:85:5:001f9bb27a6bd4b55fd98f14ce7156a9eed11dc0ed7f6cb2dd191b0aaa80a783",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:131:5:ca34f531c4d3df24fc96ce9c7173104dc7cd7d8dc517a89858b9f77b1ad740ca",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:216:5:c66f0aac189c1d3dcbf04730f6cf1538047c9aaae1dc17061622277c301823cf",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:274:5:62195ac434019a73b36a19c883c1536516aea5462c9c781feaa03b861c3d94b5",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "admin-portal.spec.ts:512:5:7bb2809e8cb851b99f3fce4e3b94578491ef25c0e0f4e2e1abe2520c3754561c",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:fb9ce8279d9d9490cea172c5074a6e3134421971402296e79aad28befd531908",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:e95c5309f208d812ff2ea45b687b3234b3d14bd05c79e9e8af26561401f40b11",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:d598b0529182ca43d7924c5c7fa09c270d69b91229217b63160747414fdf5d3f",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:105:7:0d64f6b06b02016b38ea1a9c6902a244d53bbc6f6ec42d9b3df4f82fc7e4cf0a",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:ec78516807eb2db1f78b4c88386309ee406fdd09035107af762884113526afc3",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:1b16fc11ca9bfec37f386ceb4b4856e1921fbf180225af5a59092f1a439b82a7",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:e452c2abd98d25d2f46f18a9a37fdd5d860168ff1392b947160529b7139e80be",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:105:7:255c0dfd102b0a0b55f2daaa4f444eed6a5cbe5eecbb0be7e018bdbcda914753",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:1955cd8dde5e167490b10301a74b44a1aec52839a73214ce7f26b540da86d567",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:b17a6a33ac860c563431038cbd46f0a8bbb12db4ff0d6da386e899ba902087d8",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:17:9:1da6efc8a60d343a647add4f2a47929ba94c011f4e70d1aa0626973f855b465b",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:105:7:3ac60ce834a38334b77713fe72d0133f97e7d0ad3da221eec9ee110c0495815d",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:123:5:50a13ea6b58fab2b286eec9f2a25680465c1bbe588da7734f8a7d854b1e42f5f",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-confirmation.spec.ts:149:5:745a04d52d278be841e2240347cfe27d10656cf46c11a82dbbd44ab53d599b05",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-identity.spec.ts:8:7:958ecb3a121a62aa41ac7c127258ff8329684dce2083c2ee8d1b33f901c86e0b",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-identity.spec.ts:8:7:54f86bd4ae90eb231f903983504a6c0af380b0b0a69f3dcad99f757ac04862a1",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-identity.spec.ts:65:5:30eb8c0136ae3e2763f7673b7ac3ff16b3b26df6871f5939d726d25922344cbd",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "logout-identity.spec.ts:83:5:7d29da47f9ea37d6b59c43b662e87734ecf93e433700873e0853d9cacda4c3ac",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:59:5:66908bc66b1eb626efa9abf3ea5c88c4e17d0a55e839c27ee57886f17fb71493",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:93:5:3d0b159f283fd15e02cab482a10b0f4d713ef8f83cfec98ef6fb7a19cea75aa2",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:120:5:c1cfa5886fa4eec5a266e24e0e1ee51719821f3e4121abed0b88b6978d381770",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:185:5:d330db621d3c75d2100e8cf7e3bbee3adb66a000f4bcf7bdf0a3376357a1d2ec",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "notification-inbox.spec.ts:206:5:24b9f32000faf2da48fb2f7a776a6eddb11486a96b77ee18fd270e8c62d88b4b",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "portal.spec.ts:502:5:b63f5f0eb94bb45982e859cfe2046e33677e4bb0973f358f1fee568f2216cd56",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "portal.spec.ts:638:5:7cc92c9945fc9a443881e14bbc43c7ad8bf7cfa216ecaec5b2aa3a9c2b14759f",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "portal.spec.ts:737:7:03321b711bd0bcf4c6fe140b61df830a543c01391a9efaaec1721addb8b2d422",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "staff-portal.spec.ts:87:5:472e3ca88e92dd5ad90eb2600912c02bcbf6000260432753e8884db07e2237af",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "staff-portal.spec.ts:136:5:05c4f84e517a416fc31f22676a22a1e432a4e0004805da8d57313bf1b1abdbb8",
+      "project": "api-mobile"
+    },
+    {
+      "caseId": "staff-portal.spec.ts:255:5:c9a07950bb9e7594f71d5dfe86c89ab9dba09e6e28e425aba3f965ce9a5b5cf4",
+      "project": "api-mobile"
+    }
+  ],
+  "complete": true,
+  "attempts": [
+    {
+      "index": 1,
+      "caseId": "admin-booking-configuration.spec.ts:429:5:735c001e77ed23a8c8abf896e16874b2505a3f598e0ded7cdf58986ba1fbc6ca",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 2,
+      "caseId": "admin-catalog.spec.ts:173:5:1659ccc2dda482a94a8c2addaa503dc800f23a526192b8b207794c19cd2b37eb",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 3,
+      "caseId": "admin-portal.spec.ts:85:5:a4d1d4bd624a5772a684d0d48649820e260b661c422735b8df1595f1a9c8f308",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 4,
+      "caseId": "admin-portal.spec.ts:131:5:e6038a1d1e0c2a455e4f1c21da7ea65226f34fcf23b0a5ed96b1541c701633d9",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 5,
+      "caseId": "admin-portal.spec.ts:216:5:a16716fa868fa48e0d07fdd29fc23b7a60e79fbd58d845d340fa6f6d4162b27b",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 6,
+      "caseId": "admin-portal.spec.ts:274:5:eebd0b564252496cf0a00a7bffff6fc9c3fa11d37663dbf8d2a6cedecc995783",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 7,
+      "caseId": "admin-portal.spec.ts:512:5:389c93d66bbb60330b71a6a69fd7a8bf0930391bc8dbfca4507f039d27c7d1d0",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 8,
+      "caseId": "logout-confirmation.spec.ts:17:9:b1fc41005aa1473debe7179244c2c9a992b5b3786fc9832d987087cdc7613201",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 9,
+      "caseId": "logout-confirmation.spec.ts:17:9:38ca23c4d0d774b5c47c119a2b1e450ebb9ad6a64352da108dbdfb6e102bfdf5",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 10,
+      "caseId": "logout-confirmation.spec.ts:17:9:60468c1e440dbdae12cf197db73b1ad16a11ab0bc746c1c60d42b7d340886842",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 11,
+      "caseId": "logout-confirmation.spec.ts:105:7:69f4fa806e646262868772ff378ae47e0f467da8adf34bf29e0c2da9665e8347",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 12,
+      "caseId": "logout-confirmation.spec.ts:17:9:ae231a4c51ecb3dccff97a4415e8b4b4144e615800385f64481468d6c997dc50",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 13,
+      "caseId": "logout-confirmation.spec.ts:17:9:a33478973881852624bc49e8f6dc190afc6b0cc47b12dc63d4d6d40a250821be",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 14,
+      "caseId": "logout-confirmation.spec.ts:17:9:5187a5f849a63d2e88dbdff0335b18521db185706cf548130595d3ae310b2469",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 15,
+      "caseId": "logout-confirmation.spec.ts:105:7:e4f4a10d5ebb8eb812c46028175c0060a1c2c68a73b3287bb5bbe4693db20a10",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 16,
+      "caseId": "logout-confirmation.spec.ts:17:9:5ef52844d2f2e3b33187871688d11a3aba9e65e7afc7aee76f043701d6a77fc3",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 17,
+      "caseId": "logout-confirmation.spec.ts:17:9:bc944f0188653dcdb47b6f15dec9b79acd83100ea39597ce056d9d15a0a15319",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 18,
+      "caseId": "logout-confirmation.spec.ts:17:9:270d596fe1ddde2c923b9ca14a4cd0bdd739d3ad18233aa67ac55403efe476bf",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 19,
+      "caseId": "logout-confirmation.spec.ts:105:7:8dc7e3d55763378fff807515e3e1b20bfca23eaf23ea5a2886d3ed9ff6674eb0",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 20,
+      "caseId": "logout-confirmation.spec.ts:123:5:aafa9cb9fb046933c1369ddcac17f21872d0327155c50dd2bee5af7233864017",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 21,
+      "caseId": "logout-confirmation.spec.ts:149:5:85a2ce9fe76d4faf28c6e6b5175491cdf94a2a480bbe5bd9fd6c22f5caf3f2bd",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 22,
+      "caseId": "logout-identity.spec.ts:8:7:f164eaae2f17f6886e80b78673dabbd89490326df8ba774c4301ec8d28c3814f",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 23,
+      "caseId": "logout-identity.spec.ts:8:7:9482f0541f4b6227d161886a812e5465ffee1b2548e5076ac9194e3f48597813",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 24,
+      "caseId": "logout-identity.spec.ts:65:5:5eca42be265915c72fb5aad973b5e08632a8b44b41403c7f0296a3684c8b2451",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 25,
+      "caseId": "logout-identity.spec.ts:83:5:c7e9695ed98a6073715e83f7296c11d94f75ddff4a88e76f4bdc1b1716b4839a",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 26,
+      "caseId": "notification-inbox.spec.ts:59:5:5a33b7d90a26c0377ca701985dc175870105dc1c1168611f6a39973e18b4174f",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 27,
+      "caseId": "notification-inbox.spec.ts:93:5:3f03ca7c8b5646a7e773aa537f36d9c107afef09e6557dc5bf4819029c3c7087",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 28,
+      "caseId": "notification-inbox.spec.ts:120:5:e80df0f471ed373ff875a961e4b3fb8b948a7748c29c4ba2b44257df8ee4056f",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 29,
+      "caseId": "notification-inbox.spec.ts:185:5:9fe5e4fce1a3b30b5239d36e6dd17ac69c94bfa62f853cb2c44538599498d5f7",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 30,
+      "caseId": "notification-inbox.spec.ts:206:5:cc8600ead4df4a3755d466d25812868f9a4fc574f728ccecb8606a0fd1d133b1",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 31,
+      "caseId": "portal.spec.ts:502:5:fde2072daddccd30b543769358859b2f954959554116a5193c7e070cc384d00a",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 32,
+      "caseId": "portal.spec.ts:638:5:ac4661b7c7a2c01348b6954f7a3fced638ad846c578d07c4efb01baf47f6e8dc",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 33,
+      "caseId": "portal.spec.ts:737:7:25bd281ca569eda256b4b6d58541b0f9769a65d10963cb9c873b67ee0501bd9c",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 34,
+      "caseId": "staff-portal.spec.ts:87:5:09a9ddc3fc5c8b62b3209b126bb713e1addf2a369a86a972ca50517f7e13d161",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 35,
+      "caseId": "staff-portal.spec.ts:136:5:c563e7472663b872088aa1a61bb1ce92b3654c96b52a7dc716bf66b4815fe9d5",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 36,
+      "caseId": "staff-portal.spec.ts:255:5:58cd9c312a3d95b52e6f97331b7838008a8e4a4841c682cc562eb90ca76831af",
+      "project": "api-desktop",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 37,
+      "caseId": "admin-booking-configuration.spec.ts:429:5:9e26e0218c0bea710203e9faa9131c592598aee2732474651483ab92a75aa38b",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 38,
+      "caseId": "admin-catalog.spec.ts:173:5:6c5f7165a662c5e420a1b7ff022093b1c23911a261c171a05267871a846858ea",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 39,
+      "caseId": "admin-portal.spec.ts:85:5:001f9bb27a6bd4b55fd98f14ce7156a9eed11dc0ed7f6cb2dd191b0aaa80a783",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 40,
+      "caseId": "admin-portal.spec.ts:131:5:ca34f531c4d3df24fc96ce9c7173104dc7cd7d8dc517a89858b9f77b1ad740ca",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 41,
+      "caseId": "admin-portal.spec.ts:216:5:c66f0aac189c1d3dcbf04730f6cf1538047c9aaae1dc17061622277c301823cf",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 42,
+      "caseId": "admin-portal.spec.ts:274:5:62195ac434019a73b36a19c883c1536516aea5462c9c781feaa03b861c3d94b5",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 43,
+      "caseId": "admin-portal.spec.ts:512:5:7bb2809e8cb851b99f3fce4e3b94578491ef25c0e0f4e2e1abe2520c3754561c",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 44,
+      "caseId": "logout-confirmation.spec.ts:17:9:fb9ce8279d9d9490cea172c5074a6e3134421971402296e79aad28befd531908",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 45,
+      "caseId": "logout-confirmation.spec.ts:17:9:e95c5309f208d812ff2ea45b687b3234b3d14bd05c79e9e8af26561401f40b11",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 46,
+      "caseId": "logout-confirmation.spec.ts:17:9:d598b0529182ca43d7924c5c7fa09c270d69b91229217b63160747414fdf5d3f",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 47,
+      "caseId": "logout-confirmation.spec.ts:105:7:0d64f6b06b02016b38ea1a9c6902a244d53bbc6f6ec42d9b3df4f82fc7e4cf0a",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 48,
+      "caseId": "logout-confirmation.spec.ts:17:9:ec78516807eb2db1f78b4c88386309ee406fdd09035107af762884113526afc3",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 49,
+      "caseId": "logout-confirmation.spec.ts:17:9:1b16fc11ca9bfec37f386ceb4b4856e1921fbf180225af5a59092f1a439b82a7",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 50,
+      "caseId": "logout-confirmation.spec.ts:17:9:e452c2abd98d25d2f46f18a9a37fdd5d860168ff1392b947160529b7139e80be",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 51,
+      "caseId": "logout-confirmation.spec.ts:105:7:255c0dfd102b0a0b55f2daaa4f444eed6a5cbe5eecbb0be7e018bdbcda914753",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 52,
+      "caseId": "logout-confirmation.spec.ts:17:9:1955cd8dde5e167490b10301a74b44a1aec52839a73214ce7f26b540da86d567",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 53,
+      "caseId": "logout-confirmation.spec.ts:17:9:b17a6a33ac860c563431038cbd46f0a8bbb12db4ff0d6da386e899ba902087d8",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 54,
+      "caseId": "logout-confirmation.spec.ts:17:9:1da6efc8a60d343a647add4f2a47929ba94c011f4e70d1aa0626973f855b465b",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 55,
+      "caseId": "logout-confirmation.spec.ts:105:7:3ac60ce834a38334b77713fe72d0133f97e7d0ad3da221eec9ee110c0495815d",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 56,
+      "caseId": "logout-confirmation.spec.ts:123:5:50a13ea6b58fab2b286eec9f2a25680465c1bbe588da7734f8a7d854b1e42f5f",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 57,
+      "caseId": "logout-confirmation.spec.ts:149:5:745a04d52d278be841e2240347cfe27d10656cf46c11a82dbbd44ab53d599b05",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 58,
+      "caseId": "logout-identity.spec.ts:8:7:958ecb3a121a62aa41ac7c127258ff8329684dce2083c2ee8d1b33f901c86e0b",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 59,
+      "caseId": "logout-identity.spec.ts:8:7:54f86bd4ae90eb231f903983504a6c0af380b0b0a69f3dcad99f757ac04862a1",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 60,
+      "caseId": "logout-identity.spec.ts:65:5:30eb8c0136ae3e2763f7673b7ac3ff16b3b26df6871f5939d726d25922344cbd",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 61,
+      "caseId": "logout-identity.spec.ts:83:5:7d29da47f9ea37d6b59c43b662e87734ecf93e433700873e0853d9cacda4c3ac",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 62,
+      "caseId": "notification-inbox.spec.ts:59:5:66908bc66b1eb626efa9abf3ea5c88c4e17d0a55e839c27ee57886f17fb71493",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 63,
+      "caseId": "notification-inbox.spec.ts:93:5:3d0b159f283fd15e02cab482a10b0f4d713ef8f83cfec98ef6fb7a19cea75aa2",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 64,
+      "caseId": "notification-inbox.spec.ts:120:5:c1cfa5886fa4eec5a266e24e0e1ee51719821f3e4121abed0b88b6978d381770",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 65,
+      "caseId": "notification-inbox.spec.ts:185:5:d330db621d3c75d2100e8cf7e3bbee3adb66a000f4bcf7bdf0a3376357a1d2ec",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 66,
+      "caseId": "notification-inbox.spec.ts:206:5:24b9f32000faf2da48fb2f7a776a6eddb11486a96b77ee18fd270e8c62d88b4b",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 67,
+      "caseId": "portal.spec.ts:502:5:b63f5f0eb94bb45982e859cfe2046e33677e4bb0973f358f1fee568f2216cd56",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 68,
+      "caseId": "portal.spec.ts:638:5:7cc92c9945fc9a443881e14bbc43c7ad8bf7cfa216ecaec5b2aa3a9c2b14759f",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 69,
+      "caseId": "portal.spec.ts:737:7:03321b711bd0bcf4c6fe140b61df830a543c01391a9efaaec1721addb8b2d422",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 70,
+      "caseId": "staff-portal.spec.ts:87:5:472e3ca88e92dd5ad90eb2600912c02bcbf6000260432753e8884db07e2237af",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 71,
+      "caseId": "staff-portal.spec.ts:136:5:05c4f84e517a416fc31f22676a22a1e432a4e0004805da8d57313bf1b1abdbb8",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    },
+    {
+      "index": 72,
+      "caseId": "staff-portal.spec.ts:255:5:c9a07950bb9e7594f71d5dfe86c89ab9dba09e6e28e425aba3f965ce9a5b5cf4",
+      "project": "api-mobile",
+      "status": "passed",
+      "retry": 0
+    }
+  ]
+}

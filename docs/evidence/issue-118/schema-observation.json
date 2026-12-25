@@ -1,0 +1,6 @@
+{
+  "kind": "read-only-local-fixture-query",
+  "query": "SELECT version_num FROM alembic_version",
+  "revisions": ["20261127_1200_quota_acct_merge"],
+  "source": "isolated MySQL 8.4.11 fixture"
+}

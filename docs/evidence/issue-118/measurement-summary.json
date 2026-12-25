@@ -1,0 +1,579 @@
+{
+  "platform": "win32",
+  "chromium": "156.0.8078.4",
+  "after": [
+    {
+      "name": "staff-detail",
+      "viewport": 1536,
+      "zoom": null,
+      "width": 1536,
+      "overflow": 0,
+      "geometry": {
+        "width": 1232,
+        "parent": 1232,
+        "inset": 25,
+        "columns": 2
+      },
+      "fonts": null,
+      "minimum_contrast": 5.54888455706234,
+      "minimum_font_size": 13,
+      "clipped_visible_rows": 0
+    },
+    {
+      "name": "staff-detail",
+      "viewport": 1024,
+      "zoom": null,
+      "width": 1024,
+      "overflow": 0,
+      "geometry": {
+        "width": 776,
+        "parent": 776,
+        "inset": 25,
+        "columns": 2
+      },
+      "fonts": null,
+      "minimum_contrast": 5.54888455706234,
+      "minimum_font_size": 13,
+      "clipped_visible_rows": 0
+    },
+    {
+      "name": "staff-detail",
+      "viewport": 390,
+      "zoom": null,
+      "width": 390,
+      "overflow": 0,
+      "geometry": {
+        "width": 358,
+        "parent": 358,
+        "inset": 21,
+        "columns": 1
+      },
+      "fonts": null,
+      "minimum_contrast": 5.54888455706234,
+      "minimum_font_size": 13,
+      "clipped_visible_rows": 0
+    },
+    {
+      "name": "staff-detail",
+      "viewport": 320,
+      "zoom": null,
+      "width": 320,
+      "overflow": 0,
+      "geometry": {
+        "width": 288,
+        "parent": 288,
+        "inset": 21,
+        "columns": 1
+      },
+      "fonts": null,
+      "minimum_contrast": 5.54888455706234,
+      "minimum_font_size": 13,
+      "clipped_visible_rows": 0
+    },
+    {
+      "name": "staff-detail",
+      "viewport": null,
+      "zoom": 2,
+      "width": 768,
+      "overflow": 0,
+      "geometry": {
+        "width": 520,
+        "parent": 520,
+        "inset": 25,
+        "columns": 2
+      },
+      "fonts": null,
+      "minimum_contrast": 5.54888455706234,
+      "minimum_font_size": 13,
+      "clipped_visible_rows": 0
+    },
+    {
+      "name": "staff-inbox",
+      "viewport": 1536,
+      "zoom": null,
+      "width": 1536,
+      "overflow": 0,
+      "geometry": null,
+      "fonts": [
+        {
+          "familyName": "Arial",
+          "postScriptName": "Arial-BoldMT",
+          "isCustomFont": false,
+          "glyphCount": 15
+        }
+      ],
+      "minimum_contrast": 5.54888455706234,
+      "minimum_font_size": 13,
+      "clipped_visible_rows": 0
+    },
+    {
+      "name": "staff-inbox",
+      "viewport": 1024,
+      "zoom": null,
+      "width": 1024,
+      "overflow": 0,
+      "geometry": null,
+      "fonts": [
+        {
+          "familyName": "Arial",
+          "postScriptName": "Arial-BoldMT",
+          "isCustomFont": false,
+          "glyphCount": 15
+        }
+      ],
+      "minimum_contrast": 5.54888455706234,
+      "minimum_font_size": 13,
+      "clipped_visible_rows": 0
+    },
+    {
+      "name": "staff-inbox",
+      "viewport": 390,
+      "zoom": null,
+      "width": 390,
+      "overflow": 0,
+      "geometry": null,
+      "fonts": [
+        {
+          "familyName": "Arial",
+          "postScriptName": "Arial-BoldMT",
+          "isCustomFont": false,
+          "glyphCount": 15
+        }
+      ],
+      "minimum_contrast": 5.54888455706234,
+      "minimum_font_size": 13,
+      "clipped_visible_rows": 0
+    },
+    {
+      "name": "staff-inbox",
+      "viewport": 320,
+      "zoom": null,
+      "width": 320,
+      "overflow": 0,
+      "geometry": null,
+      "fonts": [
+        {
+          "familyName": "Arial",
+          "postScriptName": "Arial-BoldMT",
+          "isCustomFont": false,
+          "glyphCount": 15
+        }
+      ],
+      "minimum_contrast": 5.54888455706234,
+      "minimum_font_size": 13,
+      "clipped_visible_rows": 0
+    },
+    {
+      "name": "staff-inbox",
+      "viewport": null,
+      "zoom": 2,
+      "width": 768,
+      "overflow": 0,
+      "geometry": null,
+      "fonts": [
+        {
+          "familyName": "Arial",
+          "postScriptName": "Arial-BoldMT",
+          "isCustomFont": false,
+          "glyphCount": 15
+        }
+      ],
+      "minimum_contrast": 5.54888455706234,
+      "minimum_font_size": 13,
+      "clipped_visible_rows": 0
+    },
+    {
+      "name": "booking",
+      "viewport": 1536,
+      "zoom": null,
+      "width": 1536,
+      "overflow": 0,
+      "geometry": {
+        "width": 278,
+        "parent": 278,
+        "inset": 1,
+        "columns": 1
+      },
+      "fonts": null,
+      "minimum_contrast": 5.496247961360112,
+      "minimum_font_size": 13,
+      "clipped_visible_rows": 0
+    },
+    {
+      "name": "booking",
+      "viewport": 1024,
+      "zoom": null,
+      "width": 1024,
+      "overflow": 0,
+      "geometry": {
+        "width": 238,
+        "parent": 238,
+        "inset": 1,
+        "columns": 1
+      },
+      "fonts": null,
+      "minimum_contrast": 5.496247961360112,
+      "minimum_font_size": 13,
+      "clipped_visible_rows": 0
+    },
+    {
+      "name": "booking",
+      "viewport": 390,
+      "zoom": null,
+      "width": 390,
+      "overflow": 0,
+      "geometry": {
+        "width": 358,
+        "parent": 358,
+        "inset": 1,
+        "columns": 1
+      },
+      "fonts": null,
+      "minimum_contrast": 5.496247961360112,
+      "minimum_font_size": 13,
+      "clipped_visible_rows": 0
+    },
+    {
+      "name": "booking",
+      "viewport": 320,
+      "zoom": null,
+      "width": 320,
+      "overflow": 0,
+      "geometry": {
+        "width": 288,
+        "parent": 288,
+        "inset": 1,
+        "columns": 1
+      },
+      "fonts": null,
+      "minimum_contrast": 5.496247961360112,
+      "minimum_font_size": 13,
+      "clipped_visible_rows": 0
+    },
+    {
+      "name": "booking",
+      "viewport": null,
+      "zoom": 2,
+      "width": 768,
+      "overflow": 0,
+      "geometry": {
+        "width": 520,
+        "parent": 520,
+        "inset": 1,
+        "columns": 1
+      },
+      "fonts": null,
+      "minimum_contrast": 5.496247961360112,
+      "minimum_font_size": 13,
+      "clipped_visible_rows": 0
+    }
+  ],
+  "before": [
+    {
+      "name": "staff-detail",
+      "viewport": 1536,
+      "zoom": null,
+      "width": 1536,
+      "overflow": 0,
+      "geometry": {
+        "width": 720,
+        "parent": 1232,
+        "inset": 1,
+        "columns": 2
+      },
+      "fonts": null,
+      "minimum_contrast": 2.785542194612353,
+      "minimum_font_size": 10
+    },
+    {
+      "name": "staff-detail",
+      "viewport": 1024,
+      "zoom": null,
+      "width": 1024,
+      "overflow": 0,
+      "geometry": {
+        "width": 720,
+        "parent": 776,
+        "inset": 1,
+        "columns": 2
+      },
+      "fonts": null,
+      "minimum_contrast": 2.785542194612353,
+      "minimum_font_size": 10
+    },
+    {
+      "name": "staff-detail",
+      "viewport": 390,
+      "zoom": null,
+      "width": 390,
+      "overflow": 0,
+      "geometry": {
+        "width": 358,
+        "parent": 358,
+        "inset": 1,
+        "columns": 1
+      },
+      "fonts": null,
+      "minimum_contrast": 2.785542194612353,
+      "minimum_font_size": 10
+    },
+    {
+      "name": "staff-detail",
+      "viewport": 320,
+      "zoom": null,
+      "width": 320,
+      "overflow": 0,
+      "geometry": {
+        "width": 288,
+        "parent": 288,
+        "inset": 1,
+        "columns": 1
+      },
+      "fonts": null,
+      "minimum_contrast": 2.785542194612353,
+      "minimum_font_size": 10
+    },
+    {
+      "name": "staff-detail",
+      "viewport": null,
+      "zoom": 2,
+      "width": 768,
+      "overflow": 0,
+      "geometry": {
+        "width": 520,
+        "parent": 520,
+        "inset": 1,
+        "columns": 2
+      },
+      "fonts": null,
+      "minimum_contrast": 2.785542194612353,
+      "minimum_font_size": 10
+    },
+    {
+      "name": "staff-inbox",
+      "viewport": 1536,
+      "zoom": null,
+      "width": 1536,
+      "overflow": 0,
+      "geometry": null,
+      "fonts": [
+        {
+          "familyName": "Arial Black",
+          "postScriptName": "Arial-Black",
+          "isCustomFont": false,
+          "glyphCount": 13
+        },
+        {
+          "familyName": "Times New Roman",
+          "postScriptName": "TimesNewRomanPS-BoldMT",
+          "isCustomFont": false,
+          "glyphCount": 2
+        }
+      ],
+      "minimum_contrast": 2.785542194612353,
+      "minimum_font_size": 10
+    },
+    {
+      "name": "staff-inbox",
+      "viewport": 1024,
+      "zoom": null,
+      "width": 1024,
+      "overflow": 0,
+      "geometry": null,
+      "fonts": [
+        {
+          "familyName": "Arial Black",
+          "postScriptName": "Arial-Black",
+          "isCustomFont": false,
+          "glyphCount": 13
+        },
+        {
+          "familyName": "Times New Roman",
+          "postScriptName": "TimesNewRomanPS-BoldMT",
+          "isCustomFont": false,
+          "glyphCount": 2
+        }
+      ],
+      "minimum_contrast": 2.785542194612353,
+      "minimum_font_size": 10
+    },
+    {
+      "name": "staff-inbox",
+      "viewport": 390,
+      "zoom": null,
+      "width": 390,
+      "overflow": 0,
+      "geometry": null,
+      "fonts": [
+        {
+          "familyName": "Arial Black",
+          "postScriptName": "Arial-Black",
+          "isCustomFont": false,
+          "glyphCount": 13
+        },
+        {
+          "familyName": "Times New Roman",
+          "postScriptName": "TimesNewRomanPS-BoldMT",
+          "isCustomFont": false,
+          "glyphCount": 2
+        }
+      ],
+      "minimum_contrast": 2.785542194612353,
+      "minimum_font_size": 11
+    },
+    {
+      "name": "staff-inbox",
+      "viewport": 320,
+      "zoom": null,
+      "width": 320,
+      "overflow": 0,
+      "geometry": null,
+      "fonts": [
+        {
+          "familyName": "Arial Black",
+          "postScriptName": "Arial-Black",
+          "isCustomFont": false,
+          "glyphCount": 13
+        },
+        {
+          "familyName": "Times New Roman",
+          "postScriptName": "TimesNewRomanPS-BoldMT",
+          "isCustomFont": false,
+          "glyphCount": 2
+        }
+      ],
+      "minimum_contrast": 2.785542194612353,
+      "minimum_font_size": 11
+    },
+    {
+      "name": "staff-inbox",
+      "viewport": null,
+      "zoom": 2,
+      "width": 768,
+      "overflow": 0,
+      "geometry": null,
+      "fonts": [
+        {
+          "familyName": "Arial Black",
+          "postScriptName": "Arial-Black",
+          "isCustomFont": false,
+          "glyphCount": 13
+        },
+        {
+          "familyName": "Times New Roman",
+          "postScriptName": "TimesNewRomanPS-BoldMT",
+          "isCustomFont": false,
+          "glyphCount": 2
+        }
+      ],
+      "minimum_contrast": 2.785542194612353,
+      "minimum_font_size": 10
+    },
+    {
+      "name": "booking",
+      "viewport": 1536,
+      "zoom": null,
+      "width": 1536,
+      "overflow": 0,
+      "geometry": {
+        "width": 278,
+        "parent": 278,
+        "inset": 1,
+        "columns": 1
+      },
+      "fonts": null,
+      "minimum_contrast": 2.461067612060075,
+      "minimum_font_size": 9
+    },
+    {
+      "name": "booking",
+      "viewport": 1024,
+      "zoom": null,
+      "width": 1024,
+      "overflow": 0,
+      "geometry": {
+        "width": 238,
+        "parent": 238,
+        "inset": 1,
+        "columns": 1
+      },
+      "fonts": null,
+      "minimum_contrast": 2.461067612060075,
+      "minimum_font_size": 9
+    },
+    {
+      "name": "booking",
+      "viewport": 390,
+      "zoom": null,
+      "width": 390,
+      "overflow": 0,
+      "geometry": {
+        "width": 358,
+        "parent": 358,
+        "inset": 1,
+        "columns": 1
+      },
+      "fonts": null,
+      "minimum_contrast": 2.461067612060075,
+      "minimum_font_size": 9
+    },
+    {
+      "name": "booking",
+      "viewport": 320,
+      "zoom": null,
+      "width": 320,
+      "overflow": 0,
+      "geometry": {
+        "width": 288,
+        "parent": 288,
+        "inset": 1,
+        "columns": 1
+      },
+      "fonts": null,
+      "minimum_contrast": 2.461067612060075,
+      "minimum_font_size": 9
+    },
+    {
+      "name": "booking",
+      "viewport": null,
+      "zoom": 2,
+      "width": 768,
+      "overflow": 0,
+      "geometry": {
+        "width": 520,
+        "parent": 520,
+        "inset": 1,
+        "columns": 1
+      },
+      "fonts": null,
+      "minimum_contrast": 2.461067612060075,
+      "minimum_font_size": 9
+    }
+  ],
+  "png_dimensions": {
+    "after-booking-zoom200.png": {
+      "width": 1536,
+      "height": 1000
+    },
+    "after-staff-detail-zoom200.png": {
+      "width": 1536,
+      "height": 1000
+    },
+    "after-staff-inbox-zoom200.png": {
+      "width": 1536,
+      "height": 1000
+    },
+    "before-booking-zoom200.png": {
+      "width": 1536,
+      "height": 1000
+    },
+    "before-staff-detail-zoom200.png": {
+      "width": 1536,
+      "height": 1000
+    },
+    "before-staff-inbox-zoom200.png": {
+      "width": 1536,
+      "height": 1000
+    }
+  }
+}

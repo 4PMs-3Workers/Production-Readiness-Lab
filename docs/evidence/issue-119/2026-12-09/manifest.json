@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-09",
+  "base_commit": "bcde630ebf0285206c84847169a9188320e07262",
+  "source_kind": "Git index blobs; exact bytes from git show :path, not CRLF working-tree hashes",
+  "reviewed_source_blobs": {
+    "src/frontend/components/logout-confirmation.tsx": {
+      "git_blob": "37734f840825116185c6ba6aad38c2a79b3fcc7f",
+      "sha256": "81d54281d59eba097d3207c84c22ea525bd6e6c0a94d03a5e891963193d68db8"
+    },
+    "src/frontend/components/logout-confirmation.module.css": {
+      "git_blob": "449a06f533c37048d7ee6fbe93cd360ccea2926b",
+      "sha256": "ac37012754032488d9fb413805ccaeaa2c1d340d293c48b2ba376f39715a3777"
+    },
+    "src/frontend/features/api/api-provider.tsx": {
+      "git_blob": "f1b73b5bd611fc57419622110ec657d58c2eebc9",
+      "sha256": "65891db50bfecabcbdca6fe0e89f7f7392ec18842f766c5370b1b24efa986ebc"
+    },
+    "src/frontend/services/api/client.ts": {
+      "git_blob": "9b348700c21707845440ee1681359b3f1c93d341",
+      "sha256": "0e1a2634972bc2ed980b7784af41cd5989cede2f359dbb8739b89e365a42c98e"
+    },
+    "package-lock.json": {
+      "git_blob": "04ee4a03a83f9524d6e820749359e7b90008e23a",
+      "sha256": "9076143d78886f373c4763af9c8c3d546203d704aaa54184fe3ed89967d3271c"
+    },
+    "tools/infra/images.lock.json": {
+      "git_blob": "eaddf829fedb44950edb7c129135c529c30bb389",
+      "sha256": "63e615673101a54601bba4c5a40fc4b6b00f55b0624d51356a31639214b5c76f"
+    },
+    "compose.yaml": {
+      "git_blob": "56484e233eb431b2fa40db44b7e873aff85da0ed",
+      "sha256": "3faa864aef0e9a99347c8b906af3f7a19661cf52b977921429d1361ebdff5668"
+    }
+  },
+  "screenshots": {
+    "admin-1280.png": "085b013386feb4f745faafb48ff26fae2b06a731a660b0e0da0d1542ccdb119f",
+    "admin-320.png": "0a48990dd6a3beb479b3230f299755ffebcbe24edb86603bcbf918a99b01d7ac",
+    "admin-390.png": "bc15a9b0d83f3e205a6c7412b2d783916ccf3c52d256decd703a49f84fd2a76c",
+    "staff-1280.png": "69fc52c143fe2dbf238b132a303dc58226763bbbe4f9e1523a9786407f0492d2",
+    "staff-320.png": "a9f26a06d89b6bbbc7033777a91924d87be3f1e0bdfd2b3d7f9386c193b0f898",
+    "staff-390.png": "81598003dc823155c51ffc1c16f4eae07874d7516d8332734df6c5e145e40fd6",
+    "student-1280.png": "d20a03419c430b5c8359a4b772c0e102901eb0b9e8dfd5a6d90b996953f9b8f0",
+    "student-320.png": "282bbdf7cf877476620efc08d500b14901e27ff894cf2ce86253dca567e9e8a5",
+    "student-390.png": "71b41a726d4122f49ccc8e0419749718741959661d8d7a9ad4a063442f152440"
+  },
+  "screenshots_data": "Fictional MySQL test harness accounts only; API production build, no intercepted business routes in these screenshots",
+  "node": "24.19.0",
+  "npm": "12.2.0",
+  "schema_revision": "20261127_1200_quota_acct_merge"
+}

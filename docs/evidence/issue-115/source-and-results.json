@@ -1,0 +1,48 @@
+{
+  "baseline": "4027eef0b91be3796908be7b81d71881f49d5272",
+  "declared_schema_unchanged": "20261127_1200_quota_acct_merge",
+  "files": {
+    ".github/workflows/containerized-demo.yml": {
+      "git_blob": "4ded177e791316805ac814e9c094ee62b734d1f0",
+      "sha256": "a2226e36b81fdf51c7b6163eb4c6f436a8f73bf8a073a8c5cbb589fc8a7215dc"
+    },
+    "tests/backend/unit/test_compose_env_encoding.py": {
+      "git_blob": "7dfd9c8edc51540f61e1fdff678adef8ace9cad1",
+      "sha256": "44807140aceda774eb1e9846b7a81b91cde0c82d686078cc7c953d2b0380410a"
+    },
+    "tests/backend/unit/test_task6_compose_contracts.py": {
+      "git_blob": "bdcebbe36ea97f85ec94bb3b354bdae4d1108ed7",
+      "sha256": "62e840b9b4a2dfdfc372ca6cfdc910ed65cbce86f413b7008909b526ceaa12f6"
+    },
+    "tests/containers/test_compose_acceptance.py": {
+      "git_blob": "6f068d64708a61ac518e35ca2a45608ebfec6bba",
+      "sha256": "09fa547e0528ac914f39353ece8a7f5d6c96e697ab3d46f448dcbe4108300cf8"
+    }
+  },
+  "fixed_fixture_and_regression_source": "eabbbdb7ab3b093301255f877f04e171568188c0",
+  "portable_ci_os": [
+    "ubuntu-24.04",
+    "windows-latest"
+  ],
+  "scope": "test harness only; no schema/runtime changes or full local Docker acceptance",
+  "windows_probe_metadata": [
+    {
+      "default_encoding": "cp1252",
+      "legacy_rejected_unicode": true,
+      "normalization": "NFC",
+      "platform": "win32",
+      "roundtrip_exact": true,
+      "utf8_env_files": 4,
+      "utf8_mode": 0
+    },
+    {
+      "default_encoding": "cp1252",
+      "legacy_rejected_unicode": true,
+      "normalization": "NFD",
+      "platform": "win32",
+      "roundtrip_exact": true,
+      "utf8_env_files": 4,
+      "utf8_mode": 0
+    }
+  ]
+}
