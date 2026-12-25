@@ -8,6 +8,7 @@ import {
   useState,
   type PropsWithChildren,
 } from 'react';
+import type { NoticeReference } from '../api/notification-target';
 import { MobileApiClient } from '../api/client';
 import type {
   AuthenticatedUser,
@@ -29,7 +30,12 @@ export type NotificationBadge =
   | { status: 'idle' | 'loading' | 'error'; owner: string; count?: undefined }
   | { status: 'ready'; owner: string; count: number };
 
+type Selection = { owner: string; notice: NoticeReference; zone: string };
 interface MobileSessionContextValue {
+  selectedNotice: Selection | null;
+  selectNotice: (selection: Selection | null) => void;
+  deniedNotices: ReadonlySet<string>;
+  denyNotice: (id: string) => void;
   api: MobileApiClient;
   intents: MobileIntentStore;
   session: MobileSession;
@@ -66,6 +72,16 @@ export function MobileSessionProvider({
     owner: '',
   });
   const [notificationRevision, setNotificationRevision] = useState(0);
+  const [selection, selectNotice] = useState<Selection | null>(null);
+  const [denied, setDenied] = useState(new Set<string>());
+  const denyNotice = useCallback(
+    (id: string) => setDenied((previous) => new Set(previous).add(id)),
+    [],
+  );
+  const clearNavigation = useCallback(() => {
+    selectNotice(null);
+    setDenied(new Set());
+  }, []);
   const requestEpoch = useRef(0);
   const badgeEpoch = useRef(0);
   const badgeController = useRef<AbortController | null>(null);
@@ -189,6 +205,7 @@ export function MobileSessionProvider({
 
   useEffect(() => {
     api.setInvalidSessionHandler(() => {
+      clearNavigation();
       requestEpoch.current += 1;
       api.clearSession();
       void intents.suspendForSessionLoss();
@@ -220,7 +237,7 @@ export function MobileSessionProvider({
       api.setInvalidSessionHandler(undefined);
       api.clearSession();
     };
-  }, [api, intents, refreshSession]);
+  }, [api, intents, refreshSession, clearNavigation]);
 
   const login = useCallback(
     async (credentials: LoginCredentials) => {
@@ -251,6 +268,7 @@ export function MobileSessionProvider({
   );
 
   const logout = useCallback(async () => {
+    clearNavigation();
     const previous = session.status === 'authenticated' ? session.user : undefined;
     const currentEpoch = ++requestEpoch.current;
     api.clearSession();
@@ -263,7 +281,7 @@ export function MobileSessionProvider({
       if (currentEpoch === requestEpoch.current) setSession({ status: 'error', error });
       throw error;
     }
-  }, [api, intents, session]);
+  }, [api, intents, session, clearNavigation]);
 
   const notificationOwner =
     session.status === 'authenticated'
@@ -285,6 +303,10 @@ export function MobileSessionProvider({
         login,
         logout,
         refreshSession,
+        selectedNotice: selection?.owner === notificationOwner ? selection : null,
+        selectNotice,
+        deniedNotices: denied,
+        denyNotice,
         notificationBadge: visibleNotificationBadge,
         notificationRevision,
         signalNotificationsChanged,

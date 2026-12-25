@@ -1,3 +1,4 @@
+import { notificationTarget, type NoticeReference } from './notification-target';
 import type { MobileEnvironment } from '../environment';
 import type {
   AuthenticatedUser,
@@ -470,6 +471,86 @@ export class MobileApiClient {
         throw new MobileApiError('INVALID_RESPONSE', undefined, undefined, undefined, 'unknown');
       }
       return result;
+    });
+  }
+
+  async notificationDetail(
+    expected: SessionIdentity,
+    notice: NoticeReference,
+    options?: MobileRequestOptions,
+    page = 1,
+  ) {
+    const target = notificationTarget(expected.role, notice);
+    if (!target || !Number.isSafeInteger(page) || page < 1)
+      throw new MobileApiError('VALIDATION_ERROR', 422, undefined, undefined, 'not-dispatched');
+    return this.withSessionFlow(options, async (flow) => {
+      const get = async (path: string) => {
+        await this.assertIdentity(expected, flow);
+        const data = await this.request<unknown>(path, flow, {
+          headers: { 'X-Expected-User-ID': expected.userId, 'X-Expected-Role': expected.role },
+        });
+        await this.assertIdentity(expected, flow);
+        return asRecord(data);
+      };
+      const invalid = () =>
+        new MobileApiError('INVALID_RESPONSE', undefined, undefined, undefined, 'unknown');
+      const detail = await get(target.path);
+      if (!detail || detail.id !== target.id) throw invalid();
+      if (target.kind === 'support') {
+        if (
+          typeof detail.title !== 'string' ||
+          typeof detail.description !== 'string' ||
+          typeof detail.state !== 'string'
+        )
+          throw invalid();
+        return {
+          kind: 'support' as const,
+          title: detail.title,
+          status: detail.state,
+          description: detail.description,
+          question: typeof detail.question === 'string' ? detail.question : null,
+          guidance: typeof detail.guidance === 'string' ? detail.guidance : null,
+          reason: typeof detail.close_reason === 'string' ? detail.close_reason : null,
+        };
+      }
+      if (
+        typeof detail.purpose_name !== 'string' ||
+        !validInstant(detail.starts_at) ||
+        typeof detail.status !== 'string'
+      )
+        throw invalid();
+      const appointment = {
+        title: detail.purpose_name,
+        status: detail.status,
+        startsAt: detail.starts_at,
+        location: typeof detail.location === 'string' ? detail.location : null,
+      };
+      if (target.kind === 'appointment') return { kind: 'appointment' as const, ...appointment };
+      const history = await get(target.path + '/change-proposals?page=' + page + '&page_size=20');
+      if (
+        !history ||
+        history.page !== page ||
+        history.page_size !== 20 ||
+        typeof history.total !== 'number' ||
+        !Number.isSafeInteger(history.total) ||
+        history.total < 0 ||
+        !Array.isArray(history.items) ||
+        history.items.length > 20
+      )
+        throw invalid();
+      const items = history.items.map((raw: unknown) => {
+        const item = asRecord(raw);
+        if (
+          !item ||
+          item.appointment_id !== target.id ||
+          typeof item.id !== 'string' ||
+          typeof item.status !== 'string' ||
+          !validInstant(item.proposed_starts_at)
+        )
+          throw invalid();
+        return { id: item.id, status: item.status, startsAt: item.proposed_starts_at };
+      });
+      return { kind: 'history' as const, ...appointment, items, total: history.total };
     });
   }
 

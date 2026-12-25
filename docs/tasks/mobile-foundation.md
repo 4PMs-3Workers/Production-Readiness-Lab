@@ -4,12 +4,18 @@ This task contract covers the shared Expo application foundation for the Android
 [issue #190](https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/190). It is one app
 with `STUDENT`, `STAFF`, and `ADMIN` workspaces using the existing FastAPI API.
 
-The user confirmed that both Android and iOS remain in scope and selected Expo Go for the current
-preview workflow. `npm --workspace src/mobile run start` starts Expo Go; `start:dev-client` retains
-the native development-client workflow. Expo Go startup does not need native registration IDs.
-EAS builds still require the selected platform's approved ID. Record Expo Go observations as
-preview evidence; the signed-development-build and native transport acceptance below remain
-separate and must not be marked passed from Expo Go results.
+The user approved the delivery scope for this issue: a signed APK built locally for a physical
+Android phone, and Expo Go on a physical iPhone. Standalone iOS IPA/TestFlight delivery is deferred.
+`npm --workspace src/mobile run start` starts Expo Go; `start:dev-client` retains the native
+development-client workflow. Expo Go startup does not need native registration IDs. Android uses
+the approved `com.prl.consultation.dev` ID. Record Android APK and iPhone Expo Go observations
+separately; iPhone Expo Go results do not establish standalone iOS behavior.
+
+The user reports login, a protected action, logout and app reopen for STUDENT, STAFF and ADMIN on
+both approved runtimes. Android was tested on Samsung S25 Ultra / Android 17; iPhone was tested on
+iPhone 12 Pro Max / iOS 26.5.2 / Expo Go 58.0.9. The user approved moving advanced native session
+lifecycle, race and recovery validation to follow-up #207 after the basic feature work in #191–#195.
+That follow-up is not represented as passed evidence in this foundation issue.
 
 ## Boundaries
 
@@ -41,12 +47,12 @@ approved and configured before signed device builds.
 
 The mobile client currently wires an injectable fetch cookie transport with `credentials: include`,
 an explicit configured `Origin` for writes, `no-store` caching and redirect rejection. It never
-reads or exposes `prl_session` or writes credentials to app storage. This is a candidate transport,
-not verified native cookie behavior. Keep the adapter replaceable and require the Android and iOS
-round-trip evidence below before treating it as accepted or enabling role features that depend on
-it. Login, logout and protected writes are sent once; an uncertain response is reported as unknown
-and is never retried automatically. Cookie-sensitive flows and protected write sequences are
-serialized, and queued requests are cancelled when their local session generation is replaced.
+reads or exposes `prl_session` or writes credentials to app storage. The user reports successful
+basic role flows on both approved runtimes, while advanced cookie/session acceptance remains open
+for #207. Keep the adapter replaceable. Login, logout and protected writes are sent once; an
+uncertain response is reported as unknown and is never retried automatically. Cookie-sensitive
+flows and protected write sequences are serialized, and queued requests are cancelled when their
+local session generation is replaced.
 
 The app checks `/auth/me` in memory on launch and resume, hides role content while checking, and
 routes validated `STUDENT`, `STAFF` and `ADMIN` sessions to separate workspaces. A role route is a
@@ -68,26 +74,33 @@ automatically; an explicit feature action must revalidate the owner and authoriz
 
 After process death, SecureStore restores only the barrier. The feature must reconcile with the
 authoritative API before clearing that barrier or allowing a replacement operation; the payload is
-not silently reconstructed. iOS Keychain and Android SecureStore uninstall/backup behavior has not
-yet been verified on physical devices and must be recorded in the transport/storage evidence.
+not silently reconstructed. Android SecureStore and iPhone Expo Go storage behavior have not yet
+been verified in every required scenario. Record the actual runtime in the storage evidence;
+standalone iOS Keychain/uninstall acceptance remains deferred with standalone iOS delivery.
 
-Authentication evidence needs development builds on an Android device and an iPhone. Record the
-source SHA, SDK/tool versions, build profile/ID, model/OS, environment name, scenario, sanitized
-request ID, and persisted state read-back. Simulator or mock results do not establish native cookie
+Authentication evidence uses the signed APK on Android and Expo Go on iPhone. For the #190 basic
+smoke report, record the source SHA, APK hash/signing fingerprint or Expo Go version, model/OS,
+environment name, roles and scenarios. Follow-up #207 records persisted state read-back and
+advanced lifecycle/recovery results. Simulator or mock results do not establish native cookie
 behavior. Never save passwords, cookies, CSRF values, private API bodies, or consultation text in
 tracked evidence.
 
-## Acceptance sequence
+## #190 acceptance sequence
 
-1. Login, read `/auth/me`, bootstrap `/auth/csrf`, and confirm user/role/session generation.
-2. Perform one protected write on an owned notification and read back its saved state.
-3. Confirm missing/invalid CSRF and disallowed origins remain rejected by the backend.
-4. Test logout, revocation, cold restart, background/resume, delayed cookie-setting responses, and
-   user/session changes on each physical platform.
-5. Test private-state cleanup and unresolved-intent suspension/recovery; assert a request already
-   dispatched is not mistaken for a server-side rollback.
-6. Run mobile checks and affected web/backend/container checks from the pinned toolchain. Mobile CI
+1. Run login, a protected action, logout and app reopen for each role in the approved physical
+   runtimes. The user reports these basic flows passed; exact details are recorded in the evidence.
+2. Keep the current CSRF and exact-origin backend contract. The desktop HTTPS preflight covers
+   missing/invalid CSRF and disallowed-origin rejection.
+3. Run mobile checks and affected web/backend/container checks from the pinned toolchain. Mobile CI
    must provide current SHA-bound proofs to the `Required merge CI` evaluator.
+
+## Deferred validation — follow-up #207
+
+After #191–#195 establish the basic feature flows, validate `/auth/me`, CSRF bootstrap and
+persisted protected-write read-back on both devices; server-side revocation, cold restart and
+background/resume; delayed responses during logout/account/session changes; private-state cleanup;
+and unresolved-intent suspension/recovery. These tests are deferred by user approval and have not
+been reported as run.
 
 Booking workflow acceptance, including MySQL assertions for appointment/audit/notification
 side-effects after an uncertain create, remains in the student booking workstream (#191).

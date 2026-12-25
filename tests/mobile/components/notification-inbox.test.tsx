@@ -13,9 +13,18 @@ import { MobileSessionProvider } from '../../../src/mobile/lib/session/session-p
 import { NotificationInbox } from '../../../src/mobile/components/notification-inbox';
 import { WorkspaceScreen } from '../../../src/mobile/components/workspace-screen';
 
+import NotificationDetail from '../../../src/mobile/app/notification-detail';
+import { notificationTarget } from '../../../src/mobile/lib/api/notification-target';
+import { useMobileSession } from '../../../src/mobile/lib/session/session-provider';
+
+function TestStack() {
+  const { selectedNotice } = useMobileSession();
+  return selectedNotice ? <NotificationDetail /> : <NotificationInbox />;
+}
+
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush }),
+  useRouter: () => ({ push: mockPush, canGoBack: () => true, back: jest.fn() }),
   useFocusEffect: (callback: () => void | (() => void)) =>
     jest.requireActual<typeof import('react')>('react').useEffect(callback, [callback]),
 }));
@@ -75,7 +84,7 @@ function wirePage(readAt: string | null = null) {
         summary: 'Một lịch tư vấn đã được tạo.',
         created_at: '2026-12-24T10:20:30Z',
         read_at: readAt,
-        appointment_id: null,
+        appointment_id: '60000000-0000-4000-8000-000000000001',
         appointment_starts_at: null,
         appointment_status: null,
       },
@@ -86,6 +95,21 @@ function wirePage(readAt: string | null = null) {
   };
 }
 
+function adminPage(readAt: string | null = null) {
+  const page = wirePage(readAt);
+  return {
+    ...page,
+    items: [
+      {
+        ...page.items[0],
+        event_type: 'SUPPORT_SUBMITTED',
+        summary: 'Có đề nghị hỗ trợ mới',
+        appointment_id: null,
+        support_request_id: notificationId,
+      },
+    ],
+  };
+}
 function mockFetcher(implementation: MobileFetcher) {
   return jest.fn<Promise<Response>, Parameters<MobileFetcher>>(implementation);
 }
@@ -94,12 +118,129 @@ function renderInbox(fetcher: MobileFetcher) {
   const api = new MobileApiClient(environment, new FetchCookieTransport(fetcher));
   return render(
     <MobileSessionProvider api={api} intents={emptyIntentStore}>
-      <NotificationInbox />
+      <TestStack />
     </MobileSessionProvider>,
   );
 }
 
 describe('NotificationInbox', () => {
+  it.each([
+    ['STUDENT', 'APPOINTMENT_CREATED', '/appointments/', 'Xem lịch hẹn'],
+    ['STAFF', 'APPOINTMENT_CANCELLED', '/staff/me/appointments/', 'Xem lịch hẹn'],
+    ['STUDENT', 'CHANGE_PROPOSAL_ACCEPTED', '/appointments/', 'Xem lịch sử đề xuất'],
+    ['STAFF', 'CHANGE_PROPOSAL_REPLACED', '/staff/me/appointments/', 'Xem lịch sử đề xuất'],
+    ['ADMIN', 'SUPPORT_RESUBMITTED', '/admin/support-requests/', 'Xem đề nghị tiếp nhận'],
+    ['STUDENT', 'SUPPORT_CLOSED', '/support-requests/', 'Xem đề nghị hỗ trợ'],
+  ] as const)('opens %s %s using fresh authorized data', async (role, event, prefix, label) => {
+    const support = event.startsWith('SUPPORT_');
+    const actor = { ...student, role };
+    const fetcher = mockFetcher(async (input, init) => {
+      const path = new URL(String(input)).pathname;
+      if (path.endsWith('/auth/me')) return jsonResponse(wireUser(actor));
+      if (path.endsWith('/notifications'))
+        return jsonResponse({
+          ...wirePage(),
+          items: [
+            {
+              ...wirePage().items[0],
+              event_type: event,
+              appointment_id: support ? null : notificationId,
+              support_request_id: support ? notificationId : null,
+            },
+          ],
+        });
+      if (path.includes(prefix)) {
+        const headers = new Headers(init?.headers);
+        expect(headers.get('X-Expected-Role')).toBe(role);
+        expect(headers.get('X-Expected-User-ID')).toBe(actor.id);
+        if (path.endsWith('/change-proposals'))
+          return jsonResponse({
+            page: 1,
+            page_size: 20,
+            total: 1,
+            items: [
+              {
+                id: 'proposal',
+                appointment_id: notificationId,
+                status: 'EXPIRED',
+                proposed_starts_at: '2026-12-25T10:00:00Z',
+              },
+            ],
+          });
+        if (path.endsWith(prefix + notificationId))
+          return jsonResponse(
+            support
+              ? {
+                  id: notificationId,
+                  title: 'Đề nghị hiện tại',
+                  description: 'Nội dung',
+                  state: 'CLOSED',
+                }
+              : {
+                  id: notificationId,
+                  purpose_name: 'Tư vấn hiện tại',
+                  status: 'COMPLETED',
+                  starts_at: '2026-12-25T10:00:00Z',
+                },
+          );
+      }
+      return jsonResponse({}, 503);
+    });
+    await renderInbox(fetcher);
+    await fireEvent.press(await screen.findByRole('button', { name: label }));
+    expect(mockPush).toHaveBeenCalledWith('/notification-detail');
+    expect(await screen.findByText(support ? 'Đề nghị hiện tại' : 'Tư vấn hiện tại')).toBeTruthy();
+    if (event.startsWith('CHANGE_')) expect(await screen.findByText('Đã hết hạn')).toBeTruthy();
+    if (role === 'ADMIN')
+      expect(fetcher.mock.calls.some(([url]) => String(url).includes('/appointments'))).toBe(false);
+  });
+  it.each([403, 404])('removes a revoked link and private reminder after %i', async (status) => {
+    const fetcher = mockFetcher(async (input) => {
+      const path = new URL(String(input)).pathname;
+      if (path.endsWith('/auth/me')) return jsonResponse(wireUser(student));
+      if (path.endsWith('/notifications'))
+        return jsonResponse({
+          ...wirePage(),
+          items: [
+            {
+              ...wirePage().items[0],
+              event_type: 'APPOINTMENT_REMINDER_15M',
+              appointment_starts_at: '2026-12-25T10:00:00Z',
+              appointment_location: 'Phòng riêng',
+            },
+          ],
+        });
+      return jsonResponse({ error: { code: 'NOT_FOUND', message: 'private payload' } }, status);
+    });
+    await renderInbox(fetcher);
+    expect(await screen.findByText(/Phòng riêng/)).toBeTruthy();
+    await fireEvent.press(screen.getByText('Xem lịch hẹn'));
+    expect(await screen.findByText('Không thể xem chi tiết này.')).toBeTruthy();
+    expect(screen.queryByText(/private payload/)).toBeNull();
+    await fireEvent.press(screen.getByText('Quay lại hộp thư'));
+    expect(await screen.findByText('Bạn có một thông báo mới')).toBeTruthy();
+    expect(screen.queryByText(/Phòng riêng|Xem lịch hẹn|Một lịch tư vấn/)).toBeNull();
+  });
+  it('rejects unknown events, missing or unsafe IDs and cross-role links', () => {
+    const base = {
+      id: notificationId,
+      appointmentId: notificationId,
+      eventType: 'APPOINTMENT_CREATED',
+      supportRequestId: null,
+    };
+    expect(notificationTarget('ADMIN', base)).toBeNull();
+    expect(
+      notificationTarget('STAFF', {
+        ...base,
+        appointmentId: null,
+        supportRequestId: notificationId,
+        eventType: 'SUPPORT_SUBMITTED',
+      }),
+    ).toBeNull();
+    expect(notificationTarget('STUDENT', { ...base, eventType: 'UNKNOWN' })).toBeNull();
+    for (const appointmentId of [null, '../admin', 'https://example.invalid'])
+      expect(notificationTarget('STUDENT', { ...base, appointmentId })).toBeNull();
+  });
   it('loads safe summaries and marks one owned notification as read', async () => {
     let readAt: string | null = null;
     const fetcher = mockFetcher(async (input) => {
@@ -112,6 +253,7 @@ describe('NotificationInbox', () => {
           session_generation: student.sessionGeneration,
         });
       if (path.includes('/notifications?')) return jsonResponse(wirePage(readAt));
+      if (!path.endsWith('/read')) return jsonResponse({ timezone: 'UTC' });
       readAt = '2026-12-24T10:30:00Z';
       return jsonResponse({ id: notificationId, read_at: readAt });
     });
@@ -158,27 +300,61 @@ describe('NotificationInbox', () => {
     expect(pageRequests).toBe(2);
   });
 
-  it('allows an admin to mark a recipient-owned inbox notification as read', async () => {
+  it('marks the admin own notification as read with CSRF and owner headers', async () => {
+    let readAt: string | null = null;
     const fetcher = mockFetcher(async (input) => {
       const path = String(input);
       if (path.endsWith('/auth/me')) return jsonResponse(wireUser(admin));
       if (path.endsWith('/auth/csrf'))
         return jsonResponse({
-          csrf_token: 'csrf',
+          csrf_token: 'admin-csrf-token',
           user_id: admin.id,
           session_generation: admin.sessionGeneration,
         });
-      if (path.includes('/notifications?')) return jsonResponse(wirePage());
+      if (path.includes('/notifications?')) return jsonResponse(adminPage(readAt));
+      if (path.endsWith('/read')) readAt = '2026-12-24T10:30:00Z';
       return jsonResponse({ id: notificationId, read_at: '2026-12-24T10:30:00Z' });
     });
     await renderInbox(fetcher);
 
-    expect(await screen.findByText('Một lịch tư vấn đã được tạo.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Đánh dấu đã đọc' })).toBeTruthy();
+    expect(await screen.findByText('Có đề nghị hỗ trợ mới')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Đánh dấu đã đọc' }));
-    await waitFor(() =>
-      expect(fetcher.mock.calls.some(([input]) => String(input).endsWith('/read'))).toBe(true),
-    );
+    expect(await screen.findByText('Đã đọc')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Đánh dấu đã đọc' })).toBeNull();
+    const writes = fetcher.mock.calls.filter(([input]) => String(input).endsWith('/read'));
+    expect(writes).toHaveLength(1);
+    const headers = new Headers(writes[0]![1]?.headers);
+    expect(headers.get('X-CSRF-Token')).toBe('admin-csrf-token');
+    expect(headers.get('X-Expected-User-ID')).toBe(admin.id);
+    expect(headers.get('X-Expected-Role')).toBe('ADMIN');
+  });
+
+  it('keeps an admin notification unread when the API refuses its ownership', async () => {
+    const fetcher = mockFetcher(async (input) => {
+      const path = String(input);
+      if (path.endsWith('/auth/me')) return jsonResponse(wireUser(admin));
+      if (path.endsWith('/auth/csrf'))
+        return jsonResponse({
+          csrf_token: 'admin-csrf-token',
+          user_id: admin.id,
+          session_generation: admin.sessionGeneration,
+        });
+      if (path.includes('/notifications?')) return jsonResponse(adminPage());
+      return jsonResponse(
+        { error: { code: 'NOT_FOUND', message: 'private server notification text' } },
+        404,
+      );
+    });
+    await renderInbox(fetcher);
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Đánh dấu đã đọc' }));
+    expect(
+      await screen.findByText('Trạng thái thao tác chưa được cập nhật trong ứng dụng.'),
+    ).toBeTruthy();
+    expect(screen.getByText('Chưa đọc')).toBeTruthy();
+    expect(screen.queryByText('Đã đọc')).toBeNull();
+    expect(screen.queryByText('private server notification text')).toBeNull();
+    expect(fetcher.mock.calls.filter(([input]) => String(input).endsWith('/read'))).toHaveLength(1);
   });
 
   it('filters unread notifications and moves back when the last result is marked read', async () => {

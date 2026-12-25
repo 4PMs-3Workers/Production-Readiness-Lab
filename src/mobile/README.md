@@ -28,9 +28,13 @@ Set the selected platform's approved native identifier before an EAS build. An i
 build additionally needs signing and an EAS project. Do not put passwords, signing material or
 session data in environment files.
 
-The current delivery still targets Android and iOS. Expo Go is the selected preview workflow;
-record its results separately from signed native development-build acceptance. It does not close
-the native cookie-transport or storage acceptance items by itself.
+The approved #190 delivery is a locally built signed Android APK plus iPhone Expo Go. Record the
+runtime for each test; Expo Go evidence does not prove Android APK or standalone iOS behavior.
+Standalone iOS IPA/TestFlight delivery is deferred.
+
+For the local Android APK build, follow
+[`tools/mobile/README.md`](../../tools/mobile/README.md). The APK includes its JavaScript bundle
+and uses the configured HTTPS API without Metro. Keep its keystore and passwords private.
 
 To validate locally without a native build:
 

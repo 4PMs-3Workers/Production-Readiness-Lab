@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useFocusEffect } from 'expo-router';
+import { destinationKey, notificationTarget, genericSummary } from '../lib/api/notification-target';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { AppState, RefreshControl, ScrollView, Switch, Text, View } from 'react-native';
 import type {
   AuthenticatedUser,
@@ -30,7 +31,7 @@ function ownerKey(user: AuthenticatedUser): string {
   return `${user.id}:${user.role}:${user.sessionGeneration}`;
 }
 
-function formatTimestamp(timestamp: string, timezone: string): string {
+export function formatTimestamp(timestamp: string, timezone: string): string {
   return new Intl.DateTimeFormat('vi-VN', {
     timeZone: timezone,
     year: 'numeric',
@@ -44,7 +45,9 @@ function formatTimestamp(timestamp: string, timezone: string): string {
 }
 
 export function NotificationInbox() {
-  const { api, session, notificationRevision, markNotificationRead } = useMobileSession();
+  const router = useRouter();
+  const { api, session, notificationRevision, markNotificationRead, selectNotice, deniedNotices } =
+    useMobileSession();
   const user = session.status === 'authenticated' ? session.user : null;
   const owner = user ? ownerKey(user) : '';
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -145,6 +148,7 @@ export function NotificationInbox() {
 
   useFocusEffect(
     useCallback(() => {
+      selectNotice(null);
       mounted.current = true;
       focused.current = true;
       if (user) {
@@ -161,7 +165,7 @@ export function NotificationInbox() {
         loadController.current = null;
         timezoneController.current = null;
       };
-    }, [load, loadTimezone, user]),
+    }, [load, loadTimezone, user, selectNotice]),
   );
 
   useEffect(() => {
@@ -265,6 +269,7 @@ export function NotificationInbox() {
         {visibleActionError ? (
           <View style={{ gap: 8 }}>
             <Text accessibilityRole="alert">{userMessageFor(visibleActionError)}</Text>
+            <Text>Trạng thái thao tác chưa được cập nhật trong ứng dụng.</Text>
             <Text>Chưa thể xác nhận đã đọc. Tải lại để đối soát trạng thái.</Text>
             <PrimaryButton label="Tải lại để đối soát" onPress={() => void load()} />
           </View>
@@ -275,45 +280,63 @@ export function NotificationInbox() {
             description="Thông báo mới sẽ xuất hiện tại đây."
           />
         ) : (
-          visibleState.page.items.map((notification) => (
-            <View
-              key={notification.id}
-              style={{
-                gap: 10,
-                padding: 16,
-                borderRadius: 12,
-                borderWidth: 1,
-                borderColor: '#dbe4ec',
-              }}
-            >
-              <Text accessibilityRole="header" style={{ fontWeight: '600' }}>
-                {notification.summary}
-              </Text>
-              <Text>{notification.readAt ? 'Đã đọc' : 'Chưa đọc'}</Text>
-              <Text>
-                Tạo lúc {formatTimestamp(notification.createdAt, zone)} {zone}
-              </Text>
-              {notification.eventType === 'APPOINTMENT_REMINDER_15M' &&
-              notification.appointmentStartsAt ? (
-                <View style={{ gap: 4 }}>
-                  <Text>
-                    Lịch hiện tại: {formatTimestamp(notification.appointmentStartsAt, zone)} {zone}
-                  </Text>
-                  {notification.appointmentLocation ? (
-                    <Text>Địa điểm: {notification.appointmentLocation}</Text>
-                  ) : null}
-                </View>
-              ) : null}
-              {notification.readAt === null ? (
-                <PrimaryButton
-                  label="Đánh dấu đã đọc"
-                  busy={visiblePendingRead === notification.id}
-                  disabled={visiblePendingRead !== null && visiblePendingRead !== notification.id}
-                  onPress={() => void markRead(notification.id)}
-                />
-              ) : null}
-            </View>
-          ))
+          visibleState.page.items.map((notification) => {
+            const { id, eventType, appointmentId, supportRequestId } = notification;
+            const notice = { id, eventType, appointmentId, supportRequestId };
+            const target = deniedNotices.has(destinationKey(owner, notice))
+              ? null
+              : notificationTarget(user.role, notice);
+            return (
+              <View
+                key={notification.id}
+                style={{
+                  gap: 10,
+                  padding: 16,
+                  borderRadius: 12,
+                  borderWidth: 1,
+                  borderColor: '#dbe4ec',
+                }}
+              >
+                <Text accessibilityRole="header" style={{ fontWeight: '600' }}>
+                  {target ? notification.summary : genericSummary}
+                </Text>
+                <Text>{notification.readAt ? 'Đã đọc' : 'Chưa đọc'}</Text>
+                <Text>
+                  Tạo lúc {formatTimestamp(notification.createdAt, zone)} {zone}
+                </Text>
+                {target &&
+                notification.eventType === 'APPOINTMENT_REMINDER_15M' &&
+                notification.appointmentStartsAt ? (
+                  <View style={{ gap: 4 }}>
+                    <Text>
+                      Lịch hiện tại: {formatTimestamp(notification.appointmentStartsAt, zone)}{' '}
+                      {zone}
+                    </Text>
+                    {notification.appointmentLocation ? (
+                      <Text>Địa điểm: {notification.appointmentLocation}</Text>
+                    ) : null}
+                  </View>
+                ) : null}
+                {target ? (
+                  <PrimaryButton
+                    label={target.label}
+                    onPress={() => {
+                      selectNotice({ owner, notice, zone });
+                      router.push('/notification-detail');
+                    }}
+                  />
+                ) : null}
+                {notification.readAt === null ? (
+                  <PrimaryButton
+                    label="Đánh dấu đã đọc"
+                    busy={visiblePendingRead === notification.id}
+                    disabled={visiblePendingRead !== null && visiblePendingRead !== notification.id}
+                    onPress={() => void markRead(notification.id)}
+                  />
+                ) : null}
+              </View>
+            );
+          })
         )}
         <Text accessibilityRole="text">{`Tổng số thông báo: ${visibleState.page.total}`}</Text>
         {visibleState.page.total > visibleState.page.pageSize ? (
