@@ -152,7 +152,7 @@ export function Appointment({ h, id }: { h: Host; id: string }) {
           };
           check(a.id === id && version(a.duration_minutes));
           const c = context(await get(h, '/booking-context', s));
-          return { a, time: formatTime(a.starts_at, c.timezone) + ' · ' + c.timezone };
+          return { a, time: formatTime(a.starts_at, c.timezone) };
         }}
       >
         {({ a, time }) => (

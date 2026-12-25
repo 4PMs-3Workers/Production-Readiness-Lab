@@ -158,9 +158,9 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
                       </Text>
                       <Text>Thời lượng được giữ nguyên: {appointment.durationMinutes} phút</Text>
                       <Text>Phòng hiện tại: {appointment.location ?? 'Chưa cập nhật'}</Text>
-                      <Text>Version proposal: {history.context.proposalVersion}</Text>
                       <Text>
-                        Proposal đang chờ: {history.context.pendingProposalId ?? 'Không có'}
+                        Đề xuất đổi lịch:{' '}
+                        {history.context.pendingProposalId ? 'Đang chờ phản hồi' : 'Chưa có'}
                       </Text>
                     </View>
 
