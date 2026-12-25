@@ -235,3 +235,18 @@ or production database are selected by this trigger.
 
 To pause new automatic runs set the repository variable to `false`. This does not stop
 a running deployment. Wait for the controller and ingress cleanup before intervening.
+
+### Verify the automatic trigger with a documentation-only PR
+
+1. Before merging, record the staging stable digest and a private snapshot of existing
+   demo appointments. Record the production container IDs and HTTPS response status.
+2. Obtain independent approval on the final PR commit and merge into `develop`.
+   In [Immutable application release](../../.github/workflows/release.yml), find the
+   `push` run for the resulting merge SHA. A manual dispatch cannot verify this trigger.
+3. Check that `baseline`, `candidate`, `publish` and `staging` all succeeded. Match the
+   published manifest's predecessor to the recorded digest and the staging receipt's
+   stable source to the merge SHA. A skipped deployment does not count as a pass.
+4. Compare the original appointments by ID and content. Smoke checks may add a
+   cancelled appointment, so a total count alone cannot establish preservation.
+   Verify both temporary SSH rules were removed and recheck production health and
+   container IDs. Record the run URL and results without publishing private snapshots.
