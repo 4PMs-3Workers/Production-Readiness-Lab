@@ -8,10 +8,12 @@ TestFlight. Public Google Play and App Store publication is a separate decision.
 
 The beta configuration uses application ID and iOS bundle identifier
 `com.prl.consultation.dev`, app version `0.1.0`, Android version code `2`, and iOS build number
-`1`. The Android code is advanced from the Expo prebuild default used by the #190 APK so a beta
-APK signed by the same key can install as an update. Keep the Android package name and signing
-certificate unchanged across APK updates. Increase the Android version code and iOS build number
-in `src/mobile/app.config.ts` for each subsequent distributed build.
+`1`. The [#190 Android evidence](../evidence/issue-190/README.md) records its APK at version
+`0.1.0`, version code `1`, and signing-certificate SHA-256
+`fafaefefc8e488bae6739095a4f6c6d56ab5e02cb5e6fcefb29083766ff64442`. The #196 version code allows
+the APK to update that install when signed by the same certificate. Keep the Android package and
+signing certificate unchanged across APK updates. Increase the Android version code and iOS build
+number in `src/mobile/app.config.ts` for each subsequent distributed build.
 
 ## Build prerequisites
 
