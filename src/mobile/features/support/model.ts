@@ -234,9 +234,10 @@ const errors: Record<string, string> = {
   STUDENT_ROUTING_PROFILE_REQUIRED: 'Cần quản trị viên kiểm tra khoa và ngành.',
   BOOKING_QUOTA_EXCEEDED: 'Bạn đã đạt giới hạn lịch hẹn đang hoạt động.',
   BOOKING_CONFLICT: 'Giờ đã chọn không còn khả dụng.',
-  IDEMPOTENCY_CONFLICT: 'Khóa thao tác đã được dùng. Hãy đối soát.',
+  IDEMPOTENCY_CONFLICT:
+    'Yêu cầu này không khớp với lần gửi trước. Hãy kiểm tra kết quả trước khi tiếp tục.',
   INVALID_RESPONSE: 'Dữ liệu không hợp lệ hoặc cấu hình đã đổi. Hãy tải lại.',
-  COMMIT_UNKNOWN: 'Chưa xác định kết quả ghi.',
+  COMMIT_UNKNOWN: 'Chưa xác định được kết quả lưu.',
 };
 export function message(e: unknown) {
   if (!(e instanceof MobileApiError)) return 'Không thể tải dữ liệu. Vui lòng thử lại.';

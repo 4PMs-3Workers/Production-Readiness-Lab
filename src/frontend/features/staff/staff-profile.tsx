@@ -1,6 +1,7 @@
 'use client';
 
 import { ManagedRouting } from '@/features/profile/managed-routing';
+import { PasswordChange } from '@/features/profile/password-change';
 import { useApi } from '@/features/api/api-provider';
 import styles from '../profile/profile.module.css';
 
@@ -31,6 +32,7 @@ export function StaffProfile() {
           <ManagedRouting user={session.user} asField />
         </dl>
       </section>
+      <PasswordChange />
     </div>
   );
 }

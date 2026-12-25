@@ -82,6 +82,7 @@ def test_openapi_export_is_deterministic_without_database(tmp_path):
         "/api/v1/auth/me",
         "/api/v1/auth/csrf",
         "/api/v1/auth/logout",
+        "/api/v1/auth/password",
         "/api/v1/admin/accounts",
         "/api/v1/admin/accounts/{account_id}",
         "/api/v1/admin/accounts/{account_id}/restore",
@@ -140,6 +141,14 @@ def test_openapi_export_is_deterministic_without_database(tmp_path):
         "/api/v1/notifications/{notification_id}/read",
     }
     staff_list = document["paths"]["/api/v1/staff/me/appointments"]["get"]
+    password = document["paths"]["/api/v1/auth/password"]["post"]
+    assert password["security"] == [{"prl_session": []}]
+    assert "204" in password["responses"] and "content" not in password["responses"]["204"]
+    csrf = next(p for p in password["parameters"] if p["name"] == "X-CSRF-Token")
+    assert csrf["required"] is True
+    secret_fields = document["components"]["schemas"]["PasswordChangeRequest"]["properties"]
+    assert all(secret_fields[name]["writeOnly"] for name in ("current_password", "new_password"))
+    assert secret_fields["new_password"]["minLength"] == 12
     room = document["paths"]["/api/v1/staff/me/appointments/{appointment_id}/location"]["put"]
     assert room["security"] == [{"prl_session": []}]
     assert "X-CSRF-Token" in {parameter["name"] for parameter in room["parameters"]}

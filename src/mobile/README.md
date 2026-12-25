@@ -16,21 +16,19 @@ cp src/mobile/.env.example src/mobile/.env.local
 npm --workspace src/mobile run start
 ```
 
-`start` opens Expo Go mode. Install the compatible Expo Go version on the Android phone or iPhone,
-then scan the development server QR code. On iPhone, sign in to Expo Go and the CLI with the same
-free Expo account (`npx expo login`). The phone needs access to both Metro and the configured HTTPS
-API. Use the same Wi-Fi for LAN mode, or a development-server tunnel for remote access. See the
-[Expo instructions](https://docs.expo.dev/get-started/start-developing/).
+`start` opens Expo Go. Install the compatible Expo Go version on the Android phone or iPhone,
+then scan the development server QR code. The phone needs access to both Metro and the configured
+HTTPS API. Use the same Wi-Fi for LAN mode or a development-server tunnel for remote access. See
+the [Expo instructions](https://docs.expo.dev/get-started/start-developing/).
 
-`start:dev-client` retains the standalone development-client path. The `development` and `preview`
-profiles in [`eas.json`](eas.json) use internal distribution; preview builds produce an Android APK.
-Set the selected platform's approved native identifier before an EAS build. An iPhone development
-build additionally needs signing and an EAS project. Do not put passwords, signing material or
-session data in environment files.
+## Native beta profiles
 
-The approved #190 delivery is a locally built signed Android APK plus iPhone Expo Go. Record the
-runtime for each test; Expo Go evidence does not prove Android APK or standalone iOS behavior.
-Standalone iOS IPA/TestFlight delivery is deferred.
+`start:dev-client` retains the standalone development-client workflow. The EAS profile in
+[`eas.json`](eas.json) provides an iOS store-distribution build for TestFlight. Android beta APKs
+use the local signed build script to retain the #190 signing identity.
+
+Beta identifiers are `com.prl.consultation.dev` on both platforms. Android version code and iOS
+build number are explicit in `app.config.ts` and must increase for each distributed update.
 
 For the local Android APK build, follow
 [`tools/mobile/README.md`](../../tools/mobile/README.md). The APK includes its JavaScript bundle
@@ -40,7 +38,17 @@ local build script for the shared web environment. Rebuild and install the APK a
 these values; an installed APK retains its embedded server configuration. Accounts created in
 a separate local demo database are not copied to the web server.
 
-To validate locally without a native build:
+Before an EAS store build, configure the EAS project and account owner, App Store Connect app,
+signing credentials, and the HTTPS API variables in the `preview` EAS environment. Keep Apple
+credentials, keystores, passwords and session data outside Git. See the
+[beta release checklist](../../docs/tasks/mobile-beta-release.md) for build and acceptance steps.
+
+The Android APK builder and signature checks are documented in
+[`tools/mobile/README.md`](../../tools/mobile/README.md). Reuse the #190 Android signing identity
+for APK updates. TestFlight acceptance requires installation from TestFlight on a real iPhone.
+Expo Go and simulator results remain useful during development, but do not prove that distribution.
+
+## Local checks
 
 ```sh
 npm --workspace src/mobile run format:check
@@ -48,11 +56,12 @@ npm --workspace src/mobile run lint
 npm --workspace src/mobile run typecheck
 npm --workspace src/mobile run test
 npm --workspace src/mobile run check:dependencies
+npm --workspace src/mobile run check:release-config
 npm --workspace src/mobile run check:bundle
 ```
 
-Android and iOS exports check the JavaScript module graph. They do not prove native cookie
-behavior or replace signed physical-device testing. See
+Android and iOS exports check the JavaScript module graph. They do not prove native signing,
+cookie behavior or physical-device acceptance. See
 [`issue-190 evidence`](../../docs/evidence/issue-190/README.md) and the
 [`cookie transport decision`](../../docs/architecture/mobile-cookie-transport.md) for the current
-acceptance status.
+session transport evidence.

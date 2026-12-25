@@ -1,6 +1,7 @@
 import { Redirect } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import husLogo from '../assets/hus-logo.png';
 import { FormField } from '../components/form-field';
 import { PrimaryButton } from '../components/primary-button';
 import { ScreenFrame } from '../components/screen-frame';
@@ -20,7 +21,7 @@ export default function LoginScreen() {
   if (session.status === 'loading' || session.status === 'checking') {
     return (
       <ScreenFrame>
-        <StatusCard title="Đang kiểm tra phiên" description="Vui lòng chờ xác minh tài khoản." />
+        <StatusCard title="Đang kiểm tra đăng nhập" />
       </ScreenFrame>
     );
   }
@@ -40,46 +41,83 @@ export default function LoginScreen() {
 
   return (
     <ScreenFrame>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 20 }}>
-          <StatusCard
-            title="Đăng nhập"
-            description="Sử dụng tài khoản được cấp để mở đúng không gian sinh viên, nhân viên hoặc quản trị."
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
+        <View style={{ paddingTop: 4, paddingBottom: 24 }}>
+          <Image
+            source={husLogo}
+            resizeMode="contain"
+            accessibilityRole="image"
+            accessibilityLabel="HUS – Trường Đại học Khoa học Tự nhiên"
+            style={{ width: '100%', maxWidth: 340, aspectRatio: 661 / 99, alignSelf: 'center' }}
           />
-          <View style={{ gap: 16 }}>
-            <FormField
-              label="Email"
-              value={email}
-              onChangeText={setEmail}
-              autoCapitalize="none"
-              keyboardType="email-address"
-              textContentType="emailAddress"
-            />
-            <FormField
-              label="Mật khẩu"
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              autoCapitalize="none"
-              textContentType="password"
-            />
-            {error ? <Text accessibilityRole="alert">{userMessageFor(error)}</Text> : null}
-            {session.status === 'error' ? (
-              <Text accessibilityRole="alert">{userMessageFor(session.error)}</Text>
-            ) : null}
-            <PrimaryButton
-              label="Đăng nhập"
-              busy={busy}
-              disabled={!email.trim() || !password}
-              onPress={() => void submit()}
-            />
-            {session.status === 'error' ? (
-              <PrimaryButton
-                label="Kiểm tra phiên lại"
-                disabled={busy}
-                onPress={() => void refreshSession()}
+        </View>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingBottom: 24 }}
+        >
+          <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center' }}>
+            <View
+              style={{
+                gap: 20,
+                padding: 24,
+                borderWidth: 1,
+                borderColor: '#dbe4ec',
+                borderRadius: 16,
+                backgroundColor: 'white',
+              }}
+            >
+              <Text
+                accessibilityRole="header"
+                style={{ fontSize: 28, fontWeight: '700', color: '#152d43' }}
+              >
+                Đăng nhập
+              </Text>
+              <FormField
+                label="Email"
+                value={email}
+                onChangeText={setEmail}
+                autoCapitalize="none"
+                keyboardType="email-address"
+                textContentType="emailAddress"
               />
-            ) : null}
+              <FormField
+                label="Mật khẩu"
+                value={password}
+                onChangeText={setPassword}
+                secureTextEntry
+                autoCapitalize="none"
+                textContentType="password"
+              />
+              {error ? <Text accessibilityRole="alert">{userMessageFor(error)}</Text> : null}
+              {session.status === 'error' ? (
+                <Text accessibilityRole="alert">{userMessageFor(session.error)}</Text>
+              ) : null}
+              <PrimaryButton
+                label="Đăng nhập"
+                busy={busy}
+                disabled={!email.trim() || !password}
+                onPress={() => void submit()}
+              />
+              {session.status === 'error' ? (
+                <PrimaryButton
+                  variant="outline"
+                  label="Thử kết nối lại"
+                  disabled={busy}
+                  onPress={() => void refreshSession()}
+                />
+              ) : null}
+              <View style={{ borderTopWidth: 1, borderTopColor: '#e8eef4', paddingTop: 18 }}>
+                <Text
+                  style={{ color: '#526578', fontSize: 13, lineHeight: 20, textAlign: 'center' }}
+                >
+                  <Text style={{ fontWeight: '600', color: '#185b8c' }}>Quên mật khẩu?</Text>
+                  {'\n'}Vui lòng liên hệ Phòng Đào tạo để được hỗ trợ cấp lại.
+                </Text>
+              </View>
+            </View>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

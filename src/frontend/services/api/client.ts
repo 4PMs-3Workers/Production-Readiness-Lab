@@ -808,6 +808,25 @@ export class ApiServices {
     requireContract(account.id === id);
     return account;
   }
+  changePassword(
+    currentPassword: string,
+    newPassword: string,
+    user: SessionUser,
+    options?: ServiceRequestOptions,
+  ) {
+    return this.write<void>(
+      '/auth/password',
+      { current_password: currentPassword, new_password: newPassword },
+      options,
+      {},
+      user.id,
+      undefined,
+      'POST',
+      user.role,
+      user.sessionGeneration,
+      204,
+    );
+  }
   async login(credentials: LoginCredentials, options?: ServiceRequestOptions) {
     return authenticatedUser(
       await this.request<WireUser & { session_generation: string }>('/auth/login', options, {

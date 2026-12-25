@@ -399,6 +399,24 @@ export class MobileApiClient {
     return this.withSessionFlow(options, (flowOptions) => this.readMe(flowOptions));
   }
 
+  async changePassword(
+    credentials: { current_password: string; new_password: string },
+    expected: SessionIdentity,
+  ): Promise<void> {
+    return this.withSessionFlow(undefined, async (options) => {
+      const csrf = await this.verifyIdentity(expected, options);
+      await this.request<void>(
+        '/auth/password',
+        { ...options, expectedStatus: 204 },
+        {
+          method: 'POST',
+          body: JSON.stringify(credentials),
+          headers: { 'X-CSRF-Token': csrf.csrfToken },
+        },
+      );
+    });
+  }
+
   private async readMe(options: SessionFlowOptions): Promise<AuthenticatedUser> {
     return parseAuthenticatedUser(await this.request<unknown>('/auth/me', options));
   }

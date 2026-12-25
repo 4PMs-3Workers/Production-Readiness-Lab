@@ -30,8 +30,8 @@ function SessionApplication({ children }: PropsWithChildren) {
     return (
       <ScreenFrame>
         <StatusCard
-          title="Cần cấu hình môi trường API"
-          description="Hãy đặt API URL và Application Origin thành hai HTTPS origin hợp lệ trước khi chạy ứng dụng."
+          title="Ứng dụng chưa sẵn sàng"
+          description="Chưa thể kết nối dịch vụ. Vui lòng liên hệ quản trị viên."
         />
       </ScreenFrame>
     );
@@ -47,7 +47,7 @@ function SessionApplication({ children }: PropsWithChildren) {
 export default function RootLayout() {
   return (
     <SessionApplication>
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false, animation: 'none' }} />
     </SessionApplication>
   );
 }

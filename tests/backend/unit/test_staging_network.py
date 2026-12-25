@@ -553,3 +553,16 @@ def test_broken_intent_alias_is_not_treated_as_absence(values, config, monkeypat
         network, "oidc_token", lambda *_: pytest.fail("Invalid intent reached OIDC")
     )
     assert network.main(["cleanup"]) == 1
+
+
+def test_push_only_for_develop_release_jobs(tmp_path):
+    env = environment(tmp_path)
+    env.update(GITHUB_EVENT_NAME="push", GITHUB_JOB="baseline")
+    network.Settings.load(env)
+    env["GITHUB_JOB"] = "staging"
+    network.Settings.load(env)
+    env["GITHUB_WORKFLOW_REF"] = env["GITHUB_WORKFLOW_REF"].replace(
+        "release.yml", "staging-rollback.yml"
+    )
+    with pytest.raises(ValueError):
+        network.Settings.load(env)

@@ -244,7 +244,8 @@ it.each(['AWAITING_CLASSIFICATION', 'AWAITING_INFORMATION', 'CLASSIFIED'])(
       await press(label);
       expect(request).toHaveBeenCalledTimes(1);
       await press('Xác nhận · ' + label);
-      expect(await screen.findByText(/Đã đóng · v5/)).toBeTruthy();
+      expect(await screen.findByText('Đã đóng')).toBeTruthy();
+      expect(screen.queryByText(/· v5/)).toBeNull();
       expect(request.mock.calls[1][1]).toBe(h.root + '/' + id + '/' + action);
       expect(request.mock.calls[1][3]?.body).toEqual({ expected_version: 4, reason: 'Done' });
       await tree.unmount();
@@ -294,7 +295,7 @@ it('keeps an unresolved submit locked while reading every cursor before explicit
     .mockResolvedValueOnce({ items: [row], next_cursor: 'cursor/' })
     .mockResolvedValueOnce({ items: [{ ...row, id: advisor, title: 'Older' }], next_cursor: null });
   await render(<Submit h={h} />);
-  await press('Đối soát với máy chủ');
+  await press('Kiểm tra kết quả');
   expect(await screen.findByText(/Older/)).toBeTruthy();
   expect(request.mock.calls[1][1]).toContain('cursor=cursor%2F');
   expect(screen.queryByLabelText('Gửi đề nghị')).toBeNull();
@@ -321,7 +322,7 @@ it('keeps the cold barrier after an empty reconciliation', async () => {
   h.intents = new MobileIntentStore(storage);
   request.mockResolvedValueOnce({ items: [], next_cursor: null });
   await render(<Submit h={h} />);
-  await press('Đối soát với máy chủ');
+  await press('Kiểm tra kết quả');
   await screen.findByText(/Chưa thấy đề nghị/);
   expect(screen.queryAllByLabelText(/Đã đối soát/).length).toBe(0);
   expect(h.intents.get(operation(h, ''), h.owner)).toBeTruthy();

@@ -100,7 +100,8 @@ describe('API-dependent resources', () => {
       expect(screen.getByText('Verified major')).toBeVisible();
       expect(screen.queryByText('Legacy faculty')).not.toBeInTheDocument();
       expect(screen.queryByText('Legacy major')).not.toBeInTheDocument();
-      expect(screen.getAllByRole('region')).toHaveLength(1);
+      expect(screen.getAllByRole('region')).toHaveLength(2);
+      expect(screen.getByRole('region', { name: /Đổi mật khẩu/i })).toBeVisible();
       const warning = screen.queryByText(/Hồ sơ khoa\/ngành chưa đầy đủ/);
       if (isComplete) expect(warning).not.toBeInTheDocument();
       else expect(warning).toBeVisible();
