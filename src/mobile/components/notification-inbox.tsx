@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { router } from 'expo-router';
+import { inboxTarget } from '../features/support/links';
 import { ScrollView, Text, View } from 'react-native';
 import type {
   AuthenticatedUser,
@@ -161,6 +163,17 @@ export function NotificationInbox({
                 <PrimaryButton
                   label="Mở lịch hẹn"
                   onPress={() => onOpenAppointment(notification.appointmentId!)}
+                />
+              )}
+              {inboxTarget(notification, user.role) && (
+                <PrimaryButton
+                  label="Mở đề nghị"
+                  onPress={() =>
+                    router.push({
+                      pathname: '/support',
+                      params: { id: notification.supportRequestId },
+                    })
+                  }
                 />
               )}
               {notification.readAt === null ? (

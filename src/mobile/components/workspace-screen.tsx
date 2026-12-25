@@ -53,6 +53,12 @@ export function WorkspaceScreen({ role }: { role: SessionRole }) {
           </Text>
           <Text>{session.user.email}</Text>
         </View>
+        {role !== 'STAFF' && (
+          <PrimaryButton
+            label={role === 'ADMIN' ? 'Tiếp nhận đề nghị' : 'Đề nghị hỗ trợ của tôi'}
+            onPress={() => router.push('/support')}
+          />
+        )}
         <PrimaryButton label="Thông báo của tôi" onPress={() => router.push('/notifications')} />
         {error ? <Text accessibilityRole="alert">{userMessageFor(error)}</Text> : null}
         <PrimaryButton label="Đăng xuất" busy={busy} onPress={() => void leave()} />

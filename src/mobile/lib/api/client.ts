@@ -159,6 +159,9 @@ function parseNotificationPage(value: unknown): MobileNotificationPage {
       ...(typeof notification.appointment_id === 'string'
         ? { appointmentId: notification.appointment_id }
         : {}),
+      ...(typeof notification.support_request_id === 'string'
+        ? { supportRequestId: notification.support_request_id }
+        : {}),
       summary: notification.summary,
       createdAt: notification.created_at,
       readAt: notification.read_at,
@@ -487,6 +490,34 @@ export class MobileApiClient {
           headers,
           ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
         },
+      );
+    });
+  }
+
+  supportRequest(
+    expected: SessionIdentity,
+    path: string,
+    signal: AbortSignal,
+    write?: { key: string; body: Record<string, unknown> },
+  ): Promise<unknown> {
+    return this.withSessionFlow({ signal }, async (options) => {
+      const headers: Record<string, string> = {
+        'X-Expected-User-ID': expected.userId,
+        'X-Expected-Role': expected.role,
+      };
+      if (write) {
+        const csrf = await this.verifyIdentity(expected, options);
+        headers['X-CSRF-Token'] = csrf.csrfToken;
+        headers['Idempotency-Key'] = write.key;
+      } else await this.assertIdentity(expected, options);
+      return this.request<unknown>(
+        path,
+        {
+          ...options,
+          expectedStatus:
+            write && (path === '/support-requests' || path.endsWith('/book')) ? [200, 201] : 200,
+        },
+        write ? { method: 'POST', headers, body: JSON.stringify(write.body) } : { headers },
       );
     });
   }

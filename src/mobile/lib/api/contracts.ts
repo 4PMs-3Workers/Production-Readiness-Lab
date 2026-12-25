@@ -36,6 +36,7 @@ export interface MobileNotification {
   appointmentId?: string;
   id: string;
   eventType: string;
+  supportRequestId?: string;
   summary: string;
   createdAt: string;
   readAt: string | null;
