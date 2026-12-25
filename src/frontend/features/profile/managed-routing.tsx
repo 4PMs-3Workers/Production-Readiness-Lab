@@ -51,6 +51,29 @@ function ManagedRoutingContent({ user, asField }: { user: SessionUser; asField: 
         retry={state.status === 'error' ? retry : undefined}
       />
     ) : null;
+  if (!isStaff && asField) {
+    const profile = state.status === 'success' && !('scopes' in state.data) ? state.data : null;
+    return (
+      <>
+        <div>
+          <dt>Khoa</dt>
+          <dd>{feedback ?? profile?.faculty_name ?? 'Chưa cập nhật'}</dd>
+        </div>
+        <div>
+          <dt>Ngành</dt>
+          <dd>
+            {profile?.major_name ?? 'Chưa cập nhật'}
+            {profile && !profile.is_complete && (
+              <p role="status">
+                Hồ sơ khoa/ngành chưa đầy đủ hoặc đã ngừng hoạt động. Liên hệ quản trị viên trước
+                khi đặt lịch mới.
+              </p>
+            )}
+          </dd>
+        </div>
+      </>
+    );
+  }
   if (isStaff && asField) {
     return (
       <div>

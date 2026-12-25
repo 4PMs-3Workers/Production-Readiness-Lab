@@ -1,4 +1,5 @@
 import type { StudentProfile } from '@/types/api';
+import type { ReactNode } from 'react';
 import styles from './profile.module.css';
 
 const genderLabels = {
@@ -8,15 +9,18 @@ const genderLabels = {
   UNDISCLOSED: 'Không cung cấp',
 };
 
-export function StudentProfileCard({ student }: { student: StudentProfile }) {
+export function StudentProfileCard({
+  student,
+  academicFields,
+}: {
+  student: StudentProfile;
+  academicFields?: ReactNode;
+}) {
   const fields = [
     ['Họ và tên', student.displayName],
     ['Mã sinh viên', student.studentCode],
     ['Email', student.email],
     ['Giới tính', student.gender ? genderLabels[student.gender] : null],
-    ['Khoa', student.faculty],
-    ['Ngành', student.major],
-    ['Vai trò', 'Sinh viên'],
   ];
   return (
     <div className={styles.profilePage}>
@@ -40,6 +44,22 @@ export function StudentProfileCard({ student }: { student: StudentProfile }) {
               <dd>{value?.trim() || 'Chưa cập nhật'}</dd>
             </div>
           ))}
+          {academicFields ?? (
+            <>
+              <div>
+                <dt>Khoa</dt>
+                <dd>{student.faculty?.trim() || 'Chưa cập nhật'}</dd>
+              </div>
+              <div>
+                <dt>Ngành</dt>
+                <dd>{student.major?.trim() || 'Chưa cập nhật'}</dd>
+              </div>
+            </>
+          )}
+          <div>
+            <dt>Vai trò</dt>
+            <dd>Sinh viên</dd>
+          </div>
         </dl>
       </section>
     </div>
