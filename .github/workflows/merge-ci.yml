@@ -4,9 +4,17 @@ on:
   pull_request:
     branches: [develop, main]
     types: [opened, synchronize, reopened, edited, ready_for_review]
+  merge_group:
+    branches: [develop, main]
+    types: [checks_requested]
 
 permissions:
   contents: read
+
+# Supersede earlier PR runs, keeping each queue candidate independent.
+concurrency:
+  group: merge-ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   preflight:
@@ -15,6 +23,7 @@ jobs:
     outputs:
       sha: ${{ steps.verify.outputs.sha }}
       nfr: ${{ steps.verify.outputs.nfr }}
+      scope: ${{ steps.verify.outputs.scope }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -26,59 +35,66 @@ jobs:
 
   backend:
     needs: preflight
+    if: needs.preflight.outputs.scope == 'full'
     uses: ./.github/workflows/backend-models.yml
     with:
       source_sha: ${{ needs.preflight.outputs.sha }}
-      pr_head_sha: ${{ github.event.pull_request.head.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha || '' }}
 
   frontend:
     needs: preflight
+    if: needs.preflight.outputs.scope == 'full' || needs.preflight.outputs.scope == 'frontend' || needs.preflight.outputs.scope == 'compose'
     uses: ./.github/workflows/frontend.yml
     with:
       source_sha: ${{ needs.preflight.outputs.sha }}
-      pr_head_sha: ${{ github.event.pull_request.head.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha || '' }}
 
   mobile:
     needs: preflight
+    if: needs.preflight.outputs.scope == 'full' || needs.preflight.outputs.scope == 'mobile'
     uses: ./.github/workflows/mobile.yml
     with:
       source_sha: ${{ needs.preflight.outputs.sha }}
-      pr_head_sha: ${{ github.event.pull_request.head.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha || '' }}
 
   security:
     needs: preflight
     uses: ./.github/workflows/dependency-security.yml
     with:
       source_sha: ${{ needs.preflight.outputs.sha }}
-      pr_head_sha: ${{ github.event.pull_request.head.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha || '' }}
 
   containers:
     needs: preflight
+    if: needs.preflight.outputs.scope == 'full' || needs.preflight.outputs.scope == 'compose'
     uses: ./.github/workflows/containerized-demo.yml
     with:
       source_sha: ${{ needs.preflight.outputs.sha }}
-      pr_head_sha: ${{ github.event.pull_request.head.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha || '' }}
 
   recovery:
     needs: preflight
+    if: needs.preflight.outputs.scope == 'full'
     uses: ./.github/workflows/mysql-recovery.yml
     with:
       source_sha: ${{ needs.preflight.outputs.sha }}
-      pr_head_sha: ${{ github.event.pull_request.head.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha || '' }}
 
   offhost:
     needs: preflight
+    if: needs.preflight.outputs.scope == 'full'
     uses: ./.github/workflows/offhost-backup.yml
     with:
       source_sha: ${{ needs.preflight.outputs.sha }}
-      pr_head_sha: ${{ github.event.pull_request.head.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha || '' }}
 
   rollback:
     needs: preflight
+    if: needs.preflight.outputs.scope == 'full'
     uses: ./.github/workflows/release-rollback.yml
     with:
       source_sha: ${{ needs.preflight.outputs.sha }}
-      pr_head_sha: ${{ github.event.pull_request.head.sha }}
+      pr_head_sha: ${{ github.event.pull_request.head.sha || '' }}
 
   nfr:
     needs: preflight
@@ -100,7 +116,7 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Recheck identity, applicability and all suite results
+      - name: Recheck identity, scope, applicability and suite results
         env:
           DEPENDENCIES: ${{ toJSON(needs) }}
         run: python3 tools/scripts/merge_gate.py evaluate

@@ -12,8 +12,6 @@ on:
       pr_head_sha:
         default: ''
         type: string
-  push:
-    branches: ['feature/**', 'fixbug/**', 'hotfix/**']
 
 permissions:
   contents: read
@@ -73,8 +71,8 @@ jobs:
           .venv/bin/python -m ruff check tools/deploy/rollout*.py tests/backend/unit/test_rollout*.py tests/backend/unit/rollout_fixtures.py tests/backend/unit/smoke_fixtures.py tests/rollout
       - name: Check merge gate tooling
         run: |
-          .venv/bin/python -m black --check tools/scripts/merge_gate.py
-          .venv/bin/python -m ruff check tools/scripts/merge_gate.py
+          .venv/bin/python -m black --check tools/scripts/merge_gate.py tools/scripts/push_ci.py
+          .venv/bin/python -m ruff check tools/scripts/merge_gate.py tools/scripts/push_ci.py
       - run: pyright
       - name: Verify Linux monitor installer syntax and CLI packaging
         run: |

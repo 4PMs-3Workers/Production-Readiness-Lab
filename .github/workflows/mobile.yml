@@ -14,8 +14,6 @@ on:
       pr_head_sha:
         default: ''
         type: string
-  push:
-    branches: [develop, main, 'feature/**', 'fixbug/**', 'hotfix/**']
 
 permissions:
   contents: read
