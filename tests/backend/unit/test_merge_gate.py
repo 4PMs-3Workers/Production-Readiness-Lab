@@ -1,10 +1,12 @@
 import json
+import subprocess
 from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
 import yaml
 from tools.scripts import merge_gate as gate
+from tools.scripts import push_ci
 
 BASE, HEAD, MERGE = ("a" * 40, "b" * 40, "c" * 40)
 WORKFLOWS = Path(__file__).resolve().parents[3] / ".github/workflows"
@@ -19,7 +21,10 @@ def evidence(policy: str = "required") -> dict:
         key: {"result": "success", "outputs": dict.fromkeys(proofs, MERGE)}
         for key, proofs in gate.SUITES.items()
     }
-    jobs["preflight"] = {"result": "success", "outputs": {"sha": MERGE, "nfr": policy}}
+    jobs["preflight"] = {
+        "result": "success",
+        "outputs": {"sha": MERGE, "nfr": policy, "scope": "full"},
+    }
     jobs["nfr"] = {
         "result": "success" if policy == "required" else "skipped",
         "outputs": {"lab": MERGE} if policy == "required" else {},
@@ -124,7 +129,7 @@ def test_complete_binary_diff(monkeypatch, tail, expected):
     raw = b"".join(f"docs/{i}\0".encode() for i in range(3500)) + tail
     git = Mock(return_value=raw)
     monkeypatch.setattr(gate, "git", git)
-    assert gate.classify(BASE, MERGE) == expected
+    assert gate.classify(gate.changed_paths(BASE, MERGE)) == expected
     git.assert_called_once_with("diff", "--no-renames", "--name-only", "-z", BASE, MERGE, "--")
 
 
@@ -173,12 +178,12 @@ def test_retarget_event_and_wrong_trigger(monkeypatch, tmp_path, target):
             BASE.encode(),
             MERGE.encode(),
             f"{tip} {HEAD}".encode(),
-            b"docs/x\0",
+            b"docs/other/example.md\0",
         ]
     )
     monkeypatch.setattr(gate, "git", git)
     gate.main("preflight")
-    assert output.read_text() == f"sha={MERGE}\nnfr=not-applicable\n"
+    assert output.read_text() == f"sha={MERGE}\nnfr=not-applicable\nscope=docs\n"
     assert git.call_args_list[0].args == ("rev-parse", "--verify", f"refs/remotes/origin/{target}")
     assert git.call_args_list[1].args == ("merge-base", BASE, tip)
     git.assert_called_with("diff", "--no-renames", "--name-only", "-z", tip, MERGE, "--")
@@ -202,10 +207,51 @@ def test_retarget_event_and_wrong_trigger(monkeypatch, tmp_path, target):
             gate.main("identity")
 
 
+@pytest.mark.parametrize(
+    "paths,scope",
+    [
+        ([], "full"),
+        (["docs/x"], "full"),
+        (["README.md", "docs/other/a.md"], "docs"),
+        (["src/mobile/package.json"], "full"),
+        (["src/mobile/app.ts", "README.md"], "mobile"),
+        (["src/frontend/app/page.tsx", "tests/frontend/e2e/a.ts"], "frontend"),
+        (["tests/frontend/compose/real-demo.spec.ts"], "compose"),
+        (["src/frontend/playwright.compose.config.ts"], "compose"),
+        (["src/frontend/app/page.tsx", "tests/frontend/compose/a.ts"], "compose"),
+        (["src/mobile/app.ts", "tests/frontend/compose/a.ts"], "full"),
+    ],
+)
+def test_change_scope(paths, scope):
+    assert gate.classify_scope(paths) == scope
+
+
+@pytest.mark.parametrize(
+    "scope,required",
+    [
+        ("docs", {"security"}),
+        ("frontend", {"security", "frontend"}),
+        ("mobile", {"security", "mobile"}),
+        ("compose", {"security", "frontend", "containers"}),
+    ],
+)
+def test_scoped_evidence(scope, required):
+    jobs = evidence("not-applicable")
+    jobs["preflight"]["outputs"]["scope"] = scope
+    for suite in gate.SUITES.keys() - required:
+        jobs[suite] = {"result": "skipped", "outputs": {}}
+    gate.evaluate(jobs, MERGE, "not-applicable", scope)
+    for suite in required:
+        with pytest.raises(ValueError):
+            gate.evaluate({**jobs, suite: {"result": "skipped"}}, MERGE, "not-applicable", scope)
+
+
 def test_gate_wiring_and_unique_pr_triggers():
     ci = workflow("merge-ci.yml")
     release = workflow("release.yml")
-    assert set(ci["on"]) == {"pull_request"}
+    assert set(ci["on"]) == {"pull_request", "merge_group"}
+    assert ci["on"]["merge_group"]["branches"] == ["develop", "main"]
+    assert ci["on"]["merge_group"]["types"] == ["checks_requested"]
     for config in (ci, release):
         trigger = config["on"]["pull_request"]
         assert set(trigger["branches"]) == {"main", "develop"}
@@ -217,6 +263,9 @@ def test_gate_wiring_and_unique_pr_triggers():
         assert checkout["ref"] == "${{ github.sha }}"
         assert checkout["persist-credentials"] == "false"
     jobs = ci["jobs"]
+    for suite in ("frontend", "containers"):
+        assert "needs.preflight.outputs.scope == 'compose'" in jobs[suite]["if"]
+    assert "if" not in jobs["security"]
     assert set(jobs["required"]["needs"]) == set(evidence())
     assert jobs["required"]["if"] == "always()"
     assert jobs["required"]["name"] == "Required merge CI"
@@ -228,7 +277,22 @@ def test_gate_wiring_and_unique_pr_triggers():
         suite = workflow(Path(call["uses"]).name)
         triggers = suite["on"]
         assert set(triggers["workflow_call"]["outputs"]) == set(proofs)
-        assert ("workflow_dispatch" if name == "nfr" else "push") in triggers
+        assert "push" not in triggers
+        if name == "nfr":
+            assert "workflow_dispatch" in triggers
+        else:
+            push = workflow("push-ci.yml")
+            assert push["on"] == ["push"]
+            routed = push["jobs"][name]
+            assert routed["needs"] == "route"
+            condition = "needs.route.outputs.scope == 'full'"
+            if name in {"frontend", "mobile"}:
+                condition += " || needs.route.outputs.scope == 'protected'"
+            elif name == "security":
+                condition = "needs.route.outputs.scope != 'covered'"
+            assert routed["if"] == condition
+            assert routed["uses"] == call["uses"]
+            assert routed["with"]["source_sha"] == "${{ github.sha }}"
         if name == "security":
             assert set(triggers["pull_request"]["branches-ignore"]) == {"develop", "main"}
         else:
@@ -243,3 +307,67 @@ def test_gate_wiring_and_unique_pr_triggers():
     assert verified["if"] == "always() && github.event_name == 'pull_request'"
     assert "&& 'Immutable candidate verified' || 'Dispatch candidate summary'" in verified["name"]
     assert release["jobs"]["publish"]["environment"] == "release-publish"
+
+
+@pytest.mark.parametrize(
+    "ref,expected",
+    [
+        ("refs/heads/develop", "protected"),
+        ("refs/heads/main", "protected"),
+        ("refs/tags/feature/v1", "security"),
+        ("refs/heads/feature/a/b", "full"),
+        ("refs/heads/fixbug/a", "full"),
+        ("refs/heads/hotfix/a", "full"),
+        ("refs/heads/codex/a", "security"),
+    ],
+)
+def test_push_without_pr(monkeypatch, ref, expected):
+    api = Mock(return_value=[])
+    monkeypatch.setattr(push_ci, "api", api)
+    assert push_ci.scope("org/repo", ref, HEAD) == expected
+    if expected == "protected" or ref.startswith("refs/tags/"):
+        api.assert_not_called()
+
+
+@pytest.mark.parametrize("error", [subprocess.TimeoutExpired("gh", 12), ValueError(), KeyError()])
+def test_push_api_failure_keeps_checks(monkeypatch, error):
+    monkeypatch.setattr(push_ci, "api", Mock(side_effect=error))
+    assert push_ci.scope("org/repo", "refs/heads/feature/a", HEAD) == "full"
+    assert push_ci.scope("org/repo", "refs/heads/codex/a", HEAD) == "security"
+
+
+@pytest.mark.parametrize(
+    "override,expected",
+    [
+        ({}, "covered"),
+        ({"status": "in_progress"}, "covered"),
+        ({"status": "completed", "conclusion": "success"}, "covered"),
+        ({"status": "completed", "conclusion": "cancelled"}, "full"),
+        ({"status": "completed", "conclusion": "failure"}, "full"),
+        ({"head_sha": BASE}, "full"),
+        ({"head_branch": "feature/b"}, "full"),
+        ({"head_repository": {"full_name": "fork/repo"}}, "full"),
+        ({"pull_requests": [{"number": 99}]}, "full"),
+    ],
+)
+def test_push_requires_matching_pr_run(monkeypatch, override, expected):
+    repo = {"full_name": "org/repo"}
+    pr = {
+        "number": 1,
+        "head": {"repo": repo, "ref": "feature/a", "sha": HEAD},
+        "base": {"ref": "develop"},
+    }
+    run = {
+        "head_sha": HEAD,
+        "head_branch": "feature/a",
+        "head_repository": repo,
+        "pull_requests": [{"number": 1}],
+        "status": "queued",
+        **override,
+    }
+    monkeypatch.setattr(push_ci.time, "sleep", Mock())
+    api = Mock(side_effect=[[pr], {"workflow_runs": []}, {"workflow_runs": [run]}])
+    monkeypatch.setattr(push_ci, "api", api)
+    assert push_ci.scope("org/repo", "refs/heads/feature/a", HEAD) == expected
+    assert "state=open" in api.call_args_list[0].args[0]
+    assert f"merge-ci.yml/runs?event=pull_request&head_sha={HEAD}" in api.call_args.args[0]
