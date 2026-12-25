@@ -2,6 +2,7 @@ export const adminSections = {
   support: { path: '/admin/support-requests', title: 'Tiếp nhận đề nghị' },
   inbox: { path: '/admin/notifications', title: 'Thông báo' },
   accounts: { path: '/admin/accounts', title: 'Quản lý tài khoản' },
+  rooms: { path: '/admin/rooms', title: 'Phòng tư vấn' },
   purposes: { path: '/admin/purposes', title: 'Danh mục tư vấn' },
   'service-hours': { path: '/admin/service-hours', title: 'Giờ phục vụ' },
   'booking-settings': { path: '/admin/booking-settings', title: 'Quy định đặt lịch' },

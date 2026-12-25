@@ -22,4 +22,9 @@ runs:
         STAGING_EXPECTED_STABLE: ${{ inputs.expected_stable }}
         STAGING_SOURCE_SHA: ${{ inputs.source_sha }}
         STAGING_REFERENCE_FILE: ${{ inputs.reference_file }}
-      run: python -m tools.deploy.release_staging client
+      run: python -m tools.deploy.staging_network client
+    - name: Confirm owned runner ingress is removed
+      if: ${{ always() }}
+      shell: bash
+      # Reads the private pre-authorize intent; no host request or SSH secrets needed.
+      run: python -m tools.deploy.staging_network cleanup

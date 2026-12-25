@@ -59,7 +59,7 @@ include = [
     "tools/deploy/release_trust.py",
     "tools/deploy/release_retention.py",
     "tools/deploy/release_staging.py",
-    "tools/deploy/staging_layout.py",
+    "tools/deploy/staging*.py",
     "tests/release",
     "tools/infra/offhost/offhost_probe",
     "tests/backend/unit/test_offhost_monitor.py",

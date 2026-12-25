@@ -314,7 +314,7 @@ function ApiSlots({
               {formatBusinessTime(slot.startsAt, context.timezone)} –{' '}
               {formatBusinessTime(slot.endsAt, context.timezone)}
             </strong>
-            <span>Địa điểm thông báo sau</span>
+            <span>Tự phân phòng khi xác nhận nếu còn phòng trống</span>
           </label>
         ))}
       </div>

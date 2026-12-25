@@ -28,6 +28,7 @@ NFR_PATHS = (
 SUITES = {
     "backend": ("models",),
     "frontend": ("mock", "api"),
+    "mobile": ("checks", "bundle"),
     "security": ("audit",),
     "containers": ("linux", "windows", "acceptance"),
     "recovery": ("mysql",),

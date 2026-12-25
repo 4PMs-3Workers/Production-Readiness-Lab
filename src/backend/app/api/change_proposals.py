@@ -167,7 +167,9 @@ async def accept_proposal(
     _csrf: Annotated[AuthContext, Depends(require_csrf)],
     db: Annotated[AsyncSession, Depends(get_db_session)],
 ) -> ProposalResolution:
-    """A repeated accept returns the saved resolution even after later transitions."""
+    """A repeated accept returns the saved resolution even after later transitions.
+    An overlapping reservation for the effective room returns ROOM_OCCUPIED (409).
+    """
     del _csrf, payload
     _guard(request, write=True)
     telemetry = getattr(request.app.state, "telemetry", None)

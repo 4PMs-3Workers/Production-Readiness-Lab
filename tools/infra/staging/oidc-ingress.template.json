@@ -1,0 +1,244 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Dedicated OIDC staging SSH ingress resources; does not modify or adopt an EC2 instance or its existing security groups.",
+  "Parameters": {
+    "VpcId": {
+      "Type": "AWS::EC2::VPC::Id",
+      "Description": "VPC of the existing staging EC2 instance."
+    },
+    "GitHubRepository": {
+      "Type": "String",
+      "AllowedPattern": "[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",
+      "Description": "Exact owner/repository; no wildcard."
+    },
+    "GitHubOidcSubject": {
+      "Type": "String",
+      "AllowedPattern": "repo:[A-Za-z0-9_.@/-]+:environment:staging",
+      "Description": "Exact verified subject for the staging Environment. Include immutable owner/repository IDs if enabled; no wildcard."
+    },
+    "ExistingOidcProviderArn": {
+      "Type": "String",
+      "Default": "",
+      "AllowedPattern": "^$|^arn:aws:iam::[0-9]{12}:oidc-provider/token\\.actions\\.githubusercontent\\.com$",
+      "Description": "Reuse the account's existing GitHub provider if present. Empty creates it; do not create a duplicate."
+    }
+  },
+  "Conditions": {
+    "CreateOidcProvider": {
+      "Fn::Equals": [
+        {
+          "Ref": "ExistingOidcProviderArn"
+        },
+        ""
+      ]
+    }
+  },
+  "Resources": {
+    "GitHubOidcProvider": {
+      "Type": "AWS::IAM::OIDCProvider",
+      "Condition": "CreateOidcProvider",
+      "Properties": {
+        "Url": "https://token.actions.githubusercontent.com",
+        "ClientIdList": ["sts.amazonaws.com"]
+      }
+    },
+    "RunnerIngressGroup": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "Owned per-job staging runner SSH ingress",
+        "VpcId": {
+          "Ref": "VpcId"
+        },
+        "SecurityGroupIngress": [],
+        "SecurityGroupEgress": [
+          {
+            "IpProtocol": "-1",
+            "CidrIp": "127.0.0.1/32",
+            "Description": "No additional external egress; existing groups supply it"
+          }
+        ],
+        "Tags": [
+          {
+            "Key": "prl:purpose",
+            "Value": "prl-staging-cd-ingress"
+          },
+          {
+            "Key": "prl:repository",
+            "Value": {
+              "Ref": "GitHubRepository"
+            }
+          }
+        ]
+      }
+    },
+    "RunnerIngressRole": {
+      "Type": "AWS::IAM::Role",
+      "Properties": {
+        "MaxSessionDuration": 3600,
+        "AssumeRolePolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Effect": "Allow",
+              "Action": "sts:AssumeRoleWithWebIdentity",
+              "Principal": {
+                "Federated": {
+                  "Fn::If": [
+                    "CreateOidcProvider",
+                    {
+                      "Ref": "GitHubOidcProvider"
+                    },
+                    {
+                      "Ref": "ExistingOidcProviderArn"
+                    }
+                  ]
+                }
+              },
+              "Condition": {
+                "StringEquals": {
+                  "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+                  "token.actions.githubusercontent.com:sub": {
+                    "Ref": "GitHubOidcSubject"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "Policies": [
+          {
+            "PolicyName": "owned-staging-runner-ingress",
+            "PolicyDocument": {
+              "Version": "2012-10-17",
+              "Statement": [
+                {
+                  "Sid": "ReadNetworkIdentity",
+                  "Effect": "Allow",
+                  "Action": [
+                    "ec2:DescribeSecurityGroups",
+                    "ec2:DescribeSecurityGroupRules",
+                    "ec2:DescribeNetworkInterfaces"
+                  ],
+                  "Resource": "*",
+                  "Condition": {
+                    "StringEquals": {
+                      "aws:RequestedRegion": {
+                        "Ref": "AWS::Region"
+                      }
+                    }
+                  }
+                },
+                {
+                  "Sid": "ConfirmRoleAccount",
+                  "Effect": "Allow",
+                  "Action": "sts:GetCallerIdentity",
+                  "Resource": "*"
+                },
+                {
+                  "Sid": "AuthorizeOnlyDedicatedGroup",
+                  "Effect": "Allow",
+                  "Action": "ec2:AuthorizeSecurityGroupIngress",
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:security-group/${RunnerIngressGroup}"
+                  },
+                  "Condition": {
+                    "StringEquals": {
+                      "aws:ResourceTag/prl:purpose": "prl-staging-cd-ingress",
+                      "aws:ResourceTag/prl:repository": {
+                        "Ref": "GitHubRepository"
+                      },
+                      "aws:RequestedRegion": {
+                        "Ref": "AWS::Region"
+                      }
+                    }
+                  }
+                },
+                {
+                  "Sid": "AuthorizeTaggedIngressRule",
+                  "Effect": "Allow",
+                  "Action": "ec2:AuthorizeSecurityGroupIngress",
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:security-group-rule/*"
+                  },
+                  "Condition": {
+                    "StringEquals": {
+                      "aws:RequestTag/prl:purpose": "prl-staging-cd-ingress",
+                      "aws:RequestTag/prl:repository": {
+                        "Ref": "GitHubRepository"
+                      },
+                      "aws:RequestedRegion": {
+                        "Ref": "AWS::Region"
+                      }
+                    },
+                    "ForAllValues:StringEquals": {
+                      "aws:TagKeys": ["prl:purpose", "prl:repository", "prl:job"]
+                    }
+                  }
+                },
+                {
+                  "Sid": "TagOnlyAtIngressCreation",
+                  "Effect": "Allow",
+                  "Action": "ec2:CreateTags",
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:security-group-rule/*"
+                  },
+                  "Condition": {
+                    "StringEquals": {
+                      "aws:RequestTag/prl:purpose": "prl-staging-cd-ingress",
+                      "aws:RequestTag/prl:repository": {
+                        "Ref": "GitHubRepository"
+                      },
+                      "aws:RequestedRegion": {
+                        "Ref": "AWS::Region"
+                      },
+                      "ec2:CreateAction": "AuthorizeSecurityGroupIngress"
+                    },
+                    "ForAllValues:StringEquals": {
+                      "aws:TagKeys": ["prl:purpose", "prl:repository", "prl:job"]
+                    }
+                  }
+                },
+                {
+                  "Sid": "RevokeOnlyDedicatedGroup",
+                  "Effect": "Allow",
+                  "Action": "ec2:RevokeSecurityGroupIngress",
+                  "Resource": {
+                    "Fn::Sub": "arn:${AWS::Partition}:ec2:${AWS::Region}:${AWS::AccountId}:security-group/${RunnerIngressGroup}"
+                  },
+                  "Condition": {
+                    "StringEquals": {
+                      "aws:ResourceTag/prl:purpose": "prl-staging-cd-ingress",
+                      "aws:ResourceTag/prl:repository": {
+                        "Ref": "GitHubRepository"
+                      },
+                      "aws:RequestedRegion": {
+                        "Ref": "AWS::Region"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "RunnerSecurityGroupId": {
+      "Value": {
+        "Ref": "RunnerIngressGroup"
+      }
+    },
+    "RunnerRoleArn": {
+      "Value": {
+        "Fn::GetAtt": ["RunnerIngressRole", "Arn"]
+      }
+    },
+    "GitHubOidcSubject": {
+      "Value": {
+        "Ref": "GitHubOidcSubject"
+      }
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "@prl/mobile",
+  "version": "0.1.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "start": "expo start --go",
+    "start:dev-client": "expo start --dev-client",
+    "android": "expo start --go --android",
+    "ios": "expo start --go",
+    "format": "prettier --write --ignore-path ../../.prettierignore . ../../tests/mobile ../../package.json ../../eslint.config.mjs ../../tools/scripts/lint-mobile.mjs ../../tools/mobile/README.md ../../.github/workflows/mobile.yml ../../.github/workflows/merge-ci.yml ../../docs/tasks/mobile-foundation.md",
+    "format:check": "prettier --check --ignore-path ../../.prettierignore . ../../tests/mobile ../../package.json ../../eslint.config.mjs ../../tools/scripts/lint-mobile.mjs ../../tools/mobile/README.md ../../.github/workflows/mobile.yml ../../.github/workflows/merge-ci.yml ../../docs/tasks/mobile-foundation.md",
+    "lint": "node ../../tools/scripts/lint-mobile.mjs",
+    "typecheck": "tsc --noEmit --project tsconfig.json",
+    "test": "jest --config jest.config.cjs --runInBand",
+    "check:dependencies": "expo install --check",
+    "bundle:android": "expo export --platform android --output-dir ../../build/mobile-export/android",
+    "bundle:ios": "expo export --platform ios --output-dir ../../build/mobile-export/ios",
+    "check:bundle": "expo export --platform android --output-dir ../../build/mobile-export/android && expo export --platform ios --output-dir ../../build/mobile-export/ios"
+  },
+  "dependencies": {
+    "expo": "~58.1.5",
+    "expo-constants": "~58.0.16",
+    "expo-crypto": "58.0.9",
+    "expo-dev-client": "~58.0.23",
+    "expo-linking": "~58.0.18",
+    "expo-router": "~58.1.2",
+    "expo-secure-store": "~58.0.4",
+    "expo-splash-screen": "~58.0.16",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0",
+    "@expo/vector-icons": "15.0.3"
+  },
+  "devDependencies": {
+    "@testing-library/react-native": "14.1.1",
+    "@types/jest": "30.0.0",
+    "jest": "30.5.2",
+    "jest-expo": "58.0.18",
+    "test-renderer": "1.3.1",
+    "typescript": "~6.0.3"
+  }
+}

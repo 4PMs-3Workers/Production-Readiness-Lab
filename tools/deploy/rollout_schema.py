@@ -3,7 +3,12 @@
 from typing import Literal
 
 from pydantic import Field
-from tools.deploy.release_manifest import REVIEWED_PREDECESSOR_SCHEMAS, SCHEMA, Strict
+from tools.deploy.release_manifest import (
+    REVIEWED_PREDECESSOR_SCHEMAS,
+    SCHEMA,
+    SUPPORT_SCHEMA,
+    Strict,
+)
 from tools.deploy.rollout_state import RolloutError
 
 from app.models import Base
@@ -12,8 +17,9 @@ from app.models import Base
 # Revision stamps alone cannot prove that a partially applied DDL is usable.
 EXPECTED = {name: sorted(table.columns.keys()) for name, table in Base.metadata.tables.items()}
 EXPECTED["alembic_version"] = ["version_num"]
-# Freeze the previous merge-head catalog by removing only this additive migration.
-ROUTING_EXPECTED = {k: list(v) for k, v in EXPECTED.items() if not k.startswith("support_")}
+# Remove each additive migration before deriving the next older catalog.
+SUPPORT_EXPECTED = {k: list(v) for k, v in EXPECTED.items() if k != "rooms"}
+ROUTING_EXPECTED = {k: list(v) for k, v in SUPPORT_EXPECTED.items() if not k.startswith("support_")}
 ROUTING_EXPECTED["appointments"].remove("support_request_id")
 ROUTING_EXPECTED["notifications"].remove("support_request_id")
 ROUTING_EXPECTED["notifications"].remove("support_version")
@@ -37,6 +43,7 @@ for column in ("deleted_at", "is_active_before_delete"):
     PREDECESSOR_EXPECTED["users"].remove(column)
 CATALOGS = {
     SCHEMA: EXPECTED,
+    SUPPORT_SCHEMA: SUPPORT_EXPECTED,
     "20261211_1200_faculty_routing": ROUTING_EXPECTED,
     "20261127_1200_quota_acct_merge": MERGE_EXPECTED,
     "20261019_1200_proposal_replay": PREDECESSOR_EXPECTED,
