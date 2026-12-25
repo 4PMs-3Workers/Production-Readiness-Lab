@@ -60,7 +60,6 @@ function StaffProfile() {
           </View>
         ) : (
           <>
-            <Text>Revision phân công: {resource.state.data.revision}</Text>
             <Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '700' }}>
               Khoa
             </Text>

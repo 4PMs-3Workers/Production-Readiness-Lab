@@ -98,10 +98,7 @@ function AppointmentDetail({ appointmentId }: { appointmentId: string }) {
         />
         <StaffNavigation current="appointments" />
         {resource.state.status === 'loading' ? (
-          <StatusCard
-            title="Đang tải lịch"
-            description="Đang xác minh lịch và ngữ cảnh nghiệp vụ."
-          />
+          <StatusCard title="Đang tải lịch" description="Đang tải thông tin lịch hẹn…" />
         ) : resource.state.status === 'error' ? (
           <View style={{ gap: 8 }}>
             <StatusCard
@@ -144,7 +141,6 @@ function AppointmentDetail({ appointmentId }: { appointmentId: string }) {
                     <Text>Sinh viên: {appointment.studentName}</Text>
                     <Text>Mã lịch: {appointment.id}</Text>
                     <Text>Trạng thái: {STATUS_LABELS[appointment.status]}</Text>
-                    <Text>Múi giờ nghiệp vụ: {context.timezone}</Text>
                     <Text>
                       Bắt đầu: {formatBusinessInstant(appointment.startsAt, context.timezone)}
                     </Text>
@@ -298,9 +294,7 @@ function AppointmentDetail({ appointmentId }: { appointmentId: string }) {
                           )
                         }
                       />
-                      <Text>
-                        Hủy lịch chỉ được phép trước 00:00 ngày hẹn theo múi giờ nghiệp vụ.
-                      </Text>
+                      <Text>Chỉ có thể hủy trước 00:00 ngày hẹn.</Text>
                     </View>
                   ) : null}
 

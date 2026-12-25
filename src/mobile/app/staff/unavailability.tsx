@@ -110,19 +110,13 @@ function UnavailabilityManager() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ gap: 16, paddingBottom: 24 }}
         >
-          <StatusCard
-            title="Thời gian không nhận tư vấn"
-            description="Các khoảng thời gian được lưu theo UTC và hiển thị theo múi giờ nghiệp vụ."
-          />
+          <StatusCard title="Thời gian không nhận tư vấn" />
           <StaffNavigation current="unavailability" />
-          {state.status === 'ready' ? (
-            <Text>Múi giờ nghiệp vụ: {state.data.context.timezone}</Text>
-          ) : null}
           <View style={{ gap: 8 }}>
             <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '700' }}>
               Thêm thời gian bận
             </Text>
-            <Text>Nhập ngày và giờ địa phương theo múi giờ nghiệp vụ ở trên.</Text>
+            <Text>Chọn ngày và giờ bắt đầu, kết thúc khoảng bận.</Text>
             <Text>Ngày bắt đầu (YYYY-MM-DD)</Text>
             <TextInput
               accessibilityLabel="Ngày bắt đầu bận"
@@ -284,7 +278,7 @@ function UnavailabilityManager() {
           {pendingIntent && intent?.payload ? (
             <StatusCard
               title="Lần gửi khoảng thời gian chưa được xác nhận"
-              description="Có thể gửi lại đúng hai mốc đã gửi. Hãy giữ nguyên payload cho đến khi máy chủ xác nhận."
+              description="Nếu thử lại, hãy giữ nguyên giờ bắt đầu và kết thúc của lần gửi trước."
             />
           ) : null}
           {pendingIntent && intent?.payload && state.status === 'ready' ? (
@@ -303,7 +297,7 @@ function UnavailabilityManager() {
             <View style={{ gap: 8 }}>
               <StatusCard
                 title="Cần rà soát thao tác trước"
-                description="Payload không được lưu sau khi ứng dụng đóng. Hãy kiểm tra toàn bộ các trang thời gian bận trên máy chủ trước khi cho phép tạo khoảng mới."
+                description="Lần thêm khoảng bận trước chưa rõ kết quả. Hãy kiểm tra toàn bộ danh sách trước khi thêm khoảng mới."
               />
               <PrimaryButton
                 label="Đã rà soát danh sách; cho phép tạo khoảng mới"

@@ -116,14 +116,11 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
         >
           <StatusCard
             title="Đề xuất đổi thời gian"
-            description="Ngày giờ nhập theo múi giờ nghiệp vụ của hệ thống."
+            description="Chọn ngày, giờ và địa điểm muốn thay đổi."
           />
           <StaffNavigation current="appointments" />
           {resource.state.status === 'loading' ? (
-            <StatusCard
-              title="Đang tải lịch"
-              description="Đang đọc version đề xuất và trạng thái đang chờ."
-            />
+            <StatusCard title="Đang tải lịch" description="Đang tải đề xuất đổi lịch…" />
           ) : resource.state.status === 'error' ? (
             <View style={{ gap: 8 }}>
               <StatusCard
@@ -169,7 +166,7 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
                     </View>
 
                     <View style={{ gap: 8 }}>
-                      <Text style={{ fontWeight: '600' }}>Ngày mới theo {context.timezone}</Text>
+                      <Text style={{ fontWeight: '600' }}>Ngày mới</Text>
                       <TextInput
                         accessibilityLabel="Ngày bắt đầu đề xuất mới"
                         value={localDate}
@@ -210,7 +207,7 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
                     {!canPropose ? (
                       <StatusCard
                         title="Không thể tạo đề xuất mới"
-                        description="Lịch đã chuyển trạng thái hoặc đã qua hạn 00:00 theo múi giờ nghiệp vụ. Tải lại dữ liệu để xác nhận."
+                        description="Lịch đã thay đổi hoặc đã qua hạn đổi lịch. Hãy tải lại để kiểm tra."
                       />
                     ) : null}
 
@@ -218,7 +215,7 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
                       <View style={{ gap: 8 }}>
                         <StatusCard
                           title="Cần đối chiếu một lần gửi trước"
-                          description="Lần gửi trước chưa rõ kết quả. Lịch sử không đủ để xác nhận lần gửi đó, nên chưa thể gửi đề xuất mới. Khóa chống gửi lặp được giữ cho đến khi hệ thống đối chiếu được kết quả."
+                          description="Chưa xác định được kết quả lần gửi trước. Hãy kiểm tra lịch sử hoặc liên hệ quản trị viên trước khi tạo đề xuất mới."
                         />
                         <PrimaryButton
                           label="Tải lại lịch sử đề xuất"
@@ -232,7 +229,7 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
                       <View style={{ gap: 8 }}>
                         <StatusCard
                           title="Lần gửi trước chưa có xác nhận"
-                          description="Có thể gửi lại cùng key và nội dung ban đầu. Ứng dụng sẽ tải lại ngữ cảnh trước khi retry."
+                          description="Nếu thử lại, hãy giữ nguyên nội dung lần gửi trước để tránh tạo đề xuất trùng."
                         />
                         {existingIntent?.payload ? (
                           <Text>

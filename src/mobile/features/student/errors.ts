@@ -19,8 +19,10 @@ const messages: Record<string, string> = {
   NOT_FOUND: 'Không tìm thấy dữ liệu được phép xem.',
   VALIDATION_ERROR: 'Kiểm tra lại thông tin đã nhập.',
   SERVICE_UNAVAILABLE: 'Dịch vụ tạm thời gián đoạn. Vui lòng thử lại sau.',
-  IDEMPOTENCY_CONFLICT: 'Mã giao dịch không khớp. Dừng gửi và liên hệ quản trị viên để đối soát.',
-  STORAGE: 'Không xác minh được giao dịch. Liên hệ quản trị viên để đối soát trước khi đặt lại.',
+  IDEMPOTENCY_CONFLICT:
+    'Lần đặt lịch này không khớp với yêu cầu trước. Vui lòng liên hệ quản trị viên trước khi đặt lại.',
+  STORAGE:
+    'Chưa kiểm tra được kết quả lần đặt lịch trước. Vui lòng liên hệ quản trị viên trước khi đặt lại.',
   INVALID_SESSION: 'Phiên đã hết hạn. Vui lòng đăng nhập lại.',
   CANCELLATION_DEADLINE_PASSED: 'Đã qua hạn hủy lịch.',
   APPOINTMENT_STATE_CONFLICT: 'Trạng thái lịch đã thay đổi. Kiểm tra lại chi tiết.',
@@ -30,7 +32,8 @@ const messages: Record<string, string> = {
   STUDENT_UNAVAILABLE: 'Giờ đề nghị trùng với lịch của bạn.',
   CATALOG_STALE: 'Nhu cầu tư vấn đã thay đổi. Vui lòng chọn lại nhu cầu và cố vấn.',
   STALE: 'Dữ liệu đã thay đổi. Vui lòng chọn lại.',
-  UNKNOWN: 'Chưa xác định được kết quả. Hãy kiểm tra và thử lại đúng giao dịch.',
+  UNKNOWN:
+    'Chưa xác định được kết quả đặt lịch. Hãy kiểm tra lịch đã đặt; nếu cần thử lại, giữ nguyên thông tin lần trước.',
 };
 export function message(e: unknown) {
   if (e instanceof Failure) {

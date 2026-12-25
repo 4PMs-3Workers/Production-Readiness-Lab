@@ -108,7 +108,7 @@ function DetailScreen() {
       return () => controller.abort();
     }, [api, needsZone, session, zoneFailed]),
   );
-  const zone = selectedNotice?.zone ?? resolvedZone ?? 'UTC';
+  const zone = selectedNotice?.zone ?? resolvedZone;
   return (
     <ScreenFrame>
       <PrimaryButton
@@ -149,18 +149,20 @@ function DetailScreen() {
               <>
                 {needsZone && !resolvedZone ? (
                   <>
-                    <Text>Đang hiển thị UTC tạm thời.</Text>
+                    <Text>
+                      {zoneFailed
+                        ? 'Chưa tải được thời gian. Vui lòng thử lại.'
+                        : 'Đang tải thời gian…'}
+                    </Text>
                     <PrimaryButton
-                      label="Tải lại múi giờ"
+                      label="Tải lại thời gian"
                       busy={zoneBusy}
                       disabled={zoneBusy}
                       onPress={() => setZoneFailed(false)}
                     />
                   </>
                 ) : null}
-                <Text>
-                  {formatTimestamp(result.startsAt, zone)} {zone}
-                </Text>
+                {zone ? <Text>{formatTimestamp(result.startsAt, zone)}</Text> : null}
                 {result.location ? <Text>Địa điểm: {result.location}</Text> : null}
                 {result.kind === 'history' ? (
                   <>
@@ -171,9 +173,7 @@ function DetailScreen() {
                     {result.items.map((item) => (
                       <View key={item.id}>
                         <Text>{statusLabel(item.status)}</Text>
-                        <Text>
-                          {formatTimestamp(item.startsAt, zone)} {zone}
-                        </Text>
+                        {zone ? <Text>{formatTimestamp(item.startsAt, zone)}</Text> : null}
                       </View>
                     ))}
                     {page > 1 ? (

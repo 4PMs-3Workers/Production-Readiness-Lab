@@ -134,9 +134,7 @@ export function Appointments({ host, epoch }: { host: Host; epoch: number }) {
         <ErrorBox error={state.error} retry={refresh} />
       ) : (
         <>
-          <Text style={{ color: '#526578' }}>
-            {rows.total} lịch hẹn · {c.timezone}
-          </Text>
+          <Text style={{ color: '#526578' }}>{rows.total} lịch hẹn</Text>
           {!rows.total && <Text>Chưa có lịch hẹn phù hợp.</Text>}
           {rows.items.map((item) => (
             <Panel key={item.id}>
@@ -232,8 +230,8 @@ export function Detail({ host, route, epoch }: { host: Host; route: Target; epoc
   const actions = !busy && !uncertain && !op;
   return (
     <Frame title="Chi tiết lịch hẹn" refresh={busy ? undefined : refresh} busy={!state}>
-      {host.recovery.created(id) && <Text>Máy chủ đã xác nhận tạo lịch.</Text>}
-      {success && <Text>Máy chủ đã xác nhận thao tác.</Text>}
+      {host.recovery.created(id) && <Text>Đã đặt lịch thành công.</Text>}
+      {success && <Text>Đã cập nhật lịch hẹn.</Text>}
       {error != null && <ErrorBox error={error} />}
       {busy && <Loading />}
       {!state ? (
@@ -244,9 +242,7 @@ export function Detail({ host, route, epoch }: { host: Host; route: Target; epoc
         <>
           <Panel>
             <Summary item={data.item} zone={data.c.timezone} />
-            <Text>
-              {data.c.timezone} • {data.item.description ?? 'Không có nội dung'}
-            </Text>
+            <Text>{data.item.description ?? 'Không có nội dung'}</Text>
             {data.item.cancelled_at && (
               <Text>Đã hủy lúc {format(data.item.cancelled_at, data.c.timezone)}</Text>
             )}
@@ -323,7 +319,7 @@ export function Detail({ host, route, epoch }: { host: Host; route: Target; epoc
           )}
           {actions && canCancel(data.item, data.c) && (
             <Panel>
-              <Text>Có thể hủy trước 00:00 ngày hẹn theo {data.c.timezone}.</Text>
+              <Text>Có thể hủy trước 00:00 ngày hẹn.</Text>
               <Note label="Lý do hủy (không bắt buộc)" value={reason} onChange={edit} />
               <Button
                 variant="danger"

@@ -32,20 +32,17 @@ function StaffHome() {
         <StatusCard title="Không gian giảng viên" description={`${user.name} · ${user.email}`} />
         <StaffNavigation current="home" />
         {context.state.status === 'loading' ? (
-          <StatusCard title="Đang tải lịch" description="Đang đọc ngày và múi giờ nghiệp vụ." />
+          <StatusCard title="Đang tải lịch" description="Đang tải lịch…" />
         ) : context.state.status === 'error' ? (
           <View style={{ gap: 12 }}>
             <StatusCard
-              title="Không tải được ngày nghiệp vụ"
+              title="Chưa tải được lịch"
               description={userMessageFor(context.state.error)}
             />
             <PrimaryButton label="Thử lại" onPress={context.reload} />
           </View>
         ) : (
-          <StatusCard
-            title={`Ngày nghiệp vụ ${context.state.data.businessDate}`}
-            description={`Các ngày giờ sẽ hiển thị theo ${context.state.data.timezone}.`}
-          />
+          <StatusCard title={`Hôm nay ${context.state.data.businessDate}`} />
         )}
         <View style={{ gap: 12 }}>
           <Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '700' }}>

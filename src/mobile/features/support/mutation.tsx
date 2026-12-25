@@ -141,7 +141,7 @@ export function Mutation({ h, id, done, review, children }: Props) {
       setVerify(false);
     }
   }
-  if (busy) return <Text>Đang xác minh thao tác…</Text>;
+  if (busy) return <Text>Đang kiểm tra kết quả…</Text>;
   if (failure)
     return (
       <Retry
@@ -159,22 +159,22 @@ export function Mutation({ h, id, done, review, children }: Props) {
         if (!intent) return children((cmd) => void run(cmd));
         return (
           <Block title="Chưa xác định kết quả">
-            <Text>Không tự gửi lại. Kiểm tra dữ liệu máy chủ trước khi tiếp tục.</Text>
+            <Text>Lần gửi trước có thể đã thành công. Hãy kiểm tra kết quả trước khi gửi lại.</Text>
             {!verify ? (
-              <Button label="Đối soát với máy chủ" onPress={() => setVerify(true)} />
+              <Button label="Kiểm tra kết quả" onPress={() => setVerify(true)} />
             ) : (
               <Read load={(signal) => reconcile(h, id, signal)}>
                 {(rows) => (
                   <>
                     {!rows.length && (
                       <Text>
-                        Chưa thấy đề nghị. Chưa thể xác nhận kết quả. Liên hệ quản trị viên để đối
-                        soát trước khi gửi mới.
+                        Chưa thấy đề nghị. Chưa thể xác nhận kết quả. Liên hệ quản trị viên để kiểm
+                        tra trước khi gửi mới.
                       </Text>
                     )}
                     {rows.map((r) => (
                       <Text key={r.id}>
-                        {r.id} · {r.title} · {states[r.state]} · v{r.version}
+                        {r.title} · {states[r.state]}
                       </Text>
                     ))}
                     {intent.payload && !intent.suspended && intent.phase !== 'submitting' && (
@@ -182,7 +182,7 @@ export function Mutation({ h, id, done, review, children }: Props) {
                     )}
                     {rows.length > 0 && intent.phase !== 'submitting' && (
                       <Button
-                        label="Đã đối soát, tôi muốn thực hiện thao tác khác"
+                        label="Đã kiểm tra kết quả, thực hiện thao tác khác"
                         onPress={() => void run(undefined, true)}
                       />
                     )}

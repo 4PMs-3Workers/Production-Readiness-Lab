@@ -63,7 +63,9 @@ export function Field({
         onChangeText={set}
       />
       {!!value && !clean(value, max) && (
-        <Text accessibilityRole="alert">Kiểm tra độ dài, dòng trống và ký tự điều khiển.</Text>
+        <Text accessibilityRole="alert">
+          Nội dung chưa hợp lệ. Hãy kiểm tra độ dài và các dòng trống.
+        </Text>
       )}
     </View>
   );

@@ -17,17 +17,11 @@ export default function IndexScreen() {
     <ScreenFrame>
       {session.status === 'error' ? (
         <>
-          <StatusCard
-            title="Chưa thể kết nối API"
-            description={`${userMessageFor(session.error)} Hãy kiểm tra môi trường HTTPS rồi thử lại.`}
-          />
+          <StatusCard title="Chưa thể kết nối" description={userMessageFor(session.error)} />
           <PrimaryButton label="Thử kết nối lại" onPress={() => void refreshSession()} />
         </>
       ) : (
-        <StatusCard
-          title="Ứng dụng tư vấn sinh viên"
-          description="Đang xác minh phiên trước khi mở khu vực riêng tư."
-        />
+        <StatusCard title="Ứng dụng tư vấn sinh viên" description="Đang kiểm tra đăng nhập…" />
       )}
     </ScreenFrame>
   );

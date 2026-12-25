@@ -38,9 +38,7 @@ function Calendar({ h, row, send, stale, c }: Props & { c: Context }) {
   const path = h.root + '/' + row.id + '/slots?expected_version=' + row.version + '&date=' + date;
   return (
     <>
-      <Text>
-        Hôm nay {c.business_date} · {c.timezone}
-      </Text>
+      <Text>Hôm nay {c.business_date}</Text>
       <Text>
         Từ {c.min_booking_date} đến {c.max_booking_date}
       </Text>
@@ -96,7 +94,7 @@ function SelectSlot({
             {row.purpose_name} · {row.staff_name}
           </Text>
           <Text>
-            {formatTime(start, data.timezone)} · {data.timezone} · {data.duration_minutes} phút
+            {formatTime(start, data.timezone)} · {data.duration_minutes} phút
           </Text>
           {required && <Text>{text}</Text>}
           <Button

@@ -31,10 +31,7 @@ function SupportRequestSummary({ requestId }: { requestId: string }) {
   return (
     <ScreenFrame>
       <ScrollView contentContainerStyle={{ gap: 16, paddingBottom: 24 }}>
-        <StatusCard
-          title="Tóm tắt yêu cầu hỗ trợ"
-          description="Chỉ hiển thị thông tin tối thiểu mà API xác nhận cho giảng viên đang được phân công."
-        />
+        <StatusCard title="Tóm tắt yêu cầu hỗ trợ" />
         <StaffNavigation current="appointments" />
         {resource.state.status === 'loading' ? (
           <StatusCard

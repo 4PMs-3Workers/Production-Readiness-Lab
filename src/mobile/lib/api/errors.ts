@@ -16,9 +16,9 @@ export class MobileApiError extends Error {
 export function userMessageFor(error: unknown): string {
   if (error instanceof Error && error.name === 'BusinessTimeInputError') {
     if (error.message === 'missing')
-      return 'Giờ này không tồn tại trong múi giờ nghiệp vụ do đổi giờ mùa hè.';
+      return 'Giờ đã chọn không hợp lệ do thay đổi giờ theo mùa. Hãy chọn giờ khác.';
     if (error.message === 'ambiguous')
-      return 'Giờ này xuất hiện hai lần trong múi giờ nghiệp vụ. Hãy chọn thời điểm khác.';
+      return 'Giờ đã chọn bị trùng do thay đổi giờ theo mùa. Hãy chọn thời điểm khác.';
     return 'Ngày hoặc giờ chưa đúng định dạng. Hãy nhập lại.';
   }
   if (
@@ -50,15 +50,15 @@ export function userMessageFor(error: unknown): string {
       case 'APPOINTMENT_STATE_CONFLICT':
         return 'Trạng thái lịch đã thay đổi. Hãy tải lại và kiểm tra trước khi thao tác tiếp.';
       case 'APPOINTMENT_LOCATION_CONFLICT':
-        return 'Phòng hoặc ngữ cảnh proposal đã được cập nhật ở nơi khác. Hãy tải lại và xem lại dữ liệu.';
+        return 'Phòng hoặc đề xuất đổi lịch đã thay đổi. Hãy tải lại để kiểm tra.';
       case 'APPOINTMENT_ALREADY_STARTED':
         return 'Lịch đã bắt đầu nên không thể đổi phòng.';
       case 'APPOINTMENT_NOT_ENDED':
         return 'Chỉ có thể ghi kết quả sau khi lịch kết thúc. Hãy tải lại thời gian hiện tại.';
       case 'CANCELLATION_DEADLINE_PASSED':
-        return 'Đã qua hạn hủy theo múi giờ nghiệp vụ. Hãy tải lại trạng thái lịch.';
+        return 'Đã qua hạn hủy lịch. Hãy tải lại để kiểm tra trạng thái.';
       case 'PROPOSAL_PRECONDITION_FAILED':
-        return 'Đề xuất hoặc version đã thay đổi. Hãy tải lại lịch sử rồi xem xét lại.';
+        return 'Đề xuất đã thay đổi. Hãy tải lại lịch sử rồi kiểm tra lại.';
       case 'PROPOSAL_EXPIRED':
         return 'Đã hết hạn đề xuất đổi lịch. Hãy tải lại lịch sử trước khi tạo đề xuất khác.';
       case 'PROPOSAL_NO_CHANGE':
@@ -72,31 +72,31 @@ export function userMessageFor(error: unknown): string {
       case 'PURPOSE_INACTIVE':
         return 'Nhu cầu tư vấn đã ngừng hoạt động và không thể bật lại.';
       case 'INTENT_RECOVERY_REQUIRED':
-        return 'Có thao tác trước đó chưa xác định kết quả. Hãy kiểm tra trạng thái với máy chủ trước khi tạo thao tác mới.';
+        return 'Lần gửi trước chưa rõ kết quả. Hãy kiểm tra kết quả trước khi tạo yêu cầu mới.';
       case 'INTENT_STORAGE_UNAVAILABLE':
         return error.outcome === 'unknown'
-          ? 'Không thể xóa dấu vết khôi phục an toàn. Trạng thái thao tác vẫn cần được kiểm tra.'
-          : 'Không thể lưu trạng thái khôi phục an toàn. Thao tác chưa được gửi.';
+          ? 'Chưa thể hoàn tất việc kiểm tra lần lưu trước. Hãy kiểm tra lại kết quả trước khi tiếp tục.'
+          : 'Chưa thể chuẩn bị lưu thay đổi. Thao tác chưa được gửi.';
       case 'LOGIN_THROTTLED':
         return error.retryAfterSeconds
           ? `Bạn đã thử đăng nhập quá nhiều lần. Hãy chờ ${error.retryAfterSeconds} giây rồi thử lại.`
           : 'Bạn đã thử đăng nhập quá nhiều lần. Vui lòng chờ rồi thử lại.';
       case 'TIMEOUT':
         return error.outcome === 'unknown'
-          ? 'Máy chủ chưa xác nhận thao tác. Kiểm tra trạng thái trước khi gửi lại.'
-          : 'Máy chủ phản hồi chậm. Vui lòng thử lại.';
+          ? 'Thao tác có thể đã được lưu. Hãy kiểm tra kết quả trước khi gửi lại.'
+          : 'Kết nối đang chậm. Vui lòng thử lại.';
       case 'NETWORK_ERROR':
         return error.outcome === 'unknown'
-          ? 'Chưa nhận được xác nhận từ máy chủ. Kiểm tra trạng thái trước khi gửi lại.'
-          : 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.';
+          ? 'Chưa xác định được kết quả. Hãy kiểm tra trước khi gửi lại.'
+          : 'Không thể kết nối. Hãy kiểm tra mạng rồi thử lại.';
       case 'SERVICE_UNAVAILABLE':
       case 'INTERNAL_SERVER_ERROR':
         return error.outcome === 'unknown'
-          ? 'Máy chủ chưa xác nhận thao tác. Kiểm tra trạng thái trước khi gửi lại.'
+          ? 'Thao tác có thể đã được lưu. Hãy kiểm tra kết quả trước khi gửi lại.'
           : 'Dịch vụ đang tạm thời gián đoạn. Vui lòng thử lại sau.';
       case 'REQUEST_CANCELLED':
         return error.outcome === 'unknown'
-          ? 'Yêu cầu đã dừng nhưng máy chủ có thể đã nhận. Kiểm tra trạng thái trước khi gửi lại.'
+          ? 'Yêu cầu đã dừng nhưng thao tác có thể đã được lưu. Hãy kiểm tra kết quả trước khi gửi lại.'
           : 'Yêu cầu đã được dừng.';
       default:
         return 'Không thể hoàn tất yêu cầu. Vui lòng thử lại.';

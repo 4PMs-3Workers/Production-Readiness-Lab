@@ -11,15 +11,15 @@ import { StatusCard } from './status-card';
 const WORKSPACES: Record<SessionRole, { title: string; description: string }> = {
   STUDENT: {
     title: 'Không gian sinh viên',
-    description: 'Thông tin lịch hẹn và thông báo chỉ được tải từ phiên của bạn.',
+    description: 'Xem lịch hẹn và thông báo của bạn.',
   },
   STAFF: {
     title: 'Không gian nhân viên',
-    description: 'Lịch và tùy chọn tiếp nhận sẽ tuân theo phân công của tài khoản.',
+    description: 'Quản lý lịch tư vấn và thời gian tiếp nhận.',
   },
   ADMIN: {
     title: 'Không gian quản trị',
-    description: 'Quản lý tài khoản và cấu hình; nội dung tư vấn vẫn được bảo vệ.',
+    description: 'Quản lý tài khoản, danh mục và cấu hình dịch vụ.',
   },
 };
 

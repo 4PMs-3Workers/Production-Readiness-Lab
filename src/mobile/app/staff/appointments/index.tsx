@@ -75,15 +75,13 @@ function AppointmentList() {
         {context.state.status === 'error' ? (
           <View style={{ gap: 8 }}>
             <Text accessibilityRole="alert">{userMessageFor(context.state.error)}</Text>
-            <PrimaryButton label="Tải lại múi giờ nghiệp vụ" onPress={context.reload} />
+            <PrimaryButton label="Tải lại thời gian" onPress={context.reload} />
           </View>
-        ) : context.state.status === 'ready' ? (
-          <Text>Múi giờ: {context.state.data.timezone}</Text>
         ) : null}
         <View style={{ gap: 8 }}>
-          <Text style={{ fontWeight: '600' }}>Ngày nghiệp vụ (YYYY-MM-DD)</Text>
+          <Text style={{ fontWeight: '600' }}>Ngày tư vấn (YYYY-MM-DD)</Text>
           <TextInput
-            accessibilityLabel="Ngày nghiệp vụ"
+            accessibilityLabel="Ngày tư vấn"
             value={dateDraft}
             onChangeText={setDateDraft}
             placeholder="2027-01-15"

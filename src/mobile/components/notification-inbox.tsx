@@ -231,13 +231,7 @@ export function NotificationInbox({
     );
   }
 
-  const zone = visibleTimezone.status === 'ready' ? (visibleTimezone.value ?? 'UTC') : 'UTC';
-  const timezoneMessage =
-    visibleTimezone.status === 'ready'
-      ? `Giờ hiển thị theo múi giờ dịch vụ ${zone}.`
-      : visibleTimezone.status === 'error'
-        ? `Không thể tải múi giờ dịch vụ (${userMessageFor(visibleTimezone.error)}). Đang hiển thị UTC tạm thời.`
-        : 'Đang hiển thị UTC tạm thời trong lúc tải múi giờ dịch vụ.';
+  const zone = visibleTimezone.status === 'ready' ? visibleTimezone.value : null;
 
   return (
     <ScreenFrame>
@@ -246,15 +240,21 @@ export function NotificationInbox({
         contentContainerStyle={{ gap: 16, paddingBottom: 24 }}
         refreshControl={<RefreshControl refreshing={loading} onRefresh={() => void load()} />}
       >
-        <StatusCard title="Thông báo của tôi" description="Tóm tắt an toàn từ máy chủ." />
-        <Text accessibilityRole="text">{timezoneMessage}</Text>
-        {visibleTimezone.status !== 'ready' ? (
-          <PrimaryButton
-            label="Thử lại múi giờ"
-            busy={timezoneBusy}
-            disabled={timezoneBusy}
-            onPress={() => void loadTimezone()}
-          />
+        <StatusCard title="Thông báo của tôi" />
+        {!zone ? (
+          <View style={{ gap: 8 }}>
+            <Text accessibilityRole={visibleTimezone.status === 'error' ? 'alert' : 'text'}>
+              {visibleTimezone.status === 'error'
+                ? 'Chưa tải được thời gian. Vui lòng thử lại.'
+                : 'Đang tải thời gian…'}
+            </Text>
+            <PrimaryButton
+              label="Tải lại thời gian"
+              busy={timezoneBusy}
+              disabled={timezoneBusy}
+              onPress={() => void loadTimezone()}
+            />
+          </View>
         ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <Text style={{ flex: 1 }}>Chỉ xem thông báo chưa đọc</Text>
@@ -273,8 +273,10 @@ export function NotificationInbox({
           <View style={{ gap: 8 }}>
             <Text accessibilityRole="alert">{userMessageFor(visibleActionError)}</Text>
             <Text>Trạng thái thao tác chưa được cập nhật trong ứng dụng.</Text>
-            <Text>Chưa thể xác nhận đã đọc. Tải lại để đối soát trạng thái.</Text>
-            <PrimaryButton label="Tải lại để đối soát" onPress={() => void load()} />
+            <Text>
+              Chưa xác định được thông báo đã được đánh dấu đọc hay chưa. Hãy tải lại để kiểm tra.
+            </Text>
+            <PrimaryButton label="Tải lại trạng thái" onPress={() => void load()} />
           </View>
         ) : null}
         {visibleState.page.items.length === 0 ? (
@@ -305,17 +307,16 @@ export function NotificationInbox({
                   {target ? notification.summary : genericSummary}
                 </Text>
                 <Text>{notification.readAt ? 'Đã đọc' : 'Chưa đọc'}</Text>
-                <Text>
-                  Tạo lúc {formatTimestamp(notification.createdAt, zone)} {zone}
-                </Text>
+                {zone ? <Text>Tạo lúc {formatTimestamp(notification.createdAt, zone)}</Text> : null}
                 {target &&
                 notification.eventType === 'APPOINTMENT_REMINDER_15M' &&
                 notification.appointmentStartsAt ? (
                   <View style={{ gap: 4 }}>
-                    <Text>
-                      Lịch hiện tại: {formatTimestamp(notification.appointmentStartsAt, zone)}{' '}
-                      {zone}
-                    </Text>
+                    {zone ? (
+                      <Text>
+                        Lịch hiện tại: {formatTimestamp(notification.appointmentStartsAt, zone)}
+                      </Text>
+                    ) : null}
                     {notification.appointmentLocation ? (
                       <Text>Địa điểm: {notification.appointmentLocation}</Text>
                     ) : null}

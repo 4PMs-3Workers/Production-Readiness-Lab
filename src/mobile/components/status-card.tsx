@@ -2,7 +2,7 @@ import { Text, View } from 'react-native';
 
 export interface StatusCardProps {
   title: string;
-  description: string;
+  description?: string;
 }
 
 export function StatusCard({ title, description }: StatusCardProps) {
@@ -11,7 +11,7 @@ export function StatusCard({ title, description }: StatusCardProps) {
       <Text accessibilityRole="header" style={{ fontSize: 24, fontWeight: '700' }}>
         {title}
       </Text>
-      <Text>{description}</Text>
+      {description ? <Text>{description}</Text> : null}
     </View>
   );
 }

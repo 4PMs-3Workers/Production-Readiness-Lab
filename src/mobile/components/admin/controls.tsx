@@ -236,7 +236,7 @@ export function Submit({
       await send();
     } catch (e) {
       if (e instanceof MobileApiError && e.code.endsWith('_VERSION_CONFLICT'))
-        lock('Dữ liệu đã thay đổi. Hãy đối chiếu bản nháp với máy chủ.');
+        lock('Thông tin đã được cập nhật ở nơi khác. Hãy xem lại trước khi lưu.');
       else if (
         !(e instanceof MobileApiError) ||
         e.outcome === 'unknown' ||
@@ -259,7 +259,7 @@ export function Submit({
         <Load load={review}>
           {(summary) => (
             <>
-              <Title>Dữ liệu trên máy chủ</Title>
+              <Title>Thông tin mới nhất</Title>
               <Text selectable>{summary}</Text>
               <Action label="Bỏ bản nháp và tải lại" onPress={discard} />
             </>
