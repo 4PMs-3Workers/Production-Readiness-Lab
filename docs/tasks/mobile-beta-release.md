@@ -88,7 +88,7 @@ App Store Connect and add the build to the internal TestFlight group. Test exter
 only if required, after the first-build beta review is approved.
 
 Install the distributed build from TestFlight on a physical iPhone. Expo Go, a simulator, a local IPA
-archive or a completed EAS build without TestFlight installation does not satisfy this acceptance.
+archive or an EAS build without TestFlight installation does not satisfy this acceptance.
 
 ## Device acceptance
 
