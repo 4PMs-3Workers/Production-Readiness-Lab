@@ -165,7 +165,7 @@ def require_success(needs: dict, job: str) -> dict:
     return entry["outputs"]
 
 
-def evaluate(needs: dict, merge: str, policy: str, scope: str) -> None:
+def evaluate(needs: dict, merge: str, policy: str, scope: str = "full") -> None:
     preflight = require_success(needs, "preflight")
     if (
         preflight["sha"] != merge
