@@ -283,6 +283,7 @@ export class MobileApiClient {
       const retryAfter = readRetryAfter(response.headers.get('Retry-After'));
       if (!response.ok) {
         const body = asRecord(await response.json().catch(() => null));
+        if (combined.signal.aborted) throw new Error('aborted');
         const apiError = asRecord(body?.error);
         const code =
           typeof apiError?.code === 'string' && /^[A-Z0-9_]{1,80}$/.test(apiError.code)

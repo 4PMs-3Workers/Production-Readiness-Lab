@@ -80,6 +80,7 @@ function validateOperation(operation: string, key: string, owner: IntentOwner): 
  */
 export class MobileIntentStore {
   private intents = new Map<string, MobileMutationIntent>();
+  private removing = new Set<string>();
   private preparations = new Map<string, Promise<MobileMutationIntent>>();
   private listeners = new Set<() => void>();
   private revision = 0;
@@ -345,32 +346,46 @@ export class MobileIntentStore {
     this.sessionLossEpoch += 1;
     this.sessionEnded = true;
 
-    // A preparation may still be writing its durable barrier. Let it observe the epoch change,
-    // clean up (or retain a suspended barrier), and settle before processing current intents.
-    await Promise.allSettled([...this.preparations.values()]);
-
-    const updates: Array<[string, MobileMutationIntent | null]> = [];
-    for (const [id, intent] of this.intents) {
-      if (intent.postDispatched || intent.phase === 'unknown') {
-        updates.push([id, Object.freeze({ ...intent, phase: 'unknown', suspended: true })]);
-        continue;
+    const unsent = new Map<string, MobileMutationIntent>();
+    const suspendCurrent = () => {
+      let changed = false;
+      for (const [id, intent] of this.intents) {
+        if (this.removing.has(id)) continue;
+        const preserve = intent.postDispatched || intent.phase === 'unknown';
+        const suspended = Object.freeze({
+          ...intent,
+          phase: preserve ? ('unknown' as const) : intent.phase,
+          suspended: true,
+        });
+        this.intents.set(id, suspended);
+        changed = true;
+        if (!preserve) {
+          this.removing.add(id);
+          unsent.set(id, suspended);
+        }
       }
+      if (changed) this.emit();
+    };
 
+    // Close dispatch synchronously for the current snapshot before waiting on storage.
+    suspendCurrent();
+
+    // A preparation may still be writing its durable barrier. Let it observe the epoch change,
+    // clean up (or retain a suspended barrier), and settle, then suspend any retained intent.
+    await Promise.allSettled([...this.preparations.values()]);
+    suspendCurrent();
+
+    for (const [id, intent] of unsent) {
       try {
+        if (this.intents.get(id) !== intent) continue;
         await this.barriers.remove(intent.operation, intent, intent.key);
-        updates.push([id, null]);
+        if (this.intents.get(id) === intent) this.set(id, null);
       } catch {
-        // Keep the durable barrier and same in-memory payload; it can only be reused by its owner.
-        updates.push([id, Object.freeze({ ...intent, suspended: true })]);
+        // Keep the suspended intent and its durable barrier for owner recovery.
+      } finally {
+        this.removing.delete(id);
       }
     }
-
-    if (updates.length === 0) return;
-    updates.forEach(([id, intent]) => {
-      if (intent) this.intents.set(id, intent);
-      else this.intents.delete(id);
-    });
-    this.emit();
   }
 
   /** Revalidate recovery ownership without binding to the old session generation. */
@@ -381,6 +396,7 @@ export class MobileIntentStore {
       if (
         intent.userId === user.id &&
         intent.role === user.role &&
+        !this.removing.has(id) &&
         intent.suspended &&
         intent.payload !== null
       ) {
