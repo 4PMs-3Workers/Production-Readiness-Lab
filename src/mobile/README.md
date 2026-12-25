@@ -1,14 +1,14 @@
 # PRL Consultation Mobile
 
 The mobile workspace is one Expo app with `STUDENT`, `STAFF` and `ADMIN` routes. API base URL and
-application origin are required HTTPS origins; the sample values are reserved `.invalid` domains
-and cannot connect to a backend.
+application origin are required HTTPS origins. The sample configuration and EAS preview profile
+both use `https://husbridge.id.vn`, sharing the web portal's accounts, passwords and data.
 
 ## Local setup
 
 Use the repository pins: Node 24.19.0 and npm 12.2.0. From the repository root, install the root
-workspace lock, copy `.env.example` to `.env.local`, then replace both origins with values approved
-for your environment. Native application identifiers are optional for Expo Go:
+workspace lock, copy `.env.example` to `.env.local`, and keep both origins set to the web server
+when testing shared accounts. Native application identifiers are optional for Expo Go:
 
 ```sh
 npm ci
@@ -35,6 +35,10 @@ Standalone iOS IPA/TestFlight delivery is deferred.
 For the local Android APK build, follow
 [`tools/mobile/README.md`](../../tools/mobile/README.md). The APK includes its JavaScript bundle
 and uses the configured HTTPS API without Metro. Keep its keystore and passwords private.
+Pass `-ApiBaseUrl https://husbridge.id.vn -ApplicationOrigin https://husbridge.id.vn` to the
+local build script for the shared web environment. Rebuild and install the APK after changing
+these values; an installed APK retains its embedded server configuration. Accounts created in
+a separate local demo database are not copied to the web server.
 
 To validate locally without a native build:
 
