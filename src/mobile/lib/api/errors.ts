@@ -14,6 +14,18 @@ export class MobileApiError extends Error {
 }
 
 export function userMessageFor(error: unknown): string {
+  if (error instanceof Error && error.name === 'BusinessTimeInputError') {
+    if (error.message === 'missing')
+      return 'Giờ này không tồn tại trong múi giờ nghiệp vụ do đổi giờ mùa hè.';
+    if (error.message === 'ambiguous')
+      return 'Giờ này xuất hiện hai lần trong múi giờ nghiệp vụ. Hãy chọn thời điểm khác.';
+    return 'Ngày hoặc giờ chưa đúng định dạng. Hãy nhập lại.';
+  }
+  if (
+    error instanceof Error &&
+    error.message === 'Khoảng thời gian phải có giờ kết thúc sau giờ bắt đầu.'
+  )
+    return error.message;
   if (!(error instanceof MobileApiError)) {
     return 'Đã xảy ra lỗi. Vui lòng thử lại.';
   }
@@ -26,11 +38,39 @@ export function userMessageFor(error: unknown): string {
         return 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.';
       case 'FORBIDDEN_ROLE':
         return 'Tài khoản không có quyền mở khu vực này.';
+      case 'VALIDATION_ERROR':
+        return 'Thông tin nhập chưa hợp lệ. Hãy kiểm tra ngày, giờ và nội dung rồi thử lại.';
       case 'INVALID_CSRF':
       case 'INVALID_ORIGIN':
         return 'Yêu cầu bảo mật không hợp lệ. Hãy tải lại và thử lại.';
       case 'ACCOUNT_CHANGED':
         return 'Phiên hoặc tài khoản đã thay đổi. Hãy đăng nhập lại.';
+      case 'NOT_FOUND':
+        return 'Không tìm thấy dữ liệu hoặc bạn không có quyền truy cập. Hãy tải lại danh sách.';
+      case 'APPOINTMENT_STATE_CONFLICT':
+        return 'Trạng thái lịch đã thay đổi. Hãy tải lại và kiểm tra trước khi thao tác tiếp.';
+      case 'APPOINTMENT_LOCATION_CONFLICT':
+        return 'Phòng hoặc ngữ cảnh proposal đã được cập nhật ở nơi khác. Hãy tải lại và xem lại dữ liệu.';
+      case 'APPOINTMENT_ALREADY_STARTED':
+        return 'Lịch đã bắt đầu nên không thể đổi phòng.';
+      case 'APPOINTMENT_NOT_ENDED':
+        return 'Chỉ có thể ghi kết quả sau khi lịch kết thúc. Hãy tải lại thời gian hiện tại.';
+      case 'CANCELLATION_DEADLINE_PASSED':
+        return 'Đã qua hạn hủy theo múi giờ nghiệp vụ. Hãy tải lại trạng thái lịch.';
+      case 'PROPOSAL_PRECONDITION_FAILED':
+        return 'Đề xuất hoặc version đã thay đổi. Hãy tải lại lịch sử rồi xem xét lại.';
+      case 'PROPOSAL_EXPIRED':
+        return 'Đã hết hạn đề xuất đổi lịch. Hãy tải lại lịch sử trước khi tạo đề xuất khác.';
+      case 'PROPOSAL_NO_CHANGE':
+        return 'Thời gian đề xuất trùng với lịch hiện tại. Hãy chọn thời gian khác.';
+      case 'STAFF_UNAVAILABLE':
+        return 'Thời gian này không còn khả dụng cho bạn. Hãy tải lại và chọn thời gian khác.';
+      case 'STUDENT_UNAVAILABLE':
+        return 'Sinh viên đã có lịch hoặc bận trong thời gian này. Hãy chọn thời gian khác.';
+      case 'UNAVAILABILITY_CONFLICT':
+        return 'Khoảng thời gian trùng với lịch đã đặt. Hãy tải lại lịch rồi chọn khoảng khác.';
+      case 'PURPOSE_INACTIVE':
+        return 'Nhu cầu tư vấn đã ngừng hoạt động và không thể bật lại.';
       case 'INTENT_RECOVERY_REQUIRED':
         return 'Có thao tác trước đó chưa xác định kết quả. Hãy kiểm tra trạng thái với máy chủ trước khi tạo thao tác mới.';
       case 'INTENT_STORAGE_UNAVAILABLE':

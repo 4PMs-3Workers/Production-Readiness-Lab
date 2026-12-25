@@ -25,7 +25,7 @@ const WORKSPACES: Record<SessionRole, { title: string; description: string }> = 
 
 export function WorkspaceScreen({ role }: { role: SessionRole }) {
   const router = useRouter();
-  const { session, logout } = useMobileSession();
+  const { session, logout, notificationBadge } = useMobileSession();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
 
@@ -53,7 +53,50 @@ export function WorkspaceScreen({ role }: { role: SessionRole }) {
           </Text>
           <Text>{session.user.email}</Text>
         </View>
-        <PrimaryButton label="Thông báo của tôi" onPress={() => router.push('/notifications')} />
+        {role !== 'STAFF' && (
+          <PrimaryButton
+            label={role === 'ADMIN' ? 'Tiếp nhận đề nghị' : 'Đề nghị hỗ trợ của tôi'}
+            onPress={() => router.push('/support')}
+          />
+        )}
+        <View style={{ gap: 6 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <View style={{ flex: 1 }}>
+              <PrimaryButton
+                label="Thông báo của tôi"
+                onPress={() => router.push('/notifications')}
+              />
+            </View>
+            {notificationBadge.status === 'ready' && notificationBadge.count > 0 ? (
+              <View
+                accessible
+                accessibilityRole="text"
+                accessibilityLabel={`${notificationBadge.count} thông báo chưa đọc`}
+                style={{
+                  minWidth: 28,
+                  minHeight: 28,
+                  paddingHorizontal: 7,
+                  borderRadius: 14,
+                  backgroundColor: '#b42318',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                }}
+              >
+                <Text style={{ color: 'white', fontWeight: '700' }}>
+                  {notificationBadge.count > 99 ? '99+' : notificationBadge.count}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+          {notificationBadge.status === 'loading' ? (
+            <Text accessibilityRole="text">Đang tải số thông báo chưa đọc.</Text>
+          ) : null}
+          {notificationBadge.status === 'error' ? (
+            <Text accessibilityRole="alert">
+              Không thể tải số thông báo chưa đọc. Hộp thư vẫn mở được.
+            </Text>
+          ) : null}
+        </View>
         {error ? <Text accessibilityRole="alert">{userMessageFor(error)}</Text> : null}
         <PrimaryButton label="Đăng xuất" busy={busy} onPress={() => void leave()} />
       </View>
