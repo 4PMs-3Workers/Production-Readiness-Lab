@@ -10,6 +10,13 @@ pytestmark = pytest.mark.mysql
 people = intake.people
 
 
+async def test_rollback_unknown_commit_and_recovery_under_default_deadlines(people, monkeypatch):
+    # This module has neither the intake suite's booking_stress nor runtime_grants marker.
+    env, _, _ = people
+    intake.assert_intake_deadlines(env.app, request=3.0, query=1.0, lock=0.5)
+    await intake.exercise_rollback_and_recovery(people, monkeypatch)
+
+
 async def test_support_query_timeout_rolls_back_and_recovers(people, monkeypatch):
     env, _, (student, *_) = people
     original = env.app.state.settings
