@@ -22,11 +22,16 @@ function TestStack() {
   return selectedNotice ? <NotificationDetail /> : <NotificationInbox />;
 }
 
+let mockBlur: (() => void) | undefined;
 const mockPush = jest.fn();
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: mockPush, canGoBack: () => true, back: jest.fn() }),
   useFocusEffect: (callback: () => void | (() => void)) =>
-    jest.requireActual<typeof import('react')>('react').useEffect(callback, [callback]),
+    jest.requireActual<typeof import('react')>('react').useEffect(() => {
+      const cleanup = callback();
+      mockBlur = cleanup || undefined;
+      return cleanup;
+    }, [callback]),
 }));
 
 const environment = {
@@ -133,6 +138,7 @@ describe('NotificationInbox', () => {
     ['STUDENT', 'SUPPORT_CLOSED', '/support-requests/', 'Xem đề nghị hỗ trợ'],
   ] as const)('opens %s %s using fresh authorized data', async (role, event, prefix, label) => {
     const support = event.startsWith('SUPPORT_');
+    let zoneAvailable = false;
     const actor = { ...student, role };
     const fetcher = mockFetcher(async (input, init) => {
       const path = new URL(String(input)).pathname;
@@ -149,6 +155,11 @@ describe('NotificationInbox', () => {
             },
           ],
         });
+      if (
+        zoneAvailable &&
+        path.endsWith(role === 'STAFF' ? '/staff/me/context' : '/booking-context')
+      )
+        return jsonResponse({ timezone: 'Asia/Ho_Chi_Minh' });
       if (path.includes(prefix)) {
         const headers = new Headers(init?.headers);
         expect(headers.get('X-Expected-Role')).toBe(role);
@@ -190,6 +201,13 @@ describe('NotificationInbox', () => {
     await fireEvent.press(await screen.findByRole('button', { name: label }));
     expect(mockPush).toHaveBeenCalledWith('/notification-detail');
     expect(await screen.findByText(support ? 'Đề nghị hiện tại' : 'Tư vấn hiện tại')).toBeTruthy();
+    if (!support) {
+      expect(await screen.findByText(/UTC tạm thời/)).toBeTruthy();
+      zoneAvailable = true;
+      await fireEvent.press(screen.getByRole('button', { name: 'Tải lại múi giờ' }));
+      expect((await screen.findAllByText(/Asia\/Ho_Chi_Minh/)).length).toBeGreaterThan(0);
+      expect(screen.queryByText(/UTC tạm thời/)).toBeNull();
+    }
     if (event.startsWith('CHANGE_')) expect(await screen.findByText('Đã hết hạn')).toBeTruthy();
     if (role === 'ADMIN')
       expect(fetcher.mock.calls.some(([url]) => String(url).includes('/appointments'))).toBe(false);
@@ -327,6 +345,29 @@ describe('NotificationInbox', () => {
     expect(headers.get('X-CSRF-Token')).toBe('admin-csrf-token');
     expect(headers.get('X-Expected-User-ID')).toBe(admin.id);
     expect(headers.get('X-Expected-Role')).toBe('ADMIN');
+  });
+
+  it('releases the read action if the request fails while the inbox is blurred', async () => {
+    const fetcher = mockFetcher(async (input) => {
+      const path = String(input);
+      if (path.endsWith('/auth/me')) return jsonResponse(wireUser(student));
+      if (path.endsWith('/auth/csrf'))
+        return jsonResponse({
+          csrf_token: 'csrf',
+          user_id: student.id,
+          session_generation: student.sessionGeneration,
+        });
+      if (path.includes('/notifications?')) return jsonResponse(wirePage());
+      if (path.endsWith('/read')) {
+        mockBlur?.();
+        return jsonResponse({}, 503);
+      }
+      return jsonResponse({ timezone: 'UTC' });
+    });
+    await renderInbox(fetcher);
+    await fireEvent.press(await screen.findByRole('button', { name: 'Đánh dấu đã đọc' }));
+    await waitFor(() => expect(screen.getByLabelText('Chỉ xem thông báo chưa đọc')).toBeEnabled());
+    expect(fetcher.mock.calls.some(([url]) => String(url).endsWith('/read'))).toBe(true);
   });
 
   it('keeps an admin notification unread when the API refuses its ownership', async () => {

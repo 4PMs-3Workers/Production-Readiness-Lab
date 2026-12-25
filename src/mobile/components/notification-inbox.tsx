@@ -65,7 +65,6 @@ export function NotificationInbox() {
   const loadController = useRef<AbortController | null>(null);
   const timezoneEpoch = useRef(0);
   const timezoneController = useRef<AbortController | null>(null);
-  const mounted = useRef(false);
   const pendingIds = useRef(new Set<string>());
   const focused = useRef(false);
   const stateRef = useRef(state);
@@ -88,7 +87,7 @@ export function NotificationInbox() {
         unreadOnly,
         signal: controller.signal,
       });
-      if (epoch !== loadEpoch.current || !mounted.current) return;
+      if (epoch !== loadEpoch.current || !focused.current) return;
       const lastPage = Math.max(1, Math.ceil(page.total / page.pageSize));
       if (pageNumber > lastPage) {
         setPageNumber(lastPage);
@@ -96,11 +95,11 @@ export function NotificationInbox() {
       }
       setState({ status: 'ready', owner, page });
     } catch (error) {
-      if (epoch === loadEpoch.current && !controller.signal.aborted && mounted.current) {
+      if (epoch === loadEpoch.current && !controller.signal.aborted && focused.current) {
         setState({ status: 'error', owner, error });
       }
     } finally {
-      if (epoch === loadEpoch.current && mounted.current) setLoading(false);
+      if (epoch === loadEpoch.current && focused.current) setLoading(false);
       if (loadController.current === controller) loadController.current = null;
     }
   }, [api, owner, pageNumber, unreadOnly, user]);
@@ -121,11 +120,11 @@ export function NotificationInbox() {
       const context = await api.notificationTimezone(identityFor(user), {
         signal: controller.signal,
       });
-      if (epoch === timezoneEpoch.current && mounted.current) {
+      if (epoch === timezoneEpoch.current && focused.current) {
         setTimezone({ status: 'ready', owner, value: context.timezone });
       }
     } catch (error) {
-      if (epoch === timezoneEpoch.current && !controller.signal.aborted && mounted.current) {
+      if (epoch === timezoneEpoch.current && !controller.signal.aborted && focused.current) {
         setTimezone({ status: 'error', owner, error });
         setActionError((current) => (current?.owner === owner ? current : null));
         if (
@@ -137,7 +136,7 @@ export function NotificationInbox() {
         }
       }
     } finally {
-      if (epoch === timezoneEpoch.current && mounted.current) setTimezoneBusy(false);
+      if (epoch === timezoneEpoch.current && focused.current) setTimezoneBusy(false);
       if (timezoneController.current === controller) timezoneController.current = null;
     }
   }, [api, owner, user]);
@@ -149,7 +148,6 @@ export function NotificationInbox() {
   useFocusEffect(
     useCallback(() => {
       selectNotice(null);
-      mounted.current = true;
       focused.current = true;
       if (user) {
         void load();
@@ -157,7 +155,6 @@ export function NotificationInbox() {
       }
       return () => {
         focused.current = false;
-        mounted.current = false;
         loadEpoch.current += 1;
         timezoneEpoch.current += 1;
         loadController.current?.abort();
@@ -174,7 +171,7 @@ export function NotificationInbox() {
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (appState) => {
-      if (appState === 'active' && mounted.current && focused.current) {
+      if (appState === 'active' && focused.current) {
         void load();
         void loadTimezone();
       }
@@ -194,11 +191,10 @@ export function NotificationInbox() {
     try {
       await markNotificationRead(notificationId, identityFor(user));
     } catch (error) {
-      if (mounted.current) setActionError({ owner, error });
+      setActionError({ owner, error });
     } finally {
       pendingIds.current.delete(notificationId);
-      if (mounted.current)
-        setPendingRead((current) => (current?.id === notificationId ? null : current));
+      setPendingRead((current) => (current?.id === notificationId ? null : current));
     }
   };
 
@@ -321,7 +317,11 @@ export function NotificationInbox() {
                   <PrimaryButton
                     label={target.label}
                     onPress={() => {
-                      selectNotice({ owner, notice, zone });
+                      selectNotice({
+                        owner,
+                        notice,
+                        zone: visibleTimezone.status === 'ready' ? zone : null,
+                      });
                       router.push('/notification-detail');
                     }}
                   />

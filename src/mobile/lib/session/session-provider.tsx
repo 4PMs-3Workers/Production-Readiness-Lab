@@ -30,7 +30,7 @@ export type NotificationBadge =
   | { status: 'idle' | 'loading' | 'error'; owner: string; count?: undefined }
   | { status: 'ready'; owner: string; count: number };
 
-type Selection = { owner: string; notice: NoticeReference; zone: string };
+type Selection = { owner: string; notice: NoticeReference; zone: string | null };
 interface MobileSessionContextValue {
   selectedNotice: Selection | null;
   selectNotice: (selection: Selection | null) => void;

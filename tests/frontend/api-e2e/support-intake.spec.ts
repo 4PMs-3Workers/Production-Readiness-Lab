@@ -288,11 +288,13 @@ test('refreshes stale intake slots before retrying with the current advisor', as
     await admin.locator('summary').filter({ hasText: 'Yêu cầu bổ sung' }).click();
     await admin.getByLabel('Thông tin cần bổ sung').fill('Em muốn tìm hiểu ngành nào?');
     await admin.getByRole('button', { name: 'Yêu cầu bổ sung' }).click();
+    await expect(admin.locator('article > strong').first()).toHaveText('Chờ bổ sung');
 
     await open(page, path);
     await page.locator('summary').filter({ hasText: 'Bổ sung và gửi lại' }).click();
     await page.getByLabel('Thông tin bổ sung').fill('Em quan tâm định hướng ngành học.');
     await page.getByRole('button', { name: 'Bổ sung và gửi lại' }).click();
+    await expect(page.locator('article > strong').first()).toHaveText('Chờ phân loại');
 
     await admin.goto('/admin' + path);
     await admin

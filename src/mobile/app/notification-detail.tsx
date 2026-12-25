@@ -77,7 +77,38 @@ function DetailScreen() {
       };
     }, [api, denied, selectedNotice, session, query, denyNotice, key]),
   );
-  const zone = selectedNotice?.zone ?? 'UTC';
+  const [resolvedZone, setResolvedZone] = useState<string | null>(null);
+  const [zoneFailed, setZoneFailed] = useState(false);
+  const [zoneBusy, setZoneBusy] = useState(false);
+  const needsZone =
+    !denied && typeof result === 'object' && result.kind !== 'support' && !selectedNotice?.zone;
+  useFocusEffect(
+    useCallback(() => {
+      if (!needsZone || zoneFailed || session.status !== 'authenticated') return;
+      const controller = new AbortController();
+      const { user } = session;
+      setZoneBusy(true);
+      void api
+        .notificationTimezone(
+          { userId: user.id, role: user.role, sessionGeneration: user.sessionGeneration },
+          { signal: controller.signal },
+        )
+        .then(({ timezone }) => {
+          if (!controller.signal.aborted) setResolvedZone(timezone);
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) {
+            setZoneBusy(false);
+            setZoneFailed(true);
+          }
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) setZoneBusy(false);
+        });
+      return () => controller.abort();
+    }, [api, needsZone, session, zoneFailed]),
+  );
+  const zone = selectedNotice?.zone ?? resolvedZone ?? 'UTC';
   return (
     <ScreenFrame>
       <PrimaryButton
@@ -116,6 +147,17 @@ function DetailScreen() {
               </>
             ) : (
               <>
+                {needsZone && !resolvedZone ? (
+                  <>
+                    <Text>Đang hiển thị UTC tạm thời.</Text>
+                    <PrimaryButton
+                      label="Tải lại múi giờ"
+                      busy={zoneBusy}
+                      disabled={zoneBusy}
+                      onPress={() => setZoneFailed(false)}
+                    />
+                  </>
+                ) : null}
                 <Text>
                   {formatTimestamp(result.startsAt, zone)} {zone}
                 </Text>
