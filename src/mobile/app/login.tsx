@@ -45,18 +45,20 @@ export default function LoginScreen() {
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
+        <View style={{ paddingTop: 4, paddingBottom: 24 }}>
+          <Image
+            source={husLogo}
+            resizeMode="contain"
+            accessibilityRole="image"
+            accessibilityLabel="HUS – Trường Đại học Khoa học Tự nhiên"
+            style={{ width: '100%', maxWidth: 340, aspectRatio: 661 / 99, alignSelf: 'center' }}
+          />
+        </View>
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingVertical: 24 }}
+          contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingBottom: 24 }}
         >
-          <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center', gap: 28 }}>
-            <Image
-              source={husLogo}
-              resizeMode="contain"
-              accessibilityRole="image"
-              accessibilityLabel="HUS – Trường Đại học Khoa học Tự nhiên"
-              style={{ width: '100%', maxWidth: 340, aspectRatio: 661 / 99, alignSelf: 'center' }}
-            />
+          <View style={{ width: '100%', maxWidth: 440, alignSelf: 'center' }}>
             <View
               style={{
                 gap: 20,
