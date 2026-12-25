@@ -341,10 +341,7 @@ export function NotificationInbox({
                   />
                 ) : null}
                 {supportId && onOpenSupport ? (
-                  <PrimaryButton
-                    label="Mở đề nghị"
-                    onPress={() => onOpenSupport(supportId)}
-                  />
+                  <PrimaryButton label="Mở đề nghị" onPress={() => onOpenSupport(supportId)} />
                 ) : null}
                 {notification.readAt === null ? (
                   <PrimaryButton
