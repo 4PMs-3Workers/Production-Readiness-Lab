@@ -133,7 +133,7 @@ def classify(base: str, merge: str) -> str:
 
 def classify_scope(base: str, merge: str) -> str:
     paths = changed_paths(base, merge)
-    if not paths:
+    if not paths or "src/mobile/package.json" in paths:
         return "full"
     code_paths = [path for path in paths if not matches(path, DOCS_PATHS)]
     if not code_paths:
