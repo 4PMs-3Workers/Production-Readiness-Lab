@@ -23,11 +23,12 @@ the [Expo instructions](https://docs.expo.dev/get-started/start-developing/).
 
 ## Native beta profiles
 
-`start:dev-client` retains the standalone development-client workflow. The EAS profiles in
-[`eas.json`](eas.json) provide internal Android APK builds and an iOS store-distribution profile
-for TestFlight. Beta identifiers are `com.prl.consultation.dev` on both platforms. Android
-version code and iOS build number are explicit in `app.config.ts` and must increase for each
-distributed update.
+`start:dev-client` retains the standalone development-client workflow. The EAS profile in
+[`eas.json`](eas.json) provides an iOS store-distribution build for TestFlight. Android beta APKs
+use the local signed build script to retain the #190 signing identity.
+
+Beta identifiers are `com.prl.consultation.dev` on both platforms. Android version code and iOS
+build number are explicit in `app.config.ts` and must increase for each distributed update.
 
 Before an EAS store build, configure the EAS project and account owner, App Store Connect app,
 signing credentials, and the HTTPS API variables in the `preview` EAS environment. Keep Apple

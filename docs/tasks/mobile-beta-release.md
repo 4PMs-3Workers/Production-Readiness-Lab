@@ -46,9 +46,9 @@ npm --workspace src/mobile run check:release-config
 npm --workspace src/mobile run check:bundle
 ```
 
-The release configuration check resolves Expo's dynamic config once for Android and once for iOS,
-using the beta profile identifiers. Bundle exports and tests do not prove native signing,
-TestFlight processing, device installation or API acceptance.
+The release configuration check validates the local Android APK identifier and resolves Expo's
+dynamic iOS config using the TestFlight profile. Bundle exports and tests do not prove native
+signing, TestFlight processing, device installation or API acceptance.
 
 ## Android APK
 
@@ -70,16 +70,20 @@ After build:
 
 ## iOS TestFlight
 
-The iOS beta profile is `beta-ios`. Once the EAS project and App Store Connect setup are verified,
-run the EAS CLI from `src/mobile`:
+The iOS beta profile is `beta-ios`. Pin EAS CLI to version 28.5.0 for these steps. Once the EAS
+project and App Store Connect setup are verified, run from `src/mobile`:
 
 ```sh
-eas whoami
-eas project:info
-eas build --platform ios --profile beta-ios
-eas build:list --limit 1
-eas submit --platform ios --latest
+npx --yes eas-cli@28.5.0 whoami
+npx --yes eas-cli@28.5.0 project:info
+npx --yes eas-cli@28.5.0 build --platform ios --profile beta-ios
+npx --yes eas-cli@28.5.0 build:list --limit 10
+npx --yes eas-cli@28.5.0 submit --platform ios --id <BUILD_ID>
 ```
+
+Capture the exact build ID returned by the build command. Confirm that ID and its source SHA in the
+build details before submitting it. Do not use `--latest`, which can select a different build if
+another iOS build was created after this one.
 
 Complete Apple account authentication and any signing or submission prompts in the user's secure
 terminal session. Do not put Apple passwords, API keys, certificates, provisioning profiles or

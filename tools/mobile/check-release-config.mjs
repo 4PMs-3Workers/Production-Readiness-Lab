@@ -14,12 +14,6 @@ assert.equal(eas.cli?.appVersionSource, 'local', 'Release versions must come fro
 assert.equal(eas.build?.preview?.distribution, 'internal');
 assert.equal(eas.build?.preview?.android?.buildType, 'apk');
 
-const betaAndroid = eas.build?.['beta-android'];
-assert.equal(betaAndroid?.distribution, 'internal');
-assert.equal(betaAndroid?.environment, 'preview');
-assert.equal(betaAndroid?.env?.EXPO_ANDROID_PACKAGE, 'com.prl.consultation.dev');
-assert.equal(betaAndroid?.android?.buildType, 'apk');
-
 const betaIos = eas.build?.['beta-ios'];
 assert.equal(betaIos?.distribution, 'store');
 assert.equal(betaIos?.environment, 'preview');
@@ -47,7 +41,9 @@ function resolveExpoConfig(platform, profile) {
   return JSON.parse(result.stdout);
 }
 
-const android = resolveExpoConfig('android', betaAndroid);
+const android = resolveExpoConfig('android', {
+  env: { EXPO_ANDROID_PACKAGE: 'com.prl.consultation.dev' },
+});
 assert.equal(android.android?.package, 'com.prl.consultation.dev');
 assert.equal(android.android?.versionCode, 2);
 

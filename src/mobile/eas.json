@@ -15,16 +15,6 @@
         "buildType": "apk"
       }
     },
-    "beta-android": {
-      "distribution": "internal",
-      "environment": "preview",
-      "env": {
-        "EXPO_ANDROID_PACKAGE": "com.prl.consultation.dev"
-      },
-      "android": {
-        "buildType": "apk"
-      }
-    },
     "beta-ios": {
       "distribution": "store",
       "environment": "preview",
