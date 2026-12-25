@@ -12,7 +12,7 @@ from app.models import Base
 def test_every_documented_table_is_registered():
     design = Path("docs/architecture/database-design.md").read_text(encoding="utf-8")
     tables = set(re.findall(r"^### 3\.\d+\. `([^`]+)`", design, flags=re.MULTILINE))
-    assert len(tables) == 21
+    assert len(tables) == 22
     assert set(Base.metadata.tables) == tables
     configure_mappers()
 
@@ -42,7 +42,7 @@ def test_columns_types_and_nullability_match_the_database_dictionary():
         for name in column_names:
             documented[table_name][name] = (sql_type.group(1).lower(), nullable)
 
-    assert len(documented) == 21
+    assert len(documented) == 22
     for name, columns in documented.items():
         table = Base.metadata.tables[name]
         assert set(table.columns.keys()) == set(columns), name

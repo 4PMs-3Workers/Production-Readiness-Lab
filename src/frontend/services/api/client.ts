@@ -205,6 +205,19 @@ const STAFF_APPOINTMENT_STATUSES = [
   'NO_SHOW',
 ] as const;
 
+export type RoomItem = { id: string; name: string };
+function parseRoom(value: unknown): RoomItem {
+  requireContract(
+    typeof value === 'object' &&
+      value !== null &&
+      'id' in value &&
+      typeof value.id === 'string' &&
+      'name' in value &&
+      typeof value.name === 'string' &&
+      value.name.trim(),
+  );
+  return { id: value.id, name: value.name };
+}
 function requireContract(condition: unknown): asserts condition {
   if (!condition) throw new ApiError('SERVICE_UNAVAILABLE');
 }
@@ -365,7 +378,8 @@ function notification(data: WireNotification): NotificationItem {
     appointmentId: data.appointment_id,
     ...(data.support_request_id ? { supportRequestId: data.support_request_id } : {}),
     appointmentStartsAt: data.appointment_starts_at,
-    ...((data.event_type === 'APPOINTMENT_REMINDER_15M' ||
+    ...((data.event_type === 'APPOINTMENT_CREATED' ||
+      data.event_type === 'APPOINTMENT_REMINDER_15M' ||
       data.event_type === 'APPOINTMENT_LOCATION_UPDATED') &&
     data.appointment_id &&
     data.appointment_location
@@ -565,6 +579,34 @@ export class ApiServices {
     const data = await this.request<unknown>(path, scoped);
     await this.verifyAdmin(scoped);
     return data;
+  }
+  async listAdminRooms(options: AdminAccessOptions) {
+    const rows = await this.adminRead('/admin/rooms', options);
+    requireContract(Array.isArray(rows));
+    return rows.map(parseRoom);
+  }
+  async listStaffRooms(options: ProposalAccessOptions) {
+    await this.verifyProposalOwner(options);
+    const rows = await this.request<unknown>('/staff/me/rooms', options);
+    await this.verifyProposalOwner(options);
+    requireContract(Array.isArray(rows));
+    return rows.map(parseRoom);
+  }
+  async changeRoom(room: RoomItem | null, name: string | null, options: AdminWriteOptions) {
+    const body = room ? { id: room.id, expected_name: room.name, name } : { name };
+    return parseRoom(
+      await this.write<unknown>(
+        '/admin/rooms',
+        body,
+        options,
+        {},
+        options.expectedUserId,
+        options.onDispatch,
+        'POST',
+        'ADMIN',
+        options.expectedSessionGeneration,
+      ),
+    );
   }
   async listAdminRouting(kind: 'faculties' | 'majors', page: number, options: AdminAccessOptions) {
     return parseRoutingCatalog(

@@ -70,6 +70,6 @@ async def worker_env(mysql_engine, policy_settings):
         )
     # Correctness tests use the shared SQL budgets; deadline tests set their own limits.
     settings = policy_settings.model_copy(
-        update={"accepted_schema_revisions_raw": "20261212_1200_support"}
+        update={"accepted_schema_revisions_raw": "20261224_1200_rooms"}
     )
     return WorkerEnv(mysql_engine, factory, settings, student_id, staff_id, purpose_id, now, start)

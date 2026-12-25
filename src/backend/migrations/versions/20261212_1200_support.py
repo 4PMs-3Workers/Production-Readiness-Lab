@@ -119,9 +119,13 @@ def upgrade():
         IS NOT NULL))""")
 
 
-def downgrade():
+def check_downgrade():
     if op.get_bind().scalar(sa.text("SELECT EXISTS (SELECT 1 FROM support_requests)")):
         raise RuntimeError("Refusing to discard support history")
+
+
+def downgrade():
+    check_downgrade()
     op.execute("""ALTER TABLE notifications DROP CHECK ck_notifications_target,
         DROP FOREIGN KEY fk_notifications_support_request_id_support_decisions,
         DROP INDEX uq_notifications_support, DROP support_request_id, DROP support_version,

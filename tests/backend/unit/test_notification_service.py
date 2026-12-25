@@ -104,6 +104,7 @@ async def test_inbox_projects_orm_rows_before_read_transaction_rolls_back(monkey
         appointment_student_id = recipient_id
         appointment_staff_id = uuid4()
         appointment_starts_at = datetime(2026, 10, 23, 3, tzinfo=UTC)
+        appointment_location = None
         appointment_status = "UPCOMING"
 
         def __getitem__(self, index):

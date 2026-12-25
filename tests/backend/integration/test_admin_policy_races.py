@@ -186,12 +186,15 @@ async def test_admin_dst_boundary_preserves_unaffected_availability(
 
 
 async def commit_admin_first(monkeypatch, write, dependent):
-    """Hold the real exclusive lock until the dependent requests its shared lock."""
-    exclusive_ready, shared_requested, proceed = (asyncio.Event() for _ in range(3))
+    """Hold the real exclusive lock until the dependent requests its policy lock."""
+    exclusive_ready, dependent_requested, proceed = (asyncio.Event() for _ in range(3))
     exclusive = appointments.lock_service_settings_for_account_change
     shared = appointments.lock_service_settings
 
     async def pause_writer(db):
+        if exclusive_ready.is_set():
+            dependent_requested.set()
+            return await exclusive(db)
         result = await exclusive(db)
         assert result is not None
         exclusive_ready.set()
@@ -199,7 +202,7 @@ async def commit_admin_first(monkeypatch, write, dependent):
         return result
 
     async def signal_reader(db):
-        shared_requested.set()
+        dependent_requested.set()
         return await shared(db)
 
     with monkeypatch.context() as patch:
@@ -210,7 +213,7 @@ async def commit_admin_first(monkeypatch, write, dependent):
             try:
                 await asyncio.wait_for(exclusive_ready.wait(), 5)
                 reader = tasks.create_task(dependent())
-                await asyncio.wait_for(shared_requested.wait(), 5)
+                await asyncio.wait_for(dependent_requested.wait(), 5)
                 assert not reader.done()
             finally:
                 proceed.set()

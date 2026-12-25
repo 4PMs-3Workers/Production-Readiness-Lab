@@ -24,7 +24,7 @@ from app.services.routing_backfill import BackfillPlan, MappingRow, backfill, le
 
 pytestmark = pytest.mark.mysql
 OLD = "20261127_1200_quota_acct_merge"
-HEAD = "20261212_1200_support"
+HEAD = "20261224_1200_rooms"
 
 
 async def revision(engine, direction, target):
@@ -379,3 +379,29 @@ async def test_backfill_failure_rolls_back_entire_batch_and_resume_is_idempotent
         assert (await backfill(db, plan, settings=policy_settings, apply=True))["changes"] == 0
         assert (await backfill(db, plan, settings=policy_settings, apply=False))["revision"] == 1
         assert await db.scalar(select(func.count()).select_from(AuditEvent)) == 1
+
+
+async def test_rollout_accepts_actual_pre_room_catalogs(mysql_engine):
+    from tools.deploy.rollout_schema import SchemaSnapshot, require_schema
+    from tools.deploy.rollout_state import RolloutError
+
+    for target in ("20261212_1200_support", "20261211_1200_faculty_routing", OLD):
+        await revision(mysql_engine, "downgrade", target)
+        async with mysql_engine.connect() as db:
+            tables: dict[str, list[str]] = {}
+            for table, column in await db.execute(
+                text(
+                    "SELECT TABLE_NAME, COLUMN_NAME FROM information_schema.COLUMNS "
+                    "WHERE TABLE_SCHEMA=DATABASE()"
+                )
+            ):
+                tables.setdefault(table, []).append(column)
+            actual = await db.scalar(text("SELECT version_num FROM alembic_version"))
+        assert actual == target and "rooms" not in tables
+        snapshot = SchemaSnapshot(
+            tables=tables, revisions=[actual], unsupported_objects=0, nontransactional_tables=0
+        )
+        assert require_schema(snapshot, [target]) == "current"
+        with pytest.raises(RolloutError, match="schema-incompatible"):
+            require_schema(snapshot, [HEAD])
+    await revision(mysql_engine, "upgrade", HEAD)

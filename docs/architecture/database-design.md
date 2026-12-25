@@ -22,14 +22,14 @@ Cơ sở dữ liệu phục vụ ứng dụng đặt lịch tư vấn tại trư
 
 MySQL 8.4 LTS với InnoDB là nguồn dữ liệu bền vững. Backend FastAPI truy cập database qua SQLAlchemy và quản lý thay đổi schema bằng migration Alembic.
 
-Mô hình gồm **21 bảng**, gồm cả tiếp nhận hỗ trợ:
+Mô hình gồm **22 bảng**, gồm cả tiếp nhận hỗ trợ:
 
 | Nhóm                 | Bảng                                                                                                      | Vai trò                                                                   |
 | -------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | Tài khoản            | `users`, `sessions`                                                                                       | Danh tính, vai trò và phiên đăng nhập.                                    |
 | Nhu cầu tư vấn       | `purposes`, `staff_purposes`                                                                              | Thời lượng buổi gặp và khả năng tiếp nhận của nhân viên.                  |
 | Khả dụng             | `service_settings`, `service_hours`, `staff_unavailability`                                               | Cấu hình đặt lịch, giờ phục vụ và khoảng không nhận.                      |
-| Lịch hẹn             | `appointments`, `change_proposals`                                                                        | Lịch đã đặt và lịch sử đề nghị đổi.                                       |
+| Lịch hẹn             | `appointments`, `change_proposals`, `rooms`                                                               | Lịch đã đặt và lịch sử đề nghị đổi.                                       |
 | Thông báo và lịch sử | `notifications`, `audit_events`                                                                           | Thông báo cá nhân và đối chiếu thay đổi nghiệp vụ.                        |
 | Routing đã xác minh  | `faculties`, `majors`, `student_academic_profiles`, `staff_faculties`, `staff_scopes`, `routing_settings` | Khoa/ngành và phân công do ADMIN quản lý, dùng cho quyết định tư vấn mới. |
 
@@ -511,7 +511,7 @@ erDiagram
     staff_purposes ||--o{ staff_scopes : purpose
 ```
 
-Schema hiện hành `20261212_1200_support` kế tiếp `20261211_1200_faculty_routing`. Routing kế tiếp merge head
+Schema hiện hành `20261224_1200_rooms` kế tiếp `20261212_1200_support`. Support kế tiếp `20261211_1200_faculty_routing`. Routing kế tiếp merge head
 `20261127_1200_quota_acct_merge`; migration không sửa quota, lifecycle hay dữ liệu
 lịch cũ. Backfill chỉ nhận mapping tường minh đã review. Xem
 [policy và vận hành backfill](../tasks/faculty-specialty-routing.md).
@@ -576,6 +576,14 @@ lịch cũ. Backfill chỉ nhận mapping tường minh đã review. Xem
 | `actor_id` | `binary(16)`  | PK        | Tài khoản thao tác                              |
 | `bucket`   | `varchar(10)` | PK        | Nhóm giới hạn                                   |
 | `hits`     | `json`        | NN        | Mốc thời gian trong cửa sổ trượt theo tài khoản |
+
+### 3.22. `rooms`
+
+| Cột        | Kiểu           | Ràng buộc  | Ý nghĩa                                            |
+| ---------- | -------------- | ---------- | -------------------------------------------------- |
+| `id`       | `binary(16)`   | PK         | Mã phòng                                           |
+| `name`     | `varchar(150)` | NN         | Tên hiển thị                                       |
+| `name_key` | `varchar(300)` | NN, UNIQUE | Tên viết thường, bỏ khoảng trắng để kiểm tra trùng |
 
 ## 4. Nguyên tắc thiết kế
 
@@ -976,3 +984,11 @@ ALTER TABLE change_proposals
 `pending_guard` chỉ phục vụ ràng buộc: đề nghị chờ có giá trị 1, các bản kết thúc có NULL. Unique cho phép nhiều NULL nên giữ được toàn bộ lịch sử và vẫn chỉ có một bản chờ trên mỗi lịch. Backend không ghi cột này.
 
 Hai lịch tiếp giáp, ví dụ 09:00–09:30 và 09:30–10:00, được phép cùng tồn tại. Truy vấn giao khoảng tại §7 dùng biên `[start, end)` để kiểm tra toàn bộ thời lượng.
+
+## Consultation rooms
+
+The rooms table stores a UUID, a display name and a unique name_key (lowercase, whitespace removed). The catalog starts empty. ADMIN manages the list at /admin/rooms. STAFF reads suggestions from /api/v1/staff/me/rooms and may enter a custom location. Appointment and proposal locations remain text snapshots. Removing a suggestion does not prevent manual entry of that name.
+
+Both direct and support bookings automatically assign the first free catalog room by normalized name. The booking transaction locks catalog rows in primary-key order before reading occupancy at READ COMMITTED. If no room is free, the booking remains valid without a room. A direct staff assignment notifies the student. Direct assignment and proposal acceptance take the exclusive service settings lock before checking for overlapping UPCOMING and CHANGE_PENDING appointments across staff. Adjacent appointments are allowed. A pending proposal does not reserve the proposed interval. Rename and deletion are blocked while a matching active appointment or pending proposal references the name.
+
+Apply Alembic revision 20261224_1200_rooms and the updated runtime grants before starting the new API and worker. Downgrade refuses to discard a populated catalog.

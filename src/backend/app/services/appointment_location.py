@@ -33,7 +33,7 @@ async def _attempt(db, *, appointment_id, payload, context, request_id, settings
     transaction = await db.begin()
     try:
         async with asyncio.timeout(settings.db_lock_timeout_seconds):
-            policy = await appointments.lock_service_settings(db)
+            policy = await appointments.lock_service_settings_for_account_change(db)
             if policy is None:
                 raise ServiceUnavailable()
             identities = await appointments.find_staff_appointment_accounts(
@@ -82,6 +82,8 @@ async def _attempt(db, *, appointment_id, payload, context, request_id, settings
             raise conflict("APPOINTMENT_LOCATION_CONFLICT")
         if row.proposal_version >= MAX_PROPOSAL_VERSION:
             raise ServiceUnavailable()
+        if await appointments.room_occupied(db, row, payload.location):
+            raise conflict("ROOM_OCCUPIED")
         row.location = payload.location
         row.proposal_version += 1
         db.add_all(

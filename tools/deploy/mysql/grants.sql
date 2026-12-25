@@ -39,6 +39,7 @@ GRANT UPDATE (is_active, updated_at) ON prl.staff_faculties TO 'prl_runtime'@'%'
 GRANT SELECT, INSERT ON prl.staff_scopes TO 'prl_runtime'@'%';
 GRANT UPDATE (is_active, updated_at) ON prl.staff_scopes TO 'prl_runtime'@'%';
 GRANT SELECT ON prl.routing_settings TO 'prl_runtime'@'%';
+GRANT SELECT, INSERT, UPDATE, DELETE ON prl.rooms TO 'prl_runtime'@'%';
 GRANT UPDATE (revision) ON prl.routing_settings TO 'prl_runtime'@'%';
 -- Release gate becomes readable only after every runtime/seed grant succeeds.
 GRANT SELECT ON prl.alembic_version TO 'prl_runtime'@'%', 'prl_seed'@'%';

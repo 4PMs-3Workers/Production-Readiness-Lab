@@ -116,7 +116,7 @@ CREATE TABLE student_academic_profiles (
     op.add_column("appointments", sa.Column("routing_snapshot", sa.JSON(), nullable=True))
 
 
-def downgrade() -> None:
+def check_downgrade() -> None:
     connection = op.get_bind()
     for table in [
         "faculties",
@@ -133,6 +133,10 @@ def downgrade() -> None:
         sa.text("SELECT EXISTS (SELECT 1 FROM appointments WHERE routing_snapshot IS NOT NULL)")
     ):
         raise RuntimeError("Cannot downgrade: routing history would be lost")
+
+
+def downgrade() -> None:
+    check_downgrade()
     op.drop_column("appointments", "routing_snapshot")
     op.drop_table("student_academic_profiles")
     op.drop_table("staff_scopes")
