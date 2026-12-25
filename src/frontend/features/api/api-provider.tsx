@@ -24,7 +24,7 @@ import type { SessionUser } from '@/types/api';
 
 type Session =
   | { status: 'loading' }
-  | { status: 'anonymous'; reason?: 'logout' }
+  | { status: 'anonymous'; reason?: 'logout' | 'password-changed' }
   | { status: 'authenticated'; user: SessionUser; verifying?: boolean }
   | { status: 'error'; error: unknown };
 interface ApiContextValue {
@@ -37,6 +37,11 @@ interface ApiContextValue {
   refreshSession: () => Promise<void>;
   login: (credentials: LoginCredentials, options?: ServiceRequestOptions) => Promise<SessionUser>;
   logout: () => Promise<void>;
+  changePassword: (
+    currentPassword: string,
+    newPassword: string,
+    options?: ServiceRequestOptions,
+  ) => Promise<void>;
   requestLogout: (trigger: HTMLButtonElement) => void;
 }
 const ApiContext = createContext<ApiContextValue | null>(null);
@@ -192,6 +197,20 @@ export function ApiProvider({
     acceptUser(user);
     return user;
   }
+  async function changePassword(
+    currentPassword: string,
+    newPassword: string,
+    options?: ServiceRequestOptions,
+  ) {
+    if (session.status !== 'authenticated' || session.verifying)
+      throw new ApiError('INVALID_SESSION', 401);
+    await services.changePassword(currentPassword, newPassword, session.user, options);
+    clearPrivate();
+    setLogoutRequest(null);
+    setStorageWarning(!reconcileSupportStorage());
+    setSession({ status: 'anonymous', reason: 'password-changed' });
+    router.replace('/login');
+  }
   async function logout(expectedUser?: SessionUser) {
     clearPrivate();
     setSession({ status: 'loading' });
@@ -223,6 +242,7 @@ export function ApiProvider({
         refreshSession,
         login,
         logout,
+        changePassword,
         requestLogout: (trigger) => {
           if (session.status === 'authenticated' && !session.verifying)
             setLogoutRequest({ trigger, user: session.user });

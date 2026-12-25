@@ -1,4 +1,5 @@
 const messages: Record<string, string> = {
+  CURRENT_PASSWORD_INVALID: 'Mật khẩu hiện tại chưa đúng.',
   ROOM_IN_USE: 'Phòng đang có lịch hoặc đề xuất đổi lịch. Hãy chuyển các lịch này trước.',
   ROOM_DUPLICATE: 'Tên phòng đã tồn tại. Hãy chọn tên khác.',
   ROOM_CHANGED: 'Danh sách phòng đã thay đổi. Hãy tải lại rồi thử lại.',

@@ -37,7 +37,7 @@ export function SessionGate({ children }: { children: ReactNode }) {
   const router = useRouter();
   const path = usePathname();
   const search = useSearchParams();
-  const signedOut = session.status === 'anonymous' && session.reason === 'logout';
+  const signedOut = session.status === 'anonymous' && session.reason !== undefined;
   useEffect(() => {
     if (session.status === 'anonymous')
       router.replace(

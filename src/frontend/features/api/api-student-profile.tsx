@@ -1,6 +1,7 @@
 'use client';
 
 import { ManagedRouting } from '@/features/profile/managed-routing';
+import { PasswordChange } from '@/features/profile/password-change';
 import { useCallback } from 'react';
 import { useApi } from './api-provider';
 import { useApiResource } from './use-api-resource';
@@ -17,6 +18,7 @@ export function ApiStudentProfile() {
       {session.status === 'authenticated' && !session.verifying && (
         <ManagedRouting user={session.user} />
       )}
+      <PasswordChange />
     </>
   ) : (
     <ApiFeedback
