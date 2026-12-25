@@ -91,6 +91,7 @@ async def test_native_routing_job_refuses_data_loss_before_ddl(
         assert (
             await db.scalar(text("SELECT version_num FROM alembic_version")) == SOFT_DELETE_SCHEMA
         )
+        assert await db.scalar(text("SELECT COUNT(*) FROM rooms")) == 0
         assert (
             await db.scalar(
                 text(

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { useApi } from '@/features/api/api-provider';
 import { errorMessage } from '@/services/api/errors';
 import { editableAppointmentLocation } from '@/lib/appointment-location';
@@ -53,6 +53,8 @@ function LocationForm({
     () => null,
   );
   const [base, setBase] = useState<{ location: string | null; version: number } | null>(null);
+  const [rooms, setRooms] = useState<string[]>([]);
+  const roomList = useId();
   const [location, setLocation] = useState('');
   const [busy, setBusy] = useState(false);
   const [checkRequired, setCheckRequired] = useState(false);
@@ -88,6 +90,13 @@ function LocationForm({
         signal: controller.signal,
       });
       if (controller.signal.aborted) return;
+      const catalog = await services.listStaffRooms({
+        expectedUserId: userId,
+        expectedRole: 'STAFF',
+        signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      setRooms(catalog.map((room) => room.name));
       setLocation(editableAppointmentLocation(latest.location) ?? '');
       setBase({ location: latest.location, version: history.context.proposalVersion });
       setCheckRequired(false);
@@ -153,6 +162,8 @@ function LocationForm({
             Phòng tư vấn
             <input
               ref={input}
+              list={roomList}
+              placeholder="Chọn phòng hoặc nhập tên phòng khác"
               required
               maxLength={500}
               value={location}
@@ -160,6 +171,11 @@ function LocationForm({
               onChange={(event) => setLocation(event.target.value)}
             />
           </label>
+          <datalist id={roomList}>
+            {rooms.map((room) => (
+              <option key={room} value={room} />
+            ))}
+          </datalist>
           <div className={styles.actions}>
             <button
               type="submit"

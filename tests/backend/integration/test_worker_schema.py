@@ -5,7 +5,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from app.worker.resources import SchemaCompatibilityError, WorkerResources
 
 pytestmark = pytest.mark.mysql
-HEAD = "20261212_1200_support"
+HEAD = "20261224_1200_rooms"
 
 
 async def test_schema_gate_only_reads_current_migrated_schema(mysql_engine, auth_settings):

@@ -21,7 +21,7 @@ def worker_environment(env):
             "CSRF_SECRET": "test-only-worker-csrf-secret",
             "COOKIE_SECURE": "false",
             "ENVIRONMENT": "test",
-            "ACCEPTED_SCHEMA_REVISIONS": "20261212_1200_support",
+            "ACCEPTED_SCHEMA_REVISIONS": "20261224_1200_rooms",
             "WORKER_POLL_INTERVAL_SECONDS": "0.05",
             "WORKER_HEARTBEAT_INTERVAL_SECONDS": "0.05",
             "WORKER_GRACE_SECONDS": "1",

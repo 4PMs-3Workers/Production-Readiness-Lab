@@ -149,7 +149,7 @@ async def list_notifications(
                         row.appointment_location
                         if can_link
                         and notification.event_type
-                        in {REMINDER_EVENT, "APPOINTMENT_LOCATION_UPDATED"}
+                        in {REMINDER_EVENT, "APPOINTMENT_LOCATION_UPDATED", "APPOINTMENT_CREATED"}
                         else None
                     ),
                 )

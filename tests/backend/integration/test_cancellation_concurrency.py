@@ -10,7 +10,7 @@ from tests.backend.integration.test_student_cancellation import cancel, delay_po
 
 from app.api.errors import AppError
 from app.models import Appointment, AuditEvent, Notification
-from app.repositories import users
+from app.repositories import appointments, users
 from app.schemas.availability import AvailabilityQuery
 from app.services.availability import get_availability
 
@@ -41,8 +41,6 @@ async def ordered_race(env, monkeypatch, shared_id, first, second, before_releas
             if account_id != shared_id:
                 return await original(db, account_id)
             ids[id(db)] = await db.scalar(text("SELECT CONNECTION_ID()"))
-            if db is contender:
-                entering.set()
             row = await original(db, account_id)
             if db is holder:
                 acquired.set()
@@ -50,6 +48,19 @@ async def ordered_race(env, monkeypatch, shared_id, first, second, before_releas
             return row
 
         monkeypatch.setattr(users, "lock_by_id", lock)
+
+        # A room reservation can block on policy before reaching the user lock.
+        def observe_policy(request):
+            async def observed(db):
+                if db is contender:
+                    ids[id(db)] = await db.scalar(text("SELECT CONNECTION_ID()"))
+                    entering.set()
+                return await request(db)
+
+            return observed
+
+        for name in ("lock_service_settings", "lock_service_settings_for_account_change"):
+            monkeypatch.setattr(appointments, name, observe_policy(getattr(appointments, name)))
 
         async def outcome(call, db):
             try:
