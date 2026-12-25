@@ -119,17 +119,17 @@ must not be substituted for TestFlight or candidate APK evidence.
 
 Create `docs/evidence/issue-196/README.md` after actual builds and tests exist. Include:
 
-| Field | Evidence |
-|---|---|
-| Android app version / version code | |
-| APK SHA-256 and signing fingerprint | |
-| Android source SHA / device / OS | |
-| iOS app version / build number / EAS build ID | |
-| TestFlight source SHA / device / iOS version | |
-| API environment and backend revision | |
-| Scenarios and persisted state checks | |
-| CI checks and merge candidate | |
-| Failures, blocked cases and known limitations | |
+| Field                                         | Evidence |
+| --------------------------------------------- | -------- |
+| Android app version / version code            |          |
+| APK SHA-256 and signing fingerprint           |          |
+| Android source SHA / device / OS              |          |
+| iOS app version / build number / EAS build ID |          |
+| TestFlight source SHA / device / iOS version  |          |
+| API environment and backend revision          |          |
+| Scenarios and persisted state checks          |          |
+| CI checks and merge candidate                 |          |
+| Failures, blocked cases and known limitations |          |
 
 Never record credentials, private keys, cookies, account passwords or consultation content.
 
