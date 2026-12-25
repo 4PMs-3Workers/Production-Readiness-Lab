@@ -213,7 +213,7 @@ export function NotificationInbox({
 
   if (!user || visibleState.status === 'loading') {
     return (
-      <ScreenFrame>
+      <ScreenFrame role={user?.role} current="notifications">
         <StatusCard title="Thông báo" description="Đang tải hộp thư của phiên hiện tại." />
       </ScreenFrame>
     );
@@ -221,12 +221,12 @@ export function NotificationInbox({
 
   if (visibleState.status === 'error') {
     return (
-      <ScreenFrame>
+      <ScreenFrame role={user?.role} current="notifications">
         <StatusCard
           title="Không thể tải thông báo"
           description={userMessageFor(visibleState.error)}
         />
-        <PrimaryButton label="Thử tải lại" onPress={() => void load()} />
+        <PrimaryButton variant="outline" label="Thử tải lại" onPress={() => void load()} />
       </ScreenFrame>
     );
   }
@@ -234,7 +234,7 @@ export function NotificationInbox({
   const zone = visibleTimezone.status === 'ready' ? visibleTimezone.value : null;
 
   return (
-    <ScreenFrame>
+    <ScreenFrame role={user?.role} current="notifications">
       <ScrollView
         style={{ flex: 1 }}
         contentContainerStyle={{ gap: 16, paddingBottom: 24 }}
@@ -249,6 +249,7 @@ export function NotificationInbox({
                 : 'Đang tải thời gian…'}
             </Text>
             <PrimaryButton
+              variant="outline"
               label="Tải lại thời gian"
               busy={timezoneBusy}
               disabled={timezoneBusy}
@@ -268,7 +269,12 @@ export function NotificationInbox({
             }}
           />
         </View>
-        <PrimaryButton label="Tải lại" disabled={loading} onPress={() => void load()} />
+        <PrimaryButton
+          variant="outline"
+          label="Tải lại"
+          disabled={loading}
+          onPress={() => void load()}
+        />
         {visibleActionError ? (
           <View style={{ gap: 8 }}>
             <Text accessibilityRole="alert">{userMessageFor(visibleActionError)}</Text>
@@ -276,7 +282,11 @@ export function NotificationInbox({
             <Text>
               Chưa xác định được thông báo đã được đánh dấu đọc hay chưa. Hãy tải lại để kiểm tra.
             </Text>
-            <PrimaryButton label="Tải lại trạng thái" onPress={() => void load()} />
+            <PrimaryButton
+              variant="outline"
+              label="Tải lại trạng thái"
+              onPress={() => void load()}
+            />
           </View>
         ) : null}
         {visibleState.page.items.length === 0 ? (
@@ -337,15 +347,21 @@ export function NotificationInbox({
                 ) : null}
                 {target && user.role === 'STUDENT' && appointmentId && onOpenAppointment ? (
                   <PrimaryButton
+                    variant="outline"
                     label="Mở lịch hẹn"
                     onPress={() => onOpenAppointment(appointmentId)}
                   />
                 ) : null}
                 {supportId && onOpenSupport ? (
-                  <PrimaryButton label="Mở đề nghị" onPress={() => onOpenSupport(supportId)} />
+                  <PrimaryButton
+                    variant="outline"
+                    label="Mở đề nghị"
+                    onPress={() => onOpenSupport(supportId)}
+                  />
                 ) : null}
                 {notification.readAt === null ? (
                   <PrimaryButton
+                    variant="outline"
                     label="Đánh dấu đã đọc"
                     busy={visiblePendingRead === notification.id}
                     disabled={visiblePendingRead !== null && visiblePendingRead !== notification.id}

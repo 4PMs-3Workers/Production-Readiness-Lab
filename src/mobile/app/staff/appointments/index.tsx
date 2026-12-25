@@ -3,7 +3,6 @@ import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { PrimaryButton } from '../../../components/primary-button';
 import { ScreenFrame } from '../../../components/screen-frame';
-import { StaffNavigation } from '../../../components/staff-navigation';
 import { StatusCard } from '../../../components/status-card';
 import { SessionGuard } from '../../../components/session-guard';
 import { useMobileSession } from '../../../lib/session/session-provider';
@@ -65,17 +64,17 @@ function AppointmentList() {
 
   if (!user) return null;
   return (
-    <ScreenFrame>
+    <ScreenFrame role="STAFF" current="appointments">
       <ScrollView contentContainerStyle={{ gap: 16, paddingBottom: 24 }}>
         <StatusCard
           title="Lịch tư vấn được phân công"
           description="Chọn lịch để xem thông tin và thao tác."
         />
-        <StaffNavigation current="appointments" />
+
         {context.state.status === 'error' ? (
           <View style={{ gap: 8 }}>
             <Text accessibilityRole="alert">{userMessageFor(context.state.error)}</Text>
-            <PrimaryButton label="Tải lại thời gian" onPress={context.reload} />
+            <PrimaryButton variant="outline" label="Tải lại thời gian" onPress={context.reload} />
           </View>
         ) : null}
         <View style={{ gap: 8 }}>
@@ -140,7 +139,7 @@ function AppointmentList() {
             );
           })}
         </ScrollView>
-        <PrimaryButton label="Làm mới" onPress={appointments.reload} />
+        <PrimaryButton variant="outline" label="Làm mới" onPress={appointments.reload} />
         {appointments.state.status === 'loading' ? (
           <StatusCard
             title="Đang tải lịch"
@@ -152,7 +151,7 @@ function AppointmentList() {
               title="Không tải được lịch"
               description={userMessageFor(appointments.state.error)}
             />
-            <PrimaryButton label="Thử lại" onPress={appointments.reload} />
+            <PrimaryButton variant="outline" label="Thử lại" onPress={appointments.reload} />
           </View>
         ) : appointments.state.data.items.length === 0 ? (
           <StatusCard

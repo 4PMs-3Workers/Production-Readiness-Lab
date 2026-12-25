@@ -110,8 +110,12 @@ function DetailScreen() {
   );
   const zone = selectedNotice?.zone ?? resolvedZone;
   return (
-    <ScreenFrame>
+    <ScreenFrame
+      role={session.status === 'authenticated' ? session.user.role : undefined}
+      current="notifications"
+    >
       <PrimaryButton
+        variant="outline"
         label="Quay lại hộp thư"
         onPress={() => {
           selectNotice(null);
@@ -130,7 +134,7 @@ function DetailScreen() {
         ) : result === 'error' ? (
           <>
             <Text accessibilityRole="alert">Không thể tải chi tiết.</Text>
-            <PrimaryButton label="Thử lại" onPress={() => setQuery({ page })} />
+            <PrimaryButton variant="outline" label="Thử lại" onPress={() => setQuery({ page })} />
           </>
         ) : (
           <>
@@ -155,6 +159,7 @@ function DetailScreen() {
                         : 'Đang tải thời gian…'}
                     </Text>
                     <PrimaryButton
+                      variant="outline"
                       label="Tải lại thời gian"
                       busy={zoneBusy}
                       disabled={zoneBusy}

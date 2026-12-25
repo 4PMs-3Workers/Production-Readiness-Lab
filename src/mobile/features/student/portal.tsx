@@ -1,25 +1,14 @@
-import husLogo from '../../assets/hus-logo.png';
 import Feather from '@expo/vector-icons/Feather';
 import { useCallback, type PropsWithChildren } from 'react';
-import { Image, Pressable, ScrollView, Text, View, StyleSheet, RefreshControl } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Pressable, ScrollView, Text, View, StyleSheet, RefreshControl } from 'react-native';
 import { businessDay, room } from './calendar';
-import {
-  NotificationBadgePill,
-  NotificationBadgeStatus,
-} from '../../components/notification-badge';
+import { PortalShell, STUDENT_TABS } from '../../components/portal-shell';
 import { useRead, type Host, type Route, Loading, ErrorBox } from './shared';
 
 const blue = '#185b8c',
   ink = '#152d43',
   muted = '#526578',
   line = '#dbe4ec';
-const tabs = [
-  ['home', 'home', 'Trang chủ'],
-  ['booking', 'calendar', 'Đặt lịch'],
-  ['appointments', 'clock', 'Lịch đã đặt'],
-  ['profile', 'user', 'Hồ sơ'],
-] as const;
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   heading: { fontSize: 19, fontWeight: '700', color: ink, letterSpacing: -0.35 },
@@ -45,125 +34,35 @@ const styles = StyleSheet.create({
 export function Portal({ host, route, children }: PropsWithChildren<{ host: Host; route: Route }>) {
   const current = route.name === 'detail' ? 'appointments' : route.name;
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }}>
-      <View
-        style={[
-          styles.row,
-          {
-            paddingHorizontal: 18,
-            paddingVertical: 9,
-            borderTopWidth: 3,
-            borderTopColor: blue,
-            borderBottomWidth: 1,
-            borderBottomColor: line,
-          },
-        ]}
-      >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Cổng sinh viên HUS"
-          onPress={() => host.navigate({ name: 'home' })}
-          style={{ flex: 1, minHeight: 44, justifyContent: 'center' }}
-        >
-          <Image
-            source={husLogo}
-            resizeMode="contain"
-            style={{ width: '100%', maxWidth: 262, aspectRatio: 661 / 99 }}
-          />
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Thông báo"
-          disabled={!host.inbox}
-          onPress={host.inbox}
-          style={[styles.icon, { position: 'relative' }]}
-        >
-          <Feather name="bell" color={blue} size={21} />
-          {host.notificationBadge?.status === 'ready' && host.notificationBadge.count > 0 ? (
-            <View style={{ position: 'absolute', top: -4, right: -4 }}>
-              <NotificationBadgePill badge={host.notificationBadge} compact />
-            </View>
-          ) : null}
-        </Pressable>
-      </View>
-      {host.notificationBadge?.status === 'loading' ||
-      host.notificationBadge?.status === 'error' ? (
-        <View
-          style={{
-            paddingHorizontal: 18,
-            paddingVertical: 6,
-            backgroundColor: '#f8fafc',
-            borderBottomWidth: 1,
-            borderBottomColor: line,
-          }}
-        >
-          <NotificationBadgeStatus badge={host.notificationBadge} />
-        </View>
-      ) : null}
-      {__DEV__ && process.env.EXPO_PUBLIC_STUDENT_PREVIEW === '1' && (
-        <Text
-          style={{
-            fontWeight: '600',
-            backgroundColor: '#eaf3fb',
-            fontSize: 11,
-            paddingVertical: 4,
-            textAlign: 'center',
-            color: blue,
-          }}
-        >
-          DEMO · Dữ liệu mẫu, chưa tạo lịch hẹn thật
-        </Text>
-      )}
-      <View style={{ flex: 1, backgroundColor: '#f3f6fa' }}>{children}</View>
-      <View
-        style={{
-          flexDirection: 'row',
-          paddingVertical: 5,
-          borderTopColor: line,
-          borderTopWidth: 1,
-        }}
-      >
-        {tabs.map(([name, icon, label]) => {
-          const selected = current === name;
-          return (
-            <Pressable
-              key={name}
-              accessibilityRole="button"
-              accessibilityLabel={label}
-              accessibilityState={{ selected }}
-              onPress={() => host.navigate({ name })}
-              style={({ pressed }) => ({
-                flex: 1,
-                alignItems: 'center',
-                gap: 4,
-                paddingVertical: 5,
-                opacity: pressed ? 0.6 : 1,
-              })}
-            >
-              <View
-                style={{
-                  paddingVertical: 4,
-                  paddingHorizontal: 15,
-                  borderRadius: 18,
-                  backgroundColor: selected ? '#e2f0fb' : 'transparent',
-                }}
-              >
-                <Feather name={icon} color={selected ? blue : muted} size={21} />
-              </View>
-              <Text
-                style={{
-                  fontSize: 12,
-                  color: selected ? blue : muted,
-                  fontWeight: selected ? '700' : '500',
-                }}
-              >
-                {label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-    </SafeAreaView>
+    <PortalShell
+      tabs={STUDENT_TABS}
+      current={current}
+      onNavigate={(name) =>
+        host.navigate({ name: name as 'home' | 'booking' | 'appointments' | 'profile' })
+      }
+      onHome={() => host.navigate({ name: 'home' })}
+      onInbox={host.inbox}
+      badge={host.notificationBadge}
+      homeLabel="Cổng sinh viên HUS"
+      banner={
+        __DEV__ && process.env.EXPO_PUBLIC_STUDENT_PREVIEW === '1' ? (
+          <Text
+            style={{
+              fontWeight: '600',
+              backgroundColor: '#eaf3fb',
+              fontSize: 11,
+              paddingVertical: 4,
+              textAlign: 'center',
+              color: blue,
+            }}
+          >
+            DEMO · Dữ liệu mẫu, chưa tạo lịch hẹn thật
+          </Text>
+        ) : null
+      }
+    >
+      {children}
+    </PortalShell>
   );
 }
 async function scheduledAppointments(

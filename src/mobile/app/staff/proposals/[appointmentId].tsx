@@ -3,7 +3,6 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } fro
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { PrimaryButton } from '../../../components/primary-button';
 import { ScreenFrame } from '../../../components/screen-frame';
-import { StaffNavigation } from '../../../components/staff-navigation';
 import { StatusCard } from '../../../components/status-card';
 import { SessionGuard } from '../../../components/session-guard';
 import { useMobileSession } from '../../../lib/session/session-provider';
@@ -105,7 +104,7 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
 
   if (!user) return null;
   return (
-    <ScreenFrame>
+    <ScreenFrame role="STAFF" current="appointments" busy={busy}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
@@ -118,7 +117,7 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
             title="Đề xuất đổi thời gian"
             description="Chọn ngày, giờ và địa điểm muốn thay đổi."
           />
-          <StaffNavigation current="appointments" />
+
           {resource.state.status === 'loading' ? (
             <StatusCard title="Đang tải lịch" description="Đang tải đề xuất đổi lịch…" />
           ) : resource.state.status === 'error' ? (
@@ -127,7 +126,7 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
                 title="Không tải được đề xuất"
                 description={userMessageFor(resource.state.error)}
               />
-              <PrimaryButton label="Tải lại" onPress={resource.reload} />
+              <PrimaryButton variant="outline" label="Tải lại" onPress={resource.reload} />
             </View>
           ) : (
             <>
@@ -218,6 +217,7 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
                           description="Chưa xác định được kết quả lần gửi trước. Hãy kiểm tra lịch sử hoặc liên hệ quản trị viên trước khi tạo đề xuất mới."
                         />
                         <PrimaryButton
+                          variant="outline"
                           label="Tải lại lịch sử đề xuất"
                           busy={busy}
                           onPress={resource.reload}
@@ -405,6 +405,7 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
             <Text accessibilityRole="alert">{userMessageFor(actionError)}</Text>
           ) : null}
           <PrimaryButton
+            variant="outline"
             label="Quay lại lịch"
             onPress={() =>
               router.replace(`/staff/appointments/${encodeURIComponent(appointmentId)}` as Href)
@@ -428,7 +429,7 @@ export default function StaffProposalRoute() {
       {appointmentId ? (
         <ProposalEditor key={`${owner}:${appointmentId}`} appointmentId={appointmentId} />
       ) : (
-        <ScreenFrame>
+        <ScreenFrame role="STAFF" current="appointments">
           <StatusCard title="Lịch không xác định" description="Quay lại danh sách để chọn lịch." />
         </ScreenFrame>
       )}

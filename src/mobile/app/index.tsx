@@ -18,7 +18,11 @@ export default function IndexScreen() {
       {session.status === 'error' ? (
         <>
           <StatusCard title="Chưa thể kết nối" description={userMessageFor(session.error)} />
-          <PrimaryButton label="Thử kết nối lại" onPress={() => void refreshSession()} />
+          <PrimaryButton
+            variant="outline"
+            label="Thử kết nối lại"
+            onPress={() => void refreshSession()}
+          />
         </>
       ) : (
         <StatusCard title="Ứng dụng tư vấn sinh viên" description="Đang kiểm tra đăng nhập…" />

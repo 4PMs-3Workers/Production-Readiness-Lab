@@ -10,7 +10,6 @@ import {
 } from 'react-native';
 import { PrimaryButton } from '../../components/primary-button';
 import { ScreenFrame } from '../../components/screen-frame';
-import { StaffNavigation } from '../../components/staff-navigation';
 import { StatusCard } from '../../components/status-card';
 import { SessionGuard } from '../../components/session-guard';
 import { useMobileSession } from '../../lib/session/session-provider';
@@ -101,7 +100,7 @@ function UnavailabilityManager() {
   const pendingIntent = Boolean(intent && intent.payload !== null);
   const unresolvedAfterRestart = intent?.payload === null;
   return (
-    <ScreenFrame>
+    <ScreenFrame role="STAFF" current="unavailability" busy={busy}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
@@ -111,7 +110,7 @@ function UnavailabilityManager() {
           contentContainerStyle={{ gap: 16, paddingBottom: 24 }}
         >
           <StatusCard title="Thời gian không nhận tư vấn" />
-          <StaffNavigation current="unavailability" />
+
           <View style={{ gap: 8 }}>
             <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '700' }}>
               Thêm thời gian bận
@@ -320,7 +319,12 @@ function UnavailabilityManager() {
               />
             </View>
           ) : null}
-          <PrimaryButton label="Làm mới danh sách" disabled={busy} onPress={resource.reload} />
+          <PrimaryButton
+            variant="outline"
+            label="Làm mới danh sách"
+            disabled={busy}
+            onPress={resource.reload}
+          />
           {state.status === 'loading' ? (
             <StatusCard
               title="Đang tải thời gian bận"
@@ -332,7 +336,7 @@ function UnavailabilityManager() {
                 title="Không tải được danh sách"
                 description={userMessageFor(state.error)}
               />
-              <PrimaryButton label="Thử tải lại" onPress={resource.reload} />
+              <PrimaryButton variant="outline" label="Thử tải lại" onPress={resource.reload} />
             </View>
           ) : state.data.items.length === 0 ? (
             <StatusCard

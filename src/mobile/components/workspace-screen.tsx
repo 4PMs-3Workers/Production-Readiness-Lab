@@ -98,7 +98,12 @@ export function WorkspaceScreen({ role }: { role: SessionRole }) {
           ) : null}
         </View>
         {error ? <Text accessibilityRole="alert">{userMessageFor(error)}</Text> : null}
-        <PrimaryButton label="Đăng xuất" busy={busy} onPress={() => void leave()} />
+        <PrimaryButton
+          variant="outline"
+          label="Đăng xuất"
+          busy={busy}
+          onPress={() => void leave()}
+        />
       </View>
     </ScreenFrame>
   );

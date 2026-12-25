@@ -14,11 +14,11 @@ export function Card({ children }: { children: ReactNode }) {
   return (
     <View
       style={{
-        padding: 14,
+        padding: 16,
         gap: 10,
-        borderRadius: 14,
+        borderRadius: 12,
         borderWidth: 1,
-        borderColor: '#d7e0ef',
+        borderColor: '#dbe4ec',
         backgroundColor: '#fff',
       }}
     >
@@ -28,7 +28,7 @@ export function Card({ children }: { children: ReactNode }) {
 }
 export function Title({ children }: { children: ReactNode }) {
   return (
-    <Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '700', color: '#17365e' }}>
+    <Text accessibilityRole="header" style={{ fontSize: 19, fontWeight: '700', color: '#152d43' }}>
       {children}
     </Text>
   );
@@ -53,18 +53,28 @@ export function Action({
       disabled={disabled}
       onPress={onPress}
       style={{
-        minHeight: 44,
+        minHeight: 48,
         maxWidth: '100%',
         justifyContent: 'center',
+        alignItems: 'center',
         paddingHorizontal: 12,
         paddingVertical: 8,
-        borderRadius: 10,
-        backgroundColor: selected ? '#1849a9' : danger ? '#fee4e2' : '#edf3fc',
+        borderRadius: 8,
+        borderWidth: 1,
+        borderColor: selected ? '#185b8c' : danger ? '#f1b6b1' : '#cadce9',
+        backgroundColor: selected ? '#185b8c' : danger ? '#fff5f4' : 'white',
         opacity: disabled ? 0.5 : 1,
       }}
     >
       <Text
-        style={{ color: selected ? 'white' : danger ? '#912018' : '#184078', fontWeight: '600' }}
+        style={{
+          color: selected ? 'white' : danger ? '#a3342a' : '#185b8c',
+          fontWeight: '600',
+          fontSize: 15,
+          lineHeight: 21,
+          textAlign: 'center',
+          flexShrink: 1,
+        }}
       >
         {label}
       </Text>

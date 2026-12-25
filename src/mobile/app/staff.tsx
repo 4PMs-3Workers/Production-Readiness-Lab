@@ -2,8 +2,8 @@ import { useCallback, useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { PrimaryButton } from '../components/primary-button';
+import { PortalMenuItem } from '../components/portal-shell';
 import { ScreenFrame } from '../components/screen-frame';
-import { StaffNavigation } from '../components/staff-navigation';
 import { StatusCard } from '../components/status-card';
 import { SessionGuard } from '../components/session-guard';
 import { useMobileSession } from '../lib/session/session-provider';
@@ -27,44 +27,64 @@ function StaffHome() {
 
   if (!user) return null;
   return (
-    <ScreenFrame>
+    <ScreenFrame role="STAFF" current="home">
       <ScrollView contentContainerStyle={{ gap: 20, paddingBottom: 24 }}>
-        <StatusCard title="Không gian giảng viên" description={`${user.name} · ${user.email}`} />
-        <StaffNavigation current="home" />
+        <View style={{ gap: 6 }}>
+          <Text
+            accessibilityRole="header"
+            style={{ fontSize: 25, lineHeight: 32, fontWeight: '700', color: '#152d43' }}
+          >
+            Chào mừng, {user.name}.
+          </Text>
+          <Text style={{ fontSize: 14, color: '#526578' }}>Giảng viên · {user.email}</Text>
+        </View>
+
         {context.state.status === 'loading' ? (
-          <StatusCard title="Đang tải lịch" description="Đang tải lịch…" />
+          <Text style={{ color: '#526578' }}>Đang tải lịch…</Text>
         ) : context.state.status === 'error' ? (
           <View style={{ gap: 12 }}>
             <StatusCard
               title="Chưa tải được lịch"
               description={userMessageFor(context.state.error)}
             />
-            <PrimaryButton label="Thử lại" onPress={context.reload} />
+            <PrimaryButton variant="outline" label="Thử lại" onPress={context.reload} />
           </View>
         ) : (
-          <StatusCard title={`Hôm nay ${context.state.data.businessDate}`} />
+          <Text style={{ color: '#526578' }}>Hôm nay {context.state.data.businessDate}</Text>
         )}
         <View style={{ gap: 12 }}>
           <Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '700' }}>
             Công việc
           </Text>
-          <PrimaryButton
-            label="Xem lịch tư vấn được phân công"
+          <PortalMenuItem
+            title="Lịch tư vấn"
+            description="Xem lịch hẹn và phản hồi đề xuất đổi lịch"
+            icon="calendar"
             onPress={() => router.push('/staff/appointments' as Href)}
           />
-          <PrimaryButton
-            label="Quản lý nhu cầu tiếp nhận"
+          <PortalMenuItem
+            title="Tiếp nhận tư vấn"
+            description="Chọn các mục đích đang tiếp nhận"
+            icon="inbox"
             onPress={() => router.push('/staff/preferences' as Href)}
           />
-          <PrimaryButton
-            label="Quản lý thời gian bận"
+          <PortalMenuItem
+            title="Thời gian bận"
+            description="Quản lý các khoảng không nhận tư vấn"
+            icon="clock"
             onPress={() => router.push('/staff/unavailability' as Href)}
           />
-          <PrimaryButton
-            label="Xem hồ sơ và phân công"
+          <PortalMenuItem
+            title="Hồ sơ và phân công"
+            description="Thông tin cá nhân và phạm vi tư vấn"
+            icon="user"
             onPress={() => router.push('/staff/profile' as Href)}
           />
-          <PrimaryButton label="Đăng xuất" onPress={() => void logout().catch(() => undefined)} />
+          <PrimaryButton
+            variant="outline"
+            label="Đăng xuất"
+            onPress={() => void logout().catch(() => undefined)}
+          />
         </View>
       </ScrollView>
     </ScreenFrame>

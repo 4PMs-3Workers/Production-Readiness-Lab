@@ -3,7 +3,6 @@ import { Alert, ScrollView, Text, TextInput, View } from 'react-native';
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { PrimaryButton } from '../../../components/primary-button';
 import { ScreenFrame } from '../../../components/screen-frame';
-import { StaffNavigation } from '../../../components/staff-navigation';
 import { StatusCard } from '../../../components/status-card';
 import { SessionGuard } from '../../../components/session-guard';
 import { useMobileSession } from '../../../lib/session/session-provider';
@@ -90,13 +89,13 @@ function AppointmentDetail({ appointmentId }: { appointmentId: string }) {
 
   if (!user) return null;
   return (
-    <ScreenFrame>
+    <ScreenFrame role="STAFF" current="appointments" busy={busy}>
       <ScrollView contentContainerStyle={{ gap: 16, paddingBottom: 24 }}>
         <StatusCard
           title="Chi tiết lịch tư vấn"
           description="Thông tin được kiểm tra theo phân công của tài khoản."
         />
-        <StaffNavigation current="appointments" />
+
         {resource.state.status === 'loading' ? (
           <StatusCard title="Đang tải lịch" description="Đang tải thông tin lịch hẹn…" />
         ) : resource.state.status === 'error' ? (
@@ -105,7 +104,7 @@ function AppointmentDetail({ appointmentId }: { appointmentId: string }) {
               title="Không tải được lịch"
               description={userMessageFor(resource.state.error)}
             />
-            <PrimaryButton label="Thử tải lại" onPress={resource.reload} />
+            <PrimaryButton variant="outline" label="Thử tải lại" onPress={resource.reload} />
           </View>
         ) : (
           <>
@@ -175,6 +174,7 @@ function AppointmentDetail({ appointmentId }: { appointmentId: string }) {
 
                   {appointment.supportRequestId ? (
                     <PrimaryButton
+                      variant="outline"
                       label="Mở tóm tắt yêu cầu hỗ trợ"
                       onPress={() =>
                         router.push(
@@ -259,6 +259,7 @@ function AppointmentDetail({ appointmentId }: { appointmentId: string }) {
                         }}
                       />
                       <PrimaryButton
+                        variant="danger"
                         label="Hủy lịch"
                         busy={busy}
                         onPress={() =>
@@ -375,6 +376,7 @@ function AppointmentDetail({ appointmentId }: { appointmentId: string }) {
                     <Text accessibilityRole="alert">{userMessageFor(actionError)}</Text>
                   ) : null}
                   <PrimaryButton
+                    variant="outline"
                     label="Tải lại lịch và trạng thái"
                     disabled={busy}
                     onPress={resource.reload}
@@ -399,7 +401,7 @@ export default function StaffAppointmentDetailRoute() {
       {appointmentId ? (
         <AppointmentDetail key={`${owner}:${appointmentId}`} appointmentId={appointmentId} />
       ) : (
-        <ScreenFrame>
+        <ScreenFrame role="STAFF" current="appointments">
           <StatusCard title="Lịch không xác định" description="Quay lại danh sách để chọn lịch." />
         </ScreenFrame>
       )}

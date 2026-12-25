@@ -7,11 +7,16 @@ export interface StatusCardProps {
 
 export function StatusCard({ title, description }: StatusCardProps) {
   return (
-    <View style={{ gap: 12, paddingVertical: 24 }}>
-      <Text accessibilityRole="header" style={{ fontSize: 24, fontWeight: '700' }}>
+    <View style={{ gap: 8, paddingVertical: 6 }}>
+      <Text
+        accessibilityRole="header"
+        style={{ fontSize: 25, fontWeight: '700', color: '#152d43' }}
+      >
         {title}
       </Text>
-      {description ? <Text>{description}</Text> : null}
+      {description ? (
+        <Text style={{ color: '#526578', fontSize: 14, lineHeight: 21 }}>{description}</Text>
+      ) : null}
     </View>
   );
 }

@@ -1,15 +1,22 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import AdminWorkspace from '../../../src/mobile/app/admin';
-import { StaffNavigation } from '../../../src/mobile/components/staff-navigation';
+import { RolePortal } from '../../../src/mobile/components/role-portal';
 import { Portal } from '../../../src/mobile/features/student/portal';
 import type { Host } from '../../../src/mobile/features/student/shared';
 import { useMobileSession } from '../../../src/mobile/lib/session/session-provider';
 
 const mockPush = jest.fn();
+const mockReplace = jest.fn();
 jest.mock('expo-router', () => ({
-  useRouter: () => ({ push: mockPush, replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
+  useRouter: () => ({
+    push: mockPush,
+    replace: mockReplace,
+    back: jest.fn(),
+    canGoBack: () => true,
+  }),
   useFocusEffect: () => {},
+  useLocalSearchParams: () => ({}),
 }));
 jest.mock('../../../src/mobile/lib/session/session-provider', () => ({
   useMobileSession: jest.fn(),
@@ -51,20 +58,71 @@ describe('integrated workspace navigation and unread badges', () => {
     ).toBeTruthy();
   });
 
-  it('renders unread count and loading/error states in staff navigation', async () => {
+  it('keeps staff navigation and unread state in the shared portal', async () => {
     jest.mocked(useMobileSession).mockReturnValue({
       notificationBadge: { status: 'ready', owner: 'staff', count: 12 },
     } as unknown as ReturnType<typeof useMobileSession>);
 
-    const view = await render(<StaffNavigation current="home" />);
+    const view = await render(
+      <RolePortal role="STAFF" current="home">
+        <Text>Staff body</Text>
+      </RolePortal>,
+    );
     expect(screen.getByText('12')).toBeTruthy();
     expect(screen.getByLabelText('12 thông báo chưa đọc')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Tiếp nhận' }));
+    expect(mockReplace).toHaveBeenCalledWith('/staff/preferences');
+    const previousCalls = mockReplace.mock.calls.length;
+    await fireEvent.press(screen.getByRole('button', { name: 'Trang chủ' }));
+    expect(mockReplace).toHaveBeenCalledTimes(previousCalls);
 
     jest.mocked(useMobileSession).mockReturnValue({
       notificationBadge: { status: 'loading', owner: 'staff' },
     } as unknown as ReturnType<typeof useMobileSession>);
-    await view.rerender(<StaffNavigation current="home" />);
+    await view.rerender(
+      <RolePortal role="STAFF" current="home">
+        <Text>Staff body</Text>
+      </RolePortal>,
+    );
     expect(screen.getByText('Đang tải số thông báo chưa đọc.')).toBeTruthy();
+  });
+
+  it('disables portal navigation while an admin write is in progress', async () => {
+    const navigate = jest.fn();
+    const inbox = jest.fn();
+    jest.mocked(useMobileSession).mockReturnValue({
+      notificationBadge: { status: 'ready', owner: 'admin', count: 0 },
+    } as unknown as ReturnType<typeof useMobileSession>);
+    await render(
+      <RolePortal role="ADMIN" current="accounts" busy onNavigate={navigate} onInbox={inbox}>
+        <Text>Đang lưu tài khoản</Text>
+      </RolePortal>,
+    );
+    expect(screen.getByRole('button', { name: 'Cấu hình' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Thông báo' })).toBeDisabled();
+    await fireEvent.press(screen.getByRole('button', { name: 'Cấu hình' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Thông báo' }));
+    expect(navigate).not.toHaveBeenCalled();
+    expect(inbox).not.toHaveBeenCalled();
+    expect(screen.getByText('Đang lưu tài khoản')).toBeTruthy();
+  });
+
+  it('routes a student portal tab back to the matching student workspace', async () => {
+    jest.mocked(useMobileSession).mockReturnValue({
+      notificationBadge: { status: 'ready', owner: 'student', count: 0 },
+    } as unknown as ReturnType<typeof useMobileSession>);
+    await render(
+      <RolePortal role="STUDENT" current="notifications">
+        <Text>Inbox</Text>
+      </RolePortal>,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Lịch đã đặt' }));
+    expect(mockReplace).toHaveBeenCalledWith({
+      pathname: '/student',
+      params: { tab: 'appointments' },
+    });
+    expect(screen.queryByRole('button', { name: 'Cấu hình' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Tiếp nhận' })).toBeNull();
   });
 
   it('renders unread count and error state on the student portal inbox bell', async () => {

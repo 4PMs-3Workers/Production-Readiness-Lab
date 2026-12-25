@@ -11,7 +11,11 @@ import type { AuthenticatedUser } from '../lib/api/contracts';
 
 export default function StudentRoute() {
   const { session } = useMobileSession();
-  const target = useLocalSearchParams<{ appointmentId?: string; proposalId?: string }>();
+  const target = useLocalSearchParams<{
+    appointmentId?: string;
+    proposalId?: string;
+    tab?: string;
+  }>();
   return (
     <SessionGuard requiredRole="STUDENT">
       {session.status === 'authenticated' && session.user.role === 'STUDENT' && (
@@ -22,6 +26,7 @@ export default function StudentRoute() {
             session.user.sessionGeneration,
             target.appointmentId,
             target.proposalId,
+            target.tab,
           ])}
           user={session.user}
         />
@@ -33,7 +38,11 @@ export default function StudentRoute() {
 function StudentHome({ user }: { user: AuthenticatedUser }) {
   const { api, logout, notificationBadge } = useMobileSession();
   const router = useRouter();
-  const params = useLocalSearchParams<{ appointmentId?: string; proposalId?: string }>();
+  const params = useLocalSearchParams<{
+    appointmentId?: string;
+    proposalId?: string;
+    tab?: string;
+  }>();
   const [route, navigate] = useState<Route>(() =>
     typeof params.appointmentId === 'string'
       ? {
@@ -41,7 +50,12 @@ function StudentHome({ user }: { user: AuthenticatedUser }) {
           id: params.appointmentId,
           proposalId: typeof params.proposalId === 'string' ? params.proposalId : undefined,
         }
-      : { name: 'home' },
+      : {
+          name:
+            params.tab === 'booking' || params.tab === 'appointments' || params.tab === 'profile'
+              ? params.tab
+              : 'home',
+        },
   );
   useFocusEffect(
     useCallback(() => {

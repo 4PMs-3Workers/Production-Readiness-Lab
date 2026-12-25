@@ -103,6 +103,7 @@ export default function LoginScreen() {
               />
               {session.status === 'error' ? (
                 <PrimaryButton
+                  variant="outline"
                   label="Thử kết nối lại"
                   disabled={busy}
                   onPress={() => void refreshSession()}

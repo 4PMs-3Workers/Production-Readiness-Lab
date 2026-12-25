@@ -3,7 +3,6 @@ import { ScrollView, Text, View } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { PrimaryButton } from '../../../components/primary-button';
 import { ScreenFrame } from '../../../components/screen-frame';
-import { StaffNavigation } from '../../../components/staff-navigation';
 import { StatusCard } from '../../../components/status-card';
 import { SessionGuard } from '../../../components/session-guard';
 import { useMobileSession } from '../../../lib/session/session-provider';
@@ -29,10 +28,10 @@ function SupportRequestSummary({ requestId }: { requestId: string }) {
 
   if (!user) return null;
   return (
-    <ScreenFrame>
+    <ScreenFrame role="STAFF" current="appointments">
       <ScrollView contentContainerStyle={{ gap: 16, paddingBottom: 24 }}>
         <StatusCard title="Tóm tắt yêu cầu hỗ trợ" />
-        <StaffNavigation current="appointments" />
+
         {resource.state.status === 'loading' ? (
           <StatusCard
             title="Đang kiểm tra quyền truy cập"
@@ -75,7 +74,11 @@ function SupportRequestSummary({ requestId }: { requestId: string }) {
         <Text>
           Phần này không tải mô tả ban đầu, thông tin liên hệ hoặc lịch sử xử lý của yêu cầu.
         </Text>
-        <PrimaryButton label="Quay lại lịch tư vấn" onPress={() => router.back()} />
+        <PrimaryButton
+          variant="outline"
+          label="Quay lại lịch tư vấn"
+          onPress={() => router.back()}
+        />
       </ScrollView>
     </ScreenFrame>
   );
@@ -89,7 +92,7 @@ export default function StaffSupportRequestRoute() {
       {requestId ? (
         <SupportRequestSummary requestId={requestId} />
       ) : (
-        <ScreenFrame>
+        <ScreenFrame role="STAFF" current="appointments">
           <StatusCard
             title="Yêu cầu không xác định"
             description="Quay lại lịch để chọn yêu cầu được phân công."
