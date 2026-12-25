@@ -11,11 +11,29 @@ describe('staff mutation recovery', () => {
     ).toBe(true);
   });
 
-  it('keeps an earlier write after a retry preflight failure', () => {
+  it('keeps an earlier write after a retry preflight or auth/security failure', () => {
     expect(
       shouldPreserveUnresolvedIntent(
         true,
         new MobileApiError('ACCOUNT_CHANGED', 409, undefined, undefined, 'not-dispatched'),
+      ),
+    ).toBe(true);
+    expect(
+      shouldPreserveUnresolvedIntent(
+        true,
+        new MobileApiError('INVALID_SESSION', 401, undefined, undefined, 'rejected'),
+      ),
+    ).toBe(true);
+    expect(
+      shouldPreserveUnresolvedIntent(
+        true,
+        new MobileApiError('FORBIDDEN', 403, undefined, undefined, 'rejected'),
+      ),
+    ).toBe(true);
+    expect(
+      shouldPreserveUnresolvedIntent(
+        true,
+        new MobileApiError('RATE_LIMITED', 429, undefined, 15, 'rejected'),
       ),
     ).toBe(true);
   });
@@ -25,6 +43,12 @@ describe('staff mutation recovery', () => {
       shouldPreserveUnresolvedIntent(
         true,
         new MobileApiError('VALIDATION_ERROR', 422, undefined, undefined, 'rejected'),
+      ),
+    ).toBe(false);
+    expect(
+      shouldPreserveUnresolvedIntent(
+        false,
+        new MobileApiError('INVALID_SESSION', 401, undefined, undefined, 'rejected'),
       ),
     ).toBe(false);
     expect(

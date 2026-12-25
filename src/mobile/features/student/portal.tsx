@@ -4,6 +4,10 @@ import { useCallback, type PropsWithChildren } from 'react';
 import { Image, Pressable, ScrollView, Text, View, StyleSheet, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { businessDay, room } from './calendar';
+import {
+  NotificationBadgePill,
+  NotificationBadgeStatus,
+} from '../../components/notification-badge';
 import { useRead, type Host, type Route, Loading, ErrorBox } from './shared';
 
 const blue = '#185b8c',
@@ -72,11 +76,30 @@ export function Portal({ host, route, children }: PropsWithChildren<{ host: Host
           accessibilityLabel="Thông báo"
           disabled={!host.inbox}
           onPress={host.inbox}
-          style={styles.icon}
+          style={[styles.icon, { position: 'relative' }]}
         >
           <Feather name="bell" color={blue} size={21} />
+          {host.notificationBadge?.status === 'ready' && host.notificationBadge.count > 0 ? (
+            <View style={{ position: 'absolute', top: -4, right: -4 }}>
+              <NotificationBadgePill badge={host.notificationBadge} compact />
+            </View>
+          ) : null}
         </Pressable>
       </View>
+      {host.notificationBadge?.status === 'loading' ||
+      host.notificationBadge?.status === 'error' ? (
+        <View
+          style={{
+            paddingHorizontal: 18,
+            paddingVertical: 6,
+            backgroundColor: '#f8fafc',
+            borderBottomWidth: 1,
+            borderBottomColor: line,
+          }}
+        >
+          <NotificationBadgeStatus badge={host.notificationBadge} />
+        </View>
+      ) : null}
       {__DEV__ && process.env.EXPO_PUBLIC_STUDENT_PREVIEW === '1' && (
         <Text
           style={{

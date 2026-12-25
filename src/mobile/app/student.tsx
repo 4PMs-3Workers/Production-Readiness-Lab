@@ -31,7 +31,7 @@ export default function StudentRoute() {
 }
 
 function StudentHome({ user }: { user: AuthenticatedUser }) {
-  const { api, logout } = useMobileSession();
+  const { api, logout, notificationBadge } = useMobileSession();
   const router = useRouter();
   const params = useLocalSearchParams<{ appointmentId?: string; proposalId?: string }>();
   const [route, navigate] = useState<Route>(() =>
@@ -69,6 +69,9 @@ function StudentHome({ user }: { user: AuthenticatedUser }) {
       }),
     [api, user, router, changed],
   );
-  const connected = useMemo(() => ({ ...host, account: { user, logout } }), [host, user, logout]);
+  const connected = useMemo(
+    () => ({ ...host, account: { user, logout }, notificationBadge }),
+    [host, user, logout, notificationBadge],
+  );
   return <StudentWorkspace host={connected} route={route} refreshEpoch={epoch} />;
 }

@@ -1,0 +1,105 @@
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Text } from 'react-native';
+import AdminWorkspace from '../../../src/mobile/app/admin';
+import { StaffNavigation } from '../../../src/mobile/components/staff-navigation';
+import { Portal } from '../../../src/mobile/features/student/portal';
+import type { Host } from '../../../src/mobile/features/student/shared';
+import { useMobileSession } from '../../../src/mobile/lib/session/session-provider';
+
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({
+  useRouter: () => ({ push: mockPush, replace: jest.fn(), back: jest.fn(), canGoBack: () => true }),
+  useFocusEffect: () => {},
+}));
+jest.mock('../../../src/mobile/lib/session/session-provider', () => ({
+  useMobileSession: jest.fn(),
+}));
+
+const adminUser = {
+  id: '30000000-0000-4000-8000-000000000001',
+  email: 'admin@example.invalid',
+  name: 'Admin User',
+  role: 'ADMIN' as const,
+  sessionGeneration: 'admin-session-1',
+};
+
+describe('integrated workspace navigation and unread badges', () => {
+  it('routes admin support entry to /support and renders the unread badge and states', async () => {
+    jest.mocked(useMobileSession).mockReturnValue({
+      session: { status: 'authenticated', user: adminUser },
+      api: {} as ReturnType<typeof useMobileSession>['api'],
+      logout: jest.fn(),
+      notificationBadge: { status: 'ready', owner: 'admin', count: 105 },
+    } as unknown as ReturnType<typeof useMobileSession>);
+
+    await render(<AdminWorkspace />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Yêu cầu hỗ trợ' }));
+    expect(mockPush).toHaveBeenCalledWith('/support');
+    expect(screen.getByText('99+')).toBeTruthy();
+    expect(screen.getByLabelText('105 thông báo chưa đọc')).toBeTruthy();
+
+    jest.mocked(useMobileSession).mockReturnValue({
+      session: { status: 'authenticated', user: adminUser },
+      api: {} as ReturnType<typeof useMobileSession>['api'],
+      logout: jest.fn(),
+      notificationBadge: { status: 'error', owner: 'admin' },
+    } as unknown as ReturnType<typeof useMobileSession>);
+
+    await render(<AdminWorkspace />);
+    expect(
+      screen.getByText('Không thể tải số thông báo chưa đọc. Hộp thư vẫn mở được.'),
+    ).toBeTruthy();
+  });
+
+  it('renders unread count and loading/error states in staff navigation', async () => {
+    jest.mocked(useMobileSession).mockReturnValue({
+      notificationBadge: { status: 'ready', owner: 'staff', count: 12 },
+    } as unknown as ReturnType<typeof useMobileSession>);
+
+    const view = await render(<StaffNavigation current="home" />);
+    expect(screen.getByText('12')).toBeTruthy();
+    expect(screen.getByLabelText('12 thông báo chưa đọc')).toBeTruthy();
+
+    jest.mocked(useMobileSession).mockReturnValue({
+      notificationBadge: { status: 'loading', owner: 'staff' },
+    } as unknown as ReturnType<typeof useMobileSession>);
+    await view.rerender(<StaffNavigation current="home" />);
+    expect(screen.getByText('Đang tải số thông báo chưa đọc.')).toBeTruthy();
+  });
+
+  it('renders unread count and error state on the student portal inbox bell', async () => {
+    const inbox = jest.fn();
+    const baseHost = {
+      navigate: jest.fn(),
+      changed: jest.fn(),
+      inbox,
+      api: {} as Host['api'],
+      recovery: {} as Host['recovery'],
+    } satisfies Host;
+
+    const view = await render(
+      <Portal
+        host={{ ...baseHost, notificationBadge: { status: 'ready', owner: 'student', count: 100 } }}
+        route={{ name: 'home' }}
+      >
+        <Text>Body</Text>
+      </Portal>,
+    );
+    expect(screen.getByText('99+')).toBeTruthy();
+    expect(screen.getByLabelText('100 thông báo chưa đọc')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Thông báo' }));
+    expect(inbox).toHaveBeenCalledTimes(1);
+
+    await view.rerender(
+      <Portal
+        host={{ ...baseHost, notificationBadge: { status: 'error', owner: 'student' } }}
+        route={{ name: 'home' }}
+      >
+        <Text>Body</Text>
+      </Portal>,
+    );
+    expect(
+      screen.getByText('Không thể tải số thông báo chưa đọc. Hộp thư vẫn mở được.'),
+    ).toBeTruthy();
+  });
+});

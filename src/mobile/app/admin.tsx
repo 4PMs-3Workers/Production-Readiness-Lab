@@ -1,4 +1,4 @@
-import { useFocusEffect, useRouter, useSitemap, type Href } from 'expo-router';
+import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
   Alert,
@@ -13,6 +13,7 @@ import { Accounts } from '../components/admin/accounts';
 import { Directory, Purposes } from '../components/admin/catalog';
 import { Configuration } from '../components/admin/configuration';
 import { Action, Card, Title, WriteContext } from '../components/admin/controls';
+import { NotificationBadgePill, NotificationBadgeStatus } from '../components/notification-badge';
 import { PrimaryButton } from '../components/primary-button';
 import { ScreenFrame } from '../components/screen-frame';
 import { SessionGuard } from '../components/session-guard';
@@ -30,9 +31,8 @@ const sections = {
 type Section = keyof typeof sections;
 
 function AdminPanel({ user }: { user: AuthenticatedUser }) {
-  const { api, logout } = useMobileSession();
+  const { api, logout, notificationBadge } = useMobileSession();
   const router = useRouter();
-  const sitemap = useSitemap();
   const [section, select] = useState<Section>();
   const [busy, block] = useState(false);
   const [error, show] = useState('');
@@ -67,9 +67,6 @@ function AdminPanel({ user }: { user: AuthenticatedUser }) {
       block(false);
     }
   }
-  const support = sitemap?.children.find(
-    (item) => item.href === '/support-requests' || item.href === '/admin/support-requests',
-  );
   return (
     <ScreenFrame>
       <KeyboardAvoidingView
@@ -115,17 +112,24 @@ function AdminPanel({ user }: { user: AuthenticatedUser }) {
                     <Text>{sections[k][1]}</Text>
                   </Card>
                 ))}
-                {support ? (
-                  <Action
-                    label="Yêu cầu hỗ trợ"
-                    onPress={() => router.push(support.href as Href)}
-                  />
-                ) : null}
                 <Action
-                  label="Thông báo của tôi"
+                  label="Yêu cầu hỗ trợ"
                   disabled={busy}
-                  onPress={() => router.push('/notifications')}
+                  onPress={() => router.push('/support')}
                 />
+                <View style={{ gap: 6 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                    <View style={{ flex: 1 }}>
+                      <Action
+                        label="Thông báo của tôi"
+                        disabled={busy}
+                        onPress={() => router.push('/notifications')}
+                      />
+                    </View>
+                    <NotificationBadgePill badge={notificationBadge} />
+                  </View>
+                  <NotificationBadgeStatus badge={notificationBadge} />
+                </View>
                 {error ? <Text accessibilityRole="alert">{error}</Text> : null}
                 <Action label="Đăng xuất" disabled={busy} danger onPress={() => void leave()} />
               </>

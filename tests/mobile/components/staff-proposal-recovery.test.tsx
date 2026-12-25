@@ -128,4 +128,56 @@ describe('staff proposal recovery after process death', () => {
       });
     },
   );
+
+  it('reads proposal history before fetching the appointment snapshot', async () => {
+    const intents = new MobileIntentStore({
+      read: async () => null,
+      write: async () => {},
+      remove: async () => {},
+    });
+    jest.mocked(useMobileSession).mockReturnValue({
+      session: { status: 'authenticated', user },
+      intents,
+    } as ReturnType<typeof useMobileSession>);
+
+    let resolveHistory!: (value: Awaited<ReturnType<typeof staffProposalHistory>>) => void;
+    jest.mocked(staffProposalHistory).mockReturnValue(
+      new Promise((resolve) => {
+        resolveHistory = resolve;
+      }),
+    );
+    jest
+      .mocked(staffContext)
+      .mockResolvedValue({ timezone: 'Asia/Ho_Chi_Minh', businessDate: '2027-01-15' });
+    jest.mocked(staffAppointment).mockResolvedValue({
+      id: 'appointment-1',
+      purposeName: 'Tư vấn',
+      studentName: 'Sinh viên',
+      startsAt: '2027-01-20T03:00:30Z',
+      endsAt: '2027-01-20T03:30:30Z',
+      durationMinutes: 30,
+      status: 'UPCOMING',
+      location: 'B202',
+    } as Awaited<ReturnType<typeof staffAppointment>>);
+
+    await render(<StaffProposalRoute />);
+    await waitFor(() => expect(staffProposalHistory).toHaveBeenCalledTimes(1));
+    expect(staffAppointment).not.toHaveBeenCalled();
+
+    resolveHistory({
+      items: [],
+      total: 0,
+      page: 1,
+      pageSize: 20,
+      context: {
+        appointmentId: 'appointment-1',
+        appointmentStatus: 'UPCOMING',
+        proposalVersion: 2,
+        pendingProposalId: null,
+      },
+    });
+
+    await screen.findByText(/B202/);
+    expect(staffAppointment).toHaveBeenCalledTimes(1);
+  });
 });

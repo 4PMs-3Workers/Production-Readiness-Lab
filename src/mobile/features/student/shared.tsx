@@ -14,6 +14,7 @@ import { PrimaryButton } from '../../components/primary-button';
 import { message } from './errors';
 import type { StudentApi } from './api';
 import type { BookingRecovery } from './recovery';
+import type { NotificationBadge } from '../../lib/session/session-provider';
 
 export type Route =
   | { name: 'home' | 'profile' | 'booking' | 'appointments' }
@@ -27,6 +28,7 @@ export interface Host {
     route: { name: 'support' | 'support-new' } | { name: 'support-detail'; id: string },
   ): void;
   inbox?(): void;
+  notificationBadge?: NotificationBadge;
   changed(): void;
 }
 export { PrimaryButton as Button };

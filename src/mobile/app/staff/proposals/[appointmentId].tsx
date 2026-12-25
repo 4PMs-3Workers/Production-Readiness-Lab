@@ -68,10 +68,12 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
   const load = useCallback(
     async (signal: AbortSignal): Promise<ProposalData> => {
       if (!identity) throw new Error('no session');
-      const [appointment, context, history] = await Promise.all([
+      const history = await staffProposalHistory(api, identity, appointmentId, historyPage, {
+        signal,
+      });
+      const [appointment, context] = await Promise.all([
         staffAppointment(api, identity, appointmentId, { signal }),
         staffContext(api, identity, { signal }),
-        staffProposalHistory(api, identity, appointmentId, historyPage, { signal }),
       ]);
       return { appointment, context, history };
     },
