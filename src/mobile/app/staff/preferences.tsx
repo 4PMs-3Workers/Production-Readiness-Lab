@@ -2,7 +2,6 @@ import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { PrimaryButton } from '../../components/primary-button';
 import { ScreenFrame } from '../../components/screen-frame';
-import { StaffNavigation } from '../../components/staff-navigation';
 import { StatusCard } from '../../components/status-card';
 import { SessionGuard } from '../../components/session-guard';
 import { useMobileSession } from '../../lib/session/session-provider';
@@ -30,14 +29,14 @@ function StaffPreferences() {
 
   if (!user) return null;
   return (
-    <ScreenFrame>
+    <ScreenFrame role="STAFF" current="preferences" busy={pendingId !== null}>
       <ScrollView contentContainerStyle={{ gap: 16, paddingBottom: 24 }}>
         <StatusCard
           title="Nhu cầu tiếp nhận"
           description="Thay đổi ở đây chỉ ảnh hưởng các lượt đặt mới. Lịch đã có vẫn được giữ nguyên."
         />
-        <StaffNavigation current="preferences" />
-        <PrimaryButton label="Tải lại" onPress={resource.reload} />
+
+        <PrimaryButton variant="outline" label="Tải lại" onPress={resource.reload} />
         {resource.state.status === 'loading' ? (
           <StatusCard
             title="Đang tải nhu cầu"
@@ -49,7 +48,7 @@ function StaffPreferences() {
               title="Không tải được nhu cầu"
               description={userMessageFor(resource.state.error)}
             />
-            <PrimaryButton label="Thử lại" onPress={resource.reload} />
+            <PrimaryButton variant="outline" label="Thử lại" onPress={resource.reload} />
           </View>
         ) : resource.state.data.items.length === 0 ? (
           <StatusCard

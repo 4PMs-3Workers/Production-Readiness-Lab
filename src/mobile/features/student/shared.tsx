@@ -28,6 +28,7 @@ export interface Host {
     route: { name: 'support' | 'support-new' } | { name: 'support-detail'; id: string },
   ): void;
   inbox?(): void;
+  password?(): void;
   notificationBadge?: NotificationBadge;
   changed(): void;
 }
@@ -124,7 +125,7 @@ export function ErrorBox({ error, retry }: { error: unknown; retry?: () => void 
       <Text style={{ color: '#a3342a', lineHeight: 21 }} accessibilityRole="alert">
         {message(error)}
       </Text>
-      {retry && <PrimaryButton label="Thử lại" onPress={retry} />}
+      {retry && <PrimaryButton variant="outline" label="Thử lại" onPress={retry} />}
     </Panel>
   );
 }

@@ -16,7 +16,7 @@ function Dates({ context, choose }: { context: Context; choose: (day: string) =>
   );
   return (
     <Panel>
-      <Text>Chọn ngày hẹn · {context.timezone}</Text>
+      <Text>Chọn ngày hẹn</Text>
       {!context.service_weekdays.length && <Text>Chưa có ngày phục vụ.</Text>}
       <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
         {days.map((day) => (
@@ -121,7 +121,7 @@ export function Booking({ host, epoch }: { host: Host; epoch: number }) {
         <Panel>
           <ErrorBox error={new Failure('UNKNOWN')} />
           {result.error && <ErrorBox error={result.error} />}
-          <Button label="Khôi phục giao dịch đã gửi" onPress={() => void submit(true)} />
+          <Button label="Kiểm tra lần đặt lịch trước" onPress={() => void submit(true)} />
         </Panel>
       ) : result.phase === 'conflict' || result.phase === 'blocked' ? (
         <ErrorBox
@@ -237,9 +237,7 @@ export function Booking({ host, epoch }: { host: Host; epoch: number }) {
               )}
               {data.context && p && s && (
                 <>
-                  <Text>
-                    {slot ? 'Kiểm tra và xác nhận' : 'Chọn giờ hẹn'} · {data.context.timezone}
-                  </Text>
+                  <Text>{slot ? 'Kiểm tra và xác nhận' : 'Chọn giờ hẹn'}</Text>
                   {data.stale && <Text>Lịch phục vụ đã thay đổi. Hãy chọn lại giờ.</Text>}
                   {!slot ? (
                     <>

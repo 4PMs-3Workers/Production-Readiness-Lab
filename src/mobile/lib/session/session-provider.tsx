@@ -41,6 +41,10 @@ interface MobileSessionContextValue {
   session: MobileSession;
   login: (credentials: LoginCredentials) => Promise<AuthenticatedUser>;
   logout: () => Promise<void>;
+  changePassword: (credentials: {
+    current_password: string;
+    new_password: string;
+  }) => Promise<void>;
   refreshSession: () => Promise<void>;
   notificationBadge: NotificationBadge;
   notificationRevision: number;
@@ -287,6 +291,23 @@ export function MobileSessionProvider({
     session.status === 'authenticated'
       ? `${session.user.id}:${session.user.role}:${session.user.sessionGeneration}`
       : '';
+
+  const changePassword = useCallback(
+    async (credentials: { current_password: string; new_password: string }) => {
+      if (session.status !== 'authenticated')
+        throw new MobileApiError('INVALID_SESSION', 401, undefined, undefined, 'not-dispatched');
+      const epoch = requestEpoch.current;
+      await api.changePassword(credentials, identityFor(session.user));
+      if (epoch !== requestEpoch.current)
+        throw new MobileApiError('REQUEST_CANCELLED', undefined, undefined, undefined, 'unknown');
+      requestEpoch.current += 1;
+      clearNavigation();
+      api.clearSession();
+      setSession({ status: 'anonymous' });
+      await intents.suspendForSessionLoss();
+    },
+    [api, intents, session, clearNavigation],
+  );
   const visibleNotificationBadge: NotificationBadge =
     session.status !== 'authenticated'
       ? { status: 'idle', owner: '' }
@@ -302,6 +323,7 @@ export function MobileSessionProvider({
         session,
         login,
         logout,
+        changePassword,
         refreshSession,
         selectedNotice: selection?.owner === notificationOwner ? selection : null,
         selectNotice,

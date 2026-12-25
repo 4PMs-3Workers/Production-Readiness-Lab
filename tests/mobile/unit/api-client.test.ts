@@ -43,6 +43,51 @@ function mockFetcher(implementation: MobileFetcher) {
 }
 
 describe('mobile authenticated API client', () => {
+  it('changes the current account password using an identity-bound CSRF token without retries', async () => {
+    const fetcher = mockFetcher(async (input) => {
+      if (String(input).endsWith('/auth/csrf'))
+        return jsonResponse({
+          csrf_token: 'signed',
+          user_id: user.id,
+          session_generation: user.sessionGeneration,
+        });
+      if (String(input).endsWith('/auth/me')) return jsonResponse(wireUser);
+      return new Response(null, { status: 204 });
+    });
+    const client = clientWith(fetcher);
+    const body = { current_password: 'current-secret', new_password: 'new-private-secret' };
+    await expect(
+      client.changePassword(body, {
+        userId: user.id,
+        role: user.role,
+        sessionGeneration: user.sessionGeneration,
+      }),
+    ).resolves.toBeUndefined();
+    expect(fetcher).toHaveBeenCalledTimes(3);
+    const [url, init] = fetcher.mock.calls[2]!;
+    expect(String(url)).toBe('https://api.example.invalid/api/v1/auth/password');
+    expect(init?.method).toBe('POST');
+    expect(new Headers(init?.headers).get('X-CSRF-Token')).toBe('signed');
+    expect(new Headers(init?.headers).get('Origin')).toBe(environment.applicationOrigin);
+    expect(init?.body).toBe(JSON.stringify(body));
+  });
+
+  it('does not dispatch a password change after account identity drift', async () => {
+    const fetcher = mockFetcher(async () =>
+      jsonResponse({
+        csrf_token: 'signed',
+        user_id: 'another-user',
+        session_generation: 'another-session',
+      }),
+    );
+    await expect(
+      clientWith(fetcher).changePassword(
+        { current_password: 'old', new_password: 'new-private-secret' },
+        { userId: user.id, role: user.role, sessionGeneration: user.sessionGeneration },
+      ),
+    ).rejects.toMatchObject({ code: 'ACCOUNT_CHANGED', outcome: 'not-dispatched' });
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
   it('ignores a stale 401 when the session changes during error parsing', async () => {
     const stale = jsonResponse({ error: { code: 'INVALID_SESSION' } }, 401);
     const fetcher = mockFetcher(async () => jsonResponse(wireUser));

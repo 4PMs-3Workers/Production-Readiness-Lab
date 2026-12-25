@@ -82,7 +82,7 @@ function mockFetcher(implementation: MobileFetcher) {
 }
 
 function SessionProbe() {
-  const { session, refreshSession, login, logout } = useMobileSession();
+  const { session, refreshSession, login, logout, changePassword } = useMobileSession();
 
   return (
     <View>
@@ -100,11 +100,76 @@ function SessionProbe() {
         login
       </Text>
       <Text onPress={() => void logout().catch(() => {})}>logout</Text>
+      <Text
+        onPress={() =>
+          void changePassword({
+            current_password: 'old-password',
+            new_password: 'new-private-password',
+          }).catch(() => {})
+        }
+      >
+        change password
+      </Text>
     </View>
   );
 }
 
 describe('mobile session provider', () => {
+  it('clears private session state and suspends intents after a confirmed password change', async () => {
+    const fetcher = mockFetcher(async (input) => {
+      const path = String(input);
+      if (path.endsWith('/auth/csrf'))
+        return jsonResponse({
+          csrf_token: 'signed',
+          user_id: student.id,
+          session_generation: student.sessionGeneration,
+        });
+      if (path.endsWith('/auth/password')) return new Response(null, { status: 204 });
+      return jsonResponse(wireUser(student));
+    });
+    const intents = makeIntentStore();
+    const suspend = jest.spyOn(intents, 'suspendForSessionLoss');
+    await render(
+      <MobileSessionProvider
+        api={new MobileApiClient(environment, new FetchCookieTransport(fetcher))}
+        intents={intents}
+      >
+        <SessionProbe />
+      </MobileSessionProvider>,
+    );
+    expect(await screen.findByText('private:Fictional Student:STUDENT')).toBeTruthy();
+    await fireEvent.press(screen.getByText('change password'));
+    expect(await screen.findByText('session:anonymous')).toBeTruthy();
+    expect(screen.queryByText('private:Fictional Student:STUDENT')).toBeNull();
+    expect(suspend).toHaveBeenCalled();
+  });
+
+  it('retains the current session after a rejected password change', async () => {
+    const fetcher = mockFetcher(async (input) => {
+      const path = String(input);
+      if (path.endsWith('/auth/csrf'))
+        return jsonResponse({
+          csrf_token: 'signed',
+          user_id: student.id,
+          session_generation: student.sessionGeneration,
+        });
+      if (path.endsWith('/auth/password'))
+        return jsonResponse({ error: { code: 'CURRENT_PASSWORD_INVALID' } }, 400);
+      return jsonResponse(wireUser(student));
+    });
+    await render(
+      <MobileSessionProvider
+        api={new MobileApiClient(environment, new FetchCookieTransport(fetcher))}
+        intents={makeIntentStore()}
+      >
+        <SessionProbe />
+      </MobileSessionProvider>,
+    );
+    expect(await screen.findByText('private:Fictional Student:STUDENT')).toBeTruthy();
+    await fireEvent.press(screen.getByText('change password'));
+    expect(screen.getByText('session:authenticated')).toBeTruthy();
+    expect(screen.getByText('private:Fictional Student:STUDENT')).toBeTruthy();
+  });
   it('routes the in-memory session to the server-provided role and clears it on login', async () => {
     let loginComplete = false;
     const fetcher = mockFetcher(async (input) => {

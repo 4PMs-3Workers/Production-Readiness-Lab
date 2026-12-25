@@ -81,7 +81,7 @@ test('requires confirmation and clears the secret on uncertain password reset', 
   await press('Đặt lại mật khẩu');
   expect(saveAccount).not.toHaveBeenCalled();
   await press('Xác nhận');
-  expect(await screen.findByText(/Không thể xác minh mật khẩu/)).toBeTruthy();
+  expect(await screen.findByText(/Không thể kiểm tra kết quả đổi mật khẩu tại đây/)).toBeTruthy();
   expect(screen.getByLabelText('Mật khẩu mới').props.value).toBe('');
   expect(saveAccount).toHaveBeenCalledTimes(1);
 });
@@ -146,7 +146,7 @@ test('shows the recovered policy after an uncertain save with no automatic retry
   await render(<PolicyEditor api={api} original={data} done={done} />);
   await fireEvent.changeText(screen.getByLabelText(/Giới hạn lịch/), '7');
   await press('Lưu thay đổi');
-  await screen.findByText('Dữ liệu trên máy chủ');
+  await screen.findByText('Thông tin mới nhất');
   expect(screen.getAllByText(/Giới hạn 7 lịch/)).toHaveLength(2);
   expect(policy).toHaveBeenCalledTimes(1);
   expect(savePolicy).toHaveBeenCalledTimes(1);

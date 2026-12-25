@@ -2,7 +2,6 @@ import { useCallback, useMemo } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { PrimaryButton } from '../../components/primary-button';
 import { ScreenFrame } from '../../components/screen-frame';
-import { StaffNavigation } from '../../components/staff-navigation';
 import { StatusCard } from '../../components/status-card';
 import { SessionGuard } from '../../components/session-guard';
 import { useMobileSession } from '../../lib/session/session-provider';
@@ -12,7 +11,7 @@ import { useStaffResource } from '../../lib/staff/use-staff-resource';
 import { userMessageFor } from '../../lib/api/errors';
 
 function StaffProfile() {
-  const { api, session, logout } = useMobileSession();
+  const { api, session } = useMobileSession();
   const user = session.status === 'authenticated' ? session.user : null;
   const identity = useMemo(() => (user ? staffIdentity(user) : null), [user]);
   const owner = user ? staffOwnerKey(user) : '';
@@ -27,13 +26,10 @@ function StaffProfile() {
 
   if (!user) return null;
   return (
-    <ScreenFrame>
+    <ScreenFrame role="STAFF" current="profile">
       <ScrollView contentContainerStyle={{ gap: 16, paddingBottom: 24 }}>
-        <StatusCard
-          title="Hồ sơ giảng viên"
-          description="Thông tin phân công do quản trị viên quản lý và chỉ hiển thị ở chế độ xem."
-        />
-        <StaffNavigation current="profile" />
+        <StatusCard title="Hồ sơ giảng viên" description="Thông tin cá nhân và phân công tư vấn." />
+
         <View
           style={{ borderColor: '#d0d5dd', borderWidth: 1, borderRadius: 12, gap: 8, padding: 14 }}
         >
@@ -43,24 +39,19 @@ function StaffProfile() {
           <Text>Họ tên: {user.name}</Text>
           <Text>Email: {user.email}</Text>
           <Text>Vai trò: Giảng viên</Text>
-          <Text>Mã tài khoản: {user.id}</Text>
         </View>
         {resource.state.status === 'loading' ? (
-          <StatusCard
-            title="Đang tải phân công"
-            description="Đang đọc thông tin định tuyến hiện tại."
-          />
+          <StatusCard title="Đang tải phân công" description="Đang tải phân công…" />
         ) : resource.state.status === 'error' ? (
           <View style={{ gap: 8 }}>
             <StatusCard
               title="Không tải được phân công"
               description={userMessageFor(resource.state.error)}
             />
-            <PrimaryButton label="Thử lại" onPress={resource.reload} />
+            <PrimaryButton variant="outline" label="Thử lại" onPress={resource.reload} />
           </View>
         ) : (
           <>
-            <Text>Revision phân công: {resource.state.data.revision}</Text>
             <Text accessibilityRole="header" style={{ fontSize: 18, fontWeight: '700' }}>
               Khoa
             </Text>
@@ -121,8 +112,7 @@ function StaffProfile() {
             )}
           </>
         )}
-        <PrimaryButton label="Tải lại hồ sơ" onPress={resource.reload} />
-        <PrimaryButton label="Đăng xuất" onPress={() => void logout().catch(() => undefined)} />
+        <PrimaryButton variant="outline" label="Tải lại hồ sơ" onPress={resource.reload} />
       </ScrollView>
     </ScreenFrame>
   );

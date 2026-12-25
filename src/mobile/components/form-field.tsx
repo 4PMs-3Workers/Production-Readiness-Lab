@@ -9,6 +9,7 @@ export interface FormFieldProps {
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   keyboardType?: 'default' | 'email-address';
   textContentType?: 'emailAddress' | 'password' | 'newPassword';
+  editable?: boolean;
 }
 
 export function FormField({
@@ -20,10 +21,11 @@ export function FormField({
   autoCapitalize = 'sentences',
   keyboardType = 'default',
   textContentType,
+  editable = true,
 }: FormFieldProps) {
   return (
     <View style={{ gap: 8 }}>
-      <Text>{label}</Text>
+      <Text style={{ color: '#152d43', fontSize: 14, fontWeight: '600' }}>{label}</Text>
       <TextInput
         accessibilityLabel={label}
         accessibilityHint={error}
@@ -33,9 +35,13 @@ export function FormField({
         autoCapitalize={autoCapitalize}
         keyboardType={keyboardType}
         textContentType={textContentType}
+        editable={editable}
         autoCorrect={!secureTextEntry}
         style={{
-          borderColor: '#667085',
+          borderColor: '#a7bdce',
+          backgroundColor: 'white',
+          color: '#152d43',
+          fontSize: 16,
           borderRadius: 8,
           borderWidth: 1,
           minHeight: 48,
