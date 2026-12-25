@@ -52,6 +52,8 @@ jobs:
         run: npm install --global npm@12.2.0
       - name: Install locked dependencies
         run: npm ci
+      - name: Print formatted beta runbook for diagnosis
+        run: npx prettier docs/tasks/mobile-beta-release.md
       - name: Check formatting
         run: npm --workspace src/mobile run format:check
       - name: Lint
