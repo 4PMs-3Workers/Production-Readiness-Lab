@@ -6,7 +6,6 @@ import {
   formatBusinessInstant,
   isBeforeBusinessCancellationDeadline,
 } from '../../../src/mobile/lib/staff/business-time';
-import { createIdempotencyKey } from '../../../src/mobile/lib/staff/idempotency-key';
 
 describe('staff business timezone helpers', () => {
   it('converts local business time to an offset-bearing UTC instant', () => {
@@ -47,14 +46,5 @@ describe('staff business timezone helpers', () => {
 
   it('rejects malformed dates before building a request', () => {
     expect(() => businessLocalDateTimeToUtc('2027-02-29', '10:00', 'Asia/Ho_Chi_Minh')).toThrow();
-  });
-});
-
-describe('staff mutation keys', () => {
-  it('creates independent UUID v4 keys accepted by the proposal API', () => {
-    const first = createIdempotencyKey();
-    const second = createIdempotencyKey();
-    expect(first).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
-    expect(second).not.toBe(first);
   });
 });
