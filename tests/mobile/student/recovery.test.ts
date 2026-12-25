@@ -234,3 +234,25 @@ it('returns the confirmed receipt even if durable cleanup fails after success', 
   expect(flow.created(receipt.id)).toBe(true);
   expect((await v.connect(mockSession()).run(inspect)).phase).toBe('unknown');
 });
+
+it('releases an uncertain intent after the booking endpoint definitively rejects replay with 404', async () => {
+  const v = vault();
+  const post = jest.fn(async (_path: string, _body: object, dispatch: () => void) => {
+    dispatch();
+    throw new Error('lost response');
+  });
+  const first = v.connect(mockSession({ verifiedPost: post }));
+  expect((await first.run(submit)).phase).toBe('unknown');
+  const recoverPost = jest.fn(async (_path: string, _body: object, dispatch: () => void) => {
+    dispatch();
+    return failure(404, 'NOT_FOUND');
+  });
+  const fresh = v.connect(mockSession({ verifiedPost: recoverPost }));
+  await fresh.run(inspect);
+  expect(await fresh.run(recover)).toMatchObject({
+    phase: 'rejected',
+    error: { code: 'NOT_FOUND' },
+  });
+  expect((await v.connect(mockSession()).run(inspect)).phase).toBe('empty');
+  expect((await v.connect(mockSession()).run(submit)).phase).toBe('confirmed');
+});

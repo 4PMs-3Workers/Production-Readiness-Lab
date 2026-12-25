@@ -167,3 +167,16 @@ it('only sends allowed cancellation data and validates receipt', async () => {
   expect(message(new Failure('BOOKING_QUOTA_EXCEEDED'))).not.toContain('3');
   expect(message(new Error('private'))).not.toContain('private');
 });
+
+it('reports a changed purpose duration as stale catalog data', async () => {
+  const api = new StudentApi(mockSession({ read: async () => ok(preview) }));
+  await expect(
+    api.preview(
+      context,
+      { ...purpose, duration_minutes: purpose.duration_minutes + 15 },
+      staff,
+      preview.date,
+      signal,
+    ),
+  ).rejects.toMatchObject({ code: 'CATALOG_STALE' });
+});

@@ -14,7 +14,7 @@ from tests.backend.integration.test_booking_quota_configuration import (
     sign_in_student,
 )
 
-from app.models import Appointment, AuditEvent, Notification, ServiceSetting, User
+from app.models import Appointment, AuditEvent, Notification, Purpose, ServiceSetting, User
 
 pytestmark = pytest.mark.mysql
 
@@ -190,3 +190,44 @@ async def test_student_journey(booking_env, decision):
         await row_count(env.factory, AuditEvent),
         await row_count(env.factory, Notification),
     )
+
+
+@pytest.mark.parametrize("committed", [False, True])
+@pytest.mark.parametrize("deactivate", ["purpose", "staff"])
+async def test_recovery_not_found_is_definitive_after_catalog_deactivation(
+    booking_env, committed, deactivate
+):
+    env, _, start = booking_env
+    client = env.client
+    await sign_in_student(client)
+    body = dict(
+        purpose_id=str(env.purpose_id),
+        staff_id=str(env.staff_id),
+        starts_at=start.isoformat(),
+        description="Synthetic recovery regression",
+    )
+    headers = {**write_headers(client), "Idempotency-Key": str(uuid4())}
+    receipt = None
+    if committed:
+        created = await client.post(BOOKINGS, json=body, headers=headers)
+        assert created.status_code == 201
+        receipt = created.json()
+    async with env.factory.begin() as db:
+        target = await db.get(
+            Purpose if deactivate == "purpose" else User,
+            env.purpose_id if deactivate == "purpose" else env.staff_id,
+        )
+        assert target is not None
+        target.is_active = False
+    replay = await client.post(BOOKINGS, json=body, headers=headers)
+    if committed:
+        assert replay.status_code == 200 and replay.json() == receipt
+    else:
+        assert replay.status_code == 404 and replay.json()["error"]["code"] == "NOT_FOUND"
+    assert await row_count(env.factory, Appointment) == int(committed)
+    assert await row_count(
+        env.factory, AuditEvent, AuditEvent.action == "APPOINTMENT_CREATED"
+    ) == int(committed)
+    assert await row_count(
+        env.factory, Notification, Notification.event_type == "APPOINTMENT_CREATED"
+    ) == 2 * int(committed)

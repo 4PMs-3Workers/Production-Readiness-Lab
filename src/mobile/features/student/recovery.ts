@@ -78,9 +78,8 @@ function rejected(e: Failure, replay: boolean) {
   )
     return true;
   return (
-    !replay &&
-    ((e.status === 422 && e.code === 'VALIDATION_ERROR') ||
-      (e.status === 404 && e.code === 'NOT_FOUND'))
+    (e.status === 404 && e.code === 'NOT_FOUND') ||
+    (!replay && e.status === 422 && e.code === 'VALIDATION_ERROR')
   );
 }
 type Command = { kind: 'inspect' | 'recover' } | { kind: 'submit'; body: w.Body };

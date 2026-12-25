@@ -225,6 +225,10 @@ export function Detail({ host, route, epoch }: { host: Host; route: Target; epoc
   }
   const data = state?.data;
   const op = selected?.key === key ? selected.op : undefined;
+  const selectedProposal =
+    op && op.action !== 'cancel'
+      ? data?.history.items.find((item) => item.id === op.proposalId)
+      : undefined;
   const actions = !busy && !uncertain && !op;
   return (
     <Frame title="Chi tiết lịch hẹn" refresh={busy ? undefined : refresh} busy={!state}>
@@ -338,6 +342,17 @@ export function Detail({ host, route, epoch }: { host: Host; route: Target; epoc
                     ? 'Bạn chắc chắn muốn hủy lịch và kết thúc đề nghị đang chờ (nếu có)?'
                     : 'Bạn đồng ý chuyển sang giờ được đề nghị?'}
               </Text>
+              {op.action === 'accept' && selectedProposal && (
+                <Text>
+                  Phòng áp dụng khi đồng ý •{' '}
+                  {room(
+                    data.history.context.proposal_version ===
+                      (selectedProposal.created_version ?? 0)
+                      ? selectedProposal.proposed_location
+                      : data.item.location,
+                  )}
+                </Text>
+              )}
               <Button
                 variant={op.action === 'accept' ? 'solid' : 'danger'}
                 label={'Xác nhận • ' + labels[op.action]}

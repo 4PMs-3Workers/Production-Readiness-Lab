@@ -97,13 +97,14 @@ export class StudentApi {
       a.configuration_revision !== c.configuration_revision
     )
       throw new Failure('STALE');
-    w.check(
-      a.slots.every(
+    w.check(a.slots.every((slot) => businessDay(slot.starts_at, c.timezone) === day));
+    if (
+      a.slots.some(
         (slot) =>
-          businessDay(slot.starts_at, c.timezone) === day &&
-          Date.parse(slot.ends_at) - Date.parse(slot.starts_at) === p.duration_minutes * 60000,
-      ),
-    );
+          Date.parse(slot.ends_at) - Date.parse(slot.starts_at) !== p.duration_minutes * 60000,
+      )
+    )
+      throw new Failure('CATALOG_STALE');
     return a.slots;
   }
   async list(page: number, status: w.Status | null, signal: AbortSignal) {

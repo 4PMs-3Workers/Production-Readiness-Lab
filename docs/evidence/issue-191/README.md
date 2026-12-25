@@ -1,5 +1,24 @@
 # Issue #191 integration evidence
 
+## Review corrections on develop bdfe956
+
+Three findings reviewed at a417760 were reproduced before correction: purpose
+duration mismatch surfaced as INVALID_RESPONSE; uncertain replay retained a
+definitively rejected 404 intent; acceptance confirmation omitted the effective
+room after a direct room save. Duration mismatch now resets the catalog selection
+through CATALOG_STALE. Booking replay NOT_FOUND releases its intent; ambiguous
+responses retain their protection. Acceptance shows the version-selected effective
+room while historical proposal text remains unchanged.
+
+Current regression results: mobile 109/109 in 13 suites, 8.825 seconds; format,
+lint and typecheck pass. MySQL 8.4.11 journey/room/booking selection passes 47/47
+in 320.67 seconds, including four catalog-deactivation cases proving that committed
+keys still return their original receipt and absent keys reject without side
+effects. Live TypeScript/FastAPI/MySQL probes pass 3/3 on pinned Node 24.19.0 in
+30.89 seconds. Python formatting and Ruff pass. New fixture type/pagination errors
+were corrected without loosening assertions, timeouts or production validation.
+Earlier results below remain historical observations of their recorded candidate.
+
 Base: develop a8e9943 (includes #190/#203). Source reused: STUDENT from
 PR #206 at 46fadf1. The shared session store remains the current develop version.
 No support feature, application preview or unrelated workflow/backend changes are

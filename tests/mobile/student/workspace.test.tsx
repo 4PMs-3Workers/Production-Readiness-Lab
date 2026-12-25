@@ -13,6 +13,7 @@ import {
   ok,
   page,
   preview,
+  proposal,
   purpose,
   receipt,
   routing,
@@ -297,4 +298,74 @@ it('requires explicit retry of the identical cancellation after a read error', a
     Array(2).fill(['/appointments/' + id + '/cancel', { reason: '  A  ' }]),
   );
   expect(changed).toHaveBeenCalledTimes(1);
+});
+
+it.each([null, 1, 2])(
+  'shows the effective current room after a newer room save (created version %s)',
+  async (createdVersion) => {
+    const { host, read, verifiedPost } = setup();
+    const original = read.getMockImplementation()!;
+    read.mockImplementation(async (path) => {
+      if (path.endsWith('/change-proposals?page=1&page_size=20'))
+        return ok({
+          ...history,
+          items: [{ ...proposal, created_version: createdVersion, proposed_location: 'A101' }],
+          total: 1,
+          context: { ...history.context, proposal_version: 3 },
+        });
+      return original(path);
+    });
+    await render(<StudentWorkspace host={host} route={{ name: 'detail', id }} refreshEpoch={0} />);
+    await press('Đồng ý đổi lịch');
+    expect(await screen.findByText('Phòng áp dụng khi đồng ý • B204')).toBeTruthy();
+    expect(screen.getAllByText('Phòng trong đề nghị • A101').length).toBeGreaterThan(0);
+    expect(verifiedPost).not.toHaveBeenCalled();
+  },
+);
+
+it('reloads the purpose catalog and clears dependent choices after duration changes', async () => {
+  const { host, read, verifiedPost } = setup();
+  const original = read.getMockImplementation()!;
+  await render(<StudentWorkspace host={host} route={{ name: 'booking' }} refreshEpoch={0} />);
+  await press(/Học tập/);
+  await press(/Tư vấn viên/);
+  read.mockImplementation(async (path) => {
+    if (path.startsWith('/availability'))
+      return ok({
+        ...preview,
+        slots: preview.slots.map((slot) => ({
+          ...slot,
+          ends_at: new Date(Date.parse(slot.ends_at) + 15 * 60000).toISOString(),
+        })),
+      });
+    if (path.startsWith('/purposes')) return ok(page({ ...purpose, duration_minutes: 45 }));
+    return original(path);
+  });
+  await press('25/12/2026');
+  expect(await screen.findByText(/Nhu cầu tư vấn đã thay đổi/)).toBeTruthy();
+  await press('Thử lại');
+  expect(await screen.findByRole('button', { name: /Học tập/ })).toBeTruthy();
+  expect(screen.queryByText('Xác nhận đặt lịch')).toBeNull();
+  await press(/Học tập/);
+  await press(/Tư vấn viên/);
+  await press('25/12/2026');
+  expect(await screen.findByRole('button', { name: /06:15:34/ })).toBeTruthy();
+  expect(verifiedPost).not.toHaveBeenCalled();
+});
+
+it('shows the proposal room when no newer room was saved', async () => {
+  const { host, read } = setup();
+  const original = read.getMockImplementation()!;
+  read.mockImplementation(async (path) =>
+    path.includes('/change-proposals?')
+      ? ok({
+          ...history,
+          items: [{ ...proposal, created_version: 2, proposed_location: 'A101' }],
+          total: 1,
+        })
+      : original(path),
+  );
+  await render(<StudentWorkspace host={host} route={{ name: 'detail', id }} refreshEpoch={0} />);
+  await press('Đồng ý đổi lịch');
+  expect(await screen.findByText('Phòng áp dụng khi đồng ý • A101')).toBeTruthy();
 });

@@ -28,6 +28,7 @@ const messages: Record<string, string> = {
   PROPOSAL_EXPIRED: 'Đề nghị đã hết hạn.',
   STAFF_UNAVAILABLE: 'Người tư vấn không còn trống vào giờ đề nghị. Hãy kiểm tra lại lịch.',
   STUDENT_UNAVAILABLE: 'Giờ đề nghị trùng với lịch của bạn.',
+  CATALOG_STALE: 'Nhu cầu tư vấn đã thay đổi. Vui lòng chọn lại nhu cầu và cố vấn.',
   STALE: 'Dữ liệu đã thay đổi. Vui lòng chọn lại.',
   UNKNOWN: 'Chưa xác định được kết quả. Hãy kiểm tra và thử lại đúng giao dịch.',
 };

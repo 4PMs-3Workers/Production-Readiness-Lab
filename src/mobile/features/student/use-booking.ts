@@ -107,6 +107,7 @@ export function useBooking({ host, epoch }: { host: Host; epoch: number }) {
     if (
       error instanceof Failure &&
       [
+        'CATALOG_STALE',
         'STAFF_NOT_ELIGIBLE',
         'STUDENT_ROUTING_PROFILE_REQUIRED',
         'OTHER_INTAKE_REQUIRED',
