@@ -84,7 +84,7 @@ export function Accounts({ api }: { api: AdminService }) {
         />
         <Action
           label="Tìm kiếm"
-          disabled={search.trim().length > 100}
+          disabled={Array.from(search.trim()).length > 100}
           onPress={() => filter('search', search.trim())}
         />
         {query.search ? (
@@ -233,11 +233,11 @@ export function AccountForm({
   const invalid =
     mode === 'edit' &&
     (!fields.name ||
-      fields.name.length > 150 ||
-      fields.email.length > 254 ||
+      Array.from(fields.name).length > 150 ||
+      Array.from(fields.email).length > 254 ||
       !/^[^@\s]+@[^@\s]+\.[^@\s]*$/.test(fields.email))
       ? 'Nhập họ tên và email hợp lệ.'
-      : secret && (!password || password.length > 1024)
+      : secret && (!password || Array.from(password).length > 1024)
         ? 'Mật khẩu cần từ 1 đến 1024 ký tự.'
         : mode === 'edit' && a && !Object.keys(changes).length
           ? 'Chưa có thay đổi.'

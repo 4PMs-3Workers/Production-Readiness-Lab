@@ -89,7 +89,10 @@ export function adminService(client: MobileApiClient, owner: SessionIdentity) {
       const items = await all((n) =>
         rows(
           'accounts',
-          { include_deleted: 'true', ...(!id && email.length <= 100 ? { search: email } : {}) },
+          {
+            include_deleted: 'true',
+            ...(!id && Array.from(email).length <= 100 ? { search: email } : {}),
+          },
           n,
           100,
           account,

@@ -184,7 +184,7 @@ function Editor({
   const valid =
     validCode.test(code) &&
     name.trim() &&
-    name.trim().length <= 150 &&
+    Array.from(name.trim()).length <= 150 &&
     (kind !== 'majors' || faculty) &&
     (!purpose || validNumber(duration));
   async function send() {

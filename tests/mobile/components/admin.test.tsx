@@ -199,3 +199,29 @@ test('keeps the original version and only submits changed profile fields', async
     expected_updated_at: stamp,
   });
 });
+it.each(['edit', 'password'] as const)('counts password code points during %s', async (mode) => {
+  const saveAccount = jest.fn().mockResolvedValue(target);
+  const api = { owner: { userId: 'admin' }, saveAccount } as unknown as AdminService;
+  const create = mode === 'edit';
+  await render(
+    <AccountForm api={api} original={create ? undefined : target} mode={mode} close={jest.fn()} />,
+  );
+  if (create) {
+    await fireEvent.changeText(screen.getByLabelText('Họ và tên'), 'Test');
+    await fireEvent.changeText(screen.getByLabelText('Email'), target.email);
+  }
+  const label = create ? 'Tạo tài khoản' : 'Đặt lại mật khẩu';
+  const button = () => screen.getByRole('button', { name: label });
+  const enter = (size: number) =>
+    fireEvent.changeText(screen.getByLabelText('Mật khẩu mới'), '😀'.repeat(size));
+  await enter(1025);
+  expect(button()).toBeDisabled();
+  await enter(1024);
+  expect(button()).toBeEnabled();
+  await enter(513);
+  await press(label);
+  if (!create) await press('Xác nhận');
+  expect(saveAccount).toHaveBeenCalledTimes(1);
+  expect(saveAccount.mock.calls[0]?.[2].password).toBe('😀'.repeat(513));
+  expect(screen.getByLabelText('Mật khẩu mới').props.value).toBe('');
+});
