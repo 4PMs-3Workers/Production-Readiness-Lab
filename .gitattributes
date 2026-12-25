@@ -19,6 +19,18 @@
 /.github/workflows/frontend.yml text eol=lf
 /docs/screenshots/frontend-bootstrap/*.png -text
 
+# Mobile source and local build helpers must format identically on Windows and Linux.
+/src/mobile/** text eol=lf
+/src/mobile/assets/** -text
+/tests/mobile/** text eol=lf
+/tools/mobile/** text eol=lf
+/tools/scripts/lint-mobile.mjs text eol=lf
+/.github/workflows/mobile.yml text eol=lf
+/.github/workflows/merge-ci.yml text eol=lf
+/docs/tasks/mobile-foundation.md text eol=lf
+/docs/evidence/issue-190/** text eol=lf
+/docs/architecture/mobile-cookie-transport.md text eol=lf
+
 # Deployment scripts are executed inside Linux containers.
 /tools/deploy/** text eol=lf
 /tests/backend/fixtures/routing-predecessor/** text eol=lf

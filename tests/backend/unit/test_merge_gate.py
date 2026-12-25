@@ -233,6 +233,8 @@ def test_gate_wiring_and_unique_pr_triggers():
             assert set(triggers["pull_request"]["branches-ignore"]) == {"develop", "main"}
         else:
             assert "pull_request" not in triggers
+        if name == "mobile":
+            assert "workflow_call" in triggers
         for job in suite["jobs"].values():
             assert job["steps"][0]["with"]["ref"] == "${{ inputs.source_sha || github.sha }}"
             assert job["steps"][-1]["id"] == "proof"

@@ -13,6 +13,9 @@ from tools.deploy import demo, rollout
 from tools.deploy.release_manifest import (
     ACCOUNT_LIFECYCLE_TRANSITION,
     ADMIN_POLICY_TRANSITION,
+    INTAKE_TRANSITION,
+    MOBILE_WORKSPACE_TRANSITION,
+    PRE_MOBILE_TRANSITION,
     ROOM_CATALOG_TRANSITION,
     ROOM_TRANSITION,
     ROOT,
@@ -28,9 +31,11 @@ from tools.infra.generate_gateway_routes import OPENAPI, business_routes, render
 @pytest.mark.parametrize(
     "overlay,observability", [("local", False), ("https", False), ("https", True)]
 )
-@pytest.mark.parametrize("direct_updates", [True, False])
+@pytest.mark.parametrize(
+    "direct_updates,mobile_workspace", [(False, False), (True, False), (True, True)]
+)
 def test_room_upgrade_only_accepts_exact_pre_room_route_map(
-    tmp_path, overlay, observability, direct_updates
+    tmp_path, overlay, observability, direct_updates, mobile_workspace
 ):
     current = configuration(overlay, observability)
     for item in current.files:
@@ -38,7 +43,13 @@ def test_room_upgrade_only_accepts_exact_pre_room_route_map(
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / item.path, target)
 
-    # Reconstruct develop e531180 without relying on Git history in shallow checkouts.
+    # e531180 and 2cb40ee used the original Dockerfile. a8e9943 includes mobile.
+    if not mobile_workspace:
+        baseline = Path(__file__).parents[1] / "fixtures/routing-predecessor"
+        for relative, (before, _) in MOBILE_WORKSPACE_TRANSITION.items():
+            captured = (baseline / relative).read_bytes()
+            assert hashlib.sha256(captured).hexdigest() == before
+            (tmp_path / relative).write_bytes(captured)
     name = "tools/deploy/nginx/route-map.conf"
     route_map = tmp_path / name
     routes = business_routes(yaml.safe_load(OPENAPI.read_bytes()))
@@ -80,7 +91,7 @@ def test_room_upgrade_only_accepts_exact_pre_room_route_map(
     "overlay,observability", [("local", False), ("https", False), ("https", True)]
 )
 def test_routing_transition_matches_exact_develop_tree(tmp_path, overlay, observability):
-    # Captured Git blob bytes from 1e7b5cf; works in shallow CI checkouts too.
+    # Captured predecessor Git blob bytes; works in shallow CI checkouts too.
     baseline = Path(__file__).parents[1] / "fixtures/routing-predecessor"
     current = configuration(overlay, observability)
     for item in current.files:
@@ -125,7 +136,15 @@ def test_routing_transition_matches_exact_develop_tree(tmp_path, overlay, observ
 def test_transition_is_selected_from_the_persisted_host_identity():
     selections: dict[str, object] = {"http_port": 8080}
     identities = []
-    for transition in (ROUTING_TRANSITION, ADMIN_POLICY_TRANSITION, ACCOUNT_LIFECYCLE_TRANSITION):
+    for transition in (
+        ROUTING_TRANSITION,
+        ADMIN_POLICY_TRANSITION,
+        ACCOUNT_LIFECYCLE_TRANSITION,
+        INTAKE_TRANSITION,
+        ROOM_TRANSITION,
+        PRE_MOBILE_TRANSITION,
+        ROOM_CATALOG_TRANSITION,
+    ):
         expected = demo._configuration_identity(
             "local",
             False,
@@ -141,7 +160,7 @@ def test_transition_is_selected_from_the_persisted_host_identity():
             previous_host_sha256=expected,
         )
         assert selected is not None and selected.previous_host_sha256 == expected
-    assert len(set(identities)) == 3
+    assert len(set(identities)) == 7
     assert (
         rollout.reviewed_transition(
             "local",
