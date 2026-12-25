@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { ScrollView, Switch, Text, View } from 'react-native';
 import { PrimaryButton } from '../../components/primary-button';
 import { ScreenFrame } from '../../components/screen-frame';
@@ -27,11 +27,6 @@ function StaffPreferences() {
     [api, identity, page],
   );
   const resource = useStaffResource(owner, load);
-
-  useEffect(() => {
-    setPendingId(null);
-    setActionError(undefined);
-  }, [owner]);
 
   if (!user) return null;
   return (
@@ -139,9 +134,11 @@ function StaffPreferences() {
 }
 
 export default function StaffPreferencesRoute() {
+  const { session } = useMobileSession();
+  const owner = session.status === 'authenticated' ? staffOwnerKey(session.user) : '';
   return (
     <SessionGuard requiredRole="STAFF">
-      <StaffPreferences />
+      <StaffPreferences key={owner} />
     </SessionGuard>
   );
 }

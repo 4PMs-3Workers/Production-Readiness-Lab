@@ -59,7 +59,6 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
   const [historyPage, setHistoryPage] = useState(1);
   const [localDate, setLocalDate] = useState('');
   const [localTime, setLocalTime] = useState('');
-  const [formOwner, setFormOwner] = useState(owner);
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<unknown>();
   const storeRevision = useSyncExternalStore(intents.subscribe, intents.snapshot, intents.snapshot);
@@ -85,8 +84,9 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
     void intents.restore(operation, intentOwner).catch((error: unknown) => setActionError(error));
   }, [intentOwner, intents, operation]);
 
-  useEffect(() => {
-    if (resource.state.status !== 'ready' || intent?.payload) return;
+  const [loadedData, setLoadedData] = useState<ProposalData | null>(null);
+  if (resource.state.status === 'ready' && loadedData !== resource.state.data && !intent?.payload) {
+    setLoadedData(resource.state.data);
     setLocalDate(
       businessDateForInstant(
         resource.state.data.appointment.startsAt,
@@ -99,15 +99,7 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
         resource.state.data.context.timezone,
       ),
     );
-    setFormOwner(owner);
-  }, [intent?.payload, owner, resource.state]);
-
-  useEffect(() => {
-    setLocalDate('');
-    setLocalTime('');
-    setFormOwner('');
-    setActionError(undefined);
-  }, [owner]);
+  }
 
   if (!user) return null;
   return (
@@ -182,7 +174,7 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
                         onChangeText={setLocalDate}
                         placeholder="YYYY-MM-DD"
                         autoCapitalize="none"
-                        editable={formOwner === owner && !intentPending && !unresolvedAfterRestart}
+                        editable={!intentPending && !unresolvedAfterRestart}
                         style={{
                           borderColor: '#98a2b3',
                           borderWidth: 1,
@@ -198,7 +190,7 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
                         onChangeText={setLocalTime}
                         placeholder="HH:mm"
                         autoCapitalize="none"
-                        editable={formOwner === owner && !intentPending && !unresolvedAfterRestart}
+                        editable={!intentPending && !unresolvedAfterRestart}
                         style={{
                           borderColor: '#98a2b3',
                           borderWidth: 1,
@@ -224,25 +216,12 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
                       <View style={{ gap: 8 }}>
                         <StatusCard
                           title="Cần đối chiếu một lần gửi trước"
-                          description="Sau khi ứng dụng được đóng, nội dung private của proposal không được lưu. Đã tải lại lịch sử hiện tại. Hãy kiểm tra các mục bên dưới trước khi cho phép thao tác mới."
+                          description="Lần gửi trước chưa rõ kết quả. Lịch sử không đủ để xác nhận lần gửi đó, nên chưa thể gửi đề xuất mới. Khóa chống gửi lặp được giữ cho đến khi hệ thống đối chiếu được kết quả."
                         />
                         <PrimaryButton
-                          label="Đã kiểm tra lịch sử, tiếp tục từ dữ liệu hiện tại"
+                          label="Tải lại lịch sử đề xuất"
                           busy={busy}
-                          onPress={() => {
-                            if (!intentOwner || !existingIntent) return;
-                            setBusy(true);
-                            void intents
-                              .resolve(operation, intentOwner, existingIntent.key)
-                              .then(
-                                () => {
-                                  setActionError(undefined);
-                                  resource.reload();
-                                },
-                                (error: unknown) => setActionError(error),
-                              )
-                              .finally(() => setBusy(false));
-                          }}
+                          onPress={resource.reload}
                         />
                       </View>
                     ) : null}
@@ -272,7 +251,6 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
                       busy={busy}
                       disabled={
                         (!canPropose && !intentPending) ||
-                        (formOwner !== owner && !intentPending) ||
                         unresolvedAfterRestart ||
                         (existingIntent !== null && !intentPending)
                       }
@@ -440,6 +418,8 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
 }
 
 export default function StaffProposalRoute() {
+  const { session } = useMobileSession();
+  const owner = session.status === 'authenticated' ? staffOwnerKey(session.user) : '';
   const params = useLocalSearchParams<{ appointmentId?: string | string[] }>();
   const appointmentId = Array.isArray(params.appointmentId)
     ? params.appointmentId[0]
@@ -447,7 +427,7 @@ export default function StaffProposalRoute() {
   return (
     <SessionGuard requiredRole="STAFF">
       {appointmentId ? (
-        <ProposalEditor appointmentId={appointmentId} />
+        <ProposalEditor key={`${owner}:${appointmentId}`} appointmentId={appointmentId} />
       ) : (
         <ScreenFrame>
           <StatusCard title="Lịch không xác định" description="Quay lại danh sách để chọn lịch." />

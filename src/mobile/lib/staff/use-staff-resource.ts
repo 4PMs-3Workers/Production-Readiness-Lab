@@ -11,13 +11,23 @@ export function useStaffResource<T>(owner: string, loader: (signal: AbortSignal)
   const epoch = useRef(0);
   const controller = useRef<AbortController | null>(null);
   const reload = useCallback(() => setReloadCounter((value) => value + 1), []);
+  const [request, setRequest] = useState({ loader, owner, reloadCounter });
+
+  // Invalidate the visible result in the same render that changes its request scope.
+  if (
+    request.loader !== loader ||
+    request.owner !== owner ||
+    request.reloadCounter !== reloadCounter
+  ) {
+    setRequest({ loader, owner, reloadCounter });
+    setState({ status: 'loading', owner });
+  }
 
   useEffect(() => {
     const currentEpoch = ++epoch.current;
     const current = new AbortController();
     controller.current?.abort();
     controller.current = current;
-    setState({ status: 'loading', owner });
     const timer = setTimeout(() => {
       void loader(current.signal).then(
         (data) => {

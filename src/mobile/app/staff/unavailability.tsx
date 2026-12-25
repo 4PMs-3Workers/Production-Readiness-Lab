@@ -72,7 +72,6 @@ function UnavailabilityManager() {
   const [endTime, setEndTime] = useState('');
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<unknown>();
-  const [draftOwner, setDraftOwner] = useState(owner);
   const load = useCallback(
     async (signal: AbortSignal): Promise<UnavailabilityData> => {
       if (!identity) throw new Error('no session');
@@ -91,20 +90,12 @@ function UnavailabilityManager() {
     [api, identity, page],
   );
   const resource = useStaffResource(owner, load);
+  const state = resource.state;
 
   useEffect(() => {
     if (!intentOwner) return;
     void intents.restore(operation, intentOwner).catch((error: unknown) => setActionError(error));
   }, [intentOwner, intents, operation]);
-
-  useEffect(() => {
-    setStartDate('');
-    setStartTime('');
-    setEndDate('');
-    setEndTime('');
-    setActionError(undefined);
-    setDraftOwner(owner);
-  }, [owner]);
 
   if (!user) return null;
   const pendingIntent = Boolean(intent && intent.payload !== null);
@@ -124,8 +115,8 @@ function UnavailabilityManager() {
             description="Các khoảng thời gian được lưu theo UTC và hiển thị theo múi giờ nghiệp vụ."
           />
           <StaffNavigation current="unavailability" />
-          {resource.state.status === 'ready' ? (
-            <Text>Múi giờ nghiệp vụ: {resource.state.data.context.timezone}</Text>
+          {state.status === 'ready' ? (
+            <Text>Múi giờ nghiệp vụ: {state.data.context.timezone}</Text>
           ) : null}
           <View style={{ gap: 8 }}>
             <Text accessibilityRole="header" style={{ fontSize: 17, fontWeight: '700' }}>
@@ -139,7 +130,7 @@ function UnavailabilityManager() {
               onChangeText={setStartDate}
               placeholder="YYYY-MM-DD"
               autoCapitalize="none"
-              editable={!pendingIntent && !unresolvedAfterRestart && draftOwner === owner}
+              editable={!pendingIntent && !unresolvedAfterRestart}
               style={{
                 borderColor: '#98a2b3',
                 borderWidth: 1,
@@ -155,7 +146,7 @@ function UnavailabilityManager() {
               onChangeText={setStartTime}
               placeholder="08:00"
               autoCapitalize="none"
-              editable={!pendingIntent && !unresolvedAfterRestart && draftOwner === owner}
+              editable={!pendingIntent && !unresolvedAfterRestart}
               style={{
                 borderColor: '#98a2b3',
                 borderWidth: 1,
@@ -171,7 +162,7 @@ function UnavailabilityManager() {
               onChangeText={setEndDate}
               placeholder="YYYY-MM-DD"
               autoCapitalize="none"
-              editable={!pendingIntent && !unresolvedAfterRestart && draftOwner === owner}
+              editable={!pendingIntent && !unresolvedAfterRestart}
               style={{
                 borderColor: '#98a2b3',
                 borderWidth: 1,
@@ -187,7 +178,7 @@ function UnavailabilityManager() {
               onChangeText={setEndTime}
               placeholder="11:00"
               autoCapitalize="none"
-              editable={!pendingIntent && !unresolvedAfterRestart && draftOwner === owner}
+              editable={!pendingIntent && !unresolvedAfterRestart}
               style={{
                 borderColor: '#98a2b3',
                 borderWidth: 1,
@@ -201,11 +192,9 @@ function UnavailabilityManager() {
                 pendingIntent ? 'Gửi lại đúng khoảng thời gian trước' : 'Thêm khoảng thời gian'
               }
               busy={busy}
-              disabled={
-                resource.state.status !== 'ready' || draftOwner !== owner || unresolvedAfterRestart
-              }
+              disabled={state.status !== 'ready' || unresolvedAfterRestart}
               onPress={() => {
-                if (!identity || !intentOwner || resource.state.status !== 'ready' || busy) return;
+                if (!identity || !intentOwner || state.status !== 'ready' || busy) return;
                 setBusy(true);
                 setActionError(undefined);
                 void (async () => {
@@ -224,12 +213,12 @@ function UnavailabilityManager() {
                     const startsAt = businessLocalDateTimeToUtc(
                       startDate,
                       startTime,
-                      resource.state.data.context.timezone,
+                      state.data.context.timezone,
                     );
                     const endsAt = businessLocalDateTimeToUtc(
                       endDate,
                       endTime,
-                      resource.state.data.context.timezone,
+                      state.data.context.timezone,
                     );
                     if (Date.parse(endsAt) <= Date.parse(startsAt))
                       throw new Error('Khoảng thời gian phải có giờ kết thúc sau giờ bắt đầu.');
@@ -267,26 +256,20 @@ function UnavailabilityManager() {
                       setStartDate(
                         businessDateForInstant(
                           active.payload.starts_at,
-                          resource.state.data.context.timezone,
+                          state.data.context.timezone,
                         ),
                       );
                       setStartTime(
                         businessTimeForInstant(
                           active.payload.starts_at,
-                          resource.state.data.context.timezone,
+                          state.data.context.timezone,
                         ),
                       );
                       setEndDate(
-                        businessDateForInstant(
-                          active.payload.ends_at,
-                          resource.state.data.context.timezone,
-                        ),
+                        businessDateForInstant(active.payload.ends_at, state.data.context.timezone),
                       );
                       setEndTime(
-                        businessTimeForInstant(
-                          active.payload.ends_at,
-                          resource.state.data.context.timezone,
-                        ),
+                        businessTimeForInstant(active.payload.ends_at, state.data.context.timezone),
                       );
                     }
                     resource.reload();
@@ -304,21 +287,15 @@ function UnavailabilityManager() {
               description="Có thể gửi lại đúng hai mốc đã gửi. Hãy giữ nguyên payload cho đến khi máy chủ xác nhận."
             />
           ) : null}
-          {pendingIntent && intent?.payload && resource.state.status === 'ready' ? (
+          {pendingIntent && intent?.payload && state.status === 'ready' ? (
             <View style={{ gap: 4 }}>
               <Text>
                 Bắt đầu:{' '}
-                {formatBusinessInstant(
-                  intent.payload.starts_at,
-                  resource.state.data.context.timezone,
-                )}
+                {formatBusinessInstant(intent.payload.starts_at, state.data.context.timezone)}
               </Text>
               <Text>
                 Kết thúc:{' '}
-                {formatBusinessInstant(
-                  intent.payload.ends_at,
-                  resource.state.data.context.timezone,
-                )}
+                {formatBusinessInstant(intent.payload.ends_at, state.data.context.timezone)}
               </Text>
             </View>
           ) : null}
@@ -331,7 +308,7 @@ function UnavailabilityManager() {
               <PrimaryButton
                 label="Đã rà soát danh sách; cho phép tạo khoảng mới"
                 busy={busy}
-                disabled={resource.state.status !== 'ready'}
+                disabled={state.status !== 'ready'}
                 onPress={() => {
                   if (!intentOwner || !intent || busy) return;
                   setBusy(true);
@@ -350,28 +327,28 @@ function UnavailabilityManager() {
             </View>
           ) : null}
           <PrimaryButton label="Làm mới danh sách" disabled={busy} onPress={resource.reload} />
-          {resource.state.status === 'loading' ? (
+          {state.status === 'loading' ? (
             <StatusCard
               title="Đang tải thời gian bận"
               description="Đang đọc các khoảng đã khai báo."
             />
-          ) : resource.state.status === 'error' ? (
+          ) : state.status === 'error' ? (
             <View style={{ gap: 8 }}>
               <StatusCard
                 title="Không tải được danh sách"
-                description={userMessageFor(resource.state.error)}
+                description={userMessageFor(state.error)}
               />
               <PrimaryButton label="Thử tải lại" onPress={resource.reload} />
             </View>
-          ) : resource.state.data.items.length === 0 ? (
+          ) : state.data.items.length === 0 ? (
             <StatusCard
               title="Chưa có thời gian bận"
               description="Bạn có thể thêm một khoảng ở phía trên."
             />
           ) : (
             <>
-              <Text>{resource.state.data.total} khoảng thời gian</Text>
-              {resource.state.data.items.map((item) => (
+              <Text>{state.data.total} khoảng thời gian</Text>
+              {state.data.items.map((item) => (
                 <View
                   key={item.id}
                   style={{
@@ -382,12 +359,8 @@ function UnavailabilityManager() {
                     padding: 14,
                   }}
                 >
-                  <Text>
-                    {formatBusinessInstant(item.startsAt, resource.state.data.context.timezone)}
-                  </Text>
-                  <Text>
-                    đến {formatBusinessInstant(item.endsAt, resource.state.data.context.timezone)}
-                  </Text>
+                  <Text>{formatBusinessInstant(item.startsAt, state.data.context.timezone)}</Text>
+                  <Text>đến {formatBusinessInstant(item.endsAt, state.data.context.timezone)}</Text>
                   <PrimaryButton
                     label="Xóa khoảng thời gian"
                     busy={busy}
@@ -408,16 +381,12 @@ function UnavailabilityManager() {
                                 .then(
                                   () => {
                                     const remaining =
-                                      resource.state.status === 'ready'
-                                        ? resource.state.data.total - 1
-                                        : 0;
+                                      state.status === 'ready' ? state.data.total - 1 : 0;
                                     const lastPage = Math.max(
                                       1,
                                       Math.ceil(
                                         remaining /
-                                          (resource.state.status === 'ready'
-                                            ? resource.state.data.pageSize
-                                            : 20),
+                                          (state.status === 'ready' ? state.data.pageSize : 20),
                                       ),
                                     );
                                     setPage((current) => Math.min(current, lastPage));
@@ -445,7 +414,7 @@ function UnavailabilityManager() {
                 />
                 <PrimaryButton
                   label="Trang sau"
-                  disabled={page * resource.state.data.pageSize >= resource.state.data.total}
+                  disabled={page * state.data.pageSize >= state.data.total}
                   onPress={() => setPage((value) => value + 1)}
                 />
               </View>
@@ -461,9 +430,11 @@ function UnavailabilityManager() {
 }
 
 export default function StaffUnavailabilityRoute() {
+  const { session } = useMobileSession();
+  const owner = session.status === 'authenticated' ? staffOwnerKey(session.user) : '';
   return (
     <SessionGuard requiredRole="STAFF">
-      <UnavailabilityManager />
+      <UnavailabilityManager key={owner} />
     </SessionGuard>
   );
 }

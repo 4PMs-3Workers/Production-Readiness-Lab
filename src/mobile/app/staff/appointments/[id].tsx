@@ -72,24 +72,21 @@ function AppointmentDetail({ appointmentId }: { appointmentId: string }) {
   );
   const resource = useStaffResource(owner, load);
   const [location, setLocation] = useState('');
-  const [locationOwner, setLocationOwner] = useState(owner);
   const [cancelReason, setCancelReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<unknown>();
 
-  useEffect(() => {
-    if (resource.state.status === 'ready') {
-      setLocation(resource.state.data.appointment.location ?? '');
-      setLocationOwner(owner);
-    }
-  }, [owner, resource.state]);
+  const [loadedData, setLoadedData] = useState<DetailData | null>(null);
+  if (resource.state.status === 'ready' && loadedData !== resource.state.data) {
+    setLoadedData(resource.state.data);
+    setLocation(resource.state.data.appointment.location ?? '');
+  }
 
+  const [now, setNow] = useState(Date.now);
   useEffect(() => {
-    setLocation('');
-    setCancelReason('');
-    setActionError(undefined);
-    setLocationOwner('');
-  }, [owner]);
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   if (!user) return null;
   return (
@@ -125,8 +122,8 @@ function AppointmentDetail({ appointmentId }: { appointmentId: string }) {
               );
               const canCancel = canChange && context.businessDate < appointmentBusinessDate;
               const canPropose = canChange && context.businessDate < appointmentBusinessDate;
-              const canUpdateRoom = canChange && Date.now() < Date.parse(appointment.startsAt);
-              const ended = isAppointmentEnded(appointment.endsAt);
+              const canUpdateRoom = canChange && now < Date.parse(appointment.startsAt);
+              const ended = isAppointmentEnded(appointment.endsAt, now);
               const pending = proposals.items.find(
                 (proposal) => proposal.id === proposals.context.pendingProposalId,
               );
@@ -225,11 +222,7 @@ function AppointmentDetail({ appointmentId }: { appointmentId: string }) {
                       <PrimaryButton
                         label="Lưu phòng"
                         busy={busy}
-                        disabled={
-                          locationOwner !== owner ||
-                          !location.trim() ||
-                          location === (appointment.location ?? '')
-                        }
+                        disabled={!location.trim() || location === (appointment.location ?? '')}
                         onPress={() => {
                           if (!identity) return;
                           setBusy(true);
@@ -403,12 +396,14 @@ function AppointmentDetail({ appointmentId }: { appointmentId: string }) {
 }
 
 export default function StaffAppointmentDetailRoute() {
+  const { session } = useMobileSession();
+  const owner = session.status === 'authenticated' ? staffOwnerKey(session.user) : '';
   const params = useLocalSearchParams<{ id?: string | string[] }>();
   const appointmentId = Array.isArray(params.id) ? params.id[0] : params.id;
   return (
     <SessionGuard requiredRole="STAFF">
       {appointmentId ? (
-        <AppointmentDetail appointmentId={appointmentId} />
+        <AppointmentDetail key={`${owner}:${appointmentId}`} appointmentId={appointmentId} />
       ) : (
         <ScreenFrame>
           <StatusCard title="Lịch không xác định" description="Quay lại danh sách để chọn lịch." />
