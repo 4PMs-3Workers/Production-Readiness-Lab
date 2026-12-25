@@ -26,6 +26,7 @@ NFR_PATHS = (
 
 MOBILE_PATHS = ("src/mobile/**", "tests/mobile/**")
 FRONTEND_PATHS = ("src/frontend/**", "tests/frontend/**")
+COMPOSE_PATHS = ("tests/frontend/compose/**", "src/frontend/playwright.compose.config.ts")
 DOCS_PATHS = ("README.md", "docs/other/**")
 
 # Each output is written after that job's mandatory steps, including both matrix legs.
@@ -46,7 +47,7 @@ def matches(path: str, patterns: tuple[str, ...]) -> bool:
         if pattern.endswith("/**"):
             if path.startswith(pattern[:-2]):
                 return True
-        elif fnmatchcase(path, pattern):
+        elif path.count("/") == pattern.count("/") and fnmatchcase(path, pattern):
             return True
     return False
 
@@ -123,22 +124,18 @@ def changed_paths(base: str, merge: str) -> list[str]:
     # Treat moves as delete + add. No API pagination, quoting or newline splitting.
     raw = git("diff", "--no-renames", "--name-only", "-z", base, merge, "--")
     return [
-        path.decode("utf-8", "surrogateescape")
-        for path in raw.rstrip(b"\0").split(b"\0")
-        if path
+        path.decode("utf-8", "surrogateescape") for path in raw.rstrip(b"\0").split(b"\0") if path
     ]
 
 
-def classify(base: str, merge: str) -> str:
-    paths = changed_paths(base, merge)
+def classify(paths: list[str]) -> str:
     matched = sum(applies(path) for path in paths)
     policy = "required" if matched else "not-applicable"
-    print(f"base={base} merge={merge} changed={len(paths)} matched={matched} nfr={policy}")
+    print(f"changed={len(paths)} matched={matched} nfr={policy}")
     return policy
 
 
-def classify_scope(base: str, merge: str) -> str:
-    paths = changed_paths(base, merge)
+def classify_scope(paths: list[str]) -> str:
     if not paths or "src/mobile/package.json" in paths:
         return "full"
     code_paths = [path for path in paths if not matches(path, DOCS_PATHS)]
@@ -147,10 +144,12 @@ def classify_scope(base: str, merge: str) -> str:
     elif all(matches(path, MOBILE_PATHS) for path in code_paths):
         scope = "mobile"
     elif all(matches(path, FRONTEND_PATHS) for path in code_paths):
-        scope = "frontend"
+        scope = (
+            "compose" if any(matches(path, COMPOSE_PATHS) for path in code_paths) else "frontend"
+        )
     else:
         scope = "full"
-    print(f"base={base} merge={merge} changed={len(paths)} scope={scope}")
+    print(f"changed={len(paths)} scope={scope}")
     return scope
 
 
@@ -159,6 +158,8 @@ def selected_suites(scope: str) -> set[str]:
         return set(SUITES)
     if scope in {"mobile", "frontend"}:
         return {scope, "security"}
+    if scope == "compose":
+        return {"frontend", "containers", "security"}
     if scope == "docs":
         return {"security"}
     raise ValueError("unclassified CI scope")
@@ -173,11 +174,7 @@ def require_success(needs: dict, job: str) -> dict:
 
 def evaluate(needs: dict, merge: str, policy: str, scope: str = "full") -> None:
     preflight = require_success(needs, "preflight")
-    if (
-        preflight["sha"] != merge
-        or preflight["nfr"] != policy
-        or preflight["scope"] != scope
-    ):
+    if preflight["sha"] != merge or preflight["nfr"] != policy or preflight["scope"] != scope:
         raise ValueError("preflight evidence mismatch")
     required = selected_suites(scope)
     for suite, proofs in SUITES.items():
@@ -206,9 +203,7 @@ def event_identity(event: dict, env: dict[str, str]) -> tuple[str, str, str]:
         ):
             raise ValueError("expected a protected-target PR merge event")
         base = target_tip(target, pr["base"]["sha"])
-        return target, base, verify_merge(
-            base, pr["head"]["sha"], env["GITHUB_SHA"]
-        )
+        return target, base, verify_merge(base, pr["head"]["sha"], env["GITHUB_SHA"])
     if env["GITHUB_EVENT_NAME"] == "merge_group":
         target, base, head = merge_group_context(event, env)
         return target, base, verify_merge_group(base, head, env["GITHUB_SHA"])
@@ -227,8 +222,9 @@ def main(mode: str) -> None:
     _, base, merge = event_identity(event, env)
     if mode == "identity":
         return
-    scope = classify_scope(base, merge)
-    policy = classify(base, merge)
+    paths = changed_paths(base, merge)
+    scope = classify_scope(paths)
+    policy = classify(paths)
     if mode == "preflight":
         write_output(sha=merge, nfr=policy, scope=scope)
     elif mode == "evaluate":

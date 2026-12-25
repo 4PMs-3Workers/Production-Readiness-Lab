@@ -19,7 +19,10 @@ def evidence(policy: str = "required") -> dict:
         key: {"result": "success", "outputs": dict.fromkeys(proofs, MERGE)}
         for key, proofs in gate.SUITES.items()
     }
-    jobs["preflight"] = {"result": "success", "outputs": {"sha": MERGE, "nfr": policy, "scope": "full"}}
+    jobs["preflight"] = {
+        "result": "success",
+        "outputs": {"sha": MERGE, "nfr": policy, "scope": "full"},
+    }
     jobs["nfr"] = {
         "result": "success" if policy == "required" else "skipped",
         "outputs": {"lab": MERGE} if policy == "required" else {},
@@ -124,7 +127,7 @@ def test_complete_binary_diff(monkeypatch, tail, expected):
     raw = b"".join(f"docs/{i}\0".encode() for i in range(3500)) + tail
     git = Mock(return_value=raw)
     monkeypatch.setattr(gate, "git", git)
-    assert gate.classify(BASE, MERGE) == expected
+    assert gate.classify(gate.changed_paths(BASE, MERGE)) == expected
     git.assert_called_once_with("diff", "--no-renames", "--name-only", "-z", BASE, MERGE, "--")
 
 
@@ -173,8 +176,7 @@ def test_retarget_event_and_wrong_trigger(monkeypatch, tmp_path, target):
             BASE.encode(),
             MERGE.encode(),
             f"{tip} {HEAD}".encode(),
-            b"docs/x\0",
-            b"docs/x\0",
+            b"docs/other/example.md\0",
         ]
     )
     monkeypatch.setattr(gate, "git", git)
@@ -203,6 +205,45 @@ def test_retarget_event_and_wrong_trigger(monkeypatch, tmp_path, target):
             gate.main("identity")
 
 
+@pytest.mark.parametrize(
+    "paths,scope",
+    [
+        ([], "full"),
+        (["docs/x"], "full"),
+        (["README.md", "docs/other/a.md"], "docs"),
+        (["src/mobile/package.json"], "full"),
+        (["src/mobile/app.ts", "README.md"], "mobile"),
+        (["src/frontend/app/page.tsx", "tests/frontend/e2e/a.ts"], "frontend"),
+        (["tests/frontend/compose/real-demo.spec.ts"], "compose"),
+        (["src/frontend/playwright.compose.config.ts"], "compose"),
+        (["src/frontend/app/page.tsx", "tests/frontend/compose/a.ts"], "compose"),
+        (["src/mobile/app.ts", "tests/frontend/compose/a.ts"], "full"),
+    ],
+)
+def test_change_scope(paths, scope):
+    assert gate.classify_scope(paths) == scope
+
+
+@pytest.mark.parametrize(
+    "scope,required",
+    [
+        ("docs", {"security"}),
+        ("frontend", {"security", "frontend"}),
+        ("mobile", {"security", "mobile"}),
+        ("compose", {"security", "frontend", "containers"}),
+    ],
+)
+def test_scoped_evidence(scope, required):
+    jobs = evidence("not-applicable")
+    jobs["preflight"]["outputs"]["scope"] = scope
+    for suite in gate.SUITES.keys() - required:
+        jobs[suite] = {"result": "skipped", "outputs": {}}
+    gate.evaluate(jobs, MERGE, "not-applicable", scope)
+    for suite in required:
+        with pytest.raises(ValueError):
+            gate.evaluate({**jobs, suite: {"result": "skipped"}}, MERGE, "not-applicable", scope)
+
+
 def test_gate_wiring_and_unique_pr_triggers():
     ci = workflow("merge-ci.yml")
     release = workflow("release.yml")
@@ -220,6 +261,9 @@ def test_gate_wiring_and_unique_pr_triggers():
         assert checkout["ref"] == "${{ github.sha }}"
         assert checkout["persist-credentials"] == "false"
     jobs = ci["jobs"]
+    for suite in ("frontend", "containers"):
+        assert "needs.preflight.outputs.scope == 'compose'" in jobs[suite]["if"]
+    assert "if" not in jobs["security"]
     assert set(jobs["required"]["needs"]) == set(evidence())
     assert jobs["required"]["if"] == "always()"
     assert jobs["required"]["name"] == "Required merge CI"

@@ -11,6 +11,11 @@ on:
 permissions:
   contents: read
 
+# Supersede earlier PR runs, keeping each queue candidate independent.
+concurrency:
+  group: merge-ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   preflight:
     runs-on: ubuntu-24.04
@@ -38,7 +43,7 @@ jobs:
 
   frontend:
     needs: preflight
-    if: needs.preflight.outputs.scope == 'full' || needs.preflight.outputs.scope == 'frontend'
+    if: needs.preflight.outputs.scope == 'full' || needs.preflight.outputs.scope == 'frontend' || needs.preflight.outputs.scope == 'compose'
     uses: ./.github/workflows/frontend.yml
     with:
       source_sha: ${{ needs.preflight.outputs.sha }}
@@ -61,7 +66,7 @@ jobs:
 
   containers:
     needs: preflight
-    if: needs.preflight.outputs.scope == 'full'
+    if: needs.preflight.outputs.scope == 'full' || needs.preflight.outputs.scope == 'compose'
     uses: ./.github/workflows/containerized-demo.yml
     with:
       source_sha: ${{ needs.preflight.outputs.sha }}
