@@ -19,7 +19,7 @@ def evidence(policy: str = "required") -> dict:
         key: {"result": "success", "outputs": dict.fromkeys(proofs, MERGE)}
         for key, proofs in gate.SUITES.items()
     }
-    jobs["preflight"] = {"result": "success", "outputs": {"sha": MERGE, "nfr": policy}}
+    jobs["preflight"] = {"result": "success", "outputs": {"sha": MERGE, "nfr": policy, "scope": "full"}}
     jobs["nfr"] = {
         "result": "success" if policy == "required" else "skipped",
         "outputs": {"lab": MERGE} if policy == "required" else {},
