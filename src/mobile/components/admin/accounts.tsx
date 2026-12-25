@@ -304,7 +304,9 @@ export function AccountForm({
             autoCapitalize="none"
           />
         ) : null}
-        {mode === 'delete' ? <Text>Xóa mềm sẽ giữ lịch sử và chặn đăng nhập.</Text> : null}
+        {mode === 'delete' ? (
+          <Text>Tài khoản sẽ bị chặn đăng nhập; lịch sử vẫn được giữ.</Text>
+        ) : null}
         <Submit
           label={a ? labels[mode] : 'Tạo tài khoản'}
           invalid={invalid}
@@ -320,7 +322,9 @@ export function AccountForm({
               (current
                 ? describe(current) + ' · ' + current.updated_at
                 : 'Không tìm thấy tài khoản.') +
-              (secret ? ' Không thể xác minh mật khẩu qua hồ sơ.' : '')
+              (secret
+                ? ' Không thể kiểm tra kết quả đổi mật khẩu tại đây. Hãy thử đăng nhập bằng mật khẩu mới trước khi đổi lại.'
+                : '')
             );
           }}
           discard={() => close()}

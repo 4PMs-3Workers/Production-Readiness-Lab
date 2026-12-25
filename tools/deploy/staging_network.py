@@ -84,7 +84,14 @@ class Settings:
         )
         if (
             env.get("STAGING_CD_ENABLED") != "true"
-            or env.get("GITHUB_EVENT_NAME") != "workflow_dispatch"
+            or env.get("GITHUB_EVENT_NAME") not in {"workflow_dispatch", "push"}
+            or (
+                env.get("GITHUB_EVENT_NAME") == "push"
+                and (
+                    workflow != repository + "/.github/workflows/release.yml@refs/heads/develop"
+                    or env.get("GITHUB_JOB") not in {"baseline", "staging"}
+                )
+            )
             or env.get("GITHUB_REF") != "refs/heads/develop"
             or env.get("RUNNER_OS") != "Linux"
             or workflow
@@ -312,6 +319,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         env = dict(os.environ)
         mode = env.get("STAGING_SSH_INGRESS_MODE", "") or "static"
+        if env.get("GITHUB_EVENT_NAME") == "push" and mode != "aws-oidc":
+            raise ValueError("Automatic staging requires OIDC")
         if mode == "static":
             if any(value for key, value in env.items() if key.startswith(PREFIX)):
                 raise ValueError("AWS settings require explicit OIDC mode")

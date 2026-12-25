@@ -16,6 +16,7 @@ from pydantic import model_validator
 from tools.deploy.evidence import lifecycle_directory
 from tools.deploy.release_manifest import (
     ROOT,
+    SCHEMA,
     SHA,
     Reference,
     Repository,
@@ -48,6 +49,11 @@ def authorize_rollback() -> None:
         raise ValueError("Rollback requires its reviewed develop workflow")
     require_clean_source(source)
     approved_merge(repository, source)
+
+
+class Status(Strict):
+    command: Literal["status"] = "status"
+    controller_schema: str = SCHEMA
 
 
 class Request(Strict):
@@ -104,7 +110,7 @@ def operate(request: Request, host: RolloutController, repository: str) -> Resul
     return result(request.command, state)
 
 
-def successful(request: Request, report: Result) -> bool:
+def successful(request: Request | Status, report: Result) -> bool:
     state = report.state
     if state is None or state.operation is None or state.stable is None:
         return False
@@ -113,6 +119,14 @@ def successful(request: Request, report: Result) -> bool:
         return False
     if operation.verification is None or operation.requires_recovery:
         return False
+    if isinstance(request, Status):
+        return (
+            state.project == "prl-staging"
+            and report.outcome == operation.phase
+            and operation.phase in {"succeeded", "rolled_back"}
+            and state.stable == operation.target
+            and operation.verification.schema_revision == request.controller_schema == SCHEMA
+        )
     if request.command == "deploy":
         return (
             report.outcome == operation.phase == "succeeded"
@@ -135,6 +149,32 @@ def successful(request: Request, report: Result) -> bool:
     )
 
 
+def baseline(host: RolloutController, repository: str) -> Result:
+    from tools.deploy.rollout_lock import operation_lock
+    from tools.deploy.rollout_schema import require_schema
+
+    if host.runtime.project != "prl-staging":
+        raise ValueError("Expected isolated staging")
+    with operation_lock(host.store):
+        state = host.store.load()
+        report = result("status", state)
+        if (
+            not successful(Status(), report)
+            or state is None
+            or state.stable is None
+            or state.stable.reference.split("@", 1)[0] != repository
+        ):
+            raise ValueError("Staging requires operator review")
+        host._budget(120)
+        manifest = host.store.manifest(state.stable)
+        if manifest.accepted_schema_revisions != [SCHEMA]:
+            raise ValueError("Manual migration required")
+        host.runtime.select(manifest)
+        host.runtime.validate_plan()
+        require_schema(host.runtime.schema(), [SCHEMA])
+        return report
+
+
 def serve(config: Path, raw: bytes) -> tuple[Result, int]:
     if len(raw) > MAX_REQUEST:
         raise ValueError("Oversized staging request")
@@ -146,7 +186,7 @@ def serve(config: Path, raw: bytes) -> tuple[Result, int]:
         or Path.cwd().resolve() != ROOT.resolve()
     ):
         raise ValueError("Host has not been provisioned for this checkout")
-    request = parse(raw, Request)
+    request = Status() if raw == canonical(Status()) else parse(raw, Request)
     # Runner client/authorization commands do not need host smoke dependencies.
     from tools.deploy.rollout import controller
 
@@ -158,11 +198,15 @@ def serve(config: Path, raw: bytes) -> tuple[Result, int]:
         project=settings.project,
     )
     host = controller(args, StateStore(lifecycle_directory(ROOT)))
+    if isinstance(request, Status):
+        return baseline(host, settings.repository), 0
     report = operate(request, host, settings.repository)
     return report, 0 if successful(request, report) else 1
 
 
-def send(request: Request, destination: str, port: str, key: str, known_hosts: str) -> Result:
+def send(
+    request: Request | Status, destination: str, port: str, key: str, known_hosts: str
+) -> Result:
     if not re.fullmatch(r"[a-z_][a-z0-9_-]*@[a-z0-9][a-z0-9.-]*", destination):
         raise ValueError("Invalid SSH destination")
     if not port.isascii() or not port.isdecimal() or not 1 <= int(port) <= 65535:
@@ -222,8 +266,10 @@ def send(request: Request, destination: str, port: str, key: str, known_hosts: s
     return report
 
 
-def client_request() -> Request:
+def client_request() -> Request | Status:
     operation = os.environ["STAGING_OPERATION"]
+    if operation == "status":
+        return Status()
     reference, source = None, None
     if operation == "deploy":
         path = Path(os.environ["STAGING_REFERENCE_FILE"])
@@ -271,6 +317,18 @@ def main(argv: list[str] | None = None) -> int:
                 os.environ["STAGING_KNOWN_HOSTS"],
             )
             code = 0 if successful(request, report) else 1
+            if isinstance(request, Status):
+                if code or report.state is None or report.state.stable is None:
+                    raise ValueError("Missing stable staging reference")
+                ref = report.state.stable.reference
+                if (
+                    ref.split("@", 1)[0]
+                    != "ghcr.io/" + os.environ["GITHUB_REPOSITORY"].lower() + "/releases"
+                ):
+                    raise ValueError("Unexpected staging repository")
+                with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+                    print("previous_stable=" + ref, file=output)
+                return 0
         print(canonical(report).decode())
         return code
     except Exception:

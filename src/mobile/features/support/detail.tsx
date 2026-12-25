@@ -55,9 +55,7 @@ export function RequestDetail({ h, id }: Props) {
         return (
           <>
             <Block title={row.title}>
-              <Text>
-                {states[row.state]} · v{row.version}
-              </Text>
+              <Text>{states[row.state]}</Text>
               <Text>Mã đề nghị {row.id}</Text>
               {admin && <Text>Sinh viên · {row.owner_name}</Text>}
               <Text>
@@ -187,8 +185,7 @@ function Timeline({ h, id, rows }: Props & { rows: Decision[] }) {
     <Block title="Lịch sử xử lý">
       {rows.map((r) => (
         <Text key={r.version}>
-          v{r.version} · {labels[r.action as keyof typeof labels] ?? states[r.state]} ·{' '}
-          {r.created_at}
+          {labels[r.action as keyof typeof labels] ?? states[r.state]} · {r.created_at}
           {h.owner.role === 'ADMIN' ? ' · ' + r.actor_id : ''}
           {r.message ? '\n' + r.message : ''}
         </Text>

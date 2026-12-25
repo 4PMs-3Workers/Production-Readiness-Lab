@@ -47,7 +47,7 @@ function Support() {
           ? 'Tiếp nhận đề nghị'
           : 'Đề nghị hỗ trợ của tôi';
   return (
-    <ScreenFrame>
+    <ScreenFrame role={role} current="support">
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         style={{ flex: 1 }}

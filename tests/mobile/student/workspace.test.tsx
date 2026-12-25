@@ -293,7 +293,7 @@ it('requires explicit retry of the identical cancellation after a read error', a
   expect(await screen.findByText(/Chưa xác định/)).toBeTruthy();
   expect(changed).not.toHaveBeenCalled();
   await press(/Thử lại đúng thao tác/);
-  expect(await screen.findByText(/Máy chủ đã xác nhận thao tác/)).toBeTruthy();
+  expect(await screen.findByText('Đã cập nhật lịch hẹn.')).toBeTruthy();
   expect(verifiedPost.mock.calls.map(([url, payload]) => [url, payload])).toEqual(
     Array(2).fill(['/appointments/' + id + '/cancel', { reason: '  A  ' }]),
   );

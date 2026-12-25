@@ -3,7 +3,6 @@ import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View } fro
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { PrimaryButton } from '../../../components/primary-button';
 import { ScreenFrame } from '../../../components/screen-frame';
-import { StaffNavigation } from '../../../components/staff-navigation';
 import { StatusCard } from '../../../components/status-card';
 import { SessionGuard } from '../../../components/session-guard';
 import { useMobileSession } from '../../../lib/session/session-provider';
@@ -105,7 +104,7 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
 
   if (!user) return null;
   return (
-    <ScreenFrame>
+    <ScreenFrame role="STAFF" current="appointments" busy={busy}>
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
@@ -116,21 +115,18 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
         >
           <StatusCard
             title="Đề xuất đổi thời gian"
-            description="Ngày giờ nhập theo múi giờ nghiệp vụ của hệ thống."
+            description="Chọn ngày, giờ và địa điểm muốn thay đổi."
           />
-          <StaffNavigation current="appointments" />
+
           {resource.state.status === 'loading' ? (
-            <StatusCard
-              title="Đang tải lịch"
-              description="Đang đọc version đề xuất và trạng thái đang chờ."
-            />
+            <StatusCard title="Đang tải lịch" description="Đang tải đề xuất đổi lịch…" />
           ) : resource.state.status === 'error' ? (
             <View style={{ gap: 8 }}>
               <StatusCard
                 title="Không tải được đề xuất"
                 description={userMessageFor(resource.state.error)}
               />
-              <PrimaryButton label="Tải lại" onPress={resource.reload} />
+              <PrimaryButton variant="outline" label="Tải lại" onPress={resource.reload} />
             </View>
           ) : (
             <>
@@ -162,14 +158,14 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
                       </Text>
                       <Text>Thời lượng được giữ nguyên: {appointment.durationMinutes} phút</Text>
                       <Text>Phòng hiện tại: {appointment.location ?? 'Chưa cập nhật'}</Text>
-                      <Text>Version proposal: {history.context.proposalVersion}</Text>
                       <Text>
-                        Proposal đang chờ: {history.context.pendingProposalId ?? 'Không có'}
+                        Đề xuất đổi lịch:{' '}
+                        {history.context.pendingProposalId ? 'Đang chờ phản hồi' : 'Chưa có'}
                       </Text>
                     </View>
 
                     <View style={{ gap: 8 }}>
-                      <Text style={{ fontWeight: '600' }}>Ngày mới theo {context.timezone}</Text>
+                      <Text style={{ fontWeight: '600' }}>Ngày mới</Text>
                       <TextInput
                         accessibilityLabel="Ngày bắt đầu đề xuất mới"
                         value={localDate}
@@ -210,7 +206,7 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
                     {!canPropose ? (
                       <StatusCard
                         title="Không thể tạo đề xuất mới"
-                        description="Lịch đã chuyển trạng thái hoặc đã qua hạn 00:00 theo múi giờ nghiệp vụ. Tải lại dữ liệu để xác nhận."
+                        description="Lịch đã thay đổi hoặc đã qua hạn đổi lịch. Hãy tải lại để kiểm tra."
                       />
                     ) : null}
 
@@ -218,9 +214,10 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
                       <View style={{ gap: 8 }}>
                         <StatusCard
                           title="Cần đối chiếu một lần gửi trước"
-                          description="Lần gửi trước chưa rõ kết quả. Lịch sử không đủ để xác nhận lần gửi đó, nên chưa thể gửi đề xuất mới. Khóa chống gửi lặp được giữ cho đến khi hệ thống đối chiếu được kết quả."
+                          description="Chưa xác định được kết quả lần gửi trước. Hãy kiểm tra lịch sử hoặc liên hệ quản trị viên trước khi tạo đề xuất mới."
                         />
                         <PrimaryButton
+                          variant="outline"
                           label="Tải lại lịch sử đề xuất"
                           busy={busy}
                           onPress={resource.reload}
@@ -232,7 +229,7 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
                       <View style={{ gap: 8 }}>
                         <StatusCard
                           title="Lần gửi trước chưa có xác nhận"
-                          description="Có thể gửi lại cùng key và nội dung ban đầu. Ứng dụng sẽ tải lại ngữ cảnh trước khi retry."
+                          description="Nếu thử lại, hãy giữ nguyên nội dung lần gửi trước để tránh tạo đề xuất trùng."
                         />
                         {existingIntent?.payload ? (
                           <Text>
@@ -408,6 +405,7 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
             <Text accessibilityRole="alert">{userMessageFor(actionError)}</Text>
           ) : null}
           <PrimaryButton
+            variant="outline"
             label="Quay lại lịch"
             onPress={() =>
               router.replace(`/staff/appointments/${encodeURIComponent(appointmentId)}` as Href)
@@ -431,7 +429,7 @@ export default function StaffProposalRoute() {
       {appointmentId ? (
         <ProposalEditor key={`${owner}:${appointmentId}`} appointmentId={appointmentId} />
       ) : (
-        <ScreenFrame>
+        <ScreenFrame role="STAFF" current="appointments">
           <StatusCard title="Lịch không xác định" description="Quay lại danh sách để chọn lịch." />
         </ScreenFrame>
       )}

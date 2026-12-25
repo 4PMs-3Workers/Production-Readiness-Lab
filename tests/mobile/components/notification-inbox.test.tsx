@@ -206,11 +206,13 @@ describe('NotificationInbox', () => {
     expect(mockPush).toHaveBeenCalledWith('/notification-detail');
     expect(await screen.findByText(support ? 'Đề nghị hiện tại' : 'Tư vấn hiện tại')).toBeTruthy();
     if (!support) {
-      expect(await screen.findByText(/UTC tạm thời/)).toBeTruthy();
+      expect(await screen.findByText('Chưa tải được thời gian. Vui lòng thử lại.')).toBeTruthy();
+      expect(screen.queryByText(/10:00:00/)).toBeNull();
       zoneAvailable = true;
-      await fireEvent.press(screen.getByRole('button', { name: 'Tải lại múi giờ' }));
-      expect((await screen.findAllByText(/Asia\/Ho_Chi_Minh/)).length).toBeGreaterThan(0);
-      expect(screen.queryByText(/UTC tạm thời/)).toBeNull();
+      await fireEvent.press(screen.getByRole('button', { name: 'Tải lại thời gian' }));
+      expect((await screen.findAllByText(/17:00:00/)).length).toBeGreaterThan(0);
+      expect(screen.queryByText(/Asia\/Ho_Chi_Minh|UTC tạm thời/)).toBeNull();
+      expect(screen.queryByText('Chưa tải được thời gian. Vui lòng thử lại.')).toBeNull();
     }
     if (event.startsWith('CHANGE_')) expect(await screen.findByText('Đã hết hạn')).toBeTruthy();
     if (role === 'ADMIN')
@@ -282,6 +284,9 @@ describe('NotificationInbox', () => {
     await renderInbox(fetcher);
 
     expect(await screen.findByText('Một lịch tư vấn đã được tạo.')).toBeTruthy();
+    expect(screen.getByText('Thông báo của tôi')).toBeTruthy();
+    expect(screen.queryByText('Tóm tắt an toàn từ máy chủ.')).toBeNull();
+    expect(screen.queryByText(/Giờ hiển thị theo múi giờ/)).toBeNull();
     await fireEvent.press(screen.getByRole('button', { name: 'Đánh dấu đã đọc' }));
     expect(await screen.findByText('Đã đọc')).toBeTruthy();
 
@@ -493,12 +498,20 @@ describe('NotificationInbox', () => {
     });
     await renderInbox(fetcher);
     expect(await screen.findByText('Một lịch tư vấn đã được tạo.')).toBeTruthy();
-    expect(await screen.findByText(/UTC tạm thời/)).toBeTruthy();
+    expect(await screen.findByText('Chưa tải được thời gian. Vui lòng thử lại.')).toBeTruthy();
+    expect(screen.queryByText(/Tạo lúc/)).toBeNull();
+    expect(screen.queryByText(/Lịch hiện tại:/)).toBeNull();
     const initialListRequests = listRequests;
-    await fireEvent.press(screen.getByRole('button', { name: 'Thử lại múi giờ' }));
-    expect(await screen.findByText(/Không thể tải múi giờ/)).toBeTruthy();
-    await fireEvent.press(screen.getByRole('button', { name: 'Thử lại múi giờ' }));
-    expect(screen.getAllByText(/America\/Los_Angeles/).length).toBeGreaterThan(0);
+    await fireEvent.press(screen.getByRole('button', { name: 'Tải lại thời gian' }));
+    await waitFor(() => expect(contextRequests).toBe(2));
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Tải lại thời gian' })).toBeEnabled(),
+    );
+    expect(screen.getByText('Chưa tải được thời gian. Vui lòng thử lại.')).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Tải lại thời gian' }));
+    expect(await screen.findByText(/Tạo lúc.*02:20:30/)).toBeTruthy();
+    expect(await screen.findByText(/Lịch hiện tại:.*03:00:00/)).toBeTruthy();
+    expect(screen.queryByText(/America\/Los_Angeles|UTC tạm thời/)).toBeNull();
     expect(await screen.findByText(/Địa điểm: Phòng A/)).toBeTruthy();
     expect(listRequests).toBe(initialListRequests);
     expect(contextRequests).toBe(3);

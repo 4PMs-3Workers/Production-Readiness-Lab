@@ -11,7 +11,7 @@ import { StatusCard } from './status-card';
 function BusySession({ label }: { label: string }) {
   return (
     <ScreenFrame>
-      <StatusCard title="Đang kiểm tra phiên" description={label} />
+      <StatusCard title="Đang kiểm tra đăng nhập" description={label} />
     </ScreenFrame>
   );
 }
@@ -23,15 +23,15 @@ export function SessionGuard({
   const { session, refreshSession } = useMobileSession();
 
   if (session.status === 'loading' || session.status === 'checking') {
-    return <BusySession label="Đang xác minh tài khoản trước khi hiển thị dữ liệu riêng tư." />;
+    return <BusySession label="Vui lòng chờ trong giây lát." />;
   }
   if (session.status === 'anonymous') return <Redirect href="/login" />;
   if (session.status === 'error') {
     return (
       <ScreenFrame>
         <StatusCard
-          title="Không thể xác minh phiên"
-          description={`${userMessageFor(session.error)} Dữ liệu riêng tư đang được ẩn.`}
+          title="Chưa thể kiểm tra đăng nhập"
+          description={`${userMessageFor(session.error)}`}
         />
         <PrimaryButton label="Kiểm tra lại" onPress={() => void refreshSession()} />
       </ScreenFrame>

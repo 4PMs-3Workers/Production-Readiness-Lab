@@ -1,4 +1,3 @@
-import { LogoutButton } from '../../components/portal-controls';
 import { useCallback, useState } from 'react';
 import { Text, View } from 'react-native';
 import { Dashboard, Portal } from './portal';
@@ -53,7 +52,7 @@ function Screen({ host, route, refreshEpoch }: { host: Host; route: Route; refre
   }
 }
 const genders = { MALE: 'Nam', FEMALE: 'Nữ', OTHER: 'Khác', UNDISCLOSED: 'Không cung cấp' };
-function Profile({ host: { api, account }, epoch }: { host: Host; epoch: number }) {
+function Profile({ host: { api }, epoch }: { host: Host; epoch: number }) {
   const [count, set] = useState(0);
   const retry = () => set((n) => n + 1);
   const state = useRead(
@@ -122,7 +121,6 @@ function Profile({ host: { api, account }, epoch }: { host: Host; epoch: number 
           </Text>
         </>
       )}
-      {account && <LogoutButton leave={() => void account.logout().catch(() => undefined)} />}
     </Frame>
   );
 }

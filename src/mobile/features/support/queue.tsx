@@ -66,9 +66,7 @@ export function Queue({ h }: { h: Host }) {
             {!p.items.length && <Text>Không có đề nghị trên trang này.</Text>}
             {p.items.map((r) => (
               <Block key={r.id} title={r.title}>
-                <Text>
-                  {states[r.state]} · v{r.version}
-                </Text>
+                <Text>{states[r.state]}</Text>
                 <Text>
                   {r.faculty_name} / {r.major_name}
                 </Text>

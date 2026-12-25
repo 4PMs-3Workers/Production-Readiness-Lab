@@ -69,12 +69,7 @@ export function PolicyEditor({
       />
       {tab === 'policy' ? (
         <Card>
-          <FormField
-            label="Múi giờ IANA"
-            value={zone}
-            onChangeText={setZone}
-            autoCapitalize="none"
-          />
+          <FormField label="Múi giờ" value={zone} onChangeText={setZone} autoCapitalize="none" />
           <FormField label="Bước đặt lịch (phút)" value={step} onChangeText={setStep} />
           <FormField label="Thời hạn đặt trước (ngày)" value={horizon} onChangeText={setHorizon} />
           <FormField
@@ -86,7 +81,7 @@ export function PolicyEditor({
         </Card>
       ) : (
         <>
-          <Text>Giờ địa phương theo {zone}. Chọn một ngày để chỉnh sửa.</Text>
+          <Text>Chọn một ngày để chỉnh sửa giờ phục vụ.</Text>
           <View style={row}>
             {days.map((name, i) => (
               <Action

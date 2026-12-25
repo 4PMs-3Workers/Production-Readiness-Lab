@@ -38,9 +38,7 @@ function Calendar({ h, row, send, stale, c }: Props & { c: Context }) {
   const path = h.root + '/' + row.id + '/slots?expected_version=' + row.version + '&date=' + date;
   return (
     <>
-      <Text>
-        Hôm nay {c.business_date} · {c.timezone}
-      </Text>
+      <Text>Hôm nay {c.business_date}</Text>
       <Text>
         Từ {c.min_booking_date} đến {c.max_booking_date}
       </Text>
@@ -96,7 +94,7 @@ function SelectSlot({
             {row.purpose_name} · {row.staff_name}
           </Text>
           <Text>
-            {formatTime(start, data.timezone)} · {data.timezone} · {data.duration_minutes} phút
+            {formatTime(start, data.timezone)} · {data.duration_minutes} phút
           </Text>
           {required && <Text>{text}</Text>}
           <Button
@@ -154,7 +152,7 @@ export function Appointment({ h, id }: { h: Host; id: string }) {
           };
           check(a.id === id && version(a.duration_minutes));
           const c = context(await get(h, '/booking-context', s));
-          return { a, time: formatTime(a.starts_at, c.timezone) + ' · ' + c.timezone };
+          return { a, time: formatTime(a.starts_at, c.timezone) };
         }}
       >
         {({ a, time }) => (
