@@ -8,6 +8,7 @@ import type {
   NotificationReadReceipt,
   SessionIdentity,
   SessionRole,
+  StaffRequestOptions,
 } from './contracts';
 import { SESSION_ROLES } from './contracts';
 import { MobileApiError, type OperationOutcome } from './errors';
@@ -460,6 +461,35 @@ export class MobileApiClient {
     return JSON.stringify([this.environment.apiBaseUrl, this.environment.applicationOrigin]);
   }
 
+  /** Access only the signed-in staff member's own API resources. */
+  async staffRequest<T>(
+    expected: SessionIdentity,
+    path: `/staff/me/${string}`,
+    options: StaffRequestOptions = {},
+  ): Promise<T> {
+    if (expected.role !== 'STAFF' || !path.startsWith('/staff/me/')) {
+      throw new MobileApiError('FORBIDDEN_ROLE', 403, undefined, undefined, 'not-dispatched');
+    }
+    const method = options.method ?? 'GET';
+    return this.withSessionFlow(options, async (flowOptions) => {
+      const headers = new Headers(options.headers);
+      if (method === 'GET') {
+        await this.assertIdentity(expected, flowOptions);
+      } else {
+        const csrf = await this.verifyIdentity(expected, flowOptions);
+        headers.set('X-CSRF-Token', csrf.csrfToken);
+      }
+      return this.request<T>(
+        path,
+        { ...flowOptions, expectedStatus: options.expectedStatus },
+        {
+          method,
+          headers,
+          ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }),
+        },
+      );
+    });
+  }
   async listNotifications(
     expected: SessionIdentity,
     options?: MobileRequestOptions & { page?: number; pageSize?: number; unreadOnly?: boolean },
