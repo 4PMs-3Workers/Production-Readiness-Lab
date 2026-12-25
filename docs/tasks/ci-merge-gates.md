@@ -136,7 +136,13 @@ H is the event head. B is the target commit in the test merge. M is the event Gi
 at `refs/pull/<number>/merge`. P rows require H/B and actual checkout M,
 including called workflows. Verdict-only jobs use their dependencies' proof.
 F = push on feature/**, fixbug/** or hotfix/**. D = release dispatch.
-Push has no PR base or head requirement and checks out its push SHA.
+Push CI now routes the push checks below through `push-ci.yml`. It checks out
+the push SHA. For an open same-repository PR to develop/main, it defers to
+a queued, pending, running or successful `merge-ci.yml` PR run for that
+branch, PR number and SHA. Missing evidence or an API error keeps the
+normal push checks. Pushes to develop/main always select frontend, mobile
+and security. Tags select security. New pushes supersede older push runs
+on the same ref. Push results never satisfy the required PR verdict.
 D checks out the dispatch SHA with reviewed head metadata from source.
 The table lists job IDs within files under `.github/workflows/`.
 
