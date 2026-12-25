@@ -289,12 +289,23 @@ test('refreshes stale intake slots before retrying with the current advisor', as
     await admin.getByLabel('Thông tin cần bổ sung').fill('Em muốn tìm hiểu ngành nào?');
     await admin.getByRole('button', { name: 'Yêu cầu bổ sung' }).click();
     await expect(admin.locator('article > strong').first()).toHaveText('Chờ bổ sung');
+    await expect(admin.getByText('Chờ bổ sung').first()).toBeVisible();
+    const informationRequest = await admin.request.get(`/api/v1/admin${path}`);
+    expect(informationRequest.status()).toBe(200);
+    expect(await informationRequest.json()).toMatchObject({
+      state: 'AWAITING_INFORMATION',
+      question: 'Em muốn tìm hiểu ngành nào?',
+    });
 
     await open(page, path);
     await page.locator('summary').filter({ hasText: 'Bổ sung và gửi lại' }).click();
     await page.getByLabel('Thông tin bổ sung').fill('Em quan tâm định hướng ngành học.');
     await page.getByRole('button', { name: 'Bổ sung và gửi lại' }).click();
     await expect(page.locator('article > strong').first()).toHaveText('Chờ phân loại');
+    await expect(page.locator('summary').filter({ hasText: 'Bổ sung và gửi lại' })).toHaveCount(0);
+    const resubmission = await admin.request.get(`/api/v1/admin${path}`);
+    expect(resubmission.status()).toBe(200);
+    expect(await resubmission.json()).toMatchObject({ state: 'AWAITING_CLASSIFICATION' });
 
     await admin.goto('/admin' + path);
     await admin
