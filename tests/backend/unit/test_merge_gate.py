@@ -1,10 +1,12 @@
 import json
+import subprocess
 from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
 import yaml
 from tools.scripts import merge_gate as gate
+from tools.scripts import push_ci
 
 BASE, HEAD, MERGE = ("a" * 40, "b" * 40, "c" * 40)
 WORKFLOWS = Path(__file__).resolve().parents[3] / ".github/workflows"
@@ -275,7 +277,22 @@ def test_gate_wiring_and_unique_pr_triggers():
         suite = workflow(Path(call["uses"]).name)
         triggers = suite["on"]
         assert set(triggers["workflow_call"]["outputs"]) == set(proofs)
-        assert ("workflow_dispatch" if name == "nfr" else "push") in triggers
+        assert "push" not in triggers
+        if name == "nfr":
+            assert "workflow_dispatch" in triggers
+        else:
+            push = workflow("push-ci.yml")
+            assert push["on"] == ["push"]
+            routed = push["jobs"][name]
+            assert routed["needs"] == "route"
+            condition = "needs.route.outputs.scope == 'full'"
+            if name in {"frontend", "mobile"}:
+                condition += " || needs.route.outputs.scope == 'protected'"
+            elif name == "security":
+                condition = "needs.route.outputs.scope != 'covered'"
+            assert routed["if"] == condition
+            assert routed["uses"] == call["uses"]
+            assert routed["with"]["source_sha"] == "${{ github.sha }}"
         if name == "security":
             assert set(triggers["pull_request"]["branches-ignore"]) == {"develop", "main"}
         else:
@@ -290,3 +307,67 @@ def test_gate_wiring_and_unique_pr_triggers():
     assert verified["if"] == "always() && github.event_name == 'pull_request'"
     assert "&& 'Immutable candidate verified' || 'Dispatch candidate summary'" in verified["name"]
     assert release["jobs"]["publish"]["environment"] == "release-publish"
+
+
+@pytest.mark.parametrize(
+    "ref,expected",
+    [
+        ("refs/heads/develop", "protected"),
+        ("refs/heads/main", "protected"),
+        ("refs/tags/feature/v1", "security"),
+        ("refs/heads/feature/a/b", "full"),
+        ("refs/heads/fixbug/a", "full"),
+        ("refs/heads/hotfix/a", "full"),
+        ("refs/heads/codex/a", "security"),
+    ],
+)
+def test_push_without_pr(monkeypatch, ref, expected):
+    api = Mock(return_value=[])
+    monkeypatch.setattr(push_ci, "api", api)
+    assert push_ci.scope("org/repo", ref, HEAD) == expected
+    if expected == "protected" or ref.startswith("refs/tags/"):
+        api.assert_not_called()
+
+
+@pytest.mark.parametrize("error", [subprocess.TimeoutExpired("gh", 12), ValueError(), KeyError()])
+def test_push_api_failure_keeps_checks(monkeypatch, error):
+    monkeypatch.setattr(push_ci, "api", Mock(side_effect=error))
+    assert push_ci.scope("org/repo", "refs/heads/feature/a", HEAD) == "full"
+    assert push_ci.scope("org/repo", "refs/heads/codex/a", HEAD) == "security"
+
+
+@pytest.mark.parametrize(
+    "override,expected",
+    [
+        ({}, "covered"),
+        ({"status": "in_progress"}, "covered"),
+        ({"status": "completed", "conclusion": "success"}, "covered"),
+        ({"status": "completed", "conclusion": "cancelled"}, "full"),
+        ({"status": "completed", "conclusion": "failure"}, "full"),
+        ({"head_sha": BASE}, "full"),
+        ({"head_branch": "feature/b"}, "full"),
+        ({"head_repository": {"full_name": "fork/repo"}}, "full"),
+        ({"pull_requests": [{"number": 99}]}, "full"),
+    ],
+)
+def test_push_requires_matching_pr_run(monkeypatch, override, expected):
+    repo = {"full_name": "org/repo"}
+    pr = {
+        "number": 1,
+        "head": {"repo": repo, "ref": "feature/a", "sha": HEAD},
+        "base": {"ref": "develop"},
+    }
+    run = {
+        "head_sha": HEAD,
+        "head_branch": "feature/a",
+        "head_repository": repo,
+        "pull_requests": [{"number": 1}],
+        "status": "queued",
+        **override,
+    }
+    monkeypatch.setattr(push_ci.time, "sleep", Mock())
+    api = Mock(side_effect=[[pr], {"workflow_runs": []}, {"workflow_runs": [run]}])
+    monkeypatch.setattr(push_ci, "api", api)
+    assert push_ci.scope("org/repo", "refs/heads/feature/a", HEAD) == expected
+    assert "state=open" in api.call_args_list[0].args[0]
+    assert f"merge-ci.yml/runs?event=pull_request&head_sha={HEAD}" in api.call_args.args[0]
