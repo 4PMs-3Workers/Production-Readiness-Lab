@@ -385,7 +385,10 @@ function ApiWizard({
                   </div>
                 </div>
                 <SelectionSummary selection={selection} timezone={context.timezone} />
-                <p className={styles.reviewNote}>Khung giờ sẽ được kiểm tra lại khi xác nhận.</p>
+                <p className={styles.reviewNote}>
+                  Khi xác nhận, hệ thống sẽ kiểm tra lại giờ hẹn và tự phân phòng. Nếu hết phòng,
+                  bạn vẫn đặt được lịch và sẽ nhận thông báo khi cán bộ cập nhật phòng.
+                </p>
               </>
             )}
           </div>

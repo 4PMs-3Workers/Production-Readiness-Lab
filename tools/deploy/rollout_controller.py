@@ -15,6 +15,7 @@ from tools.deploy.release_manifest import (
     PREDECESSOR_SCHEMA,
     ROUTING_PREDECESSOR_SCHEMA,
     SCHEMA,
+    SUPPORT_SCHEMA,
     Configuration,
     canonical,
     configuration,
@@ -261,6 +262,7 @@ class RolloutController:
                     [PREDECESSOR_SCHEMA],
                     [ROUTING_PREDECESSOR_SCHEMA],
                     ["20261211_1200_faculty_routing"],
+                    [SUPPORT_SCHEMA],
                 )
             ):
                 return [SCHEMA, *manifest.accepted_schema_revisions]

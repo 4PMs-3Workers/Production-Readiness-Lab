@@ -15,7 +15,7 @@ from app.core.transactions import mysql_error_code, read_transaction
 from app.observability.database import attach_database
 from app.observability.runtime import TelemetryRuntime
 
-SUPPORTED_SCHEMA_REVISIONS = frozenset({"20261212_1200_support"})
+SUPPORTED_SCHEMA_REVISIONS = frozenset({"20261224_1200_rooms"})
 CleanupDeadline = Callable[[], float | None]
 
 

@@ -215,3 +215,24 @@ async def test_adjacent_windows_and_other_days_are_ordered_and_omitted_days_clos
     assert response.status_code == 200, response.json()
     assert response.json()["windows"] == list(reversed(windows))
     assert (await client.get(CONFIGURATION)).json() == response.json()
+
+
+async def test_admin_room_lifecycle(admin_policy_env):
+    client, _, _, _ = admin_policy_env
+    path = "/api/v1/admin/rooms"
+
+    async def change(**body):
+        return await client.post(path, json=body, headers=write_headers(client))
+
+    assert (await client.get(path)).json() == []
+    assert (await client.post(path, json={"name": "A101"})).status_code == 403
+    created = await change(name="A101")
+    assert created.status_code == 200, created.text
+    assert created.headers["cache-control"] == "private, no-store"
+    identifier = created.json()["id"]
+    assert (await change(name="a 101")).status_code == 409
+    assert (await change(id=identifier, expected_name="A101", name="B202")).status_code == 200
+    assert (await change(id=identifier, expected_name="A101", name=None)).status_code == 409
+    assert (await client.get(path)).json() == [{"id": identifier, "name": "B202"}]
+    assert (await change(id=identifier, expected_name="B202", name=None)).status_code == 200
+    assert (await client.get(path)).json() == []

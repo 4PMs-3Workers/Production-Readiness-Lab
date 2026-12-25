@@ -16,6 +16,7 @@ from app.models import (
     AuditEvent,
     Notification,
     Purpose,
+    Room,
     RoutingSetting,
     StaffScope,
     SupportDecision,
@@ -876,6 +877,7 @@ async def test_support_booking_uses_current_duration_after_preview(people):
     async with env.factory.begin() as db:
         purpose = await db.get(Purpose, env.purpose_id)
         purpose.duration_minutes = 45
+        db.add(Room(name="B202", name_key="b202"))
     intent = {
         "expected_version": 2,
         "starts_at": preview.json()["slots"][0]["starts_at"],
@@ -885,5 +887,6 @@ async def test_support_booking_uses_current_duration_after_preview(people):
     assert booked.status_code == 201, booked.text
     async with env.factory() as db:
         appointment = await db.scalar(select(Appointment))
+        assert appointment.location == "B202"
         assert appointment.duration_minutes == 45
         assert appointment.ends_at - appointment.starts_at == timedelta(minutes=45)
