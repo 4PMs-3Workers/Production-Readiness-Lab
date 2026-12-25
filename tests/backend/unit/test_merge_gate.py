@@ -174,11 +174,12 @@ def test_retarget_event_and_wrong_trigger(monkeypatch, tmp_path, target):
             MERGE.encode(),
             f"{tip} {HEAD}".encode(),
             b"docs/x\0",
+            b"docs/x\0",
         ]
     )
     monkeypatch.setattr(gate, "git", git)
     gate.main("preflight")
-    assert output.read_text() == f"sha={MERGE}\nnfr=not-applicable\n"
+    assert output.read_text() == f"sha={MERGE}\nnfr=not-applicable\nscope=docs\n"
     assert git.call_args_list[0].args == ("rev-parse", "--verify", f"refs/remotes/origin/{target}")
     assert git.call_args_list[1].args == ("merge-base", BASE, tip)
     git.assert_called_with("diff", "--no-renames", "--name-only", "-z", tip, MERGE, "--")
@@ -205,7 +206,9 @@ def test_retarget_event_and_wrong_trigger(monkeypatch, tmp_path, target):
 def test_gate_wiring_and_unique_pr_triggers():
     ci = workflow("merge-ci.yml")
     release = workflow("release.yml")
-    assert set(ci["on"]) == {"pull_request"}
+    assert set(ci["on"]) == {"pull_request", "merge_group"}
+    assert ci["on"]["merge_group"]["branches"] == ["develop", "main"]
+    assert ci["on"]["merge_group"]["types"] == ["checks_requested"]
     for config in (ci, release):
         trigger = config["on"]["pull_request"]
         assert set(trigger["branches"]) == {"main", "develop"}
