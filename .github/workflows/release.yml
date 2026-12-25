@@ -1,6 +1,8 @@
 name: Immutable application release
 
 on:
+  push:
+    branches: [develop]
   pull_request:
     branches: [develop, main]
     types: [opened, synchronize, reopened, edited, ready_for_review]
@@ -29,11 +31,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.event_name }}-${{ github.ref }}
+  group: release-${{ github.event_name == 'pull_request' && 'pr' || 'release' }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   source:
+    if: github.event_name != 'push' || vars.STAGING_AUTO_DEPLOY_ENABLED == 'true'
     permissions:
       contents: read
       pull-requests: read
@@ -58,16 +61,16 @@ jobs:
       - name: Establish exact source and reviewed merge identity
         id: identity
         env:
-          GITHUB_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
+          GITHUB_TOKEN: ${{ (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.token || '' }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           DEPLOY_STAGING: ${{ inputs.deploy_staging }}
-          RELEASE_BOOTSTRAP: ${{ inputs.bootstrap }}
+          RELEASE_BOOTSTRAP: ${{ inputs.bootstrap || false }}
           RELEASE_OVERLAY: ${{ inputs.overlay }}
           RELEASE_OBSERVABILITY: ${{ inputs.observability }}
         run: |
           mkdir -p build/release
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ "$GITHUB_EVENT_NAME" = push ]; then
             if [ "$DEPLOY_STAGING" = true ]; then
               test "$RELEASE_BOOTSTRAP" = false
               test "$RELEASE_OVERLAY" = https
@@ -94,34 +97,34 @@ jobs:
           retention-days: 2
 
   backend:
-    if: github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
     needs: source
     uses: ./.github/workflows/backend-models.yml
     with:
       source_sha: ${{ needs.source.outputs.sha }}
       pr_head_sha: ${{ needs.source.outputs.pr_head }}
   frontend:
-    if: github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
     needs: source
     uses: ./.github/workflows/frontend.yml
     with:
       source_sha: ${{ needs.source.outputs.sha }}
       pr_head_sha: ${{ needs.source.outputs.pr_head }}
   security:
-    if: github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
     needs: source
     uses: ./.github/workflows/dependency-security.yml
     with:
       source_sha: ${{ needs.source.outputs.sha }}
   containers:
-    if: github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
     needs: source
     uses: ./.github/workflows/containerized-demo.yml
     with:
       source_sha: ${{ needs.source.outputs.sha }}
       pr_head_sha: ${{ needs.source.outputs.pr_head }}
   recovery:
-    if: github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
     needs: source
     uses: ./.github/workflows/mysql-recovery.yml
     with:
@@ -129,19 +132,73 @@ jobs:
       pr_head_sha: ${{ needs.source.outputs.pr_head }}
 
   rollback:
-    if: github.event_name == 'workflow_dispatch'
+    if: (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
     needs: source
     uses: ./.github/workflows/release-rollback.yml
     with:
       source_sha: ${{ needs.source.outputs.sha }}
       pr_head_sha: ${{ needs.source.outputs.pr_head }}
 
+  baseline:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    needs: source
+    outputs:
+      previous_stable: ${{ steps.probe.outputs.previous_stable }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: staging
+    permissions:
+      contents: read
+      pull-requests: read
+      id-token: write
+    env:
+      STAGING_SSH_INGRESS_MODE: ${{ vars.STAGING_SSH_INGRESS_MODE }}
+      STAGING_AWS_ROLE_ARN: ${{ vars.STAGING_AWS_ROLE_ARN }}
+      STAGING_AWS_REGION: ${{ vars.STAGING_AWS_REGION }}
+      STAGING_AWS_SECURITY_GROUP_ID: ${{ vars.STAGING_AWS_SECURITY_GROUP_ID }}
+      STAGING_AWS_PROTECTED_SECURITY_GROUP_ID: ${{ vars.STAGING_AWS_PROTECTED_SECURITY_GROUP_ID }}
+      STAGING_AWS_INSTANCE_ID: ${{ vars.STAGING_AWS_INSTANCE_ID }}
+      STAGING_AWS_OIDC_SUBJECT: ${{ vars.STAGING_AWS_OIDC_SUBJECT }}
+    concurrency:
+      group: staging-deployment
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.source.outputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Install the client before exposing the staging key
+        run: |
+          python -m pip install -r requirements-offhost.txt
+          python -m pip install -e .
+      - name: Reject superseded automatic releases
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/develop" --jq .object.sha)" = "$GITHUB_SHA"
+      - id: probe
+        uses: ./.github/actions/staging-operation
+        with:
+          operation: status
+          expected_stable: ''
+        env:
+          STAGING_CD_ENABLED: ${{ vars.STAGING_CD_ENABLED }}
+          STAGING_SSH_DESTINATION: ${{ vars.STAGING_SSH_DESTINATION }}
+          STAGING_SSH_PORT: ${{ vars.STAGING_SSH_PORT || '22' }}
+          STAGING_SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          STAGING_KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
+
   candidate:
-    needs: [source, backend, frontend, security, containers, recovery, rollback]
+    needs: [source, backend, frontend, security, containers, recovery, rollback, baseline]
     if: >-
       always() && needs.source.result == 'success' &&
       (github.event_name == 'pull_request' ||
-      (needs.backend.result == 'success' && needs.frontend.result == 'success' &&
+      ((github.event_name != 'push' || needs.baseline.result == 'success') &&
+      needs.backend.result == 'success' && needs.frontend.result == 'success' &&
       needs.security.result == 'success' && needs.containers.result == 'success' &&
       needs.recovery.result == 'success' && needs.rollback.result == 'success'))
     runs-on: ubuntu-24.04
@@ -154,10 +211,10 @@ jobs:
       RELEASE_PROOF: build/release/candidate-proof.json
       RELEASE_STAGE: candidate
       RELEASE_LAB_REPOSITORY: 127.0.0.1:5000/prl
-      RELEASE_OVERLAY: ${{ inputs.overlay || 'local' }}
+      RELEASE_OVERLAY: ${{ github.event_name == 'push' && 'https' || inputs.overlay || 'local' }}
       RELEASE_OBSERVABILITY: ${{ inputs.observability || false }}
-      PREVIOUS_STABLE: ${{ inputs.previous_stable }}
-      RELEASE_BOOTSTRAP: ${{ github.event_name == 'pull_request' || inputs.bootstrap }}
+      PREVIOUS_STABLE: ${{ needs.baseline.outputs.previous_stable || inputs.previous_stable }}
+      RELEASE_BOOTSTRAP: ${{ github.event_name == 'pull_request' || inputs.bootstrap || false }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -277,7 +334,9 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop'
+    if: >-
+      always() && !cancelled() && needs.candidate.result == 'success' &&
+      (github.event_name == 'workflow_dispatch' || github.event_name == 'push') && github.ref == 'refs/heads/develop'
     needs: [source, backend, frontend, security, containers, recovery, candidate]
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -363,8 +422,10 @@ jobs:
           rm -f "$REGISTRY_AUTH_FILE" "$HOME/.docker/config.json"
 
   staging:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/develop' && inputs.deploy_staging
-    needs: [source, publish]
+    if: >-
+      always() && !cancelled() && needs.publish.result == 'success' && github.ref == 'refs/heads/develop' &&
+      (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.deploy_staging))
+    needs: [source, publish, baseline]
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     environment: staging
@@ -404,12 +465,18 @@ jobs:
           artifact-ids: ${{ needs.publish.outputs.artifact_id }}
           path: build/staging
           merge-multiple: true
+      - name: Reject superseded automatic releases
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/develop" --jq .object.sha)" = "$GITHUB_SHA"
       - uses: ./.github/actions/staging-operation
         with:
           operation: deploy
           source_sha: ${{ needs.source.outputs.sha }}
           reference_file: build/staging/reference.txt
-          expected_stable: ${{ inputs.previous_stable }}
+          expected_stable: ${{ needs.baseline.outputs.previous_stable || inputs.previous_stable }}
         env:
           STAGING_CD_ENABLED: ${{ vars.STAGING_CD_ENABLED }}
           STAGING_SSH_DESTINATION: ${{ vars.STAGING_SSH_DESTINATION }}
