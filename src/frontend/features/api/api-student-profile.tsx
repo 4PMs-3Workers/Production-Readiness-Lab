@@ -1,7 +1,7 @@
 'use client';
 
-import { ManagedRouting } from '@/features/profile/managed-routing';
 import { useCallback } from 'react';
+import { ManagedRouting } from '@/features/profile/managed-routing';
 import { useApi } from './api-provider';
 import { useApiResource } from './use-api-resource';
 import { ApiFeedback } from './api-feedback';
@@ -12,12 +12,21 @@ export function ApiStudentProfile() {
   const load = useCallback((signal: AbortSignal) => services.profile({ signal }), [services]);
   const { state, retry } = useApiResource('student-profile', load);
   return state.status === 'success' ? (
-    <>
-      <StudentProfileCard student={state.data} />
-      {session.status === 'authenticated' && !session.verifying && (
-        <ManagedRouting user={session.user} />
-      )}
-    </>
+    <StudentProfileCard
+      student={state.data}
+      academicFields={
+        session.status === 'authenticated' && !session.verifying ? (
+          <ManagedRouting user={session.user} asField />
+        ) : (
+          <div>
+            <dt>Khoa / Ngành</dt>
+            <dd>
+              <ApiFeedback loading />
+            </dd>
+          </div>
+        )
+      }
+    />
   ) : (
     <ApiFeedback
       loading={state.status === 'loading'}
