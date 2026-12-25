@@ -1,0 +1,134 @@
+{
+  "record_version": 1,
+  "record_kind": "B01_COMBINED_REGRESSION",
+  "observed_at_utc": "2026-12-21T02:54:44.601340+00:00",
+  "previous_record": "integration-b01.json",
+  "integration_base_sha": "214335b48b507708d7914c1f489461e826fcbafa",
+  "integration_base_tree": "a91245a67597cec1cfc6f74ecd6fbb16f5b9ba0e",
+  "application_tree": "554e36ee7ae8d36e85cbd1f153d8eb21c8a51cc0",
+  "schema_revision": "20261212_1200_support",
+  "public_template_configurations": [
+    {
+      "overlay": "local",
+      "observability": false,
+      "configuration_sha256": "90a0641727ee1c43660179350138070218add7288f279738bf4c9f8a2dcd2150",
+      "file_count": 19
+    },
+    {
+      "overlay": "https",
+      "observability": false,
+      "configuration_sha256": "504761223412a7da1d49617423fdeaa35fd3727b4f75559568c7fc4f7aca6812",
+      "file_count": 19
+    },
+    {
+      "overlay": "https",
+      "observability": true,
+      "configuration_sha256": "fd70a21d3d2abd76838c17f05294f5c9aafa5e5894312d359d46e49db635449b",
+      "file_count": 39
+    }
+  ],
+  "deliveries": [
+    {
+      "issue": 125,
+      "owner": "@ngynneyu",
+      "tracking": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/125",
+      "issue_state": "CLOSED",
+      "implementation_pr": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/158",
+      "observed_head_sha": "61bb9252dc19a10c6ded09078eecdd29af84e740",
+      "accepted_merge_sha": "b55495cb9fca50ac7f179dec926d2d7b6ea35711",
+      "verification_link": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828580251/job/153530258565",
+      "final_target_receipt": null
+    },
+    {
+      "issue": 159,
+      "owner": "@Duyhai2005",
+      "tracking": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/159",
+      "issue_state": "CLOSED",
+      "implementation_pr": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/166",
+      "observed_head_sha": "4e74ece8568bb2f4a5a3dd487c6910e499af336b",
+      "accepted_merge_sha": "099587fadc8b6684f31a56f5bdd3edbbc03046b3",
+      "verification_link": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828580251/job/153530258565",
+      "final_target_receipt": null
+    },
+    {
+      "issue": 160,
+      "owner": "@ngynneyu",
+      "tracking": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/160",
+      "issue_state": "CLOSED",
+      "implementation_pr": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/164",
+      "observed_head_sha": "c388bc901289cd3532c0a9396d378ffdc4c99504",
+      "accepted_merge_sha": "c50bcad56c0a039af910feabef87bccb9fac1e3e",
+      "verification_link": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828580251/job/153530258565",
+      "final_target_receipt": null
+    },
+    {
+      "issue": 161,
+      "owner": "@nhungnt795",
+      "tracking": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/161",
+      "issue_state": "CLOSED",
+      "implementation_pr": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/170",
+      "observed_head_sha": "bce803bb3f889f57ea2ea16ffaffa7beccadb483",
+      "accepted_merge_sha": "74c0b41d31562ea08aa3107eda9fbffa24614180",
+      "verification_link": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828580251/job/153530258565",
+      "final_target_receipt": null
+    },
+    {
+      "issue": 162,
+      "owner": "@ngoohung",
+      "tracking": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/issues/162",
+      "issue_state": "CLOSED",
+      "implementation_pr": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/pull/165",
+      "observed_head_sha": "091eecfdd67b1374eed133841b4134ec8286f267",
+      "accepted_merge_sha": "dda95650c47ac16c6bce8b461971f849d75299f4",
+      "verification_link": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828580251/job/153530258565",
+      "final_target_receipt": null
+    }
+  ],
+  "combined_ci": {
+    "head_sha": "9352912606020a304b156917b578c14c2ddea9a9",
+    "base_sha": "214335b48b507708d7914c1f489461e826fcbafa",
+    "merge_checkout": "f51721d5056fb120ca1bba5066a568fa09c426c0",
+    "checkout_tree": "1d5e8a6f77f3a5a65e5c7aceadadd17d6387743a",
+    "source": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828579322/job/153530117152",
+    "required_merge_ci": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828580251/job/153564241585",
+    "immutable_candidate_verified": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828579322/job/153532543614",
+    "both_contexts": "SUCCESS",
+    "publish": "SKIPPED",
+    "backend": {
+      "job": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828580251/job/153530257874",
+      "passed": 3361,
+      "deselected": 7
+    },
+    "frontend": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828580251/job/153530258870",
+    "real_api": {
+      "job": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828580251/job/153530258565",
+      "desktop_passed": 144,
+      "mobile_passed": 144,
+      "intake_per_viewport": 10,
+      "retries": 0,
+      "global_errors": 0
+    },
+    "nfr": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828580251/job/153530258874",
+    "successful_push_runs": [
+      "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828567457",
+      "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828567530",
+      "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828567604",
+      "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828567507",
+      "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828567711",
+      "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828567553",
+      "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/49828567670"
+    ]
+  },
+  "final_acceptance": {
+    "status": "BLOCKED",
+    "approved_source": null,
+    "approved_target": null,
+    "approved_configuration": null,
+    "independent_reviewer": null,
+    "T01_T14_receipts": null,
+    "OTHER_cutover_receipt": null,
+    "combined_ci": null
+  },
+  "final_candidate_freeze": "NOT_APPROVED",
+  "operational_readiness": "NO_GO"
+}

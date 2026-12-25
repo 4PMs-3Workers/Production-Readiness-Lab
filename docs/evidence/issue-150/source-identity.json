@@ -1,0 +1,69 @@
+{
+  "record_version": 1,
+  "observed_at_utc": "2026-12-12T09:26:21.409672+00:00",
+  "assessment_status": "NO_GO",
+  "scope": "source and policy assessment; no final freeze or publication",
+  "repository": "4PMs-3Workers/Production-Readiness-Lab",
+  "default_branch": "develop",
+  "assessed_develop_sha": "5a5f39d3cad3a29db640514c0405385712cf5de9",
+  "assessed_tree": "c72bc31a2a585eb60c9de187fcb520f48f64ab4c",
+  "application_tree": "cc7a6234faf5d24ec377398332f987b207897277",
+  "main_sha": "0cdfd82a59d98762867e0adf2d4920c3157fe745",
+  "main_is_ancestor_of_assessed_source": true,
+  "assessed_commits_ahead_of_main": 944,
+  "assessed_commits_behind_main": 0,
+  "release_branch": null,
+  "release_tag": null,
+  "final_source_sha": null,
+  "published_source_sha": null,
+  "release_manifest_reference": null,
+  "frontend_digest": null,
+  "backend_digest": null,
+  "collector_digest": null,
+  "api_worker_backend_identity": "REQUIRED_SAME_BACKEND_DIGEST_UNVERIFIED",
+  "schema_revision": "20261211_1200_faculty_routing",
+  "approved_runtime_profile": null,
+  "public_template_configurations": [
+    {
+      "overlay": "local",
+      "observability": false,
+      "configuration_sha256": "f0a14d1466a0ecff8d0a0483e58c45d29c14273a33bd2c52ddc436a4175abd96",
+      "file_count": 19
+    },
+    {
+      "overlay": "https",
+      "observability": false,
+      "configuration_sha256": "d95f4acf4296ad22b58caef27590faabb302eb5941d934e159a9350b3e3facc5",
+      "file_count": 19
+    },
+    {
+      "overlay": "https",
+      "observability": true,
+      "configuration_sha256": "6cf31cf10150957a251e10ff0fb2cd5a03feae7846b90b6cf6dbed2a1d490cce",
+      "file_count": 39
+    }
+  ],
+  "configuration_hash_method": "existing release_manifest.configuration() over exact Git blob bytes; excludes private env/runtime state",
+  "release_contract_blob": "d38b11a15dbebd25c6888ceea55e1b13d953363e",
+  "prior_pr_ci": {
+    "pr": 156,
+    "head_sha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+    "checkout_source": {
+      "pr_head_sha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+      "pr_merge_sha": null,
+      "pr_number": 156,
+      "repository": "4PMs-3Workers/Production-Readiness-Lab",
+      "run_attempt": 1,
+      "run_id": 48948835081,
+      "source_sha": "26f1b703c5b93c224c73ab7485b6918e507b1310",
+      "workflow_ref": "4PMs-3Workers/Production-Readiness-Lab/.github/workflows/release.yml@refs/pull/156/merge"
+    },
+    "checkout_tree": "c72bc31a2a585eb60c9de187fcb520f48f64ab4c",
+    "actual_merged_sha": "5a5f39d3cad3a29db640514c0405385712cf5de9",
+    "tree_equal": true,
+    "source_sha_equal": false,
+    "source_artifact_id": 16606320166,
+    "candidate_artifact_id": 16606036803,
+    "interpretation": "PR-only candidate, source labels bind the checkout SHA; equal trees do not permit relabelling/reusing it as a published release for another SHA"
+  }
+}

@@ -1,23 +1,22 @@
 """Owned student profile reads against an Alembic-initialized MySQL schema."""
 
+import asyncio
 from uuid import uuid4
 
 import httpx
 import pytest
 from sqlalchemy import func, select
+from tests.backend.integration.login_setup import sign_in_for_setup
 
 from app.models import AuditEvent, ServiceSetting, User
 
 PATH = "/api/v1/students/me"
 
 
-async def sign_in(client):
-    response = await client.post(
-        "/api/v1/auth/login",
-        json={"email": "student@example.invalid", "password": "  Good-password!  "},
-        headers={"Origin": "http://localhost:3000"},
-    )
-    assert response.status_code == 200
+async def sign_in(app, client, email="student@example.invalid"):
+    original = app.state.settings
+    await sign_in_for_setup(app, client, {"email": email, "password": "  Good-password!  "})
+    assert app.state.settings is original
 
 
 def assert_private(response, status=200):
@@ -26,8 +25,13 @@ def assert_private(response, status=200):
     assert response.headers["X-Request-ID"]
 
 
-async def test_profile_returns_only_current_students_explicit_fields(auth_env):
-    client, factory, identifier, _ = auth_env
+@pytest.mark.parametrize("slow_setup", [False, True], ids=["normal", "delayed-login-lock"])
+async def test_profile_returns_only_current_students_explicit_fields(
+    auth_env, monkeypatch, slow_setup
+):
+    from app.repositories import users
+
+    client, factory, identifier, app = auth_env
     async with factory.begin() as db:
         student = await db.get(User, identifier)
         assert student is not None
@@ -45,7 +49,21 @@ async def test_profile_returns_only_current_students_explicit_fields(auth_env):
                 student_code="OTHER-STUDENT-CODE",
             )
         )
-    await sign_in(client)
+    original = app.state.settings
+    lock = users.lock_by_id
+
+    async def delayed_lock(db, user_id):
+        await asyncio.sleep(original.db_lock_timeout_seconds + 0.15)
+        return await lock(db, user_id)
+
+    with monkeypatch.context() as setup:
+        if slow_setup:
+            setup.setattr(users, "lock_by_id", delayed_lock)
+        await sign_in(app, client)
+    assert app.state.settings is original
+    assert original.request_timeout_seconds == 3
+    assert original.db_query_timeout_seconds == 1
+    assert original.db_lock_timeout_seconds == 0.5
     response = await client.get(PATH)
     assert_private(response)
     assert response.json() == {
@@ -63,8 +81,8 @@ async def test_profile_returns_only_current_students_explicit_fields(auth_env):
 
 
 async def test_existing_accounts_return_null_for_missing_profile_fields(auth_env):
-    client, _, _, _ = auth_env
-    await sign_in(client)
+    client, _, _, app = auth_env
+    await sign_in(app, client)
     response = await client.get(PATH)
     assert_private(response)
     for field in ("student_code", "faculty", "major", "gender"):
@@ -73,7 +91,7 @@ async def test_existing_accounts_return_null_for_missing_profile_fields(auth_env
 
 @pytest.mark.parametrize("complete", [False, True], ids=["legacy-incomplete", "complete"])
 async def test_student_cannot_change_profile_through_either_api(auth_env, complete):
-    client, factory, identifier, _ = auth_env
+    client, factory, identifier, app = auth_env
     if complete:
         async with factory.begin() as db:
             student = await db.get(User, identifier)
@@ -82,7 +100,7 @@ async def test_student_cannot_change_profile_through_either_api(auth_env, comple
             student.faculty = "Khoa kiểm thử"
             student.major = "Ngành kiểm thử"
             student.gender = "UNDISCLOSED"
-    await sign_in(client)
+    await sign_in(app, client)
     baseline = await client.get(PATH)
     assert_private(baseline)
     changes = {
@@ -140,7 +158,7 @@ async def test_admin_enriches_legacy_profile_with_csrf_and_revision_precondition
         db.add(student)
         await db.flush()
         revision = student.updated_at.isoformat().replace("+00:00", "Z")
-    await sign_in(client)
+    await sign_in(app, client)
     path = f"/api/v1/admin/accounts/{student_id}"
     profile = {
         "student_code": "ADMIN-SUPPLIED",
@@ -178,12 +196,7 @@ async def test_admin_enriches_legacy_profile_with_csrf_and_revision_precondition
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://localhost:3000"
     ) as student_client:
-        signed_in = await student_client.post(
-            "/api/v1/auth/login",
-            json={"email": "legacy.student@example.invalid", "password": "  Good-password!  "},
-            headers={"Origin": "http://localhost:3000"},
-        )
-        assert signed_in.status_code == 200
+        await sign_in(app, student_client, "legacy.student@example.invalid")
         response = await student_client.get(PATH)
         assert_private(response)
         assert {field: response.json()[field] for field in profile} == profile
@@ -191,9 +204,9 @@ async def test_admin_enriches_legacy_profile_with_csrf_and_revision_precondition
 
 @pytest.mark.parametrize("role", [None, "STAFF", "ADMIN"])
 async def test_profile_requires_authenticated_student(auth_env, role):
-    client, factory, identifier, _ = auth_env
+    client, factory, identifier, app = auth_env
     if role:
-        await sign_in(client)
+        await sign_in(app, client)
         async with factory.begin() as db:
             user = await db.get(User, identifier)
             assert user is not None
@@ -205,8 +218,8 @@ async def test_profile_requires_authenticated_student(auth_env, role):
 
 @pytest.mark.parametrize("query", ["student_id=other", "id=other&id=third"])
 async def test_profile_rejects_client_supplied_identity(auth_env, query):
-    client, _, _, _ = auth_env
-    await sign_in(client)
+    client, _, _, app = auth_env
+    await sign_in(app, client)
     response = await client.get(PATH + "?" + query)
     assert_private(response, 422)
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
@@ -217,8 +230,8 @@ async def test_profile_database_failure_is_private_and_sanitized(auth_env, monke
 
     from app.repositories import users
 
-    client, _, _, _ = auth_env
-    await sign_in(client)
+    client, _, _, app = auth_env
+    await sign_in(app, client)
 
     async def fail(*args):
         raise OperationalError("secret-sql", {}, Exception("secret-password"))
@@ -232,8 +245,8 @@ async def test_profile_database_failure_is_private_and_sanitized(auth_env, monke
 
 @pytest.mark.parametrize("method", ["POST", "PUT", "PATCH", "DELETE"])
 async def test_student_profile_cannot_be_modified_by_student(auth_env, method):
-    client, _, identifier, _ = auth_env
-    await sign_in(client)
+    client, _, identifier, app = auth_env
+    await sign_in(app, client)
     before = (await client.get(PATH)).json()
     csrf = (await client.get("/api/v1/auth/csrf")).json()["csrf_token"]
     response = await client.request(

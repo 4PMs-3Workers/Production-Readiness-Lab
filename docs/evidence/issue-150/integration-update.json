@@ -1,0 +1,71 @@
+{
+  "record_version": 1,
+  "observed_at_utc": "2026-12-12T17:44:04.493046+07:00",
+  "integration_base_sha": "261c133e351e78345f075017ac69cc26c88d21c6",
+  "integration_base_tree": "db93073e2259592888040d56a102cb4bad5b6e25",
+  "initial_assessment_sha": "5a5f39d3cad3a29db640514c0405385712cf5de9",
+  "application_tree": "cc7a6234faf5d24ec377398332f987b207897277",
+  "application_tree_unchanged": true,
+  "schema_revision": "20261211_1200_faculty_routing",
+  "public_template_configurations_unchanged": true,
+  "public_template_configurations": [
+    {
+      "overlay": "local",
+      "observability": false,
+      "configuration_sha256": "f0a14d1466a0ecff8d0a0483e58c45d29c14273a33bd2c52ddc436a4175abd96",
+      "file_count": 19
+    },
+    {
+      "overlay": "https",
+      "observability": false,
+      "configuration_sha256": "d95f4acf4296ad22b58caef27590faabb302eb5941d934e159a9350b3e3facc5",
+      "file_count": 19
+    },
+    {
+      "overlay": "https",
+      "observability": true,
+      "configuration_sha256": "6cf31cf10150957a251e10ff0fb2cd5a03feae7846b90b6cf6dbed2a1d490cce",
+      "file_count": 39
+    }
+  ],
+  "producer_delivery": {
+    "issue": 148,
+    "issue_state": "closed",
+    "pr": 155,
+    "merge_sha": "261c133e351e78345f075017ac69cc26c88d21c6",
+    "status": "MERGED_IMPLEMENTATION"
+  },
+  "required_contexts": ["Required merge CI", "Immutable candidate verified"],
+  "merge_ci_blob": "f5e7f6f444246ca3e0617a9936300ced8b9a40ae",
+  "release_workflow_blob": "5632f438d077b776bf0c7cb34b93e7b1617019e8",
+  "event_contract": "PR H, fetched target B and checkout M with ordered parents [B,H]; evaluator rechecks identity and suite source outputs before success",
+  "nfr_applicability": "required: this preparation diff includes tests/backend/integration/test_booking_context.py",
+  "current_preparation_ci": "Observe the latest PR #157 checks; do not infer a final-candidate or publication verdict",
+  "effective_develop_rule_types": [
+    "deletion",
+    "non_fast_forward",
+    "pull_request",
+    "deletion",
+    "non_fast_forward",
+    "pull_request"
+  ],
+  "effective_main_rules": [],
+  "classic_develop_protection": {
+    "http_status": 404,
+    "verdict": "UNVERIFIED"
+  },
+  "release_publish_environment": {
+    "http_status": 404,
+    "verdict": "UNVERIFIED"
+  },
+  "enforcement_verdict": "UNVERIFIED_ADMIN_TARGET_ACCEPTANCE_REQUIRED",
+  "interpretation": "Producer implementation is merged; effective required-check, approval, bypass and environment policy acceptance remains distinct. Initial 5a5f39d snapshots and CI results are retained as historical observations.",
+  "local_integrated_checks": {
+    "controlled_login_and_merge_gate_family": 112,
+    "failures": 0,
+    "skips": 0,
+    "pyright_files": 567,
+    "pyright_errors": 0,
+    "pyright_warnings": 0
+  }
+}

@@ -1,7 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { apiWrite, harness, login, root } from './admin-configuration-helpers';
+import { apiWrite, futureFixtureDate, harness, login, root } from './admin-configuration-helpers';
 import type { StaffRoutingProfile } from '../../../src/frontend/services/routing-contracts';
 
 const fixture = () =>
@@ -49,7 +49,7 @@ async function profile(page: Page) {
 async function proposal(page: Page, id: string, time: string) {
   await page.goto(`/staff/appointments/${id}`);
   await page.getByRole('button', { name: /^(Đề xuất đổi lịch|Thay thế đề xuất)$/ }).click();
-  await page.getByLabel('Ngày đề xuất', { exact: true }).fill(fixture().date);
+  await page.getByLabel('Ngày đề xuất', { exact: true }).fill(futureFixtureDate());
   await page.getByLabel('Giờ đề xuất', { exact: true }).fill(time);
   await page.getByRole('button', { name: 'Xem lại đề xuất', exact: true }).click();
   const response = page.waitForResponse(

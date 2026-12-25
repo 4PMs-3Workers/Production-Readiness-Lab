@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 import httpx
 import pytest
 from sqlalchemy import select
+from sqlalchemy.pool import AsyncAdaptedQueuePool
 from tests.backend.integration.test_admin_account_endpoints import ORIGIN, write_headers
 from tests.backend.integration.test_booking_quota_configuration import (
     BOOKINGS,
@@ -36,9 +37,16 @@ async def sign_in(client, username):
     assert response.status_code == 200
 
 
+# Use the API pool across sequential requests so the room lock budget does not
+# include another TCP handshake. The setup and persistence checks stay independent.
+@pytest.mark.parametrize(
+    "auth_env", [pytest.param("pooled", id=pytest.HIDDEN_PARAM)], indirect=True
+)
 @pytest.mark.parametrize("decision", ["accept", "decline", "cancel"])
 async def test_student_journey(booking_env, decision):
     env, day, start = booking_env
+    pool = env.app.state.engine.pool
+    assert isinstance(pool, AsyncAdaptedQueuePool)
     student = env.client
     async with env.factory.begin() as db:
         owner = await db.get(User, env.student_id)
@@ -131,6 +139,13 @@ async def test_student_journey(booking_env, decision):
             json={"expected_proposal_version": 1, "expected_location": None, "location": "B204"},
         )
         assert saved.status_code == 200
+        assert saved.json() == {
+            "id": identifier,
+            "location": "B204",
+            "status": "CHANGE_PENDING",
+            "proposal_version": 2,
+        }
+        assert pool.checkedout() == 0
 
     # An acceptance moves this appointment and must work at the configured limit.
     async with env.factory.begin() as db:
@@ -184,6 +199,7 @@ async def test_student_journey(booking_env, decision):
         )
     final_replay = await student.post(BOOKINGS, json=body, headers=headers)
     assert final_replay.status_code == 200 and final_replay.json() == replay.json()
+    assert pool.checkedout() == 0
     assert await row_count(env.factory, Appointment) == 1
     assert await row_count(env.factory, AuditEvent, AuditEvent.action == "APPOINTMENT_CREATED") == 1
     assert before == (

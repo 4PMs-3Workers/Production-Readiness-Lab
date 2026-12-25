@@ -1,0 +1,144 @@
+{
+  "observed_at_utc": "2026-12-24T13:04:39+00:00",
+  "status": "NO_GO",
+  "integration_base_sha": "cc88ac34145770cab08e465a30c773e0449ec19c",
+  "integration_base_tree": "ac0b6ca75ed1f102e65ae89d8b26ec9b80540aed",
+  "application_tree": "c70bde75f3f4a77178422b74e4cf6b1949f43d43",
+  "release_workflow_blob": "d7f8fec428fda06ec869ba3775bf2d1126a51f81",
+  "schema_revision": "20261212_1200_support",
+  "public_template_configurations": [
+    {
+      "overlay": "local",
+      "observability": false,
+      "configuration_sha256": "a3faeae9e1ec7bdc450aae3403e76bb8cc55e1e024453819d010aa73828d56ca",
+      "file_count": 19
+    },
+    {
+      "overlay": "https",
+      "observability": false,
+      "configuration_sha256": "be79a21c0a74fc90b5850bd09536f78b3ad71342c2fd574fbebb0d29b11bf92d",
+      "file_count": 19
+    },
+    {
+      "overlay": "https",
+      "observability": true,
+      "configuration_sha256": "93385cc2704c71c7deff8b509492f68dcd0dbf5bedcad09be3254329d2c79c6c",
+      "file_count": 39
+    }
+  ],
+  "previous_pr_head": "5984b19aae31f7520ac6da61e0ec86ea9efb335b",
+  "previous_develop": "a5faa0f2e7e5b208901333902644543ec1030f5a",
+  "integrated_merges": [
+    {
+      "pr": 174,
+      "merged": "a2dd9214e027fcaa6667449362c8a3a2c4f48f02"
+    },
+    {
+      "pr": 178,
+      "merged": "90ea3318fc5468c48122b10ef037e64c2c20d034"
+    },
+    {
+      "pr": 180,
+      "merged": "31f9478fa25429a6aeaea1d1ba4158ac643e07b6"
+    },
+    {
+      "pr": 183,
+      "merged": "760c337c980f49df45102c8afa5b5dc45403d041"
+    },
+    {
+      "pr": 181,
+      "merged": "e531180fd632dadf509f8f7c84eb0d5a19300e3d"
+    },
+    {
+      "pr": 184,
+      "merged": "be11e7071a447c1cba1d74d7645f75770fa29d52"
+    },
+    {
+      "pr": 186,
+      "merged": "dc05fa019b3bafe6ad56b9bd148bd6588d431404"
+    },
+    {
+      "pr": 187,
+      "merged": "1872f58a581c18b0d4b74683500a1c222abe3cde"
+    },
+    {
+      "pr": 197,
+      "merged": "cc88ac34145770cab08e465a30c773e0449ec19c"
+    }
+  ],
+  "prior_combined_checks": "integration-combined.json",
+  "historical_publications": [
+    {
+      "release_id": "release-51537392690-2",
+      "source_sha": "1872f58a581c18b0d4b74683500a1c222abe3cde",
+      "source_pr": 187,
+      "source_head_sha": "f5ba8a41a07cca79dace409caeef4a0edf622aa7",
+      "publish_job": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/51537392690/job/159340571213",
+      "source_artifact_id": 17751298028,
+      "source_zip_sha256": "9f3baaba6a3eb6498712caab7bdb23950b1783874a433ef0aa44506273242371",
+      "published_artifact_id": 17755682482,
+      "published_zip_sha256": "27d6231d0276ea94542a9ae9ce33e6c0ca32e09673b4a3c9fbf6f640b1be75ec",
+      "manifest_reference": "ghcr.io/4pms-3workers/production-readiness-lab/releases@sha256:79c6e3e63b68533dbac557591b3a9ee91af3d7d8ab94e51a453229f66294b465",
+      "api_and_worker_image": "backend",
+      "image_digests": {
+        "backend": "sha256:5764783d7883cf3e3bdacfb2a855302221410dd261418e3151ddd8555712b515",
+        "frontend": "sha256:b45c68aa4f5fd87c0bacba6e29086f52963ccfaeb44bffe6408998a0b459bbb9"
+      },
+      "configuration_sha256": "be79a21c0a74fc90b5850bd09536f78b3ad71342c2fd574fbebb0d29b11bf92d",
+      "schema": ["20261212_1200_support"],
+      "bootstrap": true,
+      "declared_previous_stable": null,
+      "failed_publish_jobs": [
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/51537392690/job/159305136709"
+      ],
+      "staging": "SKIPPED",
+      "failed_staging_jobs": []
+    },
+    {
+      "release_id": "release-51560352351-1",
+      "source_sha": "1872f58a581c18b0d4b74683500a1c222abe3cde",
+      "source_pr": 187,
+      "source_head_sha": "f5ba8a41a07cca79dace409caeef4a0edf622aa7",
+      "publish_job": "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/51560352351/job/159384700930",
+      "source_artifact_id": 17757800819,
+      "source_zip_sha256": "c12fced186e7a51156ca78d10d159c5ef53ba10602c807d78b7cf9d6ad38a0c1",
+      "published_artifact_id": 17760917327,
+      "published_zip_sha256": "cacb6f294b01e25af01adfc6e20b35dcd034bc713db0f1f404fe04abd49b172f",
+      "manifest_reference": "ghcr.io/4pms-3workers/production-readiness-lab/releases@sha256:bd69567f53e1a6f7c89f608540ac92b972ce6db690a7e7bf13ee6cab71cb761a",
+      "api_and_worker_image": "backend",
+      "image_digests": {
+        "backend": "sha256:c6282b0024e2417772a6f89c303415ea0bd4796f353c2df849d067cd85ffda68",
+        "frontend": "sha256:953745ca9ece6dee76eb7408c36c9bee1e5dc11098a3e5fdebe150cae66959dd"
+      },
+      "configuration_sha256": "be79a21c0a74fc90b5850bd09536f78b3ad71342c2fd574fbebb0d29b11bf92d",
+      "schema": ["20261212_1200_support"],
+      "bootstrap": false,
+      "declared_previous_stable": "ghcr.io/4pms-3workers/production-readiness-lab/releases@sha256:79c6e3e63b68533dbac557591b3a9ee91af3d7d8ab94e51a453229f66294b465",
+      "failed_publish_jobs": [],
+      "staging": "FAILED",
+      "failed_staging_jobs": [
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/51560352351/job/159386059729",
+        "https://github.com/4PMs-3Workers/Production-Readiness-Lab/actions/runs/51560352351/job/159431609942"
+      ]
+    }
+  ],
+  "independent_consumer_receipt": null,
+  "selected_release": null,
+  "staging_state": "UNVERIFIED",
+  "evidence_scope": "GitHub source and publication receipts for the parent revision. No later image identity, successful staging rollout, independent registry retrieval or approved freeze is inferred.",
+  "verification": "integration-checkpoint.md",
+  "integration_commit": "406cb7f8d57606c23273d0d4d0560eedf85117c9",
+  "hosted_observation": {
+    "observed_at_utc": "2026-12-24T13:02:39Z",
+    "default_branch": "develop",
+    "main": "0cdfd82a59d98762867e0adf2d4920c3157fe745",
+    "strict_checks_develop": ["Required merge CI", "Immutable candidate verified"],
+    "required_check_rule_returned_for_main": false,
+    "release_publish_and_staging_allowed_branch": "develop",
+    "protection_types_returned_for_both": ["branch_policy"],
+    "allow_admin_bypass": false,
+    "independent_environment_review": "UNVERIFIED",
+    "latest_observed_staging_deployment": 8820260573,
+    "deployment_status": "failure"
+  }
+}

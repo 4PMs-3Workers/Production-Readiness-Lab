@@ -104,7 +104,11 @@ async def mysql_engine(request):
 @pytest_asyncio.fixture
 async def auth_env(mysql_engine, auth_settings, request):
     updates: dict[str, Any] = {"login_ip_attempts": 100, "login_email_attempts": 100}
-    if request.node.get_closest_marker("booking_stress") is not None:
+    if any(
+        request.node.get_closest_marker(marker) is not None
+        for marker in ("booking_stress", "runtime_grants")
+    ):
+        # Select correctness budgets before create_app captures the HTTP deadline.
         updates.update(
             {
                 "request_timeout_seconds": 20.0,
