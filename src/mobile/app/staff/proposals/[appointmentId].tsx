@@ -29,6 +29,7 @@ import {
 import { createIdempotencyKey } from '../../../lib/staff/idempotency-key';
 import { staffIdentity, staffOwnerKey } from '../../../lib/staff/session';
 import { useStaffResource } from '../../../lib/staff/use-staff-resource';
+import { shouldPreserveUnresolvedIntent } from '../../../lib/session/intent-outcome';
 
 const PROPOSAL_LABELS = {
   PENDING: 'Chờ sinh viên phản hồi',
@@ -357,7 +358,7 @@ function ProposalEditor({ appointmentId }: { appointmentId: string }) {
                             setHistoryPage(1);
                             resource.reload();
                           } catch (error) {
-                            if (error instanceof MobileApiError && error.outcome === 'unknown') {
+                            if (shouldPreserveUnresolvedIntent(active.postDispatched, error)) {
                               intents.markUnknown(operation, intentOwner, active.key);
                             } else {
                               await intents.resolve(operation, intentOwner, active.key);

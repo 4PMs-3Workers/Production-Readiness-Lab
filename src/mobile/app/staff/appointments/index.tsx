@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import { PrimaryButton } from '../../../components/primary-button';
@@ -39,13 +39,15 @@ function AppointmentList() {
   const [date, setDate] = useState('');
   const [dateDraft, setDateDraft] = useState('');
   const [page, setPage] = useState(1);
+  const initializedDateOwner = useRef<string | null>(null);
 
   useEffect(() => {
-    if (context.state.status === 'ready' && !date && !dateDraft) {
+    if (context.state.status === 'ready' && initializedDateOwner.current !== owner) {
+      initializedDateOwner.current = owner;
       setDate(context.state.data.businessDate);
       setDateDraft(context.state.data.businessDate);
     }
-  }, [context.state, date, dateDraft]);
+  }, [context.state, owner]);
 
   const loadAppointments = useCallback(
     (signal: AbortSignal) =>

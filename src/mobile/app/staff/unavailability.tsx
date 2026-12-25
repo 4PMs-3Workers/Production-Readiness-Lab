@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import {
   Alert,
   KeyboardAvoidingView,
@@ -24,10 +24,22 @@ import type {
   StaffContext,
   StaffUnavailability as StaffUnavailabilityItem,
 } from '../../lib/api/contracts';
-import { businessLocalDateTimeToUtc, formatBusinessInstant } from '../../lib/staff/business-time';
+import {
+  businessDateForInstant,
+  businessLocalDateTimeToUtc,
+  businessTimeForInstant,
+  formatBusinessInstant,
+} from '../../lib/staff/business-time';
 import { staffIdentity, staffOwnerKey } from '../../lib/staff/session';
 import { useStaffResource } from '../../lib/staff/use-staff-resource';
 import { userMessageFor } from '../../lib/api/errors';
+import { createIdempotencyKey } from '../../lib/staff/idempotency-key';
+import { shouldPreserveUnresolvedIntent } from '../../lib/session/intent-outcome';
+
+interface UnavailabilityCreateIntent extends Record<string, unknown> {
+  starts_at: string;
+  ends_at: string;
+}
 
 interface UnavailabilityData {
   context: StaffContext;
@@ -38,10 +50,21 @@ interface UnavailabilityData {
 }
 
 function UnavailabilityManager() {
-  const { api, session } = useMobileSession();
+  const { api, intents, session } = useMobileSession();
   const user = session.status === 'authenticated' ? session.user : null;
   const identity = useMemo(() => (user ? staffIdentity(user) : null), [user]);
   const owner = user ? staffOwnerKey(user) : '';
+  const intentOwner = useMemo(() => (user ? { userId: user.id, role: user.role } : null), [user]);
+  const operation = 'staff-unavailability-create';
+  const intentRevision = useSyncExternalStore(
+    intents.subscribe,
+    intents.snapshot,
+    intents.snapshot,
+  );
+  void intentRevision;
+  const intent = intentOwner
+    ? intents.get<UnavailabilityCreateIntent>(operation, intentOwner)
+    : null;
   const [page, setPage] = useState(1);
   const [startDate, setStartDate] = useState('');
   const [startTime, setStartTime] = useState('');
@@ -70,6 +93,11 @@ function UnavailabilityManager() {
   const resource = useStaffResource(owner, load);
 
   useEffect(() => {
+    if (!intentOwner) return;
+    void intents.restore(operation, intentOwner).catch((error: unknown) => setActionError(error));
+  }, [intentOwner, intents, operation]);
+
+  useEffect(() => {
     setStartDate('');
     setStartTime('');
     setEndDate('');
@@ -79,6 +107,8 @@ function UnavailabilityManager() {
   }, [owner]);
 
   if (!user) return null;
+  const pendingIntent = Boolean(intent && intent.payload !== null);
+  const unresolvedAfterRestart = intent?.payload === null;
   return (
     <ScreenFrame>
       <KeyboardAvoidingView
@@ -109,6 +139,7 @@ function UnavailabilityManager() {
               onChangeText={setStartDate}
               placeholder="YYYY-MM-DD"
               autoCapitalize="none"
+              editable={!pendingIntent && !unresolvedAfterRestart && draftOwner === owner}
               style={{
                 borderColor: '#98a2b3',
                 borderWidth: 1,
@@ -124,6 +155,7 @@ function UnavailabilityManager() {
               onChangeText={setStartTime}
               placeholder="08:00"
               autoCapitalize="none"
+              editable={!pendingIntent && !unresolvedAfterRestart && draftOwner === owner}
               style={{
                 borderColor: '#98a2b3',
                 borderWidth: 1,
@@ -139,6 +171,7 @@ function UnavailabilityManager() {
               onChangeText={setEndDate}
               placeholder="YYYY-MM-DD"
               autoCapitalize="none"
+              editable={!pendingIntent && !unresolvedAfterRestart && draftOwner === owner}
               style={{
                 borderColor: '#98a2b3',
                 borderWidth: 1,
@@ -154,6 +187,7 @@ function UnavailabilityManager() {
               onChangeText={setEndTime}
               placeholder="11:00"
               autoCapitalize="none"
+              editable={!pendingIntent && !unresolvedAfterRestart && draftOwner === owner}
               style={{
                 borderColor: '#98a2b3',
                 borderWidth: 1,
@@ -163,39 +197,158 @@ function UnavailabilityManager() {
               }}
             />
             <PrimaryButton
-              label="Thêm khoảng thời gian"
+              label={
+                pendingIntent ? 'Gửi lại đúng khoảng thời gian trước' : 'Thêm khoảng thời gian'
+              }
               busy={busy}
-              disabled={resource.state.status !== 'ready' || draftOwner !== owner}
+              disabled={
+                resource.state.status !== 'ready' || draftOwner !== owner || unresolvedAfterRestart
+              }
               onPress={() => {
-                if (!identity || resource.state.status !== 'ready' || busy) return;
+                if (!identity || !intentOwner || resource.state.status !== 'ready' || busy) return;
                 setBusy(true);
                 setActionError(undefined);
                 void (async () => {
-                  const startsAt = businessLocalDateTimeToUtc(
-                    startDate,
-                    startTime,
-                    resource.state.data.context.timezone,
-                  );
-                  const endsAt = businessLocalDateTimeToUtc(
-                    endDate,
-                    endTime,
-                    resource.state.data.context.timezone,
-                  );
-                  if (Date.parse(endsAt) <= Date.parse(startsAt))
-                    throw new Error('Khoảng thời gian phải có giờ kết thúc sau giờ bắt đầu.');
-                  await createStaffUnavailability(api, identity, startsAt, endsAt);
-                  setStartDate('');
-                  setStartTime('');
-                  setEndDate('');
-                  setEndTime('');
-                  setPage(1);
-                  resource.reload();
+                  let active = intent;
+                  if (active?.payload === null)
+                    throw new Error(
+                      'Hãy rà soát danh sách trước khi bắt đầu khoảng thời gian mới.',
+                    );
+                  if (active?.phase === 'unknown') {
+                    await staffUnavailability(api, identity, 1);
+                    if (!intents.authorizeRetry(operation, intentOwner, active.key))
+                      throw new Error('Hãy rà soát danh sách trước khi thử lại.');
+                    active = intents.get<UnavailabilityCreateIntent>(operation, intentOwner);
+                  }
+                  if (!active) {
+                    const startsAt = businessLocalDateTimeToUtc(
+                      startDate,
+                      startTime,
+                      resource.state.data.context.timezone,
+                    );
+                    const endsAt = businessLocalDateTimeToUtc(
+                      endDate,
+                      endTime,
+                      resource.state.data.context.timezone,
+                    );
+                    if (Date.parse(endsAt) <= Date.parse(startsAt))
+                      throw new Error('Khoảng thời gian phải có giờ kết thúc sau giờ bắt đầu.');
+                    active = await intents.prepare(operation, intentOwner, createIdempotencyKey(), {
+                      starts_at: startsAt,
+                      ends_at: endsAt,
+                    });
+                  }
+                  if (
+                    !active ||
+                    active.payload === null ||
+                    !intents.markDispatched(operation, intentOwner, active.key)
+                  )
+                    throw new Error('Hãy rà soát danh sách trước khi thử lại.');
+                  const previouslyDispatched = active.postDispatched;
+                  try {
+                    await createStaffUnavailability(
+                      api,
+                      identity,
+                      active.payload.starts_at,
+                      active.payload.ends_at,
+                    );
+                    await intents.resolve(operation, intentOwner, active.key);
+                    setStartDate('');
+                    setStartTime('');
+                    setEndDate('');
+                    setEndTime('');
+                    setPage(1);
+                    resource.reload();
+                  } catch (error) {
+                    if (shouldPreserveUnresolvedIntent(previouslyDispatched, error)) {
+                      intents.markUnknown(operation, intentOwner, active.key);
+                    } else {
+                      await intents.resolve(operation, intentOwner, active.key);
+                      setStartDate(
+                        businessDateForInstant(
+                          active.payload.starts_at,
+                          resource.state.data.context.timezone,
+                        ),
+                      );
+                      setStartTime(
+                        businessTimeForInstant(
+                          active.payload.starts_at,
+                          resource.state.data.context.timezone,
+                        ),
+                      );
+                      setEndDate(
+                        businessDateForInstant(
+                          active.payload.ends_at,
+                          resource.state.data.context.timezone,
+                        ),
+                      );
+                      setEndTime(
+                        businessTimeForInstant(
+                          active.payload.ends_at,
+                          resource.state.data.context.timezone,
+                        ),
+                      );
+                    }
+                    resource.reload();
+                    throw error;
+                  }
                 })()
                   .catch((error: unknown) => setActionError(error))
                   .finally(() => setBusy(false));
               }}
             />
           </View>
+          {pendingIntent && intent?.payload ? (
+            <StatusCard
+              title="Lần gửi khoảng thời gian chưa được xác nhận"
+              description="Có thể gửi lại đúng hai mốc đã gửi. Hãy giữ nguyên payload cho đến khi máy chủ xác nhận."
+            />
+          ) : null}
+          {pendingIntent && intent?.payload && resource.state.status === 'ready' ? (
+            <View style={{ gap: 4 }}>
+              <Text>
+                Bắt đầu:{' '}
+                {formatBusinessInstant(
+                  intent.payload.starts_at,
+                  resource.state.data.context.timezone,
+                )}
+              </Text>
+              <Text>
+                Kết thúc:{' '}
+                {formatBusinessInstant(
+                  intent.payload.ends_at,
+                  resource.state.data.context.timezone,
+                )}
+              </Text>
+            </View>
+          ) : null}
+          {unresolvedAfterRestart ? (
+            <View style={{ gap: 8 }}>
+              <StatusCard
+                title="Cần rà soát thao tác trước"
+                description="Payload không được lưu sau khi ứng dụng đóng. Hãy kiểm tra toàn bộ các trang thời gian bận trên máy chủ trước khi cho phép tạo khoảng mới."
+              />
+              <PrimaryButton
+                label="Đã rà soát danh sách; cho phép tạo khoảng mới"
+                busy={busy}
+                disabled={resource.state.status !== 'ready'}
+                onPress={() => {
+                  if (!intentOwner || !intent || busy) return;
+                  setBusy(true);
+                  void intents
+                    .resolve(operation, intentOwner, intent.key)
+                    .then(
+                      () => {
+                        setActionError(undefined);
+                        resource.reload();
+                      },
+                      (error: unknown) => setActionError(error),
+                    )
+                    .finally(() => setBusy(false));
+                }}
+              />
+            </View>
+          ) : null}
           <PrimaryButton label="Làm mới danh sách" disabled={busy} onPress={resource.reload} />
           {resource.state.status === 'loading' ? (
             <StatusCard
