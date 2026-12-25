@@ -6,6 +6,7 @@ from app.models.base import Base
 from app.models.change_proposal import ChangeProposal
 from app.models.notification import Notification
 from app.models.purpose import Purpose
+from app.models.room import Room
 from app.models.routing import (
     Faculty,
     Major,
@@ -33,6 +34,7 @@ __all__ = [
     "ChangeProposal",
     "Notification",
     "Purpose",
+    "Room",
     "Faculty",
     "Major",
     "RoutingSetting",

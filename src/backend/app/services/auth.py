@@ -17,9 +17,55 @@ from app.core.login_throttle import LoginThrottle
 from app.core.passwords import PasswordService
 from app.core.session_tokens import hash_session_token, new_session_token, valid_session_token
 from app.domain.auth import AuthContext, LoginResult
-from app.models import Session, User
+from app.models import AuditEvent, Session, User
 from app.repositories import sessions, users
-from app.schemas.auth import LoginRequest, Role
+from app.schemas.auth import LoginRequest, PasswordChangeRequest, Role
+
+
+async def change_password(
+    db: AsyncSession,
+    payload: PasswordChangeRequest,
+    *,
+    context: AuthContext,
+    settings: Settings,
+    passwords: PasswordService,
+    throttle: LoginThrottle,
+    request_id: str,
+) -> None:
+    throttle.check_email(b"password-change:" + context.user_id.bytes)
+    async with _transaction(db, settings):
+        user = await db.get(User, context.user_id)
+        if user is None or not user.is_active:
+            raise auth_error("INVALID_SESSION")
+        encoded_hash = user.password_hash
+    if not await passwords.verify(payload.current_password.get_secret_value(), encoded_hash):
+        raise auth_error("CURRENT_PASSWORD_INVALID")
+    new_hash = await passwords.hash(payload.new_password.get_secret_value())
+    async with _transaction(db, settings):
+        user = await _lock(db, context.user_id, settings)
+        now = await users.utc_now(db)
+        if (
+            user is None
+            or not user.is_active
+            or user.role != context.role
+            or user.password_hash != encoded_hash
+            or await sessions.lock_active_by_id(db, context.session_id, context.user_id, now)
+            is None
+        ):
+            raise auth_error("INVALID_SESSION")
+        user.password_hash = new_hash
+        user.updated_at = max(now, user.updated_at + timedelta(microseconds=1))
+        await sessions.revoke_all(db, user.id, now)
+        db.add(
+            AuditEvent(
+                actor_id=user.id,
+                action="ACCOUNT_PASSWORD_CHANGED",
+                entity_type="USER",
+                entity_id=str(user.id),
+                request_id=request_id,
+                event_metadata={"sessions_revoked": True},
+            )
+        )
 
 
 @asynccontextmanager

@@ -1208,8 +1208,7 @@ components:
           - maxLength: 500
             type: string
           - type: 'null'
-          description: Current effective location for an authorized reminder or room-update
-            notice.
+          description: Current room for an authorized booking, reminder or room update.
           title: Appointment Location
         appointment_starts_at:
           anyOf:
@@ -1651,6 +1650,28 @@ components:
       - total
       title: PageResponse[UnavailabilityResponse]
       type: object
+    PasswordChangeRequest:
+      additionalProperties: false
+      properties:
+        current_password:
+          format: password
+          maxLength: 1024
+          minLength: 1
+          title: Current Password
+          type: string
+          writeOnly: true
+        new_password:
+          format: password
+          maxLength: 1024
+          minLength: 12
+          title: New Password
+          type: string
+          writeOnly: true
+      required:
+      - current_password
+      - new_password
+      title: PasswordChangeRequest
+      type: object
     PasswordResetRequest:
       additionalProperties: false
       properties:
@@ -2060,6 +2081,47 @@ components:
       - expected_version
       - supplement
       title: Reply
+      type: object
+    RoomChange:
+      additionalProperties: false
+      properties:
+        expected_name:
+          anyOf:
+          - maxLength: 150
+            minLength: 1
+            type: string
+          - type: 'null'
+          title: Expected Name
+        id:
+          anyOf:
+          - format: uuid
+            type: string
+          - type: 'null'
+          title: Id
+        name:
+          anyOf:
+          - maxLength: 150
+            minLength: 1
+            type: string
+          - type: 'null'
+          title: Name
+      required:
+      - name
+      title: RoomChange
+      type: object
+    RoomItem:
+      properties:
+        id:
+          format: uuid
+          title: Id
+          type: string
+        name:
+          title: Name
+          type: string
+      required:
+      - id
+      - name
+      title: RoomItem
       type: object
     RoutingCatalogItem:
       additionalProperties: false
@@ -5044,6 +5106,293 @@ paths:
       security:
       - prl_session: []
       summary: Replace Purpose
+      tags:
+      - admin booking configuration
+  /api/v1/admin/rooms:
+    get:
+      operationId: list_rooms_api_v1_admin_rooms_get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/RoomItem'
+                title: Response List Rooms Api V1 Admin Rooms Get
+                type: array
+          description: Successful Response
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized configuration error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized configuration error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized configuration error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized configuration error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized configuration error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+      security:
+      - prl_session: []
+      summary: List Rooms
+      tags:
+      - admin booking configuration
+    post:
+      description: Create with name, rename with id and expected_name, or delete with
+        name null. This mutation requires the signed CSRF token in `X-CSRF-Token`.
+        Origin or Referer must match the configured application origin. Origin takes
+        precedence when both are supplied.
+      operationId: change_room_api_v1_admin_rooms_post
+      parameters:
+      - description: Signed token matching the prl_csrf cookie.
+        in: header
+        name: X-CSRF-Token
+        required: true
+        schema:
+          type: string
+      - description: Preferred same-origin header. If present, it takes precedence
+          over Referer and must match the configured application origin.
+        in: header
+        name: Origin
+        required: false
+        schema:
+          format: uri
+          type: string
+      - description: Accepted only when Origin is absent; its origin must match the
+          configured application origin.
+        in: header
+        name: Referer
+        required: false
+        schema:
+          format: uri
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomChange'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoomItem'
+          description: Successful Response
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized configuration error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized configuration error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '409':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized configuration error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized configuration error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized configuration error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized configuration error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized configuration error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized configuration error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+      security:
+      - prl_session: []
+      summary: Change Room
       tags:
       - admin booking configuration
   /api/v1/admin/routing:
@@ -8035,8 +8384,10 @@ paths:
       - change proposals
   /api/v1/appointments/{appointment_id}/change-proposals/{proposal_id}/accept:
     post:
-      description: A repeated accept returns the saved resolution even after later
+      description: 'A repeated accept returns the saved resolution even after later
         transitions.
+
+        An overlapping reservation for the effective room returns ROOM_OCCUPIED (409).'
       operationId: accept_proposal_api_v1_appointments__appointment_id__change_proposals__proposal_id__accept_post
       parameters:
       - in: path
@@ -8859,6 +9210,196 @@ paths:
       security:
       - prl_session: []
       summary: Me
+      tags:
+      - authentication
+  /api/v1/auth/password:
+    post:
+      description: 'Verify the current password, change it and revoke all sessions
+        atomically.
+
+
+        All three roles may change only their own password. Origin or Referer must
+        match
+
+        the configured application origin. Origin takes precedence. Requires a
+
+        matching signed CSRF cookie/header. Success clears cookies; sign in again.
+
+        Passwords are never returned or included in audit metadata.'
+      operationId: change_password_api_v1_auth_password_post
+      parameters:
+      - description: Signed token matching the prl_csrf cookie.
+        in: header
+        name: X-CSRF-Token
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChangeRequest'
+        required: true
+      responses:
+        '204':
+          description: Successful Response
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized authentication error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized authentication error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized authentication error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '413':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized authentication error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '415':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized authentication error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '422':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized authentication error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '429':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized authentication error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            Retry-After:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '500':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized authentication error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+        '503':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Sanitized authentication error
+          headers:
+            Cache-Control:
+              schema:
+                type: string
+            X-Error-Class:
+              schema:
+                type: string
+            X-Request-ID:
+              schema:
+                type: string
+      security:
+      - prl_session: []
+      summary: Change Password
       tags:
       - authentication
   /api/v1/availability:
@@ -10910,6 +11451,8 @@ paths:
 
         otherwise both expected fields must match, or return APPOINTMENT_LOCATION_CONFLICT.
 
+        Overlapping active appointments in the same room return ROOM_OCCUPIED (409).
+
         Terminal appointments return APPOINTMENT_STATE_CONFLICT; at or after the start
 
         return APPOINTMENT_ALREADY_STARTED. Uncertain commits return 503; read back
@@ -11784,6 +12327,24 @@ paths:
       summary: Set Purpose
       tags:
       - staff availability management
+  /api/v1/staff/me/rooms:
+    get:
+      operationId: staff_rooms_api_v1_staff_me_rooms_get
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/RoomItem'
+                title: Response Staff Rooms Api V1 Staff Me Rooms Get
+                type: array
+          description: Successful Response
+      security:
+      - prl_session: []
+      summary: Staff Rooms
+      tags:
+      - staff appointments
   /api/v1/staff/me/routing:
     get:
       operationId: staff_self_api_v1_staff_me_routing_get

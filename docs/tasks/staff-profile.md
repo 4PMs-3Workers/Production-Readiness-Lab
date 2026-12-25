@@ -4,9 +4,10 @@
 
 STAFF mở **Hồ sơ cá nhân** trong menu nhân viên hoặc truy cập `/staff/profile`.
 Trang chỉ đọc họ tên, email và vai trò từ phiên đã được `auth/me` xác minh.
-Không gọi `/students/me`, không chọn tài khoản bằng ID trên URL, không có thao tác sửa.
-Quản trị viên tiếp tục quản lý tài khoản qua luồng ADMIN hiện có. Không bổ sung API,
-schema hoặc migration. Không hiển thị mã nhân viên, khoa hay chuyên môn chưa có hợp đồng dữ liệu.
+Nhân viên có biểu mẫu [đổi mật khẩu cá nhân](password-change.md) riêng bên dưới thông tin hồ sơ.
+Không gọi `/students/me`, không chọn tài khoản bằng ID trên URL; các trường hồ sơ vẫn chỉ đọc.
+Quản trị viên tiếp tục quản lý thông tin hồ sơ qua luồng ADMIN hiện có. Chức năng đổi mật khẩu
+dùng API auth riêng, không bổ sung bảng hoặc migration.
 
 `StaffPortalLayout` chọn section `profile`; `PortalShell` dùng section này cho menu,
 `aria-current`, nhãn menu mobile và breadcrumb. Giữ nguyên `PortalNavigation` và CSS menu

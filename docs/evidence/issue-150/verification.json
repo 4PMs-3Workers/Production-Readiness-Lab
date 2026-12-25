@@ -1,0 +1,191 @@
+{
+  "record_version": 1,
+  "recorded_at_utc": "2026-12-12T09:32:06.435914+00:00",
+  "scope": "author-run baseline re-verification and historical integrated CI; not final-candidate operational sign-off",
+  "assessed_source_sha": "5a5f39d3cad3a29db640514c0405385712cf5de9",
+  "application_tree": "cc7a6234faf5d24ec377398332f987b207897277",
+  "input_blobs": {
+    "src/frontend/features/staff/unavailability/staff-unavailability.tsx": "6aee680b4178848a88274cdfd515f9b75b0bb74f",
+    "tests/frontend/components/staff-unavailability.test.tsx": "36af706ec5b2865dbb0021e1a2e8f9e8b2c40f7b",
+    "tests/frontend/api-e2e/staff-portal.spec.ts": "b414e238504982e736e29cef1e92641fe1b9e705"
+  },
+  "toolchain": {
+    "python": "3.12.14",
+    "node": "v24.18.0",
+    "npm": "12.2.0 via npm exec --package=npm@12.2.0",
+    "host": "Windows",
+    "mysql": "8.4.11 isolated owned Docker fixture"
+  },
+  "pagination_114": {
+    "component_tests": 16,
+    "component_failures": 0,
+    "component_skips": 0,
+    "browser_summary": {
+      "status": "passed",
+      "globalErrors": 0,
+      "expected": [
+        {
+          "caseId": "staff-portal.spec.ts:260:5:ecb76673f6c36a67a5d327a151fda7aefa5ed71fcc8b7c60a36eba520780bdbd",
+          "project": "api-desktop"
+        },
+        {
+          "caseId": "staff-portal.spec.ts:260:5:933f1bc5b71eb5be9d204202b99bfde732ff48ac2e405d8c057fc51b72d0ca88",
+          "project": "api-mobile"
+        }
+      ],
+      "complete": true,
+      "attempts": [
+        {
+          "index": 1,
+          "caseId": "staff-portal.spec.ts:260:5:ecb76673f6c36a67a5d327a151fda7aefa5ed71fcc8b7c60a36eba520780bdbd",
+          "project": "api-desktop",
+          "status": "passed",
+          "retry": 0
+        },
+        {
+          "index": 2,
+          "caseId": "staff-portal.spec.ts:260:5:933f1bc5b71eb5be9d204202b99bfde732ff48ac2e405d8c057fc51b72d0ca88",
+          "project": "api-mobile",
+          "status": "passed",
+          "retry": 0
+        }
+      ]
+    },
+    "production_api_build": "PASSED",
+    "extra_staff_sql_case": "test_cross_day_utc_replay_precedes_conflict_and_keeps_receipt: PASSED",
+    "counting_note": "The private driver JUnit has one SQL case and one Playwright driver case; it is not two extra browser cases. Do not add overlapping counts.",
+    "fixture_cleanup": "owned MySQL fixture removed after verification"
+  },
+  "baseline_ci": {
+    "head_sha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+    "checked_out_source_sha": "26f1b703c5b93c224c73ab7485b6918e507b1310",
+    "observed_checkout_jobs": ["Backend models", "Frontend checks", "Frontend real API checks"],
+    "repository_tree_equal_to_assessed_source": true,
+    "backend_tests": 3151,
+    "backend_deselected": 7,
+    "backend_skips": 0,
+    "frontend_component_tests": 687,
+    "mock_e2e_attempts": 124,
+    "real_api_e2e_attempts": 264,
+    "e2e_global_errors": 0,
+    "runs": [
+      {
+        "databaseId": 48948834917,
+        "workflowName": "Serialized release rollback",
+        "event": "pull_request",
+        "headSha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+        "conclusion": "success"
+      },
+      {
+        "databaseId": 48948834939,
+        "workflowName": "Dependency security",
+        "event": "pull_request",
+        "headSha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+        "conclusion": "success"
+      },
+      {
+        "databaseId": 48948834996,
+        "workflowName": "MySQL recovery",
+        "event": "pull_request",
+        "headSha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+        "conclusion": "success"
+      },
+      {
+        "databaseId": 48948834981,
+        "workflowName": "NFR-03 isolated HTTP lab",
+        "event": "pull_request",
+        "headSha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+        "conclusion": "success"
+      },
+      {
+        "databaseId": 48948835081,
+        "workflowName": "Immutable application release",
+        "event": "pull_request",
+        "headSha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+        "conclusion": "success"
+      },
+      {
+        "databaseId": 48948834913,
+        "workflowName": "Encrypted off-host recovery",
+        "event": "pull_request",
+        "headSha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+        "conclusion": "success"
+      },
+      {
+        "databaseId": 48948834903,
+        "workflowName": "Frontend",
+        "event": "pull_request",
+        "headSha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+        "conclusion": "success"
+      },
+      {
+        "databaseId": 48948835084,
+        "workflowName": "Backend models",
+        "event": "pull_request",
+        "headSha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+        "conclusion": "success"
+      },
+      {
+        "databaseId": 48948834952,
+        "workflowName": "Containerized demo",
+        "event": "pull_request",
+        "headSha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+        "conclusion": "success"
+      },
+      {
+        "databaseId": 48948830516,
+        "workflowName": "Serialized release rollback",
+        "event": "push",
+        "headSha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+        "conclusion": "success"
+      },
+      {
+        "databaseId": 48948830617,
+        "workflowName": "Dependency security",
+        "event": "push",
+        "headSha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+        "conclusion": "success"
+      },
+      {
+        "databaseId": 48948830569,
+        "workflowName": "MySQL recovery",
+        "event": "push",
+        "headSha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+        "conclusion": "success"
+      },
+      {
+        "databaseId": 48948830581,
+        "workflowName": "Encrypted off-host recovery",
+        "event": "push",
+        "headSha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+        "conclusion": "success"
+      },
+      {
+        "databaseId": 48948830557,
+        "workflowName": "Frontend",
+        "event": "push",
+        "headSha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+        "conclusion": "success"
+      },
+      {
+        "databaseId": 48948830523,
+        "workflowName": "Containerized demo",
+        "event": "push",
+        "headSha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+        "conclusion": "success"
+      },
+      {
+        "databaseId": 48948830521,
+        "workflowName": "Backend models",
+        "event": "push",
+        "headSha": "f40f898a1ea0ef7e18dc5fd61c996f7bd7966e44",
+        "conclusion": "success"
+      }
+    ],
+    "interpretation": "Baseline CI on a PR merge checkout. Image source labels and final publishing/operational acceptance still require the final exact source."
+  },
+  "final_candidate_ci": null,
+  "independent_126_execution": "UNVERIFIED_NOT_RUN_CHECKLIST",
+  "operational_slo": "INSUFFICIENT_EVIDENCE",
+  "qa_business_operations_go": "NOT_SIGNED"
+}

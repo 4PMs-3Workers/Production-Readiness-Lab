@@ -3,7 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "workspaces": [
-    "src/frontend"
+    "src/frontend",
+    "src/mobile"
   ],
   "packageManager": "npm@12.2.0",
   "engines": {
@@ -11,7 +12,11 @@
     "npm": ">=11 <13"
   },
   "overrides": {
-    "minimatch": "11.0.10"
+    "minimatch": "11.0.10",
+    "glob": "15.0.10",
+    "parse5": "8.1.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

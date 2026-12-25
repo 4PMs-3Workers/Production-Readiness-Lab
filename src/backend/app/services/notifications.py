@@ -149,7 +149,7 @@ async def list_notifications(
                         row.appointment_location
                         if can_link
                         and notification.event_type
-                        in {REMINDER_EVENT, "APPOINTMENT_LOCATION_UPDATED"}
+                        in {REMINDER_EVENT, "APPOINTMENT_LOCATION_UPDATED", "APPOINTMENT_CREATED"}
                         else None
                     ),
                 )
@@ -201,6 +201,13 @@ async def mark_notification_read(
                     if not updated:
                         await transaction.rollback()
                         if persisted_read_at is None:
+                            # Under concurrent first reads, the conditional
+                            # UPDATE can observe the winner while the follow-up
+                            # SELECT still uses a snapshot from before its
+                            # commit. Retry in a fresh transaction so the
+                            # idempotent path can return the committed value.
+                            if attempt == 0:
+                                continue
                             raise ServiceUnavailable()
                         return NotificationReadResponse(
                             id=notification_id, read_at=persisted_read_at

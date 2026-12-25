@@ -246,7 +246,10 @@ def test_workflow_secret_boundary_same_run_artifact_and_shared_staging_lock():
     events = release_workflow.get("on", release_workflow.get(True))
     assert events["workflow_dispatch"]["inputs"]["deploy_staging"]["default"] is False
     staging_job = release_workflow["jobs"]["staging"]
-    assert staging_job["needs"] == ["source", "publish"] and staging_job["environment"] == "staging"
+    assert (
+        staging_job["needs"] == ["source", "publish", "baseline"]
+        and staging_job["environment"] == "staging"
+    )
     assert "workflow_dispatch" in staging_job["if"] and "refs/heads/develop" in staging_job["if"]
     download = next(
         step
@@ -266,7 +269,7 @@ def test_workflow_secret_boundary_same_run_artifact_and_shared_staging_lock():
     )
     for name, job in release_workflow["jobs"].items():
         text = canonical(job).decode()
-        if name != "staging":
+        if name not in {"staging", "baseline"}:
             assert "secrets.STAGING_SSH_KEY" not in text
     # Approval now completes in a separate job before OIDC is available at all.
     # A job-level id-token permission would otherwise reach install steps before
@@ -280,7 +283,7 @@ def test_workflow_secret_boundary_same_run_artifact_and_shared_staging_lock():
     assert "STAGING_SSH_KEY" not in canonical(authorization).decode()
     assert "AWS_ROLE_ARN" not in canonical(authorization).decode()
     for name, job in release_workflow["jobs"].items():
-        if name != "staging":
+        if name not in {"staging", "baseline"}:
             assert job.get("permissions", {}).get("id-token") != "write"
     composite = yaml.safe_load((ROOT / ".github/actions/staging-operation/action.yml").read_text())
     steps = composite["runs"]["steps"]
@@ -288,7 +291,21 @@ def test_workflow_secret_boundary_same_run_artifact_and_shared_staging_lock():
     assert steps[0]["run"] == "python -m tools.deploy.staging_network client"
     assert steps[1]["run"] == "python -m tools.deploy.staging_network cleanup"
     assert steps[1]["if"] == "${{ always() }}"
-    for job in [staging_job, rollback]:
+    probe = release_workflow["jobs"]["baseline"]
+    assert events["push"]["branches"] == ["develop"]
+    assert "STAGING_AUTO_DEPLOY_ENABLED" in release_workflow["jobs"]["source"]["if"]
+    assert probe["needs"] == "source" and probe["environment"] == "staging"
+    assert probe["if"] == "github.event_name == 'push' && github.ref == 'refs/heads/develop'"
+    assert probe["concurrency"] == staging_job["concurrency"]
+    assert probe["steps"][-1]["with"]["operation"] == "status"
+    candidate = release_workflow["jobs"]["candidate"]
+    assert "needs.baseline.result == 'success'" in candidate["if"]
+    assert (
+        candidate["env"]["PREVIOUS_STABLE"]
+        == staging_job["steps"][-1]["with"]["expected_stable"]
+        == "${{ needs.baseline.outputs.previous_stable || inputs.previous_stable }}"
+    )
+    for job in [staging_job, rollback, probe]:
         assert job["permissions"]["id-token"] == "write"
         assert job["env"]["STAGING_SSH_INGRESS_MODE"] == "${{ vars.STAGING_SSH_INGRESS_MODE }}"
         key_steps = [
@@ -336,3 +353,41 @@ def test_rollback_authorization_is_bound_to_reviewed_dispatch(monkeypatch, bad):
         with pytest.raises(ValueError):
             staging.authorize_rollback()
         assert calls == []
+
+
+def test_status_checks_live_schema_without_mutation(tmp_path):
+    host, first, _ = prepared(tmp_path)
+    before = host.store.path.read_bytes()
+    assert staging.baseline(host.control, REPOSITORY).state == first
+    host.runtime.snapshot.tables.clear()
+    with pytest.raises(RolloutError, match="schema-partial"):
+        staging.baseline(host.control, REPOSITORY)
+    host.runtime.snapshot.revisions[:] = ["20261212_1200_support"]
+    with pytest.raises(RolloutError, match="schema-incompatible"):
+        staging.baseline(host.control, REPOSITORY)
+    host.runtime.project = "prl-demo"
+    with pytest.raises(ValueError, match="isolated staging"):
+        staging.baseline(host.control, REPOSITORY)
+    assert host.store.path.read_bytes() == before
+
+
+def test_status_only_outputs_verified_manifest(tmp_path, monkeypatch, capsys):
+    host, first, _ = prepared(tmp_path)
+    output = tmp_path / "out"
+    for key, value in dict(
+        STAGING_OPERATION="status",
+        STAGING_CD_ENABLED="true",
+        STAGING_SSH_DESTINATION="target",
+        STAGING_SSH_KEY="private",
+        STAGING_KNOWN_HOSTS="pinned",
+        GITHUB_OUTPUT=str(output),
+        GITHUB_REPOSITORY="Example",
+    ).items():
+        monkeypatch.setenv(key, value)
+    monkeypatch.setattr(staging, "send", lambda *_: result("status", first))
+    assert staging.main(["client"]) == 0
+    assert output.read_text() == "previous_stable=" + reference() + "\n"
+    assert capsys.readouterr().out == ""
+    monkeypatch.setenv("GITHUB_REPOSITORY", "another/repository")
+    assert staging.main(["client"]) == 1
+    assert output.read_text() == "previous_stable=" + reference() + "\n"

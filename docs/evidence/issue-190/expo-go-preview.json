@@ -1,0 +1,34 @@
+{
+  "source_sha": "666eef7407c7e21c7db4387b9ad022f6f826fac5",
+  "workflow": "Expo Go preview on Android and iOS; native development-build acceptance remains separate",
+  "validation": {
+    "node": "24.19.0",
+    "npm": "12.2.0",
+    "format": "passed after ignoring generated Expo type files",
+    "lint": "passed",
+    "typecheck": "passed",
+    "jest_suites": 8,
+    "jest_tests": 45,
+    "android_export": "passed",
+    "ios_export": "passed"
+  },
+  "metro_transport": {
+    "scope": "desktop HTTPS probes, not physical Expo Go execution",
+    "runtime": "exposdk:58.0.0",
+    "ios_manifest_status": 200,
+    "ios_bundle_status": 200,
+    "android_manifest_status": 200,
+    "android_bundle_status": 200,
+    "public_tunnel": "Explicitly approved by the user for Wi-Fi and 4G after explaining source/bundle exposure; no test passwords in the Expo worktree"
+  },
+  "phone_connectivity": {
+    "evidence_type": "user-reported manual check",
+    "platform": "iOS phone",
+    "device_model": null,
+    "os_version": null,
+    "wifi": "GET /health/ready returned status ready",
+    "4g": "GET /health/ready returned status ready"
+  },
+  "physical_expo_go_execution": "pending user verification",
+  "signed_native_device_acceptance": "not run"
+}

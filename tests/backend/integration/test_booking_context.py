@@ -23,6 +23,28 @@ async def sign_in(env):
     )
 
 
+async def test_context_preserves_deadlines_after_slow_login_setup(availability_env, monkeypatch):
+    from app.repositories import users
+
+    env = availability_env
+    original = env.app.state.settings
+    lock = users.lock_by_id
+
+    async def delayed_lock(db, user_id):
+        await asyncio.sleep(original.db_lock_timeout_seconds + 0.15)
+        return await lock(db, user_id)
+
+    with monkeypatch.context() as setup:
+        setup.setattr(users, "lock_by_id", delayed_lock)
+        await sign_in(env)
+
+    assert env.app.state.settings is original
+    assert original.request_timeout_seconds == 3
+    assert original.db_query_timeout_seconds == 1
+    assert original.db_lock_timeout_seconds == 0.5
+    assert_private(await env.client.get(PATH))
+
+
 def assert_private(response, *, status=200, code=None):
     assert response.status_code == status
     assert response.headers["Cache-Control"] == "private, no-store"

@@ -1,0 +1,42 @@
+{
+  "source_sha": "79c0d9e933585d86b77382f64d7c676f00161e92",
+  "checked_at": "2026-12-24T21:31:56.981816+07:00",
+  "kind": "desktop HTTPS API preflight, not native device evidence",
+  "roles": [
+    {
+      "role": "STUDENT",
+      "login_me_csrf": "passed",
+      "secure_httponly_samesite_lax": "passed",
+      "missing_invalid_csrf_and_wrong_origin": "rejected with 403; session retained",
+      "logout": "204 then /auth/me 401; old cookie replay also 401",
+      "request_id": "7daa946e45d7211b5b6f542300a3923b"
+    },
+    {
+      "role": "STAFF",
+      "login_me_csrf": "passed",
+      "secure_httponly_samesite_lax": "passed",
+      "missing_invalid_csrf_and_wrong_origin": "rejected with 403; session retained",
+      "logout": "204 then /auth/me 401; old cookie replay also 401",
+      "request_id": "700030a6afb40fa4f92b94a2eb671789"
+    },
+    {
+      "role": "ADMIN",
+      "login_me_csrf": "passed",
+      "secure_httponly_samesite_lax": "passed",
+      "missing_invalid_csrf_and_wrong_origin": "rejected with 403; session retained",
+      "logout": "204 then /auth/me 401; old cookie replay also 401",
+      "request_id": "d14fa82c0e2559e80322400b5d3e2079"
+    }
+  ],
+  "result": "passed",
+  "environment": "local-mobile-190-https-tunnel",
+  "database": "Dedicated MySQL 8.4.11 container and prl-mobile-190_mysql_data volume; reviewed migrations and insert-only seed",
+  "origin_tls": "Explicit private CA and hostname validation passed; untrusted default CA context rejected the origin",
+  "port_isolation": "Only gateway published at 127.0.0.1:19443; API, frontend, worker and MySQL have no published ports",
+  "not_verified": [
+    "Android/iPhone native cookie persistence, cold restart and revocation",
+    "Native development build signing and installation",
+    "Notification protected write and persisted notification/audit read-back",
+    "Desktop Windows curl private-origin probe: Schannel returned unknown revocation status; verified private TLS with explicit-CA Python probe instead"
+  ]
+}

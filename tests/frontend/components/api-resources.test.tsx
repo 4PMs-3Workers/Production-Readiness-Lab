@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ApiProvider } from '@/features/api/api-provider';
@@ -41,6 +41,15 @@ describe('API-dependent resources', () => {
         ),
       ),
     );
+    vi.spyOn(services, 'myStudentRouting').mockResolvedValue({
+      revision: 1,
+      user_id: user.id,
+      faculty_id: null,
+      faculty_name: null,
+      major_id: null,
+      major_name: null,
+      is_complete: false,
+    });
     render(
       <ApiProvider services={services}>
         <ApiStudentProfile />
@@ -49,8 +58,95 @@ describe('API-dependent resources', () => {
     expect(
       await screen.findByRole('heading', { name: 'Thông tin sinh viên', level: 1 }),
     ).toBeVisible();
-    expect(screen.getAllByText('Chưa cập nhật', { exact: true })).toHaveLength(4);
+    await waitFor(() =>
+      expect(screen.getAllByText('Chưa cập nhật', { exact: true })).toHaveLength(4),
+    );
     expect(screen.getByText('student@example.invalid', { exact: true })).toBeVisible();
+  });
+
+  it.each([true, false])(
+    'uses verified academic fields with completeness %s in one card',
+    async (isComplete) => {
+      const services = new ApiServices(
+        vi.fn<typeof fetch>(async (path) =>
+          Response.json(
+            String(path).endsWith('/auth/me')
+              ? user
+              : {
+                  ...user,
+                  student_code: 'TEST-STUDENT',
+                  faculty: 'Legacy faculty',
+                  major: 'Legacy major',
+                  gender: null,
+                },
+          ),
+        ),
+      );
+      vi.spyOn(services, 'myStudentRouting').mockResolvedValue({
+        revision: 2,
+        user_id: user.id,
+        faculty_id: user.id,
+        faculty_name: 'Verified faculty',
+        major_id: user.id,
+        major_name: 'Verified major',
+        is_complete: isComplete,
+      });
+      render(
+        <ApiProvider services={services}>
+          <ApiStudentProfile />
+        </ApiProvider>,
+      );
+      expect(await screen.findByText('Verified faculty')).toBeVisible();
+      expect(screen.getByText('Verified major')).toBeVisible();
+      expect(screen.queryByText('Legacy faculty')).not.toBeInTheDocument();
+      expect(screen.queryByText('Legacy major')).not.toBeInTheDocument();
+      expect(screen.getAllByRole('region')).toHaveLength(2);
+      expect(screen.getByRole('region', { name: /Đổi mật khẩu/i })).toBeVisible();
+      const warning = screen.queryByText(/Hồ sơ khoa\/ngành chưa đầy đủ/);
+      if (isComplete) expect(warning).not.toBeInTheDocument();
+      else expect(warning).toBeVisible();
+    },
+  );
+
+  it('shows routing failures and retries without falling back to legacy academic fields', async () => {
+    const services = new ApiServices(
+      vi.fn<typeof fetch>(async (path) =>
+        Response.json(
+          String(path).endsWith('/auth/me')
+            ? user
+            : {
+                ...user,
+                student_code: null,
+                faculty: 'Legacy faculty',
+                major: 'Legacy major',
+                gender: null,
+              },
+        ),
+      ),
+    );
+    const routing = vi
+      .spyOn(services, 'myStudentRouting')
+      .mockRejectedValueOnce(new Error('Routing unavailable'))
+      .mockResolvedValue({
+        revision: 1,
+        user_id: user.id,
+        faculty_id: null,
+        faculty_name: null,
+        major_id: null,
+        major_name: null,
+        is_complete: false,
+      });
+    render(
+      <ApiProvider services={services}>
+        <ApiStudentProfile />
+      </ApiProvider>,
+    );
+    expect(await screen.findByRole('alert')).toBeVisible();
+    expect(screen.queryByText('Legacy faculty')).not.toBeInTheDocument();
+    expect(screen.queryByText('Legacy major')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByText(/Hồ sơ khoa\/ngành chưa đầy đủ/)).toBeVisible();
+    expect(routing).toHaveBeenCalledTimes(2);
   });
 
   it('rejects stale staff results through A → B → A, even when transport ignores abort', async () => {

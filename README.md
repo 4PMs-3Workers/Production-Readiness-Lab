@@ -150,6 +150,10 @@ Issue #44: [Immutable application releases](docs/tasks/immutable-releases.md) m�
 candidate OCI, manifest có phiên bản, publish từ source đã review, consumer theo digest
 và retention. Deployment/stable promotion/rollback thuộc issue #45.
 
+Issue #150: [Final release acceptance](docs/tasks/final-release-acceptance.md) liên kết
+scope/source, ma trận nghiệm thu, bằng chứng, handover và quyết định GO/NO-GO;
+các điều kiện chưa được xác minh vẫn là blocker trước khi đóng issue.
+
 | Tài liệu                                                                        | Nội dung                                                                                          |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | [Thiết kế hệ thống](docs/architecture/system-design.md)                         | Kiến trúc, luồng nghiệp vụ, bảo mật, observability, triển khai và phục hồi.                       |
@@ -294,14 +298,14 @@ không hỏi database; `/health/ready` kiểm tra `SELECT 1` và phiên bản tr
 Chạy migration theo `docs/tasks/database-migrations.md` trước khi mong readiness trả 200.
 <!-- current-schema-revision:start -->
 
-Release hiện tại chấp nhận schema revision `20261212_1200_support` theo `.env.example`.
+Release hiện tại chấp nhận schema revision `20261224_1200_rooms` theo `.env.example`.
 `/health/ready` chỉ trả 200 khi database có đúng một revision và revision đó nằm trong
 `ACCEPTED_SCHEMA_REVISIONS`. Chỉ liệt kê nhiều revision khi đã xác nhận release tương thích với tất cả.
 <!-- current-schema-revision:end -->
 
 **Lịch sử:** schema ban đầu là `a1b2c3d4e5f6`. Các revision `20261016_1200_audit_reqid128`,
 `20261017_2350_student_profile` và `20261019_1200_proposal_replay` là các mốc lịch sử
-trước migration hiện tại `20261212_1200_support`; không dùng các revision cũ này cho release hiện tại.
+trước migration hiện tại `20261224_1200_rooms`; không dùng các revision cũ này cho release hiện tại.
 
 Ba API đọc catalog/availability mới là `GET /api/v1/purposes`,
 `GET /api/v1/staff?purpose_id=...` và

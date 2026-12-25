@@ -92,7 +92,9 @@ def provenance(*, trusted: bool) -> Provenance:
         raise ReleaseError("source-checkout-mismatch")
     if trusted:
         if (
-            os.environ["GITHUB_EVENT_NAME"] != "workflow_dispatch"
+            os.environ["GITHUB_EVENT_NAME"] not in {"workflow_dispatch", "push"}
+            or data["workflow_ref"]
+            != data["repository"] + "/.github/workflows/release.yml@refs/heads/develop"
             or os.environ["GITHUB_REF"] != "refs/heads/develop"
         ):
             raise ReleaseError("untrusted-source")

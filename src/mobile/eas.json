@@ -1,0 +1,36 @@
+{
+  "cli": {
+    "appVersionSource": "local"
+  },
+  "build": {
+    "development": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "environment": "development"
+    },
+    "preview": {
+      "distribution": "internal",
+      "environment": "preview",
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://husbridge.id.vn",
+        "EXPO_PUBLIC_APPLICATION_ORIGIN": "https://husbridge.id.vn"
+      },
+      "android": {
+        "buildType": "apk"
+      }
+    },
+    "beta-ios": {
+      "distribution": "store",
+      "environment": "preview",
+      "env": {
+        "EXPO_IOS_BUNDLE_IDENTIFIER": "com.prl.consultation.dev"
+      }
+    },
+    "development-simulator": {
+      "extends": "development",
+      "ios": {
+        "simulator": true
+      }
+    }
+  }
+}

@@ -4,7 +4,7 @@ from dataclasses import replace
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import delete, event, text
+from sqlalchemy import delete, event, select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from tests.backend.integration.test_demo_seed import snapshot
 
@@ -14,6 +14,34 @@ from app.demo.reset_preview import preview_reset
 from app.models import AuditEvent, ServiceSetting, User
 
 pytestmark = pytest.mark.mysql
+
+
+@pytest.mark.parametrize("action", ["ACCOUNT_PASSWORD_CHANGED", "UNKNOWN_PASSWORD_ACTION"])
+async def test_password_change_audit_preview_stays_read_only_and_rejects_unknown_actions(
+    owned_demo, action
+):
+    env = owned_demo
+    async with async_sessionmaker(env.engine).begin() as db:
+        user = await db.scalar(select(User).where(User.role == "STUDENT").limit(1))
+        assert user is not None
+        db.add(
+            AuditEvent(
+                actor_id=user.id,
+                action=action,
+                entity_type="USER",
+                entity_id=str(user.id),
+                request_id="password-change-preview",
+                event_metadata={"sessions_revoked": True},
+            )
+        )
+    before, other = await snapshot(env.engine), await snapshot(env.other)
+    if action == "ACCOUNT_PASSWORD_CHANGED":
+        plan = await preview_reset(env.engine, env.config)
+        assert plan.scope["restore.users"] == 42
+    else:
+        with pytest.raises(SeedError, match="unknown audit action"):
+            await preview_reset(env.engine, env.config)
+    assert await snapshot(env.engine) == before and await snapshot(env.other) == other
 
 
 async def test_preview_is_read_only_exact_and_contains_no_credentials(owned_demo):

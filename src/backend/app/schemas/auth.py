@@ -3,7 +3,7 @@
 from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
 
 Role = Literal["STUDENT", "STAFF", "ADMIN"]
 
@@ -27,6 +27,25 @@ class PublicUser(BaseModel):
     email: str
     name: str
     role: Role
+
+
+class PasswordChangeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    current_password: SecretStr = Field(min_length=1, max_length=1024)
+    new_password: SecretStr = Field(min_length=12, max_length=1024)
+
+    @field_validator("new_password")
+    @classmethod
+    def nonblank_password(cls, value: SecretStr) -> SecretStr:
+        if not value.get_secret_value().strip():
+            raise ValueError("Password must not be blank")
+        return value
+
+    @model_validator(mode="after")
+    def different_password(self) -> "PasswordChangeRequest":
+        if self.current_password.get_secret_value() == self.new_password.get_secret_value():
+            raise ValueError("New password must differ from the current password")
+        return self
 
 
 class CsrfResponse(BaseModel):

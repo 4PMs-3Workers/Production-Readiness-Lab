@@ -15,9 +15,10 @@ phạm vi từng file, kết quả kiểm thử và thứ tự triển khai chun
   mật khẩu, trạng thái nội bộ hay hồ sơ người khác. Auth login/me giữ nguyên contract.
 - Bốn trường mới cho phép NULL để giữ nguyên tài khoản cũ. UI hiện “Chưa cập nhật”;
   gender có MALE/FEMALE/OTHER/UNDISCLOSED, hiển thị Nam/Nữ/Khác/Không cung cấp.
-- Màn hình chỉ đọc. Sinh viên không được tự sửa thông tin hồ sơ, kể cả khi còn thiếu dữ liệu;
+- Các trường hồ sơ chỉ đọc. Sinh viên không được tự sửa thông tin hồ sơ, kể cả khi còn thiếu dữ liệu;
   chỉ admin được cập nhật qua chức năng quản lý tài khoản. Tài khoản sinh viên demo được
   nạp sẵn hồ sơ hư cấu đầy đủ từ manifest seed, không cần luồng tự nhập hồ sơ.
+- Sinh viên có biểu mẫu [đổi mật khẩu cá nhân](password-change.md) riêng trên trang này.
 
 Migration `20261017_2350_student_profile` nối tiếp `20261016_1200_audit_reqid128`,
 thêm bốn cột nullable vào users và ràng buộc giá trị giới tính. Upgrade không thay

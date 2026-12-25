@@ -1,12 +1,13 @@
 """Required MySQL acceptance for isolated load fixture prepare/verify/cleanup."""
 
+import asyncio
 import json
 import os
 import subprocess
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import event, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
@@ -39,7 +40,8 @@ def test_mysql_acceptance_url_preserves_connection_credentials(password):
 
 @pytest.mark.mysql
 @pytest.mark.asyncio
-async def test_mysql_load_schema_prepare_verify_and_cleanup(request):
+@pytest.mark.parametrize("cold_connect_delay", [0.0, 1.1], ids=["normal", "cold-connections"])
+async def test_mysql_load_schema_prepare_verify_and_cleanup(request, cold_connect_delay):
     mysql_url = os.environ.get("MYSQL_TEST_URL")
     if not mysql_url:
         if request.config.getoption("--require-mysql", default=False):
@@ -66,6 +68,7 @@ async def test_mysql_load_schema_prepare_verify_and_cleanup(request):
         assert dataset == {"staff": 10, "appointments": 1_000}
 
         from app.core.config import Settings
+        from app.core.database import create_database_engine
         from app.factory import create_app
 
         engine = create_async_engine(config.database_url, poolclass=NullPool)
@@ -94,12 +97,40 @@ async def test_mysql_load_schema_prepare_verify_and_cleanup(request):
                 "DB_POOL_SIZE": config.sessions,
                 "DB_MAX_OVERFLOW": 0,
                 # Bounded functional SQL budgets for the concurrent acceptance workload.
+                "DB_CONNECT_TIMEOUT_SECONDS": 5,
                 "DB_QUERY_TIMEOUT_SECONDS": 10,
                 "DB_LOCK_TIMEOUT_SECONDS": 5,
                 "REQUEST_TIMEOUT_SECONDS": 20,
             }
         )
-        app = create_app(settings)
+        delayed_connections = 0
+
+        def engine_factory(url, **options):
+            engine = create_database_engine(url, **options)
+            if cold_connect_delay:
+                from asyncmy import connect
+
+                connections = 0
+
+                def delay_extra_connections(dialect, record, args, params):
+                    nonlocal connections
+                    connections += 1
+                    if connections == 1:
+                        return  # Sequential login setup reuses this first connection.
+
+                    async def delayed_connect(*args, **kwargs):
+                        nonlocal delayed_connections
+                        delayed_connections += 1
+                        async with asyncio.timeout(kwargs["connect_timeout"]):
+                            await asyncio.sleep(cold_connect_delay)
+                            return await connect(*args, **kwargs)
+
+                    params["async_creator_fn"] = delayed_connect
+
+                event.listen(engine.sync_engine, "do_connect", delay_extra_connections)
+            return engine
+
+        app = create_app(settings, engine_factory=engine_factory)
         fixture = load_workload_fixture(53, run_id, password)
         async with app.router.lifespan_context(app):
             import httpx
@@ -116,6 +147,8 @@ async def test_mysql_load_schema_prepare_verify_and_cleanup(request):
                 client_factory=client_factory,
             )
             assert workload.created_proposal_ids
+            if cold_connect_delay:
+                assert delayed_connections > 0
             assert workload.verified_replay_count >= len(workload.created_proposal_ids)
             invariants = await verify_post_run_invariants(
                 config.database_url, workload, expected_release_sha=source_sha

@@ -24,7 +24,7 @@ async function login(page: Page, account = 'student') {
     await expect(page.getByRole('heading', { name: /Chào mừng,/ })).toBeVisible();
 }
 
-async function selectBooking(page: Page) {
+async function selectBooking(page: Page, dateIndex = 0) {
   await page.goto('/booking');
   await page.getByRole('radio', { name: /Tư vấn học tập kiểm thử/ }).check();
   await page.getByLabel('Bạn muốn trao đổi về điều gì? *').fill(description);
@@ -34,9 +34,12 @@ async function selectBooking(page: Page) {
   const dates = page.getByRole('radio', { name: /^\d{2}\/\d{2}\/\d{4}$/ });
   await expect(dates).toHaveCount(7);
   await expect(page.getByRole('button', { name: 'Tuần sau', exact: true })).toHaveCount(0);
-  await dates.first().check();
+  const selectedDate = dates.nth(dateIndex);
+  await selectedDate.check();
+  const date = await selectedDate.inputValue();
   await page.getByRole('radio', { name: /08:00 – 08:30/ }).check();
   await page.getByRole('button', { name: 'Tiếp tục' }).click();
+  return date;
 }
 
 function shiftDate(date: string, days: number) {
@@ -361,7 +364,8 @@ for (const remount of [false, true]) {
     context,
   }) => {
     await login(page);
-    await selectBooking(page);
+    // The remount must inspect the booked calendar day even if the window advances.
+    const selectedDate = await selectBooking(page, 1);
     const posted: { key: string | undefined; body: string | null }[] = [];
     page.on('request', (request) => {
       if (request.method() === 'POST' && new URL(request.url()).pathname === '/api/v1/appointments')
@@ -418,10 +422,7 @@ for (const remount of [false, true]) {
         (response) => new URL(response.url()).pathname === '/api/v1/availability' && response.ok(),
       );
       await page.getByRole('button', { name: 'Tiếp tục' }).click();
-      await page
-        .getByRole('radio', { name: /^\d{2}\/\d{2}\/\d{4}$/ })
-        .first()
-        .check();
+      await page.locator(`input[type="radio"][value="${selectedDate}"]`).check();
       await availability;
     }
     const alternative = page.getByRole('radio', { name: /08:30 – 09:00/ });
@@ -516,12 +517,10 @@ test('student profile has a sidebar route, survives reload and changes with the 
     'page',
   );
   await expect(page.getByText('TEST-STUDENT', { exact: true }).first()).toBeVisible();
-  const legacyProfile = page.getByRole('region', { name: 'Thông tin cá nhân và học tập' });
-  const verifiedProfile = page.getByRole('region', { name: 'Phân công khoa và chuyên môn' });
-  for (const profile of [legacyProfile, verifiedProfile]) {
-    await expect(profile.getByText('Khoa kiểm thử', { exact: true })).toBeVisible();
-    await expect(profile.getByText('Ngành kiểm thử', { exact: true })).toBeVisible();
-  }
+  const profile = page.getByRole('region', { name: 'Thông tin cá nhân và học tập' });
+  await expect(profile.getByText('Khoa kiểm thử', { exact: true })).toBeVisible();
+  await expect(profile.getByText('Ngành kiểm thử', { exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Phân công khoa và chuyên môn' })).toHaveCount(0);
   await expect(page.getByText('Không cung cấp', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText('TEST-STUDENT', { exact: true }).first()).toBeVisible();

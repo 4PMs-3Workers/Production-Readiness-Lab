@@ -1,7 +1,10 @@
 # Node.js dependencies and generated output
 node_modules/
 .next/
+src/mobile/.expo/
+src/mobile/android/
 next-env.d.ts
+expo-env.d.ts
 *.tsbuildinfo
 out/
 dist/

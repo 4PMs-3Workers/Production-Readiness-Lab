@@ -100,9 +100,19 @@ async def _lock(value: Awaitable[T], settings: Settings) -> T:
 
 
 async def _lock_context(
-    db: AsyncSession, appointment_id: UUID, context: AuthContext | None, settings: Settings
+    db: AsyncSession,
+    appointment_id: UUID,
+    context: AuthContext | None,
+    settings: Settings,
+    *,
+    reserve_room: bool = False,
 ) -> _Locked | None:
-    policy = await _lock(appointments.lock_service_settings(db), settings)
+    lock_policy = (
+        appointments.lock_service_settings_for_account_change
+        if reserve_room
+        else appointments.lock_service_settings
+    )
+    policy = await _lock(lock_policy(db), settings)
     if policy is None:
         raise ServiceUnavailable()
     statement = select(Appointment.student_id, Appointment.staff_id).where(
@@ -535,7 +545,9 @@ async def _decide_proposal_impl(
     _require_role(context, "STUDENT")
 
     async def operation() -> tuple[ProposalResolution, bool]:
-        locked = await _lock_context(db, appointment_id, context, settings)
+        locked = await _lock_context(
+            db, appointment_id, context, settings, reserve_room=decision == "ACCEPTED"
+        )
         if locked is None:
             raise _not_found()
         row = locked.appointment
@@ -565,6 +577,8 @@ async def _decide_proposal_impl(
             # must survive acceptance of that proposal's date/time change.
             if row.proposal_version == (proposal.created_version or 0):
                 row.location = proposal.proposed_location
+            if await appointments.room_occupied(db, row, row.location):
+                raise _conflict("ROOM_OCCUPIED")
             row.status = "UPCOMING"
         else:
             row.status, row.cancelled_at, row.cancelled_by = "CANCELLED", now, context.user_id
