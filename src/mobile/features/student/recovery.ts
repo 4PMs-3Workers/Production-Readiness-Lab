@@ -176,7 +176,12 @@ export class BookingRecovery {
           }
           return { phase: 'unknown', error: error instanceof Failure ? error : undefined };
         }
-        await slot.replace(null);
+        try {
+          await slot.replace(null);
+        } catch {
+          // The receipt already proves creation. Retained records still gate a new intent.
+          // Storage cleanup failure must not erase the server-confirmed outcome.
+        }
         return { phase: 'confirmed', receipt };
       });
       active(session);

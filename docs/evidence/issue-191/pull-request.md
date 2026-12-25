@@ -10,7 +10,8 @@ The implementation was tested at `59426f1`, based on `a8e9943`. STUDENT source
 was extracted from #206 at `46fadf1`, with its UI dependencies and regression
 tests. The current develop session store and cleanup protections were preserved.
 No support feature, application preview or unrelated workflow changes were copied.
-Subsequent documentation commits do not change that tested implementation.
+The follow-up recovery cleanup fix is covered by the current 102-test selection
+and repeat live probes. Final source identity is recorded on the PR.
 
 ## Observed local results
 
@@ -18,7 +19,7 @@ Subsequent documentation commits do not change that tested implementation.
 | -------------------------------------------------- | -------------------------------- |
 | Locked npm installation                            | PASS, Node 24.19.0 / npm 12.2.0  |
 | Mobile format, lint, typecheck, Expo compatibility | PASS                             |
-| Mobile unit/components                             | PASS, 101/101 in 13 suites       |
+| Mobile unit/components                             | PASS, 102/102 in 13 suites       |
 | Android/iOS Hermes exports                         | PASS on both platforms           |
 | MySQL 8.4.11 regression selection                  | PASS, 58/58                      |
 | TypeScript/FastAPI/MySQL replay probes             | PASS, 3/3, creation totals 1/1/2 |

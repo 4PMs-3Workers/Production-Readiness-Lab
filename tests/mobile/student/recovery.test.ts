@@ -215,3 +215,22 @@ describe('protected booking lifecycle', () => {
     expect(validText('a'.repeat(2001), false)).toBe(false);
   });
 });
+
+it('returns the confirmed receipt even if durable cleanup fails after success', async () => {
+  const v = vault();
+  const exclusive = v.store.exclusive;
+  v.store.exclusive = (owner, work) =>
+    exclusive(owner, (slot) =>
+      work({
+        read: () => slot.read(),
+        replace: async (value) => {
+          if (value === null) throw new Error('cleanup unavailable');
+          await slot.replace(value);
+        },
+      }),
+    );
+  const flow = v.connect(mockSession());
+  expect(await flow.run(submit)).toEqual({ phase: 'confirmed', receipt });
+  expect(flow.created(receipt.id)).toBe(true);
+  expect((await v.connect(mockSession()).run(inspect)).phase).toBe('unknown');
+});

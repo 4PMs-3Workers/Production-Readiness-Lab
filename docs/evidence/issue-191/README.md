@@ -9,13 +9,13 @@ imported. The synthetic transport exists only under tests/mobile/student.
 
 - Locked installation: Node 24.19.0, npm 12.2.0, npm ci.
 - Mobile format, lint and strict typecheck: PASS.
-- Mobile unit/component regression: PASS, 13 suites / 101 tests, 9.323 seconds.
+- Mobile unit/component regression: PASS, 13 suites / 102 tests, 8.885 seconds.
 - Expo dependency compatibility: PASS.
 - Android and iOS Hermes bundle exports: PASS (1191 / 1197 modules).
 - MySQL regression selection: PASS, 58/58, 420.10 seconds; journey, concurrency,
   failures, booking service, timeouts and quota configuration.
 - Live TypeScript StudentApi/BookingRecovery to current FastAPI and isolated MySQL
-  8.4.11: PASS, 3/3, 28.23 seconds. The fixture verifies original receipts, replay
+  8.4.11: PASS, 3/3, 26.19 seconds. The fixture verifies original receipts, replay
   after lost committed responses and 1 appointment / 1 creation audit / 2 creation
   notifications. Generated JS exists only in disposable build/container storage.
 
@@ -36,6 +36,10 @@ Native tests mock SecureStore. Neither proves physical process termination.
 - Initial backend test setup selected nonexistent schema unused. Corrected the
   isolated test URL to omit a database; fixtures still own unique temporary schemas.
 - Old Windows working-tree CRLF was normalized under the base LF attributes.
+
+- A valid creation receipt was hidden when durable cleanup failed. A new regression
+  first returned blocked, then passed after preserving the confirmed receipt while
+  any retained record still gates replacement. The updated live probes passed 3/3.
 
 No assertion, test, timeout, SQL deadline or CI gate was weakened.
 
