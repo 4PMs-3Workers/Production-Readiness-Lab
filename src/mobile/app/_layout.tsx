@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import { Text } from 'react-native';
 import { previewTransport } from '../lib/student-preview';
 const preview = __DEV__ && process.env.EXPO_PUBLIC_STUDENT_PREVIEW === '1';
@@ -12,6 +12,7 @@ import { ScreenFrame } from '../components/screen-frame';
 import { StatusCard } from '../components/status-card';
 
 function SessionApplication({ children }: PropsWithChildren) {
+  const path = usePathname();
   const [setup] = useState<{ status: 'ready'; api: MobileApiClient } | { status: 'error' }>(() => {
     try {
       if (preview)
@@ -19,7 +20,7 @@ function SessionApplication({ children }: PropsWithChildren) {
           status: 'ready',
           api: new MobileApiClient(
             { apiBaseUrl: 'https://preview.invalid', applicationOrigin: 'https://preview.invalid' },
-            previewTransport(),
+            previewTransport(true),
           ),
         };
       return {
@@ -51,11 +52,18 @@ function SessionApplication({ children }: PropsWithChildren) {
   return (
     <MobileSessionProvider api={setup.api} intents={intents}>
       {children}
-      {preview && (
+      {preview && path !== '/student' && (
         <Text
-          style={{ backgroundColor: '#fff1ca', color: '#704300', textAlign: 'center', padding: 10 }}
+          style={{
+            backgroundColor: '#eaf3fb',
+            color: '#185b8c',
+            textAlign: 'center',
+            padding: 4,
+            fontSize: 11,
+            fontWeight: '600',
+          }}
         >
-          Bản xem thử · Dữ liệu mẫu trên thiết bị
+          Bản xem thử · Dữ liệu mẫu
         </Text>
       )}
     </MobileSessionProvider>
@@ -65,12 +73,7 @@ function SessionApplication({ children }: PropsWithChildren) {
 export default function RootLayout() {
   return (
     <SessionApplication>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Screen
-          name="notifications"
-          options={{ headerShown: true, title: 'Hộp thư', headerBackTitle: 'Quay lại' }}
-        />
-      </Stack>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: '#f3f6fa' } }} />
     </SessionApplication>
   );
 }

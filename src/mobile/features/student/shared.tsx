@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import { PrimaryButton } from '../../components/primary-button';
-import { ScreenFrame } from '../../components/screen-frame';
+
 import { message } from './errors';
 import type { StudentApi } from './api';
 import type { BookingRecovery } from './recovery';
@@ -42,34 +42,41 @@ export function Frame({
   busy?: boolean;
 }) {
   return (
-    <ScreenFrame>
+    <View style={{ flex: 1 }}>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ gap: 14, paddingBottom: 36 }}
+          contentContainerStyle={{ gap: 14, padding: 18, paddingBottom: 36 }}
           refreshControl={
             refresh ? <RefreshControl refreshing={busy} onRefresh={refresh} /> : undefined
           }
         >
           <Text
             accessibilityRole="header"
-            style={{ fontSize: 25, fontWeight: '700', color: '#101828' }}
+            style={{ fontSize: 25, fontWeight: '700', color: '#152d43' }}
           >
             {title}
           </Text>
           {children}
         </ScrollView>
       </KeyboardAvoidingView>
-    </ScreenFrame>
+    </View>
   );
 }
 export function Panel({ children }: { children: ReactNode }) {
   return (
     <View
-      style={{ borderColor: '#d0d5dd', borderRadius: 12, borderWidth: 1, padding: 14, gap: 10 }}
+      style={{
+        backgroundColor: 'white',
+        borderColor: '#dbe4ec',
+        borderRadius: 12,
+        borderWidth: 1,
+        padding: 16,
+        gap: 10,
+      }}
     >
       {children}
     </View>
@@ -96,9 +103,12 @@ export function Note({
         onChangeText={onChange}
         style={{
           minHeight: 100,
+          backgroundColor: 'white',
+          color: '#152d43',
+          fontSize: 16,
           borderRadius: 8,
           borderWidth: 1,
-          borderColor: '#667085',
+          borderColor: '#a7bdce',
           padding: 12,
           textAlignVertical: 'top',
         }}
@@ -109,7 +119,9 @@ export function Note({
 export function ErrorBox({ error, retry }: { error: unknown; retry?: () => void }) {
   return (
     <Panel>
-      <Text accessibilityRole="alert">{message(error)}</Text>
+      <Text style={{ color: '#a3342a', lineHeight: 21 }} accessibilityRole="alert">
+        {message(error)}
+      </Text>
       {retry && <PrimaryButton label="Thử lại" onPress={retry} />}
     </Panel>
   );
@@ -134,8 +146,12 @@ export function Pager({
       <Text>
         {total} kết quả • Trang {page}/{last}
       </Text>
-      {page > 1 && <PrimaryButton label="Trang trước" onPress={() => change(page - 1)} />}
-      {page < last && <PrimaryButton label="Trang tiếp" onPress={() => change(page + 1)} />}
+      {page > 1 && (
+        <PrimaryButton variant="outline" label="Trang trước" onPress={() => change(page - 1)} />
+      )}
+      {page < last && (
+        <PrimaryButton variant="outline" label="Trang tiếp" onPress={() => change(page + 1)} />
+      )}
     </View>
   );
 }

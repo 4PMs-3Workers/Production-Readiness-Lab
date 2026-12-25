@@ -21,10 +21,19 @@ export function get(h: Host, path: string, signal: AbortSignal) {
 }
 export function Block({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <View style={{ gap: 12, paddingVertical: 14, borderTopWidth: 1, borderColor: '#d0d5dd' }}>
+    <View
+      style={{
+        gap: 12,
+        padding: 15,
+        backgroundColor: 'white',
+        borderWidth: 1,
+        borderRadius: 12,
+        borderColor: '#dbe4ec',
+      }}
+    >
       <Text
         accessibilityRole="header"
-        style={{ fontWeight: '700', fontSize: 19, color: '#16355b' }}
+        style={{ fontWeight: '700', fontSize: 19, color: '#185b8c' }}
       >
         {title}
       </Text>
@@ -52,7 +61,10 @@ export function Field({
         accessibilityLabel={label}
         style={{
           borderRadius: 8,
-          borderColor: '#667085',
+          borderColor: '#b5cad9',
+          fontSize: 16,
+          color: '#152d43',
+          backgroundColor: 'white',
           borderWidth: 1,
           padding: 12,
           minHeight: max === 120 ? 48 : 94,
@@ -90,10 +102,12 @@ export function Picker({
             padding: 13,
             minHeight: 48,
             borderRadius: 8,
-            backgroundColor: selected === i.id ? '#d1e9ff' : '#f2f4f7',
+            borderWidth: 1,
+            borderColor: selected === i.id ? '#185b8c' : '#dbe4ec',
+            backgroundColor: selected === i.id ? '#eaf3fb' : 'white',
           }}
         >
-          <Text style={{ color: '#16355b' }}>
+          <Text style={{ color: '#185b8c' }}>
             {selected === i.id ? '✓ ' : ''}
             {i.name}
           </Text>

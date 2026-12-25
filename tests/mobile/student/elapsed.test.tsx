@@ -11,7 +11,7 @@ it('waits through the exact end second and never relabels a recorded outcome', a
         <AppointmentLabel status="UPCOMING" endsAt={end} />
       </Text>,
     );
-    expect(screen.getByText('Sắp tới')).toBeTruthy();
+    expect(screen.getByText('Sắp diễn ra')).toBeTruthy();
     await act(async () => {
       jest.advanceTimersByTime(1);
     });

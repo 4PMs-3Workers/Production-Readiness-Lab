@@ -1,6 +1,7 @@
+import husLogo from '../assets/hus-logo.png';
 import { Redirect } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
+import { Image, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { FormField } from '../components/form-field';
 import { PrimaryButton } from '../components/primary-button';
 import { ScreenFrame } from '../components/screen-frame';
@@ -11,6 +12,7 @@ import { useMobileSession } from '../lib/session/session-provider';
 
 export default function LoginScreen() {
   const { session, login, refreshSession } = useMobileSession();
+  const [guide, setGuide] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
@@ -29,6 +31,11 @@ export default function LoginScreen() {
   if (preview)
     return (
       <ScreenFrame>
+        <Image
+          source={husLogo}
+          resizeMode="contain"
+          style={{ width: '100%', height: 72, marginBottom: 24 }}
+        />
         <PrimaryButton
           label="Mở lại bản xem thử"
           onPress={() =>
@@ -52,13 +59,28 @@ export default function LoginScreen() {
 
   return (
     <ScreenFrame>
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 20 }}>
-          <StatusCard
-            title="Đăng nhập"
-            description="Sử dụng tài khoản được cấp để mở đúng không gian sinh viên, nhân viên hoặc quản trị."
-          />
-          <View style={{ gap: 16 }}>
+          <Image source={husLogo} resizeMode="contain" style={{ width: '100%', height: 64 }} />
+          <View
+            style={{
+              gap: 16,
+              backgroundColor: 'white',
+              padding: 18,
+              borderRadius: 12,
+              borderColor: '#dbe4ec',
+              borderWidth: 1,
+            }}
+          >
+            <Text
+              accessibilityRole="header"
+              style={{ color: '#152d43', fontSize: 24, fontWeight: '700' }}
+            >
+              Đăng nhập
+            </Text>
             <FormField
               label="Email"
               value={email}
@@ -93,6 +115,25 @@ export default function LoginScreen() {
               />
             ) : null}
           </View>
+          <PrimaryButton
+            label={guide ? 'Ẩn hướng dẫn' : 'Cách đặt lịch tư vấn dành cho sinh viên'}
+            variant="outline"
+            onPress={() => setGuide((v) => !v)}
+          />
+          {guide && (
+            <View style={{ gap: 12 }}>
+              {[
+                'Đăng nhập bằng tài khoản sinh viên.',
+                'Chọn nhu cầu tư vấn và người tư vấn phù hợp.',
+                'Chọn ngày và khung giờ còn trống.',
+                'Kiểm tra thông tin, xác nhận và xem lại trong mục Lịch đã đặt.',
+              ].map((step, i) => (
+                <Text key={step} style={{ color: '#526578', lineHeight: 22 }}>
+                  {i + 1}. {step}
+                </Text>
+              ))}
+            </View>
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
     </ScreenFrame>

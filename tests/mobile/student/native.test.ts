@@ -81,3 +81,39 @@ it('keeps the same key after a lost response until explicit recovery on a new mo
   expect(keys).toEqual([expect.any(String), keys[0]]);
   expect(mockVault.size).toBe(0);
 });
+
+it('matches the API demo catalog and advisor assignments for the SCI/CS student', async () => {
+  const client = new MobileApiClient(env, previewTransport(true));
+  const { api } = createStudentHost(
+    studentSession(client, await client.me()),
+    protectedBookings,
+    links,
+  );
+  const signal = new AbortController().signal;
+  const purposes = await api.purposes(1, signal);
+  const context = await api.context(signal);
+  const rows = await Promise.all(
+    purposes.items.map(async (purpose) => {
+      const staff = await api.staff(purpose.id, 1, signal);
+      for (const advisor of staff.items) {
+        const [slot] = await api.preview(
+          context,
+          purpose,
+          advisor,
+          context.min_booking_date,
+          signal,
+        );
+        expect(Date.parse(slot!.ends_at) - Date.parse(slot!.starts_at)).toBe(
+          purpose.duration_minutes * 60000,
+        );
+      }
+      return [purpose.name, purpose.duration_minutes, staff.items.map((p) => p.name)];
+    }),
+  );
+  expect(rows).toEqual([
+    ['Định hướng nghề nghiệp và thực tập', 45, ['Lê Thu Hà']],
+    ['Khóa luận và phương pháp nghiên cứu', 60, ['Võ Ngọc Lan']],
+    ['Kế hoạch học tập và tiến độ tốt nghiệp', 30, ['Đặng Hoàng Nam']],
+    ['Hỗ trợ đời sống và kỹ năng học đại học', 30, ['Lê Thu Hà', 'Hồ Bích Ngọc']],
+  ]);
+});

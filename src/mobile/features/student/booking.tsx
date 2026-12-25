@@ -1,5 +1,6 @@
+import Feather from '@expo/vector-icons/Feather';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Text, View, Pressable } from 'react-native';
 import { dayAfter, interval, open } from './calendar';
 import { Failure } from './errors';
 import { validText } from './recovery';
@@ -15,19 +16,42 @@ function Dates({ context, choose }: { context: Context; choose: (day: string) =>
   );
   return (
     <Panel>
-      <Text>Ngày tư vấn • {context.timezone}</Text>
+      <Text>Chọn ngày hẹn · {context.timezone}</Text>
       {!context.service_weekdays.length && <Text>Chưa có ngày phục vụ.</Text>}
-      {days.map((day) => (
-        <Button
-          key={day}
-          label={day.split('-').reverse().join('/') + (open(context, day) ? '' : ' • Đóng')}
-          disabled={!open(context, day)}
-          onPress={() => choose(day)}
-        />
-      ))}
-      {week > 0 && <Button label="7 ngày trước" onPress={() => set(week - 1)} />}
+      <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+        {days.map((day) => (
+          <Pressable
+            key={day}
+            accessibilityRole="button"
+            accessibilityLabel={
+              day.split('-').reverse().join('/') + (open(context, day) ? '' : ' • Đóng')
+            }
+            disabled={!open(context, day)}
+            onPress={() => choose(day)}
+            style={{
+              minWidth: 61,
+              padding: 10,
+              borderWidth: 1,
+              borderRadius: 10,
+              borderColor: '#c4daeb',
+              alignItems: 'center',
+              backgroundColor: open(context, day) ? '#eaf3fb' : '#eee',
+              gap: 5,
+            }}
+          >
+            <Text style={{ fontSize: 12, color: '#526578' }}>
+              {['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][new Date(day).getUTCDay()]}
+            </Text>
+            <Text style={{ fontWeight: '700', color: '#185b8c' }}>
+              {day.slice(8)}/{day.slice(5, 7)}
+            </Text>
+            {!open(context, day) && <Text>Đóng</Text>}
+          </Pressable>
+        ))}
+      </View>
+      {week > 0 && <Button variant="outline" label="7 ngày trước" onPress={() => set(week - 1)} />}
       {dayAfter(start, 7) <= context.max_booking_date && (
-        <Button label="7 ngày sau" onPress={() => set(week + 1)} />
+        <Button variant="outline" label="7 ngày sau" onPress={() => set(week + 1)} />
       )}
     </Panel>
   );
@@ -58,7 +82,8 @@ export function Booking({ host, epoch }: { host: Host; epoch: number }) {
   const support = (
     <>
       <Button
-        label="Không tìm thấy nhu cầu phù hợp • Gửi đề nghị hỗ trợ"
+        variant="outline"
+        label="Chưa tìm thấy nhu cầu phù hợp? Gửi đề nghị hỗ trợ"
         disabled={!host.support}
         onPress={() => host.support?.({ name: 'support-new' })}
       />
@@ -67,7 +92,28 @@ export function Booking({ host, epoch }: { host: Host; epoch: number }) {
   );
   const purposes = data?.purposes?.items.filter((item) => item.code !== 'OTHER');
   return (
-    <Frame title="Đặt lịch" refresh={!busy ? retry : undefined}>
+    <Frame title="Đặt lịch tư vấn" refresh={!busy ? retry : undefined}>
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        {['Nhu cầu', 'Người tư vấn', 'Ngày & giờ', 'Xác nhận'].map((label, i) => {
+          const active = i <= (slot ? 3 : s ? 2 : p ? 1 : 0);
+          return (
+            <View key={label} style={{ flex: 1, gap: 7 }}>
+              <View
+                style={{
+                  height: 4,
+                  borderRadius: 2,
+                  backgroundColor: active ? '#185b8c' : '#dbe4ec',
+                }}
+              />
+              <Text
+                style={{ fontSize: 12, color: active ? '#185b8c' : '#526578', fontWeight: '600' }}
+              >
+                {label}
+              </Text>
+            </View>
+          );
+        })}
+      </View>
       {notice != null && !busy && <ErrorBox error={notice} retry={retry} />}
       {!result || busy ? (
         <Loading />
@@ -89,9 +135,19 @@ export function Booking({ host, epoch }: { host: Host; epoch: number }) {
         />
       ) : (
         <>
-          {p && <Button label={'Đổi nhu cầu • ' + p.name} onPress={() => reset()} />}
-          {s && <Button label={'Đổi người tư vấn • ' + s.name} onPress={() => reset(p)} />}
-          {day && <Button label={'Đổi ngày • ' + day} onPress={() => reset(p, s)} />}
+          {p && (
+            <Button variant="outline" label={'Đổi nhu cầu • ' + p.name} onPress={() => reset()} />
+          )}
+          {s && (
+            <Button
+              variant="outline"
+              label={'Đổi người tư vấn • ' + s.name}
+              onPress={() => reset(p)}
+            />
+          )}
+          {day && (
+            <Button variant="outline" label={'Đổi ngày • ' + day} onPress={() => reset(p, s)} />
+          )}
           {!state ? (
             <Loading />
           ) : !data ? (
@@ -100,30 +156,71 @@ export function Booking({ host, epoch }: { host: Host; epoch: number }) {
             <>
               {data.purposes && (
                 <>
-                  <Text>1 • Chọn nhu cầu</Text>
+                  <Text style={{ fontSize: 18, fontWeight: '700', color: '#152d43' }}>
+                    Chọn nhu cầu tư vấn
+                  </Text>
                   {!purposes?.length && <Text>Không có nhu cầu phù hợp trên trang này.</Text>}
                   {purposes?.map((item) => (
-                    <Button
+                    <Pressable
                       key={item.id}
-                      label={
+                      accessibilityRole="button"
+                      accessibilityLabel={
                         item.name +
-                        ' • ' +
+                        ' · ' +
                         item.duration_minutes +
-                        ' phút' +
-                        (item.requires_free_text ? ' • Cần nội dung' : '')
+                        ' phút / buổi' +
+                        (item.requires_free_text ? ' · Cần nội dung' : '')
                       }
                       onPress={() => reset(item)}
-                    />
+                      style={({ pressed }) => ({
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        gap: 12,
+                        padding: 15,
+                        borderWidth: 1,
+                        borderColor: pressed ? '#185b8c' : '#dbe4ec',
+                        backgroundColor: pressed ? '#eaf3fb' : 'white',
+                        borderRadius: 12,
+                      })}
+                    >
+                      <View style={{ backgroundColor: '#eaf3fb', padding: 10, borderRadius: 9 }}>
+                        <Feather name="file-text" size={20} color="#185b8c" />
+                      </View>
+                      <View style={{ flex: 1, gap: 4 }}>
+                        <Text
+                          style={{
+                            color: '#152d43',
+                            fontWeight: '700',
+                            fontSize: 16,
+                            lineHeight: 22,
+                          }}
+                        >
+                          {item.name}
+                        </Text>
+                        <Text style={{ color: '#526578', fontSize: 13 }}>
+                          {item.requires_free_text
+                            ? 'Chia sẻ điều bạn đang cần hỗ trợ'
+                            : 'Trao đổi cùng cố vấn'}
+                        </Text>
+                        <Text style={{ color: '#185b8c', fontSize: 13, fontWeight: '600' }}>
+                          {item.duration_minutes} phút / buổi
+                        </Text>
+                      </View>
+                      <Feather name="chevron-right" color="#526578" size={18} />
+                    </Pressable>
                   ))}
                   <Pager data={data.purposes} change={turn} />
                 </>
               )}
               {data.people && (
                 <>
-                  <Text>2 • Chọn người tư vấn</Text>
+                  <Text style={{ fontSize: 18, fontWeight: '700', color: '#152d43' }}>
+                    Chọn người tư vấn
+                  </Text>
                   {!data.people.items.length && <Text>Không có người tư vấn phù hợp.</Text>}
                   {data.people.items.map((item) => (
                     <Button
+                      variant="option"
                       key={item.id}
                       label={[item.name, item.faculty_name, item.major_name].join(' • ')}
                       onPress={() => reset(p, item)}
@@ -140,13 +237,16 @@ export function Booking({ host, epoch }: { host: Host; epoch: number }) {
               )}
               {data.context && p && s && (
                 <>
-                  <Text>3 • {data.context.timezone} • Giờ trống chưa được giữ chỗ</Text>
+                  <Text>
+                    {slot ? 'Kiểm tra và xác nhận' : 'Chọn giờ hẹn'} · {data.context.timezone}
+                  </Text>
                   {data.stale && <Text>Lịch phục vụ đã thay đổi. Hãy chọn lại giờ.</Text>}
                   {!slot ? (
                     <>
                       {!data.slots.length && <Text>Không còn giờ trống. Hãy chọn ngày khác.</Text>}
                       {data.slots.map((item) => (
                         <Button
+                          variant="option"
                           key={item.starts_at}
                           label={interval(item, data.context.timezone)}
                           onPress={() => {
@@ -167,7 +267,11 @@ export function Booking({ host, epoch }: { host: Host; epoch: number }) {
                         {confirm ? (
                           <>
                             <Text>Nội dung • {description ?? 'Không có'}</Text>
-                            <Button label="Sửa nội dung" onPress={() => review(false)} />
+                            <Button
+                              variant="outline"
+                              label="Sửa nội dung"
+                              onPress={() => review(false)}
+                            />
                             <Button label="Xác nhận đặt lịch" onPress={() => void submit()} />
                           </>
                         ) : (
@@ -185,7 +289,7 @@ export function Booking({ host, epoch }: { host: Host; epoch: number }) {
                           </>
                         )}
                       </Panel>
-                      <Button label="Chọn giờ khác" onPress={retry} />
+                      <Button variant="outline" label="Chọn giờ khác" onPress={retry} />
                     </>
                   )}
                 </>

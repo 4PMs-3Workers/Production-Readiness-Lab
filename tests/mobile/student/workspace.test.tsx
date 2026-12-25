@@ -27,6 +27,16 @@ function setup() {
   const partner = jest.fn();
   const read = jest.fn(async (path: string) => {
     switch (path.split('?')[0]) {
+      case '/appointments':
+        if (path.includes('status=CHANGE_PENDING')) return ok(page());
+        return ok(
+          page({
+            ...appointment,
+            status: 'UPCOMING',
+            starts_at: '2099-01-02T01:00:00Z',
+            ends_at: '2099-01-02T01:30:00Z',
+          }),
+        );
       case '/students/me':
         return ok({
           id: userId,
@@ -71,11 +81,44 @@ function setup() {
 async function press(name: string | RegExp) {
   await fireEvent.press(await screen.findByRole('button', { name }));
 }
+it('shows the nearest pending appointment from page two ahead of upcoming appointments', async () => {
+  const { host, read } = setup();
+  const original = read.getMockImplementation()!;
+  read.mockImplementation(async (path) => {
+    if (!path.includes('status=CHANGE_PENDING')) return original(path);
+    const row = {
+      ...appointment,
+      starts_at: '2099-01-01T01:00:00Z',
+      ends_at: '2099-01-01T01:30:00Z',
+    };
+    if (path.includes('page=2&')) return ok({ ...page(row), page: 2, total: 21 });
+    const later = {
+      ...row,
+      location: 'A101',
+      starts_at: '2099-01-03T01:00:00Z',
+      ends_at: '2099-01-03T01:30:00Z',
+    };
+    return ok({ ...page(...Array(20).fill(later)), total: 21 });
+  });
+  await render(<StudentWorkspace host={host} route={{ name: 'home' }} refreshEpoch={0} />);
+  expect(await screen.findByText('Chờ phản hồi đổi lịch')).toBeTruthy();
+  expect(screen.getByText('B204')).toBeTruthy();
+});
+it('opens the upcoming appointment and booking actions from the dashboard', async () => {
+  const { host, navigate } = setup();
+  await render(<StudentWorkspace host={host} route={{ name: 'home' }} refreshEpoch={0} />);
+  await fireEvent.press(await screen.findByText('B204'));
+  expect(navigate).toHaveBeenCalledWith({ name: 'detail', id });
+  await press('Bắt đầu đặt lịch');
+  expect(navigate).toHaveBeenCalledWith({ name: 'booking' });
+  await press('Xem lịch đã đặt');
+  expect(navigate).toHaveBeenCalledWith({ name: 'appointments' });
+});
 it('routes home and support via the host', async () => {
   const { host, navigate, partner } = setup();
   await render(<StudentWorkspace host={host} route={{ name: 'home' }} refreshEpoch={0} />);
   await press('Hỗ trợ');
-  await press('Hộp thư');
+  await press('Thông báo');
   await press('Hồ sơ');
   expect(partner.mock.calls).toEqual([['support'], ['inbox']]);
   expect(navigate).toHaveBeenCalledWith({ name: 'profile' });
@@ -86,7 +129,7 @@ it('books a verified server slot and invalidates a selection on resume', async (
     <StudentWorkspace host={host} route={{ name: 'booking' }} refreshEpoch={epoch} />
   );
   const tree = await render(view(0));
-  await press(/Không tìm thấy/);
+  await press(/Chưa tìm thấy/);
   expect(partner).toHaveBeenCalledWith('support-new');
   expect(screen.queryByText(/Khác/)).toBeNull();
   await press(/Học tập/);
@@ -185,7 +228,7 @@ it('resets out-of-range pages and returns to page one on filter changes', async 
   await press('Trang tiếp');
   expect(await screen.findByText(/1 kết quả • Trang 1\/1/)).toBeTruthy();
   await press('Vắng mặt');
-  expect(await screen.findByText('Không có lịch hẹn phù hợp.')).toBeTruthy();
+  expect(await screen.findByText('Chưa có lịch hẹn phù hợp.')).toBeTruthy();
   expect(read.mock.calls.map(([path]) => path)).toContain(
     '/appointments?page=1&page_size=20&status=NO_SHOW',
   );

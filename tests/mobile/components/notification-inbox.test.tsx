@@ -1,3 +1,4 @@
+import { context } from '../student/fixtures';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import {
   FetchCookieTransport,
@@ -65,7 +66,7 @@ function wirePage(readAt: string | null = null) {
         id: notificationId,
         event_type: 'APPOINTMENT_CREATED',
         summary: 'Một lịch tư vấn đã được tạo.',
-        created_at: '2026-12-24T10:20:30Z',
+        created_at: '2026-12-24T20:20:30Z',
         read_at: readAt,
         appointment_id: null,
         appointment_starts_at: null,
@@ -79,7 +80,11 @@ function wirePage(readAt: string | null = null) {
 }
 
 function mockFetcher(implementation: MobileFetcher) {
-  return jest.fn<Promise<Response>, Parameters<MobileFetcher>>(implementation);
+  return jest.fn<Promise<Response>, Parameters<MobileFetcher>>((input, init) =>
+    String(input).endsWith('/booking-context')
+      ? Promise.resolve(jsonResponse(context))
+      : implementation(input, init),
+  );
 }
 
 function renderInbox(fetcher: MobileFetcher) {
@@ -108,6 +113,7 @@ describe('NotificationInbox', () => {
     await renderInbox(fetcher);
 
     expect(await screen.findByText('Một lịch tư vấn đã được tạo.')).toBeTruthy();
+    expect(screen.getByText(/03:20:30.*25.12.2026.*Asia.Ho_Chi_Minh/)).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Đánh dấu đã đọc' }));
     expect(await screen.findByText('Đã đọc')).toBeTruthy();
 
