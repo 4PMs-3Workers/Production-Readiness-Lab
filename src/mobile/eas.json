@@ -11,6 +11,10 @@
     "preview": {
       "distribution": "internal",
       "environment": "preview",
+      "env": {
+        "EXPO_PUBLIC_API_BASE_URL": "https://husbridge.id.vn",
+        "EXPO_PUBLIC_APPLICATION_ORIGIN": "https://husbridge.id.vn"
+      },
       "android": {
         "buildType": "apk"
       }
