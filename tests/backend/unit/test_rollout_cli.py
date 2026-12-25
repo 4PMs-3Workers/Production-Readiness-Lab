@@ -53,6 +53,8 @@ def test_room_upgrade_only_accepts_exact_pre_room_route_map(
     name = "tools/deploy/nginx/route-map.conf"
     route_map = tmp_path / name
     routes = business_routes(yaml.safe_load(OPENAPI.read_bytes()))
+    # All three historical room predecessors predate self-service passwords.
+    routes.remove(("POST", "/api/v1/auth/password"))
     routes.remove(("GET", "/api/v1/admin/rooms"))
     routes.remove(("POST", "/api/v1/admin/rooms"))
     routes.remove(("GET", "/api/v1/staff/me/rooms"))
