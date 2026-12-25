@@ -204,3 +204,34 @@ interruption; no zero-downtime, HA or long-term availability claim is made.
 
 Workflow semantics follow GitHub's [deployment controls](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/control-deployments)
 and [environment protection rules](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments).
+
+## Automatic staging after a reviewed develop merge
+
+Leave the **repository** variable `STAGING_AUTO_DEPLOY_ENABLED` unset until activation.
+The source job evaluates it before entering any environment. Manual release and rollback
+remain available independently. No main deployment, public gateway, production credentials
+or production database are selected by this trigger.
+
+1. Provision the reviewed status-capable forced command in the isolated staging checkout.
+   Keep the pinned SSH host key, staging environment, dedicated OIDC group and staging-only
+   credentials. Require `STAGING_CD_ENABLED=true` and `STAGING_SSH_INGRESS_MODE=aws-oidc`.
+   Environment reviewer rules still apply to both staging jobs.
+2. Check the current stable release and the actual staging MySQL catalog. A host still at
+   `20261212_1200_support` requires a separately reviewed manual transition to
+   `20261224_1200_rooms`. Back up staging, rehearse migration and rollback on a copy,
+   verify preserved records and health, and establish a verified stable release before
+   enabling automation. Never bootstrap over an existing volume or edit lifecycle history.
+3. Set the repository variable to `true`. Merge an independently approved PR into
+   `develop`. Inspect Immutable application release for the merge SHA. Direct pushes
+   without matching review evidence fail authorization. The baseline job checks the
+   staging project, lifecycle state, schema pin and live catalog under the operation lock.
+   It exports only the stable manifest reference. The tested candidate and final SSH
+   operation use that same predecessor. Each SSH job removes its own temporary /32 rule.
+4. Verify the published artifact, successful staging receipt, deployment health checks,
+   unchanged demo records and ingress cleanup. A newer develop head at either guard,
+   changed predecessor, pending recovery or incompatible schema requires investigation.
+   Run the full workflow again on the latest reviewed merge after resolving the cause.
+   For rollback use the existing authorized staging rollback workflow.
+
+To pause new automatic runs set the repository variable to `false`. This does not stop
+a running deployment. Wait for the controller and ingress cleanup before intervening.
