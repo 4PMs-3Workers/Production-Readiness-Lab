@@ -6,6 +6,7 @@ param(
     [Parameter(Mandatory = $true)][string] $ApiBaseUrl,
     [Parameter(Mandatory = $true)][string] $ApplicationOrigin,
     [Parameter(Mandatory = $true)][string] $NodePath,
+    [int] $Issue = 190,
     [string] $Architectures = 'arm64-v8a'
 )
 
@@ -23,7 +24,8 @@ foreach ($origin in @($ApiBaseUrl, $ApplicationOrigin)) {
     if (!$parsed.IsAbsoluteUri -or $parsed.Scheme -ne 'https' -or $parsed.UserInfo -or $parsed.Query -or $parsed.Fragment -or $parsed.AbsolutePath -ne '/') { throw 'API inputs must be explicit HTTPS origins.' }
 }
 $owner = Get-Content (Join-Path $BuildRoot 'OWNER.json') -Raw | ConvertFrom-Json
-if ($owner.repository -ne '4PMs-3Workers/Production-Readiness-Lab' -or $owner.issue -ne 190 -or $owner.purpose -ne 'local Android APK build') { throw 'Build directory ownership does not match Issue 190.' }
+if ($Issue -lt 1) { throw 'Issue must be a positive number.' }
+if ($owner.repository -ne '4PMs-3Workers/Production-Readiness-Lab' -or $owner.issue -ne $Issue -or $owner.purpose -ne 'local Android APK build') { throw "Build directory ownership does not match Issue $Issue." }
 $nodeVersion = (& $NodePath --version).TrimStart('v')
 if ($LASTEXITCODE -ne 0 -or $nodeVersion -ne (Get-Content "$checkout/.nvmrc" -Raw).Trim()) { throw 'Use the repository-pinned Node version.' }
 $signing = Get-Content -LiteralPath $SigningConfig -Raw | ConvertFrom-Json

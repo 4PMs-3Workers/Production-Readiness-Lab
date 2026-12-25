@@ -60,6 +60,8 @@ jobs:
         run: npm --workspace src/mobile run test
       - name: Check Expo package compatibility
         run: npm --workspace src/mobile run check:dependencies
+      - name: Validate Android and iOS release profiles
+        run: npm --workspace src/mobile run check:release-config
       - name: Export Android and iOS bundles
         run: npm --workspace src/mobile run check:bundle
       - id: proof

@@ -19,6 +19,13 @@
         "buildType": "apk"
       }
     },
+    "beta-ios": {
+      "distribution": "store",
+      "environment": "preview",
+      "env": {
+        "EXPO_IOS_BUNDLE_IDENTIFIER": "com.prl.consultation.dev"
+      }
+    },
     "development-simulator": {
       "extends": "development",
       "ios": {
