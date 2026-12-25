@@ -9,6 +9,7 @@ export interface FormFieldProps {
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   keyboardType?: 'default' | 'email-address';
   textContentType?: 'emailAddress' | 'password' | 'newPassword';
+  editable?: boolean;
 }
 
 export function FormField({
@@ -20,6 +21,7 @@ export function FormField({
   autoCapitalize = 'sentences',
   keyboardType = 'default',
   textContentType,
+  editable = true,
 }: FormFieldProps) {
   return (
     <View style={{ gap: 8 }}>
@@ -33,6 +35,7 @@ export function FormField({
         autoCapitalize={autoCapitalize}
         keyboardType={keyboardType}
         textContentType={textContentType}
+        editable={editable}
         autoCorrect={!secureTextEntry}
         style={{
           borderColor: '#a7bdce',

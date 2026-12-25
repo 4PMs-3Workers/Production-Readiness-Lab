@@ -11,7 +11,7 @@ import { useStaffResource } from '../../lib/staff/use-staff-resource';
 import { userMessageFor } from '../../lib/api/errors';
 
 function StaffProfile() {
-  const { api, session, logout } = useMobileSession();
+  const { api, session } = useMobileSession();
   const user = session.status === 'authenticated' ? session.user : null;
   const identity = useMemo(() => (user ? staffIdentity(user) : null), [user]);
   const owner = user ? staffOwnerKey(user) : '';
@@ -113,11 +113,6 @@ function StaffProfile() {
           </>
         )}
         <PrimaryButton variant="outline" label="Tải lại hồ sơ" onPress={resource.reload} />
-        <PrimaryButton
-          variant="outline"
-          label="Đăng xuất"
-          onPress={() => void logout().catch(() => undefined)}
-        />
       </ScrollView>
     </ScreenFrame>
   );

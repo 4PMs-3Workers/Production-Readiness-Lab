@@ -1,14 +1,6 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useState } from 'react';
-import {
-  Alert,
-  BackHandler,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  Text,
-  View,
-} from 'react-native';
+import { BackHandler, KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { Accounts } from '../components/admin/accounts';
 import { Directory, Purposes } from '../components/admin/catalog';
 import { Configuration } from '../components/admin/configuration';
@@ -18,7 +10,6 @@ import { ScreenFrame } from '../components/screen-frame';
 import { SessionGuard } from '../components/session-guard';
 import { adminService } from '../lib/admin/service';
 import type { AuthenticatedUser } from '../lib/api/contracts';
-import { userMessageFor } from '../lib/api/errors';
 import { useMobileSession } from '../lib/session/session-provider';
 
 const sections = {
@@ -37,11 +28,10 @@ function AdminPanel({
   user: AuthenticatedUser;
   initialSection?: Section;
 }) {
-  const { api, logout } = useMobileSession();
+  const { api } = useMobileSession();
   const router = useRouter();
   const [section, select] = useState<Section | undefined>(initialSection);
   const [busy, block] = useState(false);
-  const [error, show] = useState('');
   const [service] = useState(() =>
     adminService(api, {
       userId: user.id,
@@ -51,15 +41,7 @@ function AdminPanel({
   );
   const back = useCallback(() => {
     if (!section) return false;
-    if (!busy)
-      Alert.alert('Về trang quản trị?', 'Các thay đổi chưa lưu sẽ bị bỏ.', [
-        { text: 'Ở lại', style: 'cancel' },
-        {
-          text: 'Quay lại',
-          onPress: () =>
-            select(section === 'directory' || section === 'purposes' ? 'catalog' : undefined),
-        },
-      ]);
+    if (!busy) select(section === 'directory' || section === 'purposes' ? 'catalog' : undefined);
     return true;
   }, [busy, section]);
   useFocusEffect(
@@ -68,27 +50,10 @@ function AdminPanel({
       return () => sub.remove();
     }, [back]),
   );
-  async function leave() {
-    block(true);
-    try {
-      await logout();
-    } catch (e) {
-      show(userMessageFor(e));
-      block(false);
-    }
-  }
-  function navigate(next?: Section, href?: '/support' | '/notifications') {
+  function navigate(next?: Section, href?: '/support' | '/notifications' | '/change-password') {
     if (busy || (!href && next === section)) return;
-    const proceed = () => {
-      if (href) router.push(href);
-      else select(next);
-    };
-    if (section)
-      Alert.alert('Rời trang đang mở?', 'Các thay đổi chưa lưu sẽ bị bỏ.', [
-        { text: 'Ở lại', style: 'cancel' },
-        { text: 'Tiếp tục', onPress: proceed },
-      ]);
-    else proceed();
+    if (href) router.push(href);
+    else select(next);
   }
   const current =
     section === 'accounts'
@@ -104,6 +69,7 @@ function AdminPanel({
       current={current}
       busy={busy}
       onInbox={() => navigate(undefined, '/notifications')}
+      onPassword={() => navigate(undefined, '/change-password')}
       onNavigate={(key) => {
         if (key === 'support') navigate(undefined, '/support');
         else
@@ -207,8 +173,6 @@ function AdminPanel({
                   onPress={() => router.push('/support')}
                   disabled={busy}
                 />
-                {error ? <Text accessibilityRole="alert">{error}</Text> : null}
-                <Action label="Đăng xuất" disabled={busy} onPress={() => void leave()} />
               </>
             )}
           </WriteContext.Provider>

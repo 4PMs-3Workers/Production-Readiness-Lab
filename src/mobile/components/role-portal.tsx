@@ -10,6 +10,7 @@ export interface RolePortalProps extends PropsWithChildren {
   busy?: boolean;
   onNavigate?: (key: string) => void;
   onInbox?: () => void;
+  onPassword?: () => void;
 }
 export function RolePortal({
   role,
@@ -17,10 +18,11 @@ export function RolePortal({
   busy = false,
   onNavigate,
   onInbox,
+  onPassword,
   children,
 }: RolePortalProps) {
   const router = useRouter();
-  const { notificationBadge } = useMobileSession();
+  const { notificationBadge, logout } = useMobileSession();
   const tabs = role === 'STUDENT' ? STUDENT_TABS : role === 'STAFF' ? STAFF_TABS : ADMIN_TABS;
   const navigate = (key: string) => {
     if (busy) return;
@@ -50,6 +52,13 @@ export function RolePortal({
         })
       }
       badge={notificationBadge}
+      onLogout={logout}
+      onPassword={
+        onPassword ??
+        (() => {
+          if (current !== 'password') router.push('/change-password');
+        })
+      }
       disabled={busy}
     >
       {children}

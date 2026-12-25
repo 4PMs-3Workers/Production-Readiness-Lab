@@ -42,6 +42,8 @@ export function Portal({ host, route, children }: PropsWithChildren<{ host: Host
       }
       onHome={() => host.navigate({ name: 'home' })}
       onInbox={host.inbox}
+      onLogout={host.account?.logout}
+      onPassword={host.password}
       badge={host.notificationBadge}
       homeLabel="Cổng sinh viên HUS"
       banner={

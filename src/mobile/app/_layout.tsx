@@ -47,7 +47,7 @@ function SessionApplication({ children }: PropsWithChildren) {
 export default function RootLayout() {
   return (
     <SessionApplication>
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack screenOptions={{ headerShown: false, animation: 'none' }} />
     </SessionApplication>
   );
 }

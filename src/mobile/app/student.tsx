@@ -84,8 +84,13 @@ function StudentHome({ user }: { user: AuthenticatedUser }) {
     [api, user, router, changed],
   );
   const connected = useMemo(
-    () => ({ ...host, account: { user, logout }, notificationBadge }),
-    [host, user, logout, notificationBadge],
+    () => ({
+      ...host,
+      account: { user, logout },
+      notificationBadge,
+      password: () => router.push('/change-password'),
+    }),
+    [host, user, logout, notificationBadge, router],
   );
   return <StudentWorkspace host={connected} route={route} refreshEpoch={epoch} />;
 }

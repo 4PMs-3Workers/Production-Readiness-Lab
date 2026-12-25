@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
-import { Text } from 'react-native';
+import { Alert, Text } from 'react-native';
 import AdminWorkspace from '../../../src/mobile/app/admin';
 import { RolePortal } from '../../../src/mobile/components/role-portal';
 import { Portal } from '../../../src/mobile/features/student/portal';
@@ -31,6 +31,45 @@ const adminUser = {
 };
 
 describe('integrated workspace navigation and unread badges', () => {
+  it('switches admin sections immediately without a discard confirmation', async () => {
+    jest.mocked(useMobileSession).mockReturnValue({
+      session: { status: 'authenticated', user: adminUser },
+      api: {},
+      logout: jest.fn(),
+      notificationBadge: { status: 'ready', owner: 'admin', count: 0 },
+    } as unknown as ReturnType<typeof useMobileSession>);
+    const alert = jest.spyOn(Alert, 'alert');
+    await render(<AdminWorkspace />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Danh mục' }));
+    expect(screen.getByRole('button', { name: 'Khoa và ngành' })).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Trang chủ' }));
+    expect(screen.getByText('Chào mừng, Admin User.')).toBeTruthy();
+    expect(alert).not.toHaveBeenCalled();
+  });
+  it.each(['STUDENT', 'STAFF', 'ADMIN'] as const)(
+    'provides confirmed header logout and password access for %s',
+    async (role) => {
+      const logout = jest.fn().mockResolvedValue(undefined);
+      jest.mocked(useMobileSession).mockReturnValue({
+        logout,
+        notificationBadge: { status: 'ready', owner: role, count: 0 },
+      } as unknown as ReturnType<typeof useMobileSession>);
+      const alert = jest.spyOn(Alert, 'alert');
+      await render(
+        <RolePortal role={role}>
+          <Text>Body</Text>
+        </RolePortal>,
+      );
+      await fireEvent.press(screen.getByRole('button', { name: 'Đổi mật khẩu' }));
+      expect(mockPush).toHaveBeenCalledWith('/change-password');
+      await fireEvent.press(screen.getByRole('button', { name: 'Đăng xuất' }));
+      expect(logout).not.toHaveBeenCalled();
+      const buttons = alert.mock.calls.at(-1)?.[2];
+      expect(buttons?.find((b) => b.style === 'cancel')).toBeTruthy();
+      buttons?.find((b) => b.text === 'Đăng xuất')?.onPress?.();
+      expect(logout).toHaveBeenCalledTimes(1);
+    },
+  );
   it('routes admin support entry to /support and renders the unread badge and states', async () => {
     jest.mocked(useMobileSession).mockReturnValue({
       session: { status: 'authenticated', user: adminUser },

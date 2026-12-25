@@ -1,6 +1,6 @@
 import Feather from '@expo/vector-icons/Feather';
 import { type ComponentProps, type PropsWithChildren, type ReactNode } from 'react';
-import { Image, Pressable, Text, View } from 'react-native';
+import { Alert, Image, Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import husLogo from '../assets/hus-logo.png';
 import type { NotificationBadge } from '../lib/session/session-provider';
@@ -43,6 +43,8 @@ interface Props extends PropsWithChildren {
   onNavigate(key: string): void;
   onHome(): void;
   onInbox?: () => void;
+  onLogout?: () => Promise<void>;
+  onPassword?: () => void;
   badge?: NotificationBadge;
   disabled?: boolean;
   homeLabel?: string;
@@ -54,6 +56,8 @@ export function PortalShell({
   onNavigate,
   onHome,
   onInbox,
+  onLogout,
+  onPassword,
   badge,
   disabled = false,
   homeLabel = 'Cổng tư vấn HUS',
@@ -67,7 +71,7 @@ export function PortalShell({
         style={{
           flexDirection: 'row',
           alignItems: 'center',
-          gap: 12,
+          gap: 8,
           paddingHorizontal: 18,
           paddingVertical: 9,
           borderTopWidth: 3,
@@ -90,6 +94,9 @@ export function PortalShell({
             style={{ width: '100%', maxWidth: 262, aspectRatio: 661 / 99 }}
           />
         </Pressable>
+        {onPassword ? (
+          <HeaderAction label="Đổi mật khẩu" icon="key" disabled={disabled} onPress={onPassword} />
+        ) : null}
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Thông báo"
@@ -113,6 +120,26 @@ export function PortalShell({
             </View>
           ) : null}
         </Pressable>
+        {onLogout ? (
+          <HeaderAction
+            label="Đăng xuất"
+            icon="log-out"
+            disabled={disabled}
+            onPress={() =>
+              Alert.alert('Bạn có chắc muốn đăng xuất?', 'Các thay đổi chưa lưu sẽ bị bỏ.', [
+                { text: 'Ở lại', style: 'cancel' },
+                {
+                  text: 'Đăng xuất',
+                  style: 'destructive',
+                  onPress: () =>
+                    void onLogout().catch(() =>
+                      Alert.alert('Chưa thể đăng xuất', 'Hãy kiểm tra kết nối rồi thử lại.'),
+                    ),
+                },
+              ])
+            }
+          />
+        ) : null}
       </View>
       {badge?.status === 'loading' || badge?.status === 'error' ? (
         <View
@@ -183,6 +210,39 @@ export function PortalShell({
         })}
       </View>
     </SafeAreaView>
+  );
+}
+
+function HeaderAction({
+  label,
+  icon,
+  disabled,
+  onPress,
+}: {
+  label: string;
+  icon: PortalIcon;
+  disabled: boolean;
+  onPress(): void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        width: 44,
+        height: 44,
+        alignItems: 'center',
+        justifyContent: 'center',
+        borderRadius: 12,
+        backgroundColor: portalColors.pale,
+        opacity: disabled ? 0.5 : pressed ? 0.65 : 1,
+      })}
+    >
+      <Feather name={icon} size={21} color={portalColors.blue} />
+    </Pressable>
   );
 }
 

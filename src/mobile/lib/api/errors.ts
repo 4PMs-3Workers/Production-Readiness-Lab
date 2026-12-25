@@ -32,6 +32,8 @@ export function userMessageFor(error: unknown): string {
 
   const message = (() => {
     switch (error.code) {
+      case 'CURRENT_PASSWORD_INVALID':
+        return 'Mật khẩu hiện tại chưa đúng.';
       case 'INVALID_CREDENTIALS':
         return 'Email hoặc mật khẩu chưa đúng.';
       case 'INVALID_SESSION':

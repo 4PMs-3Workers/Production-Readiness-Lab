@@ -6,6 +6,7 @@ from app.api.errors import AppError
 from app.schemas.common import ErrorResponse
 
 ERRORS = {
+    "CURRENT_PASSWORD_INVALID": (400, "Current password is incorrect"),
     "INVALID_CREDENTIALS": (401, "Invalid email or password"),
     "INVALID_SESSION": (401, "Invalid session"),
     "ACCOUNT_CHANGED": (409, "Account changed"),

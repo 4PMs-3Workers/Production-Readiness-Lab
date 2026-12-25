@@ -14,7 +14,7 @@ import { userMessageFor } from '../lib/api/errors';
 
 function StaffHome() {
   const router = useRouter();
-  const { api, session, logout } = useMobileSession();
+  const { api, session } = useMobileSession();
   const user = session.status === 'authenticated' ? session.user : null;
   const identity = useMemo(() => (user ? staffIdentity(user) : null), [user]);
   const owner = user ? staffOwnerKey(user) : '';
@@ -79,11 +79,6 @@ function StaffHome() {
             description="Thông tin cá nhân và phạm vi tư vấn"
             icon="user"
             onPress={() => router.push('/staff/profile' as Href)}
-          />
-          <PrimaryButton
-            variant="outline"
-            label="Đăng xuất"
-            onPress={() => void logout().catch(() => undefined)}
           />
         </View>
       </ScrollView>

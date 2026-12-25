@@ -28,6 +28,7 @@ export interface Host {
     route: { name: 'support' | 'support-new' } | { name: 'support-detail'; id: string },
   ): void;
   inbox?(): void;
+  password?(): void;
   notificationBadge?: NotificationBadge;
   changed(): void;
 }
