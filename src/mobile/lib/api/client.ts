@@ -401,6 +401,46 @@ export class MobileApiClient {
     }
   }
 
+  async adminRequest<T>(
+    expected: SessionIdentity,
+    path: string,
+    decode: (raw: unknown) => T,
+    write?: { method: 'PATCH' | 'PUT' | 'POST' | 'DELETE'; body: object; created?: boolean },
+    options?: MobileRequestOptions,
+  ): Promise<T> {
+    if (
+      expected.role !== 'ADMIN' ||
+      !/^\/(accounts|purposes|routing|booking-configuration)(?:[/?]|$)/.test(path) ||
+      path.split('?')[0]?.includes('..')
+    ) {
+      throw new MobileApiError('FORBIDDEN_ROLE', 403, undefined, undefined, 'not-dispatched');
+    }
+    const body = write ? JSON.stringify(write.body) : undefined;
+    return this.withSessionFlow(options, async (flow) => {
+      const headers = new Headers();
+      if (write) {
+        const csrf = await this.verifyIdentity(expected, flow);
+        headers.set('X-CSRF-Token', csrf.csrfToken);
+      } else await this.assertIdentity(expected, flow);
+      const raw = await this.request<unknown>(
+        '/admin' + path,
+        { ...flow, expectedStatus: write?.created ? 201 : 200 },
+        { method: write?.method ?? 'GET', headers, body },
+      );
+      try {
+        return decode(raw);
+      } catch {
+        throw new MobileApiError(
+          'UNEXPECTED_RESPONSE',
+          undefined,
+          undefined,
+          undefined,
+          write ? 'unknown' : 'rejected',
+        );
+      }
+    });
+  }
+
   async listNotifications(
     expected: SessionIdentity,
     options?: MobileRequestOptions & { page?: number; pageSize?: number; unreadOnly?: boolean },
